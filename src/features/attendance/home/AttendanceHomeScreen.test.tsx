@@ -120,11 +120,11 @@ describe('AttendanceHomeScreen', () => {
       .findAll(node => typeof node.props.children === 'string')
       .map(node => node.props.children as string);
     expect(texts).toContain('Offices');
-    expect(texts).toContain('Add offices, set location and timings');
+    expect(texts).toContain('Locations and timings');
     expect(texts).toContain('Team attendance');
-    expect(texts).toContain("Choose each person's office and start date");
+    expect(texts).toContain('Who is enrolled');
     expect(texts).toContain('Weekly off');
-    expect(texts).toContain('Same for everyone, or set per employee');
+    expect(texts).toContain('Company-wide or per person');
     expect(texts).toContain('Holidays');
     expect(texts).toContain('Company holiday list');
     // No section eyebrow (owner, 2026-10-23: every tile here IS setup), and

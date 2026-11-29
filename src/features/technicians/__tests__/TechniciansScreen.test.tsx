@@ -81,7 +81,7 @@ jest.mock('../../auth/useRole', () => ({
 }));
 
 import React from 'react';
-import { FlatList, RefreshControl } from 'react-native';
+import { RefreshControl, SectionList, Text } from 'react-native';
 import { act, create } from 'react-test-renderer';
 import type { ReactTestInstance, ReactTestRenderer } from 'react-test-renderer';
 import { Button, Skeleton } from '../../../components/ui';
@@ -139,6 +139,77 @@ afterEach(() => {
 function sheetProps(root: ReactTestInstance): Record<string, unknown> {
   return root.findByProps({ testID: 'add-technician-sheet' }).props;
 }
+
+describe('the status filter chips', () => {
+  // The roster holder is shared across the suite — leave it empty for the
+  // posture tests below.
+  afterEach(() => {
+    roster.technicians.length = 0;
+  });
+
+  /** The chip Pressable by its a11y label prefix ("Active, 1"...). */
+  function chip(root: ReactTestInstance, word: 'All' | 'Active' | 'Offline') {
+    return root.findAll(
+      n =>
+        n.props.accessibilityRole === 'button' &&
+        typeof n.props.onPress === 'function' &&
+        String(n.props.accessibilityLabel ?? '').startsWith(`${word},`),
+    )[0];
+  }
+
+  function sectionRows(root: ReactTestInstance) {
+    const list = root.findByType(SectionList);
+    return (list.props.sections as { data: { name: string }[] }[]).flatMap(s => s.data);
+  }
+
+  it('narrows the directory to one status and back', () => {
+    roster.technicians = [
+      technician('Ravi'),
+      { ...technician('Sunil'), id: 't-sunil', status: 'offline' },
+    ];
+    const { root } = renderScreen();
+    expect(sectionRows(root).map(r => r.name)).toEqual(['Ravi', 'Sunil']);
+
+    act(() => {
+      chip(root, 'Active').props.onPress();
+    });
+    expect(sectionRows(root).map(r => r.name)).toEqual(['Ravi']);
+
+    act(() => {
+      chip(root, 'Offline').props.onPress();
+    });
+    expect(sectionRows(root).map(r => r.name)).toEqual(['Sunil']);
+
+    act(() => {
+      chip(root, 'All').props.onPress();
+    });
+    expect(sectionRows(root).map(r => r.name)).toEqual(['Ravi', 'Sunil']);
+  });
+
+  it('marks the pressed chip as selected for screen readers', () => {
+    roster.technicians = [technician('Ravi')];
+    const { root } = renderScreen();
+    act(() => {
+      chip(root, 'Active').props.onPress();
+    });
+    expect(chip(root, 'Active').props.accessibilityState).toEqual({ selected: true });
+    expect(chip(root, 'All').props.accessibilityState).toEqual({ selected: false });
+  });
+
+  it('says nothing matches rather than claiming the team is empty', () => {
+    roster.technicians = [technician('Ravi')];
+    const { root } = renderScreen();
+    act(() => {
+      chip(root, 'Offline').props.onPress();
+    });
+    const shown = root
+      .findAllByType(Text)
+      .flatMap(n => [n.props.children])
+      .flat()
+      .filter((v: unknown): v is string => typeof v === 'string');
+    expect(shown.some(t => t.includes('No offline employees'))).toBe(true);
+  });
+});
 
 describe('the autoOpenAdd param (Home quick action)', () => {
   it('opens the Add sheet on arrival when pushed with autoOpenAdd', () => {
@@ -215,9 +286,10 @@ describe('the 20-1 loading-feedback postures', () => {
     profile.isLoading = true;
     roster.technicians = [technician('Ravi')];
     const { root } = renderScreen();
-    const flatList = root.findAllByType(FlatList)[0];
+    const list = root.findAllByType(SectionList)[0];
+    const rows = (list.props.sections as { data: unknown[] }[]).flatMap(s => s.data);
 
-    expect(flatList.props.data).toHaveLength(1);
+    expect(rows).toHaveLength(1);
     expect(root.findAllByType(Skeleton).length).toBe(0);
     expect(root.findAll(n => n.props.children === 'No employees yet').length).toBe(0);
   });
@@ -254,9 +326,10 @@ describe('the 20-1 review — failed-refresh and per-posture pull', () => {
     roster.technicians = [technician('Ravi'), technician('Sunil')];
     profile.error = 'down';
     const { root } = renderScreen();
-    const flatList = root.findAllByType(FlatList)[0];
+    const list = root.findAllByType(SectionList)[0];
     expect(root.findAllByProps({ message: "Couldn't refresh your team. Check your connection and try again." }).length).toBeGreaterThan(0);
-    expect(flatList.props.data).toHaveLength(2); // rows never get cleared away
+    const rows = (list.props.sections as { data: unknown[] }[]).flatMap(s => s.data);
+    expect(rows).toHaveLength(2); // rows never get cleared away
   });
 
   it('loaded rows with NO error carry no banner', () => {
@@ -368,7 +441,7 @@ describe('a viewer (read-only)', () => {
     const { root } = renderScreen();
     roster.technicians = [];
 
-    expect(root.findAllByType(FlatList)).toHaveLength(1);
+    expect(root.findAllByType(SectionList)).toHaveLength(1);
   });
 
   it('the empty state points at the company admin, not at an Add button that is not there', () => {

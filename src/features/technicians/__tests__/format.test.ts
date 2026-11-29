@@ -6,7 +6,11 @@
  * "EMP-104" and "emp104" all find the same row, while a digits-free query
  * ("emp") never matches codes (it would match every technician at once).
  */
-import { filterTechnicians, sortTechniciansByName } from '../format';
+import {
+  filterTechnicians,
+  groupTechniciansByLetter,
+  sortTechniciansByName,
+} from '../format';
 import type { ProfileTechnician } from '../../../services';
 
 const make = (overrides: Partial<ProfileTechnician>): ProfileTechnician => ({
@@ -79,5 +83,53 @@ describe('null-name tolerance', () => {
   it('filters without throwing and never matches the nameless row by name', () => {
     const roster = [nameless, make({ id: 't-a', name: 'Asha' })];
     expect(filterTechnicians(roster, 'asha').map(t => t.id)).toEqual(['t-a']);
+  });
+});
+
+
+describe('groupTechniciansByLetter', () => {
+  it('groups by first letter, A–Z, with each section sorted by name', () => {
+    const roster = [
+      make({ id: 't-d', name: 'Devika Rao' }),
+      make({ id: 't-a2', name: 'Asha Iyer' }),
+      make({ id: 't-a1', name: 'Anita Sharma' }),
+      make({ id: 't-c', name: 'Chitra Nair' }),
+    ];
+    const sections = groupTechniciansByLetter(roster);
+    expect(sections.map(s => s.title)).toEqual(['A', 'C', 'D']);
+    expect(sections[0].data.map(t => t.id)).toEqual(['t-a1', 't-a2']);
+    expect(sections[1].data.map(t => t.id)).toEqual(['t-c']);
+  });
+
+  it('uppercases the section key for a lower-case name', () => {
+    const sections = groupTechniciansByLetter([make({ id: 't-low', name: 'bala' })]);
+    expect(sections).toHaveLength(1);
+    expect(sections[0].title).toBe('B');
+  });
+
+  it('puts digits, symbols and blank names in a trailing # section', () => {
+    const roster = [
+      make({ id: 't-num', name: '2 Tech' }),
+      make({ id: 't-sym', name: '· Ravi' }),
+      make({ id: 't-blank', name: '   ' }),
+      make({ id: 't-a', name: 'Asha' }),
+    ];
+    const sections = groupTechniciansByLetter(roster);
+    // Letters first, then one catch-all section.
+    expect(sections.map(s => s.title)).toEqual(['A', '#']);
+    expect(sections[1].data).toHaveLength(3);
+  });
+
+  it('returns no sections for an empty roster and does not mutate the input', () => {
+    expect(groupTechniciansByLetter([])).toEqual([]);
+    const roster = [make({ id: 't-a', name: 'Asha' })];
+    const copy = [...roster];
+    groupTechniciansByLetter(roster);
+    expect(roster).toEqual(copy);
+  });
+
+  it('accepts a bare { name } row, not only a full technician', () => {
+    const sections = groupTechniciansByLetter([{ name: 'Zoya' } as { name: string }]);
+    expect(sections[0].title).toBe('Z');
   });
 });

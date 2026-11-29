@@ -8,6 +8,7 @@ export { InviteSmsNotice } from './components/InviteSmsNotice';
 export { membershipUserIdOf } from './inviteSms';
 export {
   filterTechnicians,
+  groupTechniciansByLetter,
   sortTechniciansByName,
   technicianPhone,
 } from './format';

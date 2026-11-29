@@ -15,7 +15,7 @@ export function technicianPhone(
 }
 
 /** Name as a string even if a malformed row slips through (null/undefined). */
-function safeName(t: Pick<ProfileTechnician, 'name'>): string {
+function safeName(t: { name?: string | null }): string {
   return typeof t.name === 'string' ? t.name : '';
 }
 
@@ -25,9 +25,9 @@ function safeName(t: Pick<ProfileTechnician, 'name'>): string {
  * level (numbers by value, "Tech 2" before "Tech 10"), so "bala" sits between "Asha" and "Chitra" and "Éla" before "Zoya".
  * Returns a new array; equal names keep their roster order (stable sort).
  */
-export function sortTechniciansByName(
-  technicians: ProfileTechnician[],
-): ProfileTechnician[] {
+export function sortTechniciansByName<T extends { name?: string | null }>(
+  technicians: T[],
+): T[] {
   return [...technicians].sort((a, b) => {
     // Defensive: a malformed row with no name must not throw; it sorts last.
     const an = safeName(a);
@@ -37,6 +37,30 @@ export function sortTechniciansByName(
     if (!bn) return -1;
     return an.localeCompare(bn, undefined, { sensitivity: 'base', numeric: true });
   });
+}
+
+/**
+ * Group a roster into alphabet sections for the compact directory:
+ * A–Z in order, then `#` for anything that does not start with a letter.
+ * The input is sorted first, so each group's rows stay alphabetical.
+ */
+export function groupTechniciansByLetter<T extends { name?: string | null }>(
+  technicians: T[],
+): { title: string; data: T[] }[] {
+  const groups = new Map<string, T[]>();
+  for (const technician of sortTechniciansByName(technicians)) {
+    const first = safeName(technician).trim().charAt(0).toUpperCase();
+    const key = /^[A-Z]$/.test(first) ? first : '#';
+    const rows = groups.get(key);
+    if (rows) {
+      rows.push(technician);
+    } else {
+      groups.set(key, [technician]);
+    }
+  }
+  return [...groups.entries()]
+    .sort(([a], [b]) => (a === '#' ? 1 : b === '#' ? -1 : a.localeCompare(b)))
+    .map(([title, data]) => ({ title, data }));
 }
 
 /**

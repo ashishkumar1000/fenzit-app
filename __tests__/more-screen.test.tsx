@@ -1,9 +1,9 @@
 /**
- * MoreScreen — the story-5.2 wiring: the "Edit name" pencil on the account
- * row must open `EditNameSheet` prefilled with the live profile name. The
- * screen was previously untested, so a broken `onPress` or a dropped sheet
- * mount would ship green. The sheet itself is mocked here (its own contract
- * is covered in `EditNameSheet.test.tsx`) — only its props are asserted.
+ * MoreScreen — the account card is the Edit profile affordance. The 2026-11
+ * redesign dropped the old pencil button on the account row and made the
+ * whole card pressable, so this pins the replacement contract: the card
+ * still carries an "Edit profile…" label and still navigates. The row and
+ * store contracts live in src/features/more/MoreScreen.test.tsx.
  */
 import React from 'react';
 import { act, create, type ReactTestRenderer } from 'react-test-renderer';
@@ -102,7 +102,7 @@ beforeEach(() => {
   jest.clearAllMocks();
 });
 
-it('the account-row pencil opens the Edit profile page', async () => {
+it('the account card opens the Edit profile page', async () => {
   useMyProfileMock.mockReturnValue({
     profile: makeProfile(),
     isLoading: false,
@@ -114,10 +114,20 @@ it('the account-row pencil opens the Edit profile page', async () => {
 
   const renderer = await mountScreen();
 
-  // Press the pencil affordance on the account row.
-  const pencil = renderer.root.findByProps({ accessibilityLabel: 'Edit profile' });
+  // The card itself is the affordance — the label leads with "Edit profile"
+  // and carries who the profile belongs to (a bare label would read as an
+  // anonymous action on a screen that can hold a team).
+  const card = renderer.root.find(
+    node =>
+      typeof node.props.accessibilityLabel === 'string' &&
+      node.props.accessibilityLabel.startsWith('Edit profile') &&
+      typeof node.props.onPress === 'function',
+  );
+  expect(card.props.accessibilityLabel).toBe(
+    'Edit profile, Kumar Selvan, Admin',
+  );
   await act(async () => {
-    pencil.props.onPress();
+    card.props.onPress();
   });
 
   expect(mockNavigation.navigate).toHaveBeenCalledWith('EditProfile');
