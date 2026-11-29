@@ -1,0 +1,6 @@
+Account, redesigned: one tidy list for Employees, Customers, Attendance, Leave, Reports and Notifications, plus a cleaner Edit profile page.
+Employees filter by All, Active or Offline, and are grouped by name.
+Notifications group into Today, Yesterday, Earlier this week and Earlier.
+Leave opens on the requests waiting for you, with leave types one tap away.
+Reports opens on your history; tap New report to create one.
+Form fields show their name on the border.
