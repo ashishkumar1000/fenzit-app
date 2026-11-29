@@ -127,7 +127,10 @@ the surface and `SettingsRow` renders each 56px row (`layout.settingsRowH`) with
 a 32px tinted icon square (`spacing.s8`), label and an optional trailing value
 or state pill. Dividers are hairlines inset by
 `layout.settingsDividerInset` (60 = gutter + icon + gap), so they start where
-the text starts. The people directory uses the taller
+the text starts. Row labels use `bodyStrong` — the same role as every other
+compact row title (employee, payslip, report rows), never `body` regular —
+with `bodySm` muted for the optional second line and the trailing value. The
+people directory uses the taller
 `layout.employeeRowH` (64) for avatar rows. Groups carry **no headings**: the
 card break and the gap do the grouping (owner decision, 2026-11 — an `Eyebrow`
 above every group made the Account tab read as a form). Destructive actions

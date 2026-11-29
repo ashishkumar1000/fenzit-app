@@ -386,9 +386,11 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: 2,
   },
+  // The card's primary name: `heading`, the role every card title uses
+  // (job card, customer row). It was `heading` patched to 18, which left
+  // 30px of leading on an 18px name and read one size off the app.
   rowTitle: {
     ...typography.heading,
-    fontSize: 18,
     color: colors.textStrong,
     flexShrink: 1,
   },

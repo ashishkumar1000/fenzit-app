@@ -128,7 +128,9 @@ const styles = StyleSheet.create({
     gap: spacing.s1 / 2,
   },
   title: {
-    ...typography.body,
+    // The app's compact-row title (TechnicianRow, PayslipRow, ReportRow) —
+    // body regular here read a weight lighter than every other list row.
+    ...typography.bodyStrong,
     color: colors.textStrong,
   },
   subtitle: {
