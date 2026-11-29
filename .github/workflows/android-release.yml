@@ -225,7 +225,7 @@ jobs:
   # Play Store publish. Runs only after the build job passes, and waits for a
   # required reviewer to approve the `play-production` environment (set in
   # GitHub → Settings → Environments). Releases to the production track at
-  # full rollout.
+  # a staged rollout (20% of users); staff raise if from dashboard.
   play-publish:
     name: Publish to Play Store (production)
     needs: android-release-build
@@ -259,14 +259,15 @@ jobs:
           cp "$NOTES" play-whatsnew/whatsnew-en-US
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
-      - name: Upload to Play (production, full rollout)
+      - name: Upload to Play (production, 20% staged rollout)
         uses: r0adkll/upload-google-play@v1.1.5
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: com.fenzit
           releaseFiles: play-upload/*.aab
           tracks: production
-          status: completed
+          status: inProgress
+          userFraction: 0.2
           whatsNewDirectory: play-whatsnew
           releaseName: ${{ steps.stage.outputs.version }}
 
