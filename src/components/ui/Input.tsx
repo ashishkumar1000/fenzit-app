@@ -42,9 +42,10 @@ export type InputProps = {
    */
   editable?: boolean;
   /**
-   * Label sits inside the border while the field is empty and unfocused, and
-   * moves up onto the border line once the field is focused or has a value
-   * (the Material "outlined floating label" pattern). Off by default.
+   * The app-wide field pattern: the label is notched into the field's top
+   * border instead of stacking above it (Material "outlined floating label").
+   * On by default since 2026-11 — pass `false` only for the rare field whose
+   * label must stay a separate line above the control.
    */
   floatingLabel?: boolean;
   /** Shows a round ✕ at the end while the field has text; tapping it empties the field. */
@@ -71,7 +72,7 @@ export const Input = forwardRef<TextInputInstance, InputProps>(function Input({
   disabled = false,
   required = false,
   editable = true,
-  floatingLabel = false,
+  floatingLabel = true,
   clearable = false,
   style,
   onFocus,
@@ -104,7 +105,9 @@ export const Input = forwardRef<TextInputInstance, InputProps>(function Input({
             borderColor,
             backgroundColor: disabled ? colors.surfaceSunken : colors.surfaceCard,
           },
-          floatingLabel ? styles.fieldLarge : null,
+          // Only a field that actually shows a notched label needs the
+          // taller box — an unlabelled search field stays 48px.
+          floatingLabel && label ? styles.fieldLarge : null,
           rest.multiline ? styles.fieldMultiline : null,
           focused && !invalid ? styles.fieldFocused : null,
         ]}>
@@ -137,7 +140,7 @@ export const Input = forwardRef<TextInputInstance, InputProps>(function Input({
           accessibilityHint={error || helper || undefined}
           style={[
             styles.input,
-            floatingLabel ? styles.inputLarge : null,
+            floatingLabel && label ? styles.inputLarge : null,
             rest.multiline ? styles.inputMultiline : null,
           ]}
           {...rest}

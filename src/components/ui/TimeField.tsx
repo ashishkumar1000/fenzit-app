@@ -28,6 +28,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { Clock } from 'lucide-react-native';
+import { FloatingLabel } from './FloatingLabel';
 import { TimePickerSheet } from './TimePickerSheet';
 import { colors, radius, typography, touch } from '../../theme';
 
@@ -45,6 +46,11 @@ export type TimeFieldProps = {
   clearable?: boolean;
   /** One line under the picker's title. */
   pickerSubtitle?: string;
+  /**
+   * Notch the label into the field's top border (the app-wide field pattern,
+   * same as `Input`). Pass `false` to stack it above instead.
+   */
+  floatingLabel?: boolean;
   /** Usual times as one-tap chips in the picker (valid 24-hour "HH:mm"). */
   presets?: readonly string[];
   style?: StyleProp<ViewStyle>;
@@ -71,6 +77,7 @@ export function TimeField({
   clearable = false,
   pickerSubtitle,
   presets,
+  floatingLabel = true,
   style,
 }: TimeFieldProps) {
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -79,19 +86,21 @@ export function TimeField({
 
   return (
     <View style={[styles.wrap, style]}>
-      <View style={styles.labelRow}>
-        <Text style={styles.label}>{label}</Text>
-        {clearable && value !== '' ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={`Clear ${label}`}
-            onPress={() => onChangeValue('')}
-            hitSlop={8}
-            style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}>
-            <Text style={styles.clearText}>Clear</Text>
-          </Pressable>
-        ) : null}
-      </View>
+      {!floatingLabel ? (
+        <View style={styles.labelRow}>
+          <Text style={styles.label}>{label}</Text>
+          {clearable && value !== '' ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Clear ${label}`}
+              onPress={() => onChangeValue('')}
+              hitSlop={8}
+              style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}>
+              <Text style={styles.clearText}>Clear</Text>
+            </Pressable>
+          ) : null}
+        </View>
+      ) : null}
 
       <Pressable
         accessibilityRole="button"
@@ -100,6 +109,7 @@ export function TimeField({
         onPress={() => setSheetOpen(true)}
         style={({ pressed }) => [
           styles.field,
+          floatingLabel ? styles.fieldLarge : null,
           { borderColor, opacity: pressed ? 0.85 : 1 },
         ]}>
         <Text
@@ -107,9 +117,29 @@ export function TimeField({
           numberOfLines={1}>
           {value || placeholder || ''}
         </Text>
+        {floatingLabel && clearable && value !== '' ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Clear ${label}`}
+            onPress={() => onChangeValue('')}
+            hitSlop={8}
+            style={({ pressed }) => [
+              styles.clearAction,
+              { opacity: pressed ? 0.6 : 1 },
+            ]}>
+            <Text style={styles.clearText}>Clear</Text>
+          </Pressable>
+        ) : null}
         <View style={styles.icon}>
           <Clock size={20} color={colors.textMuted} strokeWidth={2} />
         </View>
+        {floatingLabel ? (
+          <FloatingLabel
+            label={label}
+            focused={sheetOpen}
+            maskColor={colors.surfaceCard}
+          />
+        ) : null}
       </Pressable>
 
       {helper || error ? (
@@ -161,6 +191,14 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: radius.md,
     backgroundColor: colors.surfaceCard,
+  },
+  // Same notched-field height as `Input`'s `fieldLarge`.
+  fieldLarge: {
+    height: 56,
+  },
+  clearAction: {
+    paddingVertical: 4,
+    paddingHorizontal: 2,
   },
   value: {
     ...typography.body,

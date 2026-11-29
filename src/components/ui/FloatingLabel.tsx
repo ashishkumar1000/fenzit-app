@@ -23,12 +23,20 @@ export function FloatingLabel({ label, required = false, focused, maskColor }: F
   return (
     <Text
       pointerEvents="none"
+      // A notched label has one line: a wrapped label would paint its second
+      // line over the field's value. Long labels are shortened at the call
+      // site instead (e.g. "Check-out time (optional)" → "Check-out").
+      numberOfLines={1}
       style={[
         styles.label,
         { backgroundColor: maskColor, color: focused ? colors.primary : colors.textStrong },
       ]}>
-      {label}
-      {required ? <Text style={styles.required}> *</Text> : null}
+      {/* No null sibling: when a label is not required the Text's child is
+          the bare string, so consumers that read `props.children` get the
+          label itself rather than `["From", null]`. */}
+      {required
+        ? [label, <Text key="required" style={styles.required}> *</Text>]
+        : label}
     </Text>
   );
 }

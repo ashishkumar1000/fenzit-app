@@ -19,8 +19,8 @@ import DateTimePicker, {
   DateTimePickerAndroid,
 } from '@react-native-community/datetimepicker';
 import { CalendarDays, Clock } from 'lucide-react-native';
-import { Button } from '../../../components/ui';
-import { colors, radius, shadow, spacing, touch, typography } from '../../../theme';
+import { Button, FloatingLabel } from '../../../components/ui';
+import { colors, radius, shadow, spacing, typography } from '../../../theme';
 
 const MONTHS = [
   'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
@@ -84,7 +84,9 @@ export function DateTimeFields({ value, onChange }: Props) {
 
     return (
       <View style={styles.fieldWrap}>
-        <Text style={styles.label}>{label}</Text>
+        {/* Notched label, the app-wide field pattern (2026-11) — these are
+            tap-to-open pickers, not `Input`s, but they sit in the same form
+            as notched controls. */}
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`${label}: ${isDate ? formatDate(value) : formatTime(value)}`}
@@ -94,6 +96,11 @@ export function DateTimeFields({ value, onChange }: Props) {
           <Text style={styles.fieldText} numberOfLines={1}>
             {isDate ? formatDate(value) : formatTime(value)}
           </Text>
+          <FloatingLabel
+            label={label}
+            focused={false}
+            maskColor={colors.surfaceCard}
+          />
         </Pressable>
       </View>
     );
@@ -146,17 +153,13 @@ const styles = StyleSheet.create({
   },
   fieldWrap: {
     flex: 1,
-    gap: 6,
-  },
-  label: {
-    ...typography.label,
-    color: colors.textStrong,
   },
   field: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    height: touch.comfort,
+    // Notched-label height, matching `Input`'s `fieldLarge`.
+    height: 56,
     paddingHorizontal: 14,
     borderWidth: 1,
     borderColor: colors.borderDefault,

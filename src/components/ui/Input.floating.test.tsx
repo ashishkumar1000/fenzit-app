@@ -1,10 +1,11 @@
 /**
  * Input — floating-label and clear-button behaviour.
  *
- * The defaults must not change for the many screens that use Input without
- * these options. The floating variant puts the label in the border gap and
- * keeps the placeholder visible. The clear button only appears when it can
- * do something: the field has text, is editable and is not disabled.
+ * Since 2026-11 the notched label is the default across the app, so these
+ * tests pin both sides: the default puts the label in the border gap (and
+ * keeps the placeholder visible), and `floatingLabel={false}` still offers
+ * the old stacked label. The clear button only appears when it can do
+ * something: the field has text, is editable and is not disabled.
  */
 import { act, create } from 'react-test-renderer';
 import { StyleSheet, Text, TextInput } from 'react-native';
@@ -30,11 +31,30 @@ function clearButton(root: ReturnType<typeof render>) {
   );
 }
 
-describe('Input default (no floating label, no clear)', () => {
-  it('shows the label above the field as before', () => {
+describe('Input default', () => {
+  it('notches the label into the border (the app-wide field pattern)', () => {
     const root = render({ label: 'City', value: '' });
+    expect(root.findAllByType(FloatingLabel)).toHaveLength(1);
+  });
+
+  it('still stacks the label when the caller opts out', () => {
+    const root = render({ label: 'City', value: '', floatingLabel: false });
     expect(root.findAllByType(FloatingLabel)).toHaveLength(0);
     expect(root.findAllByType(Text).some(t => [t.props.children].flat().join('') === 'City')).toBe(true);
+  });
+
+  it('leaves an unlabelled field at the compact 48px size', () => {
+    // A search box has no label to notch — it must not inherit the taller
+    // notched geometry (or the larger value text) the default turns on.
+    const heights = (root: ReturnType<typeof render>) =>
+      root
+        .findAll(n => n.props.style)
+        .map(n => StyleSheet.flatten(n.props.style))
+        .map(style => style?.height)
+        .filter((h): h is number => typeof h === 'number');
+
+    expect(heights(render({ label: 'City', value: '' }))).toContain(56);
+    expect(heights(render({ value: '' }))).not.toContain(56);
   });
 
   it('never shows a clear button, even with text', () => {

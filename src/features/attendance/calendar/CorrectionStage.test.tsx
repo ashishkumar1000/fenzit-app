@@ -211,7 +211,7 @@ describe('initial mode + pre-fill', () => {
     expect(texts(root)).toContain('Times');
     expect(texts(root)).toContain('Status');
     expect(timeField(root, 'Check-in time').props.value).toBe('09:35');
-    expect(timeField(root, 'Check-out time (optional)').props.value).toBe('18:05');
+    expect(timeField(root, 'Check-out').props.value).toBe('18:05');
     expect(texts(root)).not.toContain('Set day status');
   });
 
@@ -235,7 +235,7 @@ describe('initial mode + pre-fill', () => {
       day: row({ checkoutAt: '2026-09-16T01:10:00+05:30' }),
     });
     expect(timeField(root, 'Check-in time').props.value).toBe('09:35');
-    expect(timeField(root, 'Check-out time (optional)').props.value).toBe('');
+    expect(timeField(root, 'Check-out').props.value).toBe('');
   });
 
   it('the engine\'s past-absent (a non-override absent) also starts from Absent; a no-row day from Present', async () => {
@@ -265,12 +265,12 @@ describe('lifted values survive mode flips', () => {
     const root = await renderStage({ day: null }); // opens in Status mode
     await pressSegment(root, 'Times');
     await setTime(root, 'Check-in time', '08:15');
-    await setTime(root, 'Check-out time (optional)', '17:40');
+    await setTime(root, 'Check-out', '17:40');
     await pressSegment(root, 'Status');
     expect(texts(root)).toContain('Set day status');
     await pressSegment(root, 'Times');
     expect(timeField(root, 'Check-in time').props.value).toBe('08:15');
-    expect(timeField(root, 'Check-out time (optional)').props.value).toBe('17:40');
+    expect(timeField(root, 'Check-out').props.value).toBe('17:40');
   });
 });
 
@@ -278,7 +278,7 @@ describe('the ordering gate (the picker enables it — D-TP2)', () => {
   it('check-out before check-in blocks client-side, copy always visible (no blur concept)', async () => {
     const root = await renderStage();
     await typeInto(root, 'Forgot checkout');
-    await setTime(root, 'Check-out time (optional)', '09:00');
+    await setTime(root, 'Check-out', '09:00');
     expect(texts(root)).toContain('Check-out must be after check-in');
     expect(saveButton(root).props.disabled).toBe(true);
   });
@@ -286,7 +286,7 @@ describe('the ordering gate (the picker enables it — D-TP2)', () => {
   it('check-out EQUAL to check-in also blocks (the string compare is chronological)', async () => {
     const root = await renderStage();
     await typeInto(root, 'note');
-    await setTime(root, 'Check-out time (optional)', '09:35');
+    await setTime(root, 'Check-out', '09:35');
     expect(texts(root)).toContain('Check-out must be after check-in');
     expect(saveButton(root).props.disabled).toBe(true);
   });
@@ -294,9 +294,9 @@ describe('the ordering gate (the picker enables it — D-TP2)', () => {
   it('a later check-out re-enables Save and clears the copy', async () => {
     const root = await renderStage();
     await typeInto(root, 'note');
-    await setTime(root, 'Check-out time (optional)', '09:00');
+    await setTime(root, 'Check-out', '09:00');
     expect(saveButton(root).props.disabled).toBe(true);
-    await setTime(root, 'Check-out time (optional)', '18:10');
+    await setTime(root, 'Check-out', '18:10');
     expect(texts(root)).not.toContain('Check-out must be after check-in');
     expect(saveButton(root).props.disabled).toBe(false);
   });
@@ -334,7 +334,7 @@ describe('the Save gate', () => {
   it('CLEAR: a filled optional check-out can be emptied — the body then omits checkoutAt (the 18-2 clear-on-the-wire flow)', async () => {
     const onSave = jest.fn();
     const root = await renderStage({ onSave }); // 09:35 / 18:05 pre-filled
-    await setTime(root, 'Check-out time (optional)', '');
+    await setTime(root, 'Check-out', '');
     await typeInto(root, 'wrong checkout removed');
     await pressSave(root);
     expect(onSave).toHaveBeenCalledWith({
@@ -368,7 +368,7 @@ describe('the XOR bodies', () => {
     const onSave = jest.fn();
     const root = await renderStage({ onSave }); // +05:30 carried from the row
     await setTime(root, 'Check-in time', '09:35');
-    await setTime(root, 'Check-out time (optional)', '18:05');
+    await setTime(root, 'Check-out', '18:05');
     await typeInto(root, 'late open');
     await pressSave(root);
     expect(onSave).toHaveBeenCalledWith({

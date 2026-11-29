@@ -17,6 +17,7 @@ import {
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
+import { FloatingLabel } from './FloatingLabel';
 import { colors, radius, shadow, spacing, touch, typography } from '../../theme';
 
 type Option = { value: string; label: string };
@@ -38,6 +39,8 @@ export type SelectProps = {
   placeholder?: string;
   helper?: string;
   disabled?: boolean;
+  /** Notch the label into the field border — the app-wide field pattern. */
+  floatingLabel?: boolean;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -63,6 +66,7 @@ export function Select({
   placeholder = 'Select…',
   helper = '',
   disabled = false,
+  floatingLabel = true,
   style,
 }: SelectProps) {
   const [open, setOpen] = useState(false);
@@ -74,7 +78,7 @@ export function Select({
 
   return (
     <View style={[styles.wrap, style]}>
-      {label ? <Text style={styles.label}>{label}</Text> : null}
+      {label && !floatingLabel ? <Text style={styles.label}>{label}</Text> : null}
 
       <Pressable
         accessibilityRole="button"
@@ -83,6 +87,7 @@ export function Select({
         onPress={() => setOpen(true)}
         style={[
           styles.field,
+          floatingLabel && label ? styles.fieldLarge : null,
           { backgroundColor: disabled ? colors.surfaceSunken : colors.surfaceCard },
         ]}>
         <Text
@@ -91,6 +96,13 @@ export function Select({
           {selected ? selected.label : placeholder}
         </Text>
         <Chevron />
+        {floatingLabel && label ? (
+          <FloatingLabel
+            label={label}
+            focused={open}
+            maskColor={disabled ? colors.surfaceSunken : colors.surfaceCard}
+          />
+        ) : null}
       </Pressable>
 
       {helper ? <Text style={styles.helper}>{helper}</Text> : null}
@@ -146,6 +158,9 @@ const styles = StyleSheet.create({
     borderColor: colors.borderDefault,
     borderRadius: radius.md,
   },
+  // Floating-label fields are taller so the notched label does not crowd the
+  // value (same 48 → 56 step as Input.fieldLarge).
+  fieldLarge: { height: 56 },
   valueText: { ...typography.body, color: colors.textStrong, flex: 1 },
   placeholderText: { color: colors.textMuted },
   helper: { ...typography.caption, color: colors.textMuted },

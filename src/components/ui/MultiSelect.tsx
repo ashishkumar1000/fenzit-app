@@ -20,6 +20,7 @@ import {
 } from 'react-native';
 import { Check, Search } from 'lucide-react-native';
 import { colors, radius, shadow, spacing, touch, typography } from '../../theme';
+import { FloatingLabel } from './FloatingLabel';
 import { Input } from './Input';
 
 type Option = { value: string; label: string; /** Stays visible while searching (e.g. "Others"). */ pinned?: boolean };
@@ -38,6 +39,11 @@ export type MultiSelectProps = {
   style?: StyleProp<ViewStyle>;
   /** Shows a search box at the top of the list, filtering by label. Off by default. */
   searchable?: boolean;
+  /**
+   * Puts the label into the field's top border — the app-wide field pattern
+   * (`Input` defaults to the same). Pass `false` for a stacked label.
+   */
+  floatingLabel?: boolean;
 };
 
 const normalize = (o: RawOption): Option =>
@@ -58,6 +64,7 @@ export function MultiSelect({
   onChange,
   options,
   placeholder = 'Select…',
+  floatingLabel = true,
   helper = '',
   disabled = false,
   style,
@@ -131,7 +138,7 @@ export function MultiSelect({
   return (
 
     <View style={[styles.wrap, style]}>
-      {label ? <Text style={styles.label}>{label}</Text> : null}
+      {label && !floatingLabel ? <Text style={styles.label}>{label}</Text> : null}
 
       <Pressable
         accessibilityRole="button"
@@ -140,6 +147,7 @@ export function MultiSelect({
         onPress={() => setOpen(true)}
         style={[
           styles.field,
+          floatingLabel && label ? styles.fieldLarge : null,
           { backgroundColor: disabled ? colors.surfaceSunken : colors.surfaceCard },
         ]}>
         <Text
@@ -148,6 +156,13 @@ export function MultiSelect({
           {summary}
         </Text>
         <Chevron />
+        {floatingLabel && label ? (
+          <FloatingLabel
+            label={label}
+            focused={open}
+            maskColor={disabled ? colors.surfaceSunken : colors.surfaceCard}
+          />
+        ) : null}
       </Pressable>
 
       {helper ? <Text style={styles.helper}>{helper}</Text> : null}
@@ -226,6 +241,9 @@ const styles = StyleSheet.create({
     borderColor: colors.borderDefault,
     borderRadius: radius.md,
   },
+  // Floating-label fields are taller so the notched label does not crowd the
+  // value (same 48 → 56 step as Input.fieldLarge).
+  fieldLarge: { height: 56 },
   valueText: { ...typography.body, color: colors.textStrong, flex: 1 },
   placeholderText: { color: colors.textMuted },
   helper: { ...typography.caption, color: colors.textMuted },

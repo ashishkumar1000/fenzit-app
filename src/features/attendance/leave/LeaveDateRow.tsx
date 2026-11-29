@@ -1,7 +1,7 @@
 /**
  * LeaveDateRow — the leave form's tappable date row (Story 17-5, spec
- * D2). Clones `DatePickerField`'s row ANATOMY (label on top, a 48px
- * bordered value row with a trailing calendar icon) but never imports it
+ * D2). Clones `DatePickerField`'s row ANATOMY (a notched label, a bordered
+ * value row with a trailing calendar icon) but never imports it
  * — DatePickerField is an inline-calendar component, and this row pushes
  * the full-screen DatePickerScreen instead (deferred-work directive: no
  * second picker implementation). `onClear` renders the To row's "Clear"
@@ -9,6 +9,7 @@
  */
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { CalendarDays } from 'lucide-react-native';
+import { FloatingLabel } from '../../../components/ui';
 import { colors, radius, spacing, touch, typography } from '../../../theme';
 import { formatLongDate } from '../../../utils';
 
@@ -23,7 +24,6 @@ export function LeaveDateRow(input: {
   const { label, value, placeholder, onPress, disabled, onClear } = input;
   return (
     <View>
-      <Text style={styles.label}>{label}</Text>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={
@@ -53,22 +53,22 @@ export function LeaveDateRow(input: {
         <View style={styles.icon}>
           <CalendarDays size={20} color={colors.textMuted} strokeWidth={2} />
         </View>
+        {/* Notched label — the app-wide field pattern (2026-11); this row
+            sits among notched `Input`s on the apply form. */}
+        <FloatingLabel label={label} focused={false} maskColor={colors.surfaceCard} />
       </Pressable>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  label: {
-    ...typography.label,
-    color: colors.textStrong,
-  },
   valueRow: {
     flexDirection: 'row',
     alignItems: 'center',
     // minHeight, not height: the value reflows (never truncates) at the
     // largest accessibility text sizes (D9 / Accessibility Floor).
-    minHeight: touch.comfort,
+    // 56 is the notched-label floor that matches `Input`'s `fieldLarge`.
+    minHeight: 56,
     borderWidth: 1,
     borderColor: colors.borderDefault,
     borderRadius: radius.md,
