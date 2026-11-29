@@ -36,8 +36,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ActivityIndicator,
-  FlatList,
   RefreshControl,
+  SectionList,
   StatusBar,
   StyleSheet,
   Text,
@@ -57,7 +57,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Button, EmptyState, IconButton, InlineError } from '../../components/ui';
+import { Button, EmptyState, Eyebrow, IconButton, InlineError } from '../../components/ui';
 import { colors, spacing, typography } from '../../theme';
 import type {
   MainTabParamList,
@@ -77,6 +77,7 @@ import { NotificationCard } from './components/NotificationCard';
 import { NotificationFilterBar } from './components/NotificationFilterBar';
 import { GenericNotificationCard } from './components/GenericNotificationCard';
 import { filterCards, groupNotificationsByJob } from './notificationCardModel';
+import { groupCardsByDay } from './notificationDaySections';
 import {
   buildReportCards,
   mergeNotificationCards,
@@ -300,6 +301,14 @@ export default function NotificationsScreen({ navigation }: Props) {
     () => (filter === 'all' ? listCards : filterCards(cards, filter)),
     [listCards, cards, filter],
   );
+  // The inbox's date spine (2026-11): Today / Yesterday / Earlier this week /
+  // Earlier, in IST days. Grouping only — every card keeps its own renderer,
+  // and the merge order inside a section is already newest-first.
+  // Not memoised: the buckets depend on the current IST day, and a memo
+  // keyed on the cards alone would keep yesterday's rows under "Today" for
+  // as long as the screen stayed open across midnight. Grouping a page of
+  // cards is cheap.
+  const sections = groupCardsByDay(visibleCards);
   // Derived through the SAME `filterCards` the list filters with — a drifted
   // card counts as active in both places, and the chips can never disagree
   // with what a filter actually shows. "All" counts every card (jobs +
@@ -502,10 +511,16 @@ export default function NotificationsScreen({ navigation }: Props) {
               />
             </View>
           ) : null}
-          <FlatList
-            data={visibleCards}
+          <SectionList
+            sections={sections}
             keyExtractor={item => item.key}
             renderItem={renderCard}
+            renderSectionHeader={({ section }) => (
+              <Eyebrow style={styles.sectionHeader}>{section.title}</Eyebrow>
+            )}
+            // The headings are short and the list is a feed, not a table —
+            // a pinned header would eat the top of the screen while scrolling.
+            stickySectionHeadersEnabled={false}
             onEndReached={() => void loadMoreNotifications()}
             onEndReachedThreshold={0.4}
             ListFooterComponent={
@@ -596,6 +611,12 @@ const styles = StyleSheet.create({
   },
   listContent: {
     padding: spacing.s4,
+  },
+  sectionHeader: {
+    // A heading needs air above it; the first one sits on the list padding
+    // alone, so the rule is applied by the gap, not by a margin on every one.
+    paddingTop: spacing.s3,
+    paddingBottom: spacing.s2,
   },
   listContentEmpty: {
     flexGrow: 1,
