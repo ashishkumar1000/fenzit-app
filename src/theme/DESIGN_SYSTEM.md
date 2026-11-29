@@ -137,6 +137,15 @@ above every group made the Account tab read as a form). Destructive actions
 live in their own quiet group or a text link, never as a full-weight row among
 navigation rows.
 
+**Screen headers (2026-11).** A screen's title bar sits on `surfacePage`, not
+in a coloured band: a 44px ghost `ChevronLeft` `IconButton`, the `title` role
+in `textStrong`, and the screen's own actions on the trailing edge (Jobs' bell
+and New job, Attendance's refresh). Tab roots carry the chevron too — Account,
+Jobs and the Attendance tab all read the same. A light header pins
+`dark-content` system icons with a `StatusBar` stack entry held while the
+screen is focused (App's default is `light-content` on a dark-mode phone); a
+bare `<StatusBar>` would leak onto the tabs behind it.
+
 **Shape.** Soft, friendly rounding — inputs/buttons `radius.md` (10), cards
 `radius.lg` (14), sheets/modals `radius.xl` (20), badges & avatars `radius.pill`
 (a chip corner, 5 — not a capsule). Full capsules (pills, stadium badges,

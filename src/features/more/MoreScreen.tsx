@@ -22,7 +22,15 @@
  * at most one request per window.
  */
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Pressable,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import type { CompositeScreenProps } from '@react-navigation/native';
@@ -31,6 +39,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import {
   Bell,
   Building2,
+  ChevronLeft,
   CalendarOff,
   ChevronRight,
   FileText,
@@ -41,7 +50,7 @@ import {
   ShieldCheck,
   Users,
 } from 'lucide-react-native';
-import { Avatar, Badge, Card, ConfirmDialog } from '../../components/ui';
+import { Avatar, Badge, Card, ConfirmDialog, IconButton } from '../../components/ui';
 import { SettingsGroup } from '../../components/SettingsGroup';
 import { SettingsRow } from '../../components/SettingsRow';
 import { PRIVACY_POLICY_URL, TERMS_URL } from '../../config';
@@ -87,6 +96,13 @@ export default function MoreScreen({ navigation }: Props) {
     useCallback(() => {
       void loadUnreadCount();
       void loadCustomers();
+      // The page carries a light header, so the system icons must be dark
+      // while this tab is focused. Pushed/popped rather than set outright:
+      // App's global bar is light-content on a dark-mode phone, and a bare
+      // <StatusBar> here would leak dark icons onto the tabs behind this one
+      // (Home's blue band). The entry is popped when the tab loses focus.
+      const bar = StatusBar.pushStackEntry({ barStyle: 'dark-content' });
+      return () => StatusBar.popStackEntry(bar);
     }, []),
   );
 
@@ -114,6 +130,17 @@ export default function MoreScreen({ navigation }: Props) {
       ? { text: `${pendingLeave} to review`, tone: 'warning' as const }
       : undefined;
 
+  // The tab-root header's back chevron (the Attendance tab's idiom): leave
+  // whatever was pushed on top; at the root there is nothing to pop, so it
+  // lands on the tab group it is already in.
+  const goBackSafely = useCallback(() => {
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+    } else {
+      navigation.navigate('MainTabs');
+    }
+  }, [navigation]);
+
   const handleLogOut = () => setLogOutOpen(true);
 
   // Shared by manual logout and post-deletion sign-out: the registry owns
@@ -135,8 +162,8 @@ export default function MoreScreen({ navigation }: Props) {
   // nothing is hardcoded, so hold the screen until the profile is in.
   if (isLoading || !profile) {
     return (
-      <SafeAreaView style={styles.loadingRoot} edges={['top']}>
-        <ActivityIndicator size="large" color={colors.onPrimary} />
+      <SafeAreaView style={[styles.loadingRoot, styles.centered]} edges={['top']}>
+        <ActivityIndicator size="large" color={colors.primary} />
       </SafeAreaView>
     );
   }
@@ -144,6 +171,9 @@ export default function MoreScreen({ navigation }: Props) {
   return (
     <SafeAreaView style={styles.root} edges={['top']}>
       <View style={styles.header}>
+        <IconButton variant="ghost" size="md" label="Go back" onPress={goBackSafely}>
+          <ChevronLeft size={22} color={colors.textStrong} strokeWidth={2} />
+        </IconButton>
         <Text style={styles.title}>Account</Text>
       </View>
 
@@ -331,28 +361,37 @@ export default function MoreScreen({ navigation }: Props) {
 const styles = StyleSheet.create({
   loadingRoot: {
     flex: 1,
-    backgroundColor: colors.primary,
+    backgroundColor: colors.surfacePage,
+  },
+  centered: {
     alignItems: 'center',
     justifyContent: 'center',
   },
   root: {
     flex: 1,
-    backgroundColor: colors.primary,
+    backgroundColor: colors.surfacePage,
   },
+  // The tab-screen header the other tabs wear (Jobs, Customers,
+  // Notifications): a dark title on the page, not a coloured band — the
+  // primary band read as a second, heavier screen title next to them.
   header: {
-    backgroundColor: colors.primary,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.s2,
     paddingHorizontal: spacing.s4,
-    paddingTop: spacing.s2,
-    paddingBottom: spacing.s4,
+    paddingTop: spacing.s3,
+    paddingBottom: spacing.s3,
   },
   title: {
     ...typography.title,
-    color: colors.onPrimary,
+    color: colors.textStrong,
+    flex: 1,
   },
   content: {
-    backgroundColor: colors.surfacePage,
     flexGrow: 1,
-    padding: spacing.s4,
+    paddingHorizontal: spacing.s4,
+    // The header's bottom pad is the gap to the first card.
+    paddingTop: 0,
     paddingBottom: spacing.s8,
   },
   section: {

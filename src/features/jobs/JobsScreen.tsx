@@ -20,7 +20,16 @@
  * the roster in `GET /users/me`.
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import {
+  ActivityIndicator,
+  FlatList,
+  RefreshControl,
+  StatusBar,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import { ChevronLeft } from 'lucide-react-native';
 import {
   BellIcon,
   CalendarClockIcon,
@@ -248,6 +257,17 @@ export default function JobsScreen({ navigation, route }: Props) {
     }, [route.params?.scope, scope, filter, loadJobs, navigation, loadUnreadCount, pendingSelected, isAdminViewer]),
   );
 
+  // A light header needs dark system icons. Pushed/popped rather than set
+  // outright: App's global bar is light-content on a dark-mode phone, and a
+  // bare <StatusBar> here would leak dark icons onto the tabs behind this
+  // one (Home's blue band). Popped when the tab loses focus.
+  useFocusEffect(
+    useCallback(() => {
+      const bar = StatusBar.pushStackEntry({ barStyle: 'dark-content' });
+      return () => StatusBar.popStackEntry(bar);
+    }, []),
+  );
+
   /** Scope selector handler — one `loadJobs` with the reset/kept filter. */
   const handleScopeChange = useCallback(
     (next: ScreenScope) => {
@@ -318,6 +338,17 @@ export default function JobsScreen({ navigation, route }: Props) {
     [isAdminViewer],
   );
 
+  // The tab-root header's back chevron (the Attendance tab's idiom): leave
+  // whatever was pushed on top; at the root there is nothing to pop, so it
+  // lands on the tab group it is already in.
+  const goBackSafely = useCallback(() => {
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+    } else {
+      navigation.navigate('MainTabs');
+    }
+  }, [navigation]);
+
   const handleNewJob = () => {
     navigation.navigate('NewJob');
   };
@@ -362,7 +393,12 @@ export default function JobsScreen({ navigation, route }: Props) {
   return (
     <SafeAreaView style={styles.root} edges={['top']}>
       <View style={styles.header}>
-        <Text style={styles.title}>Jobs</Text>
+        <View style={styles.headerLeft}>
+          <IconButton variant="ghost" size="md" label="Go back" onPress={goBackSafely}>
+            <ChevronLeft size={22} color={colors.textStrong} strokeWidth={2} />
+          </IconButton>
+          <Text style={styles.title}>Jobs</Text>
+        </View>
         <View style={styles.headerActions}>
           <IconButton
             variant="ghost"
@@ -532,6 +568,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.s4,
     paddingTop: spacing.s4,
     paddingBottom: spacing.s3,
+  },
+  // The chevron and the title share the leading edge; the actions keep the
+  // trailing one (the Attendance tab's header geometry).
+  headerLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.s2,
+    flex: 1,
   },
   title: {
     ...typography.title,
