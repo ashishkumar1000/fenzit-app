@@ -20,7 +20,7 @@ import type ReactTestRenderer from 'react-test-renderer';
 import React from 'react';
 import { act, create } from 'react-test-renderer';
 import { Text } from 'react-native';
-import { Button, Input, MultiSelect } from '../../../components/ui';
+import { Button, Input, MultiSelect, Sheet } from '../../../components/ui';
 import { loadSkills, useSkills } from '../../skills';
 import { membersService } from '../../../services';
 import type { CompanyMember } from '../../../services';
@@ -59,9 +59,17 @@ function renderSheet(props: SheetProps = {}) {
   return renderer.root;
 }
 
+/** The pinned footer's Save — the stage itself no longer owns the actions. */
+function saveButton(root: ReactTestRenderer.ReactTestInstance) {
+  const buttons = root
+    .findAllByType(Button)
+    .filter(node => node.props.children === 'Save');
+  expect(buttons).toHaveLength(1);
+  return buttons[0]!;
+}
+
 /** Fills the form through the real inputs so `canSubmit` gates honestly. */
-function fillValidForm(root: ReactTestRenderer.ReactTestInstance) {
-  const inputs = root.findAllByType(Input);
+function fillValidForm(root: ReactTestRenderer.ReactTestInstance) {  const inputs = root.findAllByType(Input);
   act(() => inputs[0].props.onChangeText('Vel Murugan'));
   act(() => inputs[1].props.onChangeText('9123456780'));
   act(() => root.findByType(MultiSelect).props.onChange(['s1']));
@@ -421,7 +429,7 @@ describe('AddTechnicianSheet — the optional Reports to (24-5)', () => {
       stage.props.onSelect(meena);
     });
     act(() => {
-      root.findByType(ManagerPickerStage).props.onSave();
+      saveButton(root).props.onPress();
     });
 
     // Back on the form, with the choice visible.
@@ -452,7 +460,7 @@ describe('AddTechnicianSheet — the optional Reports to (24-5)', () => {
       root.findByType(ManagerPickerStage).props.onSelect(meena);
     });
     act(() => {
-      root.findByType(ManagerPickerStage).props.onSave();
+      saveButton(root).props.onPress();
     });
     act(() => {
       root.findAllByProps({ accessibilityLabel: 'Reports to PQA Viewer Meena Iyer' })[0]!.props.onPress();
@@ -461,7 +469,7 @@ describe('AddTechnicianSheet — the optional Reports to (24-5)', () => {
       root.findByType(ManagerPickerStage).props.onSelect(null);
     });
     act(() => {
-      root.findByType(ManagerPickerStage).props.onSave();
+      saveButton(root).props.onPress();
     });
 
     fillValidForm(root);
@@ -475,4 +483,141 @@ describe('AddTechnicianSheet — the optional Reports to (24-5)', () => {
       skillIds: ['s1'],
     });
   });
+
+  // --- The picker's own affordances (2026-12-01 polish) ---------------------
+
+  /** A row of the stage by its accessible name. */
+  function personRow(root: ReactTestRenderer.ReactTestInstance, label: string) {
+    const rows = root.findAll(node => node.props.accessibilityLabel === label);
+    expect(rows.length).toBeGreaterThan(0);
+    return rows[0]!;
+  }
+
+  it('marks the choice as a radio: the default is checked, then the pick', async () => {
+    jest.spyOn(membersService, 'listMembers').mockResolvedValue([meena]);
+    const root = renderSheet({ visible: true });
+
+    await act(async () => {
+      root.findAll(n => n.props.accessibilityLabel === 'Reports to the company owner')[0]!.props.onPress();
+    });
+
+    const owner = personRow(root, 'The company owner, default when nobody else is picked');
+    const picked = personRow(root, 'PQA Viewer Meena Iyer, EMP-002 · Viewer');
+    expect(owner.props.accessibilityRole).toBe('radio');
+    expect(owner.props.accessibilityState).toEqual({ checked: true });
+    expect(picked.props.accessibilityState).toEqual({ checked: false });
+
+    act(() => {
+      picked.props.onPress();
+    });
+
+    expect(
+      personRow(root, 'The company owner, default when nobody else is picked').props
+        .accessibilityState,
+    ).toEqual({ checked: false });
+    expect(
+      personRow(root, 'PQA Viewer Meena Iyer, EMP-002 · Viewer').props.accessibilityState,
+    ).toEqual({ checked: true });
+  });
+
+  it('filters the list by name, code or phone, and says when nothing matches', async () => {
+    const colleague: CompanyMember = {
+      ...meena,
+      userId: 'u-suresh',
+      name: 'Suresh Kumar',
+      employeeCode: 'EMP-009',
+      phoneNumber: '9123400011',
+      role: 'employee',
+    };
+    jest.spyOn(membersService, 'listMembers').mockResolvedValue([meena, colleague]);
+    const root = renderSheet({ visible: true });
+    await act(async () => {
+      root.findAll(n => n.props.accessibilityLabel === 'Reports to the company owner')[0]!.props.onPress();
+    });
+
+    const search = () =>
+      root.findAllByType(Input).find(node => node.props.label === 'Search your team')!;
+    const personLabels = () =>
+      Array.from(
+        new Set(
+          root
+            .findAll(
+              node => node.props.accessibilityRole === 'radio' && node.props.accessibilityLabel,
+            )
+            .map(node => node.props.accessibilityLabel as string)
+            .filter(
+              label => label !== 'The company owner, default when nobody else is picked',
+            ),
+        ),
+      );
+
+    act(() => search().props.onChangeText('EMP-009'));
+    expect(personLabels()).toEqual(['Suresh Kumar, EMP-009 · Employee']);
+
+    act(() => search().props.onChangeText('9123400011'));
+    expect(personLabels()).toEqual(['Suresh Kumar, EMP-009 · Employee']);
+
+    act(() => search().props.onChangeText('nobody'));
+    expect(personLabels()).toEqual([]);
+    expect(root.findAllByType(Text).map(t => t.props.children)).toContain(
+      'No one matches that search.',
+    );
+  });
+
+  it('keeps Save off while the directory is still loading', async () => {
+    jest.spyOn(membersService, 'listMembers').mockReturnValue(new Promise(() => {}));
+    const root = renderSheet({ visible: true });
+    await act(async () => {
+      root.findAll(n => n.props.accessibilityLabel === 'Reports to the company owner')[0]!.props.onPress();
+    });
+
+    expect(saveButton(root).props.disabled).toBe(true);
+    expect(root.findAllByType(Text).map(t => t.props.children)).toContain(
+      'Loading your team…',
+    );
+  });
+
+  it('hides the drag grabber on the stage (drag is blocked there) and restores it on the form', async () => {
+    jest.spyOn(membersService, 'listMembers').mockResolvedValue([meena]);
+    const root = renderSheet({ visible: true });
+    const sheet = () => root.findAllByType(Sheet)[0];
+    expect(sheet().props.grabber).toBe(true);
+
+    await act(async () => {
+      root.findAll(n => n.props.accessibilityLabel === 'Reports to the company owner')[0]!.props.onPress();
+    });
+    expect(sheet().props.grabber).toBe(false);
+
+    act(() => sheet().props.onBackStep());
+    expect(sheet().props.grabber).toBe(true);
+  });
+});
+
+/**
+ * Hardware back on the "Reports to" stage (2026-12-01 sweep): the stage
+ * lives inside the same sheet, so back returns to the employee form exactly
+ * like its Cancel — it must not dismiss the sheet and lose the filled form,
+ * and it must not do nothing (the sheet used to pin back off on this stage).
+ */
+it('back on the Reports to stage returns to the form, not out of the sheet', async () => {
+  jest.spyOn(membersService, 'listMembers').mockResolvedValue([]);
+  const root = renderSheet({ visible: true });
+
+  fillValidForm(root);
+  await act(async () => {
+    root.findAll(n => n.props.accessibilityLabel === 'Reports to the company owner')[0]!.props.onPress();
+  });
+  const sheet = () => root.findAllByType(Sheet)[0];
+  expect(root.findAllByType(ManagerPickerStage)).toHaveLength(1);
+
+  const back = sheet().props.onBackStep;
+  expect(back).toBeDefined();
+  act(() => {
+    back();
+  });
+
+  expect(root.findAllByType(ManagerPickerStage)).toHaveLength(0);
+  // The typed name survived the step (no dismissal, no reset).
+  expect(root.findAllByType(Input)[0].props.value).toBe('Vel Murugan');
+  expect(sheet().props.onBackStep).toBeUndefined();
 });

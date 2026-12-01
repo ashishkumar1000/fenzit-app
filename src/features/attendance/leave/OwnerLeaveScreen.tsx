@@ -17,9 +17,11 @@
  * pushed-screen chrome and makes the `{ tab, filter }` params consume
  * PUSHED-MODE ONLY — embedded, `route.params` (when a host ever passes
  * one) belongs to the tab page and must never be read or cleared here.
- * The types editor is PUSHED-ONLY (owner call, 2026-12-01): Account →
- * Leave already carries the "Leave types" door, so the tab pane is the
- * request queue alone — no second door to the same editor.
+ * The settings pane is PUSHED-ONLY (owner call, 2026-12-01): Account →
+ * Leave already carries the "Settings" door, so the tab pane is the request
+ * queue alone — no second door to the same editor. The pane is called
+ * "Settings" (it is where each leave type's rules are set); the hardware
+ * back key and the header chevron both step back to the queue first.
  *
  * The door itself is a soft pill, not a header text link (owner, 2026-12-01
  * — the ghost label read as a floating link beside the title and sat under
@@ -33,9 +35,17 @@
  * a stale in-sheet figure beside it contradict it.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Pressable, StyleSheet, Text, View } from 'react-native';
+import {
+  AccessibilityInfo,
+  BackHandler,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { ArrowLeft, CalendarOff, SlidersHorizontal } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useFocusEffect } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { EmptyState } from '../../../components/ui';
 import { LeaveEmptyArt } from './LeaveEmptyArt';
@@ -87,7 +97,18 @@ export default function OwnerLeaveScreen(props: Props) {
     return (
       <SafeAreaView style={styles.root} edges={embedded ? [] : ['top']}>
         {embedded ? null : (
-          <ScreenHeader title="Leave" onBack={() => navigation.goBack()} />
+          <ScreenHeader
+            title="Leave"
+            // Same guard as the full screen (2026-12-01): a viewer's
+            // pushed entry can arrive with no history.
+            onBack={() => {
+              if (navigation.canGoBack()) {
+                navigation.goBack();
+              } else {
+                navigation.navigate('MainTabs');
+              }
+            }}
+          />
         )}
         <View style={styles.emptyWrap}>
           <EmptyState
@@ -169,6 +190,43 @@ function OwnerLeaveContent({ navigation, route, embedded, initialFilter }: Props
     navigation.setParams({ tab: undefined, filter: undefined });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [navTab, navFilter, embedded]);
+
+  // --- Back, both kinds (owner, 2026-12-01). Settings is a step INSIDE this
+  // screen, so the header chevron and the hardware back key both return to
+  // the queue first; only the queue leaves the screen. The hardware listener
+  // is registered on FOCUS only — a pushed form (Apply on behalf) must own
+  // back while it is open, and a tab pane (embedded) leaves back to its host.
+  // A deep-link landing with no history lands on the tabs, never strands.
+  const goBackSafely = useCallback(() => {
+    if (pane === 'types') {
+      setPane('requests');
+      return;
+    }
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+    } else {
+      navigation.navigate('MainTabs');
+    }
+  }, [pane, navigation]);
+
+  useFocusEffect(
+    useCallback(() => {
+      if (embedded) return undefined;
+      const subscription = BackHandler.addEventListener(
+        'hardwareBackPress',
+        () => {
+          if (pane === 'types') {
+            setPane('requests');
+            return true;
+          }
+          if (navigation.canGoBack()) return false; // the navigator pops
+          navigation.navigate('MainTabs');
+          return true;
+        },
+      );
+      return () => subscription.remove();
+    }, [embedded, pane, navigation]),
+  );
 
   // --- The inline Approve (the one direct write; input-less). --------------
   const approve = useCallback(
@@ -294,15 +352,16 @@ function OwnerLeaveContent({ navigation, route, embedded, initialFilter }: Props
       {embedded ? null : (
         <ScreenHeader
           title="Leave"
-          onBack={() => navigation.goBack()}
-          // Queue-first (2026-11): the requests ARE the screen, so the leave
-          // types live behind one header door instead of a peer tab. A door,
-          // not a link (2026-12-01): the soft pill carries its own glyph and
-          // words at the 44dp touch floor.
+          onBack={goBackSafely}
+          // Queue-first (2026-11): the requests ARE the screen, so the
+          // settings live behind one header door instead of a peer tab. A
+          // door, not a link (2026-12-01): the soft pill carries its own
+          // glyph and words at the 44dp touch floor. The pane is labelled
+          // "Settings" (owner, 2026-12-01 — it sets each type's rules).
           right={
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={pane === 'requests' ? 'Leave types' : 'Requests'}
+              accessibilityLabel={pane === 'requests' ? 'Settings' : 'Requests'}
               onPress={() => setPane(pane === 'requests' ? 'types' : 'requests')}
               hitSlop={4}
               style={({ pressed }) => [
@@ -318,7 +377,7 @@ function OwnerLeaveContent({ navigation, route, embedded, initialFilter }: Props
                 style={styles.paneDoorLabel}
                 numberOfLines={1}
                 maxFontSizeMultiplier={1.3}>
-                {pane === 'requests' ? 'Leave types' : 'Requests'}
+                {pane === 'requests' ? 'Settings' : 'Requests'}
               </Text>
             </Pressable>
           }

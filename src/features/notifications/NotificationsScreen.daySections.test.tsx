@@ -41,10 +41,27 @@ import type { ApiNotification } from '../../services';
 
 const useNotificationsMock = useNotifications as jest.Mock;
 
-/** A notification `daysAgo` days before now, at noon UTC. */
+/**
+ * A notification `daysAgo` before now, at IST NOON. The inbox buckets by IST
+ * calendar day (the app-wide date rule), so the fixture must build IST days:
+ * the old "today at 12:00 UTC" sat at 17:30 IST of the previous UTC date for
+ * the first 5½ hours of every IST day, so from 00:00 to 05:30 IST the
+ * "today" card filed under Yesterday (found at the 2026-12-02 rollover).
+ */
 function notice(id: string, daysAgo: number): ApiNotification {
-  const at = new Date(Date.now() - daysAgo * 86_400_000);
-  at.setUTCHours(12, 0, 0, 0);
+  const istNow = new Date(Date.now() + 5.5 * 60 * 60 * 1000);
+  // IST noon is 06:30 UTC on the same IST date.
+  const at = new Date(
+    Date.UTC(
+      istNow.getUTCFullYear(),
+      istNow.getUTCMonth(),
+      istNow.getUTCDate() - daysAgo,
+      6,
+      30,
+      0,
+      0,
+    ),
+  );
   return {
     id,
     jobId: null,

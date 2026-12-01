@@ -115,6 +115,45 @@ it('renders the title and content while closed (stays mounted)', () => {
   expect(texts).toContain('body');
 });
 
+describe('a sheet that keeps its own stages (back steps, never tears down)', () => {
+  it('onBackStep blocks the native dismissal and consumes the press', () => {
+    const onBackStep = jest.fn();
+    const renderer = renderSheet({
+      ...baseProps,
+      visible: true,
+      onClose: () => {},
+      onBackStep,
+    });
+    const sheet = renderer.root.findByType(TrueSheet);
+    // TrueSheet dismisses natively BEFORE JS hears back — a stage can only
+    // catch the press if the native dismissal is blocked first.
+    expect(sheet.props.dismissible).toBe(false);
+    expect(sheet.props.onBackPress()).toBe(true);
+    expect(onBackStep).toHaveBeenCalledTimes(1);
+  });
+
+  it('at the sheet root (no stage) back dismisses the sheet as usual', () => {
+    const renderer = renderSheet({ ...baseProps, visible: true, onClose: () => {} });
+    const sheet = renderer.root.findByType(TrueSheet);
+    expect(sheet.props.dismissible).toBe(true);
+    // No interceptor: TrueSheet's own handler dismisses and reports true.
+    expect(sheet.props.onBackPress).toBeUndefined();
+  });
+
+  it('mid-submit (dismissible={false}, no stage) the press is swallowed — never handed to the screen', () => {
+    const onClose = jest.fn();
+    const renderer = renderSheet({
+      ...baseProps,
+      visible: true,
+      onClose,
+      dismissible: false,
+    });
+    const sheet = renderer.root.findByType(TrueSheet);
+    expect(sheet.props.onBackPress()).toBe(true);
+    expect(onClose).not.toHaveBeenCalled();
+  });
+});
+
 describe('footer clearance (UX finding 10)', () => {
   const footerNode = (r: ReactTestRenderer.ReactTestRenderer) =>
     r.root.findAll((n) => typeof n.props?.onLayout === 'function' && n.props?.style)[0];
@@ -150,5 +189,26 @@ describe('footer clearance (UX finding 10)', () => {
     });
     act(() => footerNode(r).props.onLayout({ nativeEvent: { layout: { height: 84 } } }));
     expect(paddedBy(r, 84)).toBe(false);
+  });
+});
+
+describe('grabber', () => {
+  it('shows the drag grabber by default', () => {
+    const r = renderSheet({ ...baseProps, visible: true, onClose: () => {} });
+    expect(r.root.findByType(TrueSheet).props.grabber).toBe(true);
+  });
+
+  it('can hide the grabber for a stage whose drag-down is blocked', () => {
+    // Device finding 2026-12-01: a stage sets `onBackStep`, which makes the
+    // sheet non-dismissible, so a visible grabber there promises a drag the
+    // native sheet ignores. The stage hides it; the root stage shows it.
+    const r = renderSheet({
+      ...baseProps,
+      visible: true,
+      onClose: () => {},
+      onBackStep: () => {},
+      grabber: false,
+    });
+    expect(r.root.findByType(TrueSheet).props.grabber).toBe(false);
   });
 });

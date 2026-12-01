@@ -74,6 +74,17 @@ function defaultRange(): { startDate: string; endDate: string } {
 }
 
 export default function ReportsScreen({ navigation }: Props) {
+  // Back that works from anywhere (owner, 2026-12-01): a notification tap
+  // can land here with no history, and a bare goBack() would strand the
+  // person on a dead screen — reset to the tabs instead.
+  const goBackSafely = useCallback(() => {
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+    } else {
+      navigation.navigate('MainTabs');
+    }
+  }, [navigation]);
+
   const {
     reports,
     isLoading,
@@ -329,7 +340,7 @@ export default function ReportsScreen({ navigation }: Props) {
           variant="ghost"
           size="md"
           label="Go back"
-          onPress={() => navigation.goBack()}>
+          onPress={goBackSafely}>
           <ChevronLeft size={22} color={colors.textStrong} strokeWidth={2} />
         </IconButton>
         <Text style={styles.title} numberOfLines={1}>

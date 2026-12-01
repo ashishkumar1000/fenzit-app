@@ -5,7 +5,7 @@
  * be turned OFF, so the owner is never stuck with tracking they cannot stop.
  */
 import { act, create } from 'react-test-renderer';
-import { Switch } from 'react-native';
+import { Switch } from '../../../components/ui';
 import { EnrolmentRow } from './EnrolmentRow';
 import type { EnrolmentOverview } from '../../../services';
 

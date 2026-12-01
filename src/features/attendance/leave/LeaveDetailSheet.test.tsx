@@ -8,9 +8,11 @@
 import type ReactTestRenderer from 'react-test-renderer';
 import { act, create } from 'react-test-renderer';
 import { Text } from 'react-native';
-import { Button } from '../../../components/ui';
+import { Button, Sheet } from '../../../components/ui';
 import type { LeaveRequestRow } from '../../../services/resources/attendanceLeave';
 import { LeaveDetailSheet } from './LeaveDetailSheet';
+import { RevokeSheet } from './RevokeSheet';
+import { CancelSheet } from './CancelSheet';
 
 function makeRow(overrides: Partial<LeaveRequestRow> = {}): LeaveRequestRow {
   return {
@@ -91,4 +93,84 @@ it('openStage="reject" opens straight at the reason input', () => {
   });
   expect(buttonLabels(renderer)).toContain('Reject request');
   expect(buttonLabels(renderer)).not.toContain('Approve');
+});
+
+/**
+ * Hardware back inside the sheet (2026-12-01 sweep). Back closes ONE layer
+ * per press, innermost first: the reject reason field, then a revoke/cancel
+ * stage, then the sheet itself. Never the list behind the sheet.
+ */
+describe('hardware back inside the sheet (2026-12-01 sweep)', () => {
+  const sheetOf = (renderer: ReactTestRenderer.ReactTestRenderer) =>
+    renderer.root.findAllByType(Sheet)[0];
+
+  function press(renderer: ReactTestRenderer.ReactTestRenderer, label: string) {
+    const button = renderer.root
+      .findAllByType(Button)
+      .find(b => b.props.children === label)!;
+    act(() => {
+      button.props.onPress();
+    });
+  }
+
+  it('the Revoke stage steps back to the request, not out of the sheet', () => {
+    const renderer = renderSheet({
+      request: makeRow({ status: 'approved' }),
+      onRevoke: jest.fn(),
+    });
+    press(renderer, 'Revoke leave');
+    expect(renderer.root.findAllByType(RevokeSheet)).toHaveLength(1);
+
+    const back = sheetOf(renderer).props.onBackStep;
+    expect(back).toBeDefined();
+    act(() => {
+      back();
+    });
+
+    expect(renderer.root.findAllByType(RevokeSheet)).toHaveLength(0);
+    expect(buttonLabels(renderer)).toContain('Revoke leave');
+  });
+
+  it('the employee Cancel stage steps back to the request', () => {
+    const renderer = renderSheet({
+      readOnly: true,
+      onCancelRequest: jest.fn(),
+    });
+    press(renderer, 'Cancel request');
+    expect(renderer.root.findAllByType(CancelSheet)).toHaveLength(1);
+
+    act(() => {
+      sheetOf(renderer).props.onBackStep();
+    });
+
+    expect(renderer.root.findAllByType(CancelSheet)).toHaveLength(0);
+    expect(buttonLabels(renderer)).toContain('Cancel request');
+  });
+
+  it('the reject reason field closes first, then the sheet hands back to itself', () => {
+    const renderer = renderSheet({
+      request: makeRow({ decision: { canDecide: true, reason: null } }),
+    });
+    // Detail stage: the reason field is the innermost layer.
+    press(renderer, 'Reject');
+    expect(buttonLabels(renderer)).toContain('Reject request');
+
+    act(() => {
+      sheetOf(renderer).props.onBackStep();
+    });
+    expect(buttonLabels(renderer)).toContain('Approve');
+
+    // Nothing left inside: the next back belongs to the sheet (it closes).
+    expect(sheetOf(renderer).props.onBackStep).toBeUndefined();
+  });
+
+  it('a write in flight swallows the press (nothing steps, nothing closes)', () => {
+    const renderer = renderSheet({
+      request: makeRow({ status: 'approved' }),
+      onRevoke: jest.fn(),
+      actionState: { kind: 'submitting', action: 'revoke' },
+    });
+    expect(sheetOf(renderer).props.dismissible).toBe(false);
+    expect(sheetOf(renderer).props.onBackStep).toBeUndefined();
+  });
 });

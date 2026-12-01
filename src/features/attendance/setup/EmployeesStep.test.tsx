@@ -15,8 +15,8 @@
  */
 import { act, create } from 'react-test-renderer';
 import type { ReactTestInstance } from 'react-test-renderer';
-import { ActivityIndicator, Switch, Text } from 'react-native';
-import { Button, ConfirmDialog, Input, Skeleton } from '../../../components/ui';
+import { ActivityIndicator, Text } from 'react-native';
+import { Button, ConfirmDialog, Input, Skeleton, Switch } from '../../../components/ui';
 import { EmployeesStep } from './EmployeesStep';
 import type { ApiError, EnrolmentOverview } from '../../../services';
 

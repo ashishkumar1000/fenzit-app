@@ -168,12 +168,35 @@ afterEach(() => {
   lastRenderer = null;
 });
 
-function renderScreen(): ReactTestInstance {
+/**
+ * The screen's navigation prop. `canGoBack` is true by default (a pushed
+ * screen); the deep-link test flips it false to pin the reset-to-tabs
+ * fallback.
+ */
+type NavProp = {
+  goBack: jest.Mock;
+  navigate: jest.Mock;
+  canGoBack: jest.Mock;
+};
+
+/** The most recent navigation prop handed to the screen. */
+let lastNav: NavProp | null = null;
+
+function nav(canGoBack = true): NavProp {
+  lastNav = {
+    goBack: mockGoBack,
+    navigate: jest.fn(),
+    canGoBack: jest.fn(() => canGoBack),
+  };
+  return lastNav;
+}
+
+function renderScreen(canGoBack = true): ReactTestInstance {
   let renderer!: ReactTestRenderer;
   act(() => {
     renderer = create(
       <ReportsScreen
-        navigation={{ goBack: mockGoBack } as never}
+        navigation={nav(canGoBack) as never}
         route={{} as never}
       />,
     );
@@ -393,7 +416,7 @@ describe('retry banner and spinner', () => {
     act(() => {
       lastRenderer!.update(
         <ReportsScreen
-          navigation={{ goBack: mockGoBack } as never}
+          navigation={nav() as never}
           route={{} as never}
         />,
       );
@@ -509,6 +532,32 @@ describe('focus wiring', () => {
     expect(loadReportsMock).toHaveBeenCalled();
   });
 });
+describe('back (2026-12-01 sweep)', () => {
+  /** The header's back control (the house Pressable-with-label walk). */
+  function backButton(root: ReactTestInstance) {
+    return root.findAll(
+      n => n.props.accessibilityLabel === 'Go back' && typeof n.props.onPress === 'function',
+    )[0];
+  }
+
+  it('the header back pops a pushed screen', () => {
+    const root = renderScreen(true);
+    act(() => {
+      backButton(root).props.onPress();
+    });
+    expect(mockGoBack).toHaveBeenCalledTimes(1);
+  });
+
+  it('a notification landing with no history lands on the tabs instead of stranding', () => {
+    const root = renderScreen(false);
+    act(() => {
+      backButton(root).props.onPress();
+    });
+    expect(mockGoBack).not.toHaveBeenCalled();
+    expect(lastNav?.navigate).toHaveBeenCalledWith('MainTabs');
+  });
+});
+
 describe('attendance report screen seam (21-4 review gaps)', () => {
   it('hands the form both types while the attendance flag is on', () => {
     renderScreen();

@@ -17,12 +17,16 @@
  * gate lives only in AttendanceHome, so there is no redirect loop.
  *
  * In-session Back steps backward (the marker never moves backward — it
- * only advances on Continue/Skip); device back pops the route and the next
- * entry resumes at the marker via goBackSafely semantics.
+ * only advances on Continue/Skip). The DEVICE back key does the same
+ * (owner, 2026-12-01): the listener below mirrors the header's Back, so a
+ * hardware press on step 2–4 steps the wizard instead of dropping out of
+ * it, and step 1 leaves the route (the wizard replaced AttendanceHome, so
+ * the next entry resumes at the marker via goBackSafely semantics).
  */
 import { useCallback, useEffect, type ReactNode } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, BackHandler, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useFocusEffect } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Button, InlineError, Skeleton } from '../../../components/ui';
 import { colors, spacing } from '../../../theme';
@@ -71,6 +75,10 @@ export default function SetupWizardScreen({ navigation }: Props) {
   const refetchGateData = useCallback(() => {
     offices.refresh();
     void roster.refresh();
+    // The two stable refresh callbacks ARE the whole dependency (the hook
+    // objects churn every render; adding them would rebuild this callback
+    // on every keystroke and re-arm the wizard's advances).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [offices.refresh, roster.refresh]);
 
   const wizard = useSetupWizard({ onSetupIncomplete: refetchGateData });
@@ -86,6 +94,30 @@ export default function SetupWizardScreen({ navigation }: Props) {
       navigation.navigate('MainTabs');
     }
   }, [navigation]);
+
+  // The device back key mirrors the header's Back (owner, 2026-12-01): on
+  // an in-session step it steps the wizard backward and consumes the press;
+  // at step 1 it stays UNHANDLED so the navigator pops (goBackSafely's
+  // territory). Focus-scoped: a pushed editor (OfficeForm, WeeklyOff,
+  // Holidays) sits above the wizard and owns back while it is open.
+  const stepInSession =
+    wizard.currentStep != null && stepIndex(wizard.currentStep) > 0;
+  const wizardBack = wizard.back;
+  useFocusEffect(
+    useCallback(() => {
+      const subscription = BackHandler.addEventListener(
+        'hardwareBackPress',
+        () => {
+          if (stepInSession) {
+            wizardBack();
+            return true;
+          }
+          return false;
+        },
+      );
+      return () => subscription.remove();
+    }, [stepInSession, wizardBack]),
+  );
 
   // Every exit lands on AttendanceHome via replace — the wizard sits where
   // AttendanceHome was, and the gate runs only THERE (no redirect loop).
@@ -174,7 +206,7 @@ export default function SetupWizardScreen({ navigation }: Props) {
     today,
   });
   const isFinalStep = nextStep(step) === null;
-  const inSession = stepIndex(step) > 0;
+  const inSession = stepInSession;
 
   // The caption stays hidden until the step's GATE surfaces have loaded: a
   // snapshot of empty defaults would flash a self-contradicting caption

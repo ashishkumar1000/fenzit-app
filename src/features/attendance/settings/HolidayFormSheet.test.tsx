@@ -20,7 +20,7 @@ import type ReactTestRenderer from 'react-test-renderer';
 import { act, create } from 'react-test-renderer';
 import { Text } from 'react-native';
 import RNCDateTimePicker from 'react-native-ui-datepicker';
-import { ConfirmDialog } from '../../../components/ui';
+import { ConfirmDialog, Sheet } from '../../../components/ui';
 import HolidayFormSheet from './HolidayFormSheet';
 import type { ApiError, Holiday } from '../../../services';
 
@@ -672,5 +672,22 @@ describe('Name field error timing (UX finding 10)', () => {
     view.updateWith({ visible: false });
     view.updateWith({ visible: true });
     expect(nameField(view.root).props.error).toBeFalsy();
+  });
+});
+
+/**
+ * Back mid-write (2026-12-01 sweep): the failure copy renders inside this
+ * sheet, so a back press must not close it while the save or delete settles —
+ * it would read as a silent success.
+ */
+describe('HolidayFormSheet — back while a write is in flight', () => {
+  it('the sheet cannot be dismissed mid-save', () => {
+    const { root } = renderSheet({ isSaving: true });
+    expect(root.findByType(Sheet).props.dismissible).toBe(false);
+  });
+
+  it('at rest it dismisses as usual', () => {
+    const { root } = renderSheet();
+    expect(root.findByType(Sheet).props.dismissible).toBe(true);
   });
 });

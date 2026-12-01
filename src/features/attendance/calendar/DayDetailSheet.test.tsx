@@ -978,3 +978,56 @@ describe('the write posture (18-4 D4/D5)', () => {
     ).toBe('');
   });
 });
+
+/**
+ * Hardware back inside the sheet (2026-12-01 sweep). The sheet keeps its own
+ * stages, so a back press must do exactly what the stage's visible Back does:
+ * step to the day's detail. Only a back on the DETAIL stage closes the sheet,
+ * and a write in flight swallows the press outright. The press is always
+ * consumed by the sheet — it can never reach the calendar behind it.
+ */
+describe('hardware back and the stages (2026-12-01 sweep)', () => {
+  const sheetOf = (root: ReactTestRenderer.ReactTestInstance) =>
+    root.findAllByType(Sheet)[0];
+
+  it('on the correct stage back returns to the detail body, not out of the sheet', async () => {
+    const root = await renderSheet({ onCorrect: jest.fn() });
+    await enterCorrectStage(root);
+    expect(findButtonByText(root, 'Save correction')).toBeDefined();
+
+    const back = sheetOf(root).props.onBackStep;
+    expect(back).toBeDefined();
+
+    act(() => {
+      back();
+    });
+
+    expect(findButtonByText(root, 'Save correction')).toBeUndefined();
+    expect(findButtonByText(root, 'Correct day')).toBeDefined();
+    // Still open: stepping back is not a dismissal.
+    expect(sheetOf(root).props.visible).toBe(true);
+    expect(sheetOf(root).props.onBackStep).toBeUndefined();
+  });
+
+  it('on the detail stage back is left to the sheet (it closes)', async () => {
+    const root = await renderSheet();
+    expect(sheetOf(root).props.onBackStep).toBeUndefined();
+    expect(sheetOf(root).props.dismissible).toBe(true);
+  });
+
+  it('mid-write the press is swallowed: no step, no dismissal', async () => {
+    const onCorrect = jest.fn(() => new Promise(() => undefined));
+    const root = await renderSheet({ onCorrect });
+    await enterCorrectStage(root);
+    await typeInto(root, 'Note (required)', 'fixing it');
+    await act(async () => {
+      findButtonByText(root, 'Save correction')!.props.onPress();
+    });
+
+    // dismissible={false} swallows it at the native level; no step is offered
+    // while the write must settle, so nothing moves under the spinner.
+    expect(sheetOf(root).props.dismissible).toBe(false);
+    expect(sheetOf(root).props.onBackStep).toBeUndefined();
+    expect(findButtonByText(root, 'Save correction')).toBeDefined();
+  });
+});

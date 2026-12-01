@@ -95,10 +95,20 @@ export function LeaveDetailSheet(input: {
   const { visible, request, readOnly = false, actionState, onClose, onApprove, onReject, onRevoke, onCancelRequest, onDismissHandled, balancesSlot, openStage = 'detail', readOnlyNote, teammatesOffLine } = input;
 
   const [stage, setStage] = useState<DetailStage>('detail');
+  // The reject reason is the ACTIONS slot's second stage. The sheet holds it
+  // so hardware back can close the reason input exactly like its visible
+  // Back (only the sheet layer hears the key); the actions' own copy of the
+  // state remains the fallback for a host that passes nothing.
+  const [rejectStage, setRejectStage] = useState<1 | 2>(
+    openStage === 'reject' ? 2 : 1,
+  );
 
   useEffect(() => {
-    if (visible) setStage('detail');
-  }, [visible]);
+    if (visible) {
+      setStage('detail');
+      setRejectStage(openStage === 'reject' ? 2 : 1);
+    }
+  }, [visible, openStage]);
   // The success morph (D3/D4): the host swaps the refreshed view in — a
   // changed request object always returns the sheet to the detail stage.
   useEffect(() => {
@@ -143,7 +153,20 @@ export function LeaveDetailSheet(input: {
       title={title}
       subtitle={subtitle}
       detents={['auto']}
-      dismissible={!submitting}>
+      dismissible={!submitting}
+      // One stage per press, innermost first: back closes the reject reason
+      // input, then a revoke/cancel stage, then the sheet itself. Mid-write
+      // it is omitted so the press is swallowed (the write must settle), and
+      // it is always consumed — never handed to the list behind.
+      onBackStep={
+        submitting || actionState.kind === 'handled'
+          ? undefined
+          : stage !== 'detail'
+            ? () => setStage('detail')
+            : rejectStage === 2
+              ? () => setRejectStage(1)
+              : undefined
+      }>
       {actionState.kind === 'handled' ? (
         <>
           <InlineNotice message="This request was already handled" tone="neutral" />
@@ -264,6 +287,8 @@ export function LeaveDetailSheet(input: {
               readOnly={readOnly}
               visible={visible}
               initialReject={openStage === 'reject'}
+              rejectStage={rejectStage}
+              onRejectStageChange={setRejectStage}
               submitting={submitting}
               approveInFlight={submitting && actionState.action === 'approve'}
               rejectInFlight={submitting && actionState.action === 'reject'}

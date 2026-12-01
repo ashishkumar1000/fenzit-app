@@ -22,6 +22,11 @@
  *   is already gone, the sheet can't be re-presented until the parent flips
  *   `visible` (the old Modal could veto via `onRequestClose`; the native
  *   sheet cannot without `dismissible={false}`).
+ * - A sheet that keeps its own stages (leave detail → revoke, day detail →
+ *   correct) passes `onBackStep` instead of relying on `onClose`: back then
+ *   steps one stage and is consumed, and only a back at the sheet's root
+ *   dismisses it. That prop also implies the non-dismissible presentation
+ *   above (the only way to catch the press before the native dismiss).
  * - Tap-outside-to-close (the old Modal backdrop) is not supported by
  *   TrueSheet — dismissal paths are the close button, drag-down and back.
  *
@@ -59,6 +64,21 @@ export type SheetProps = {
    *  out from under an in-flight action. Programmatic dismiss via `visible`
    *  still works either way. Default `true` (native default). */
   dismissible?: boolean;
+  /** Android hardware back for a sheet that keeps its OWN stages inside
+   *  (leave detail → revoke, day detail → correct, add employee → reports
+   *  to). Back must step one stage toward the sheet's root, never tear the
+   *  sheet down on a stage, so while this is set the sheet is presented
+   *  non-dismissible: TrueSheet dismisses natively BEFORE any JS callback
+   *  runs, which leaves a stage no way to swallow the press. The press then
+   *  goes here and is CONSUMED — it can never reach the screen behind the
+   *  sheet. Omit it at the sheet's root stage, so a back from the root
+   *  dismisses the sheet as usual (and mid-submit, so the press swallows). */
+  onBackStep?: () => void;
+  /** The drag grabber. Default `true`. Pass `false` while an `onBackStep`
+   *  stage is open: the stage blocks drag-down at the native level, so a
+   *  grabber there is a control that visibly does nothing (device finding
+   *  2026-12-01). */
+  grabber?: boolean;
   /** Bottom content (e.g. hint + submit button) pinned natively at the
    *  sheet's bottom edge — keyboard-aware on both platforms. REQUIRED with a
    *  fixed detent + `scrollable`: the native sheet stretches the first
@@ -80,6 +100,8 @@ export function Sheet({
   detents = ['auto'],
   scrollable = false,
   dismissible = true,
+  onBackStep,
+  grabber = true,
   footer,
   children,
 }: SheetProps) {
@@ -121,10 +143,14 @@ export function Sheet({
   // (a 401 forced-logout navigation reset, a deep-link reset), so dismiss
   // here during unmount cleanup, while the ref is still valid.
   useEffect(() => {
+    // Read through a local: the lint rule cannot know the ref object is
+    // stable for the component's life, and the cleanup must still dismiss
+    // the sheet the mounted tree actually holds.
+    const instance = sheet;
     return () => {
       if (presentedRef.current) {
         presentedRef.current = false;
-        sheet.current?.dismiss();
+        instance.current?.dismiss();
       }
     };
   }, []);
@@ -138,24 +164,36 @@ export function Sheet({
     onClose();
   };
 
+  // A stage that hands `onBackStep` must block the native dismissal first,
+  // or the sheet is already gone by the time the press reaches JS.
+  const backBlocked = !dismissible || onBackStep != null;
+
   return (
     <TrueSheet
       ref={sheet}
       detents={detents}
-      dismissible={dismissible}
+      dismissible={!backBlocked}
       // While not dismissible, Android hardware back must be swallowed here.
       // TrueSheet's own back handler propagates to React Navigation when
       // `dismissible` is false (TrueSheet.tsx `handleBackPress`), which would
       // pop the hosting screen — with the in-flight action still running —
       // even though drag-down is blocked. `true` = consumed, back does
-      // nothing. When dismissible, the default applies (back dismisses the
-      // sheet natively and flows back through `onClose`).
-      onBackPress={dismissible ? undefined : () => true}
+      // nothing (or steps the stage); either way it never leaks down. When
+      // dismissible, the default applies (back dismisses the sheet natively
+      // and flows back through `onClose`).
+      onBackPress={
+        backBlocked
+          ? () => {
+              onBackStep?.();
+              return true;
+            }
+          : undefined
+      }
       scrollable={scrollable}
       scrollableOptions={scrollable ? { scrollingExpandsSheet: false } : undefined}
       cornerRadius={radius.xl}
       backgroundColor={colors.surfaceCard}
-      grabber
+      grabber={grabber}
       grabberOptions={{
         width: 40,
         height: 4,

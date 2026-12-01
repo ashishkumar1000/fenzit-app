@@ -8,6 +8,13 @@
  * and everyone below them (the server would refuse the cycle). A viewer
  * candidate carries the neutral D13 note before saving; a refusal from the
  * server keeps the stage open with the message verbatim.
+ *
+ * The stage is BODY ONLY. Its Save/Cancel actions live in the pinned footer
+ * (`ManagerPickerFooter`) passed to the hosting `Sheet`'s `footer` slot, so
+ * they stay above the keyboard and clear of the scrolling list — the
+ * design-system rule for a pinned action bar. With the footer out of the
+ * body, the sheet's own content padding and this stage's horizontal insets
+ * no longer double up: every row lines up with the sheet title.
  */
 import { useMemo, useState } from 'react';
 import {
@@ -18,11 +25,20 @@ import {
   useWindowDimensions,
   View,
 } from 'react-native';
-import { Check } from 'lucide-react-native';
-import { Button, InlineError, InlineNotice, Input } from '../../../components/ui';
-import { colors, spacing, typography } from '../../../theme';
+import { Building2, Check, Search } from 'lucide-react-native';
+import { Avatar, Button, InlineError, InlineNotice, Input } from '../../../components/ui';
+import { colors, radius, spacing, typography } from '../../../theme';
 import type { CompanyMember } from '../../../services';
 import { managerCandidates, roleWord, viewerManagerNote } from '../../team/teamModel';
+
+/** The selection indicator: filled brand circle + check when chosen. */
+function Radio({ active }: { active: boolean }) {
+  return (
+    <View style={[styles.radio, active ? styles.radioOn : null]}>
+      {active ? <Check size={14} color={colors.onPrimary} strokeWidth={3} /> : null}
+    </View>
+  );
+}
 
 export function ManagerPickerStage(input: {
   members: CompanyMember[];
@@ -33,29 +49,13 @@ export function ManagerPickerStage(input: {
   memberId: string | null;
   selected: CompanyMember | null;
   onSelect: (member: CompanyMember | null) => void;
-  saving: boolean;
-  saveError: string | null;
-  onSave: () => void;
-  onCancel: () => void;
 }) {
-  const {
-    members,
-    loading,
-    loadError,
-    onRetry,
-    memberId,
-    selected,
-    onSelect,
-    saving,
-    saveError,
-    onSave,
-    onCancel,
-  } = input;
+  const { members, loading, loadError, onRetry, memberId, selected, onSelect } = input;
   const [query, setQuery] = useState('');
   // Device finding (24-5c): with a 200-person directory a flat list ran past
   // the sheet's bottom edge — nothing scrolled, and Save sat ~200 rows below
   // the fold, so a pick could never be saved. The candidates scroll inside a
-  // bounded box instead, leaving the buttons below it reachable at any team
+  // bounded box instead, leaving the pinned footer reachable at any team
   // size. The bound follows the window height, which `adjustResize` shrinks
   // while the search keyboard is up.
   const { height: windowHeight } = useWindowDimensions();
@@ -86,6 +86,7 @@ export function ManagerPickerStage(input: {
         value={query}
         onChangeText={setQuery}
         placeholder="Name, code or phone"
+        leadingIcon={<Search size={18} color={colors.textMuted} strokeWidth={2} />}
         clearable
       />
 
@@ -102,40 +103,59 @@ export function ManagerPickerStage(input: {
         <ScrollView
           style={[styles.list, { maxHeight: listMaxHeight }]}
           contentContainerStyle={styles.listContent}
-          keyboardShouldPersistTaps="handled">
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}>
           <Pressable
-            accessibilityRole="button"
-            accessibilityState={{ selected: selected == null }}
+            accessibilityRole="radio"
+            accessibilityState={{ checked: selected == null }}
+            accessibilityLabel="The company owner, default when nobody else is picked"
             onPress={() => onSelect(null)}
-            style={({ pressed }) => [styles.row, pressed ? styles.pressed : null]}>
-            <Text style={styles.rowName}>The company owner</Text>
-            <Text style={styles.rowSub} numberOfLines={1}>
-              The default when nobody else is chosen.
-            </Text>
-            {selected == null ? <Check size={18} color={colors.primary} strokeWidth={2} /> : null}
+            style={({ pressed }) => [
+              styles.row,
+              selected == null ? styles.rowSelected : null,
+              pressed ? styles.pressed : null,
+            ]}>
+            <View style={styles.defaultIcon}>
+              <Building2 size={20} color={colors.status.progress.fg} strokeWidth={2} />
+            </View>
+            <View style={styles.rowTexts}>
+              <Text style={styles.rowName} numberOfLines={1} maxFontSizeMultiplier={1.4}>
+                The company owner
+              </Text>
+              <Text style={styles.rowSub} numberOfLines={1} maxFontSizeMultiplier={1.6}>
+                Default when nobody else is picked
+              </Text>
+            </View>
+            <Radio active={selected == null} />
           </Pressable>
           {candidates.map(member => {
             const active = selected?.userId === member.userId;
+            const name = member.name?.trim() || 'Team member';
+            const meta = `${member.employeeCode ? `${member.employeeCode} · ` : ''}${roleWord(
+              member.role,
+            )}`;
             return (
               <Pressable
                 key={member.userId}
-                accessibilityRole="button"
-                accessibilityState={{ selected: active }}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: active }}
+                accessibilityLabel={`${name}, ${meta}`}
                 onPress={() => onSelect(member)}
                 style={({ pressed }) => [
                   styles.row,
+                  active ? styles.rowSelected : null,
                   pressed ? styles.pressed : null,
                 ]}>
+                <Avatar name={name} uri={member.avatarUrl} size="md" />
                 <View style={styles.rowTexts}>
-                  <Text style={styles.rowName} numberOfLines={1}>
-                    {member.name?.trim() || 'Team member'}
+                  <Text style={styles.rowName} numberOfLines={1} maxFontSizeMultiplier={1.4}>
+                    {name}
                   </Text>
-                  <Text style={styles.rowSub} numberOfLines={1}>
-                    {member.employeeCode ? `${member.employeeCode} · ` : ''}
-                    {roleWord(member.role)}
+                  <Text style={styles.rowSub} numberOfLines={1} maxFontSizeMultiplier={1.6}>
+                    {meta}
                   </Text>
                 </View>
-                {active ? <Check size={18} color={colors.primary} strokeWidth={2} /> : null}
+                <Radio active={active} />
               </Pressable>
             );
           })}
@@ -150,21 +170,6 @@ export function ManagerPickerStage(input: {
       {selected != null && viewerManagerNote(selected.role) != null ? (
         <InlineNotice message={viewerManagerNote(selected.role) ?? ''} tone="neutral" />
       ) : null}
-
-      {saveError != null ? <InlineError message={saveError} /> : null}
-
-      <Button
-        variant="primary"
-        size="lg"
-        fullWidth
-        disabled={saving || loading || loadError != null}
-        loading={saving}
-        onPress={onSave}>
-        Save
-      </Button>
-      <Button variant="ghost" size="lg" fullWidth disabled={saving} onPress={onCancel}>
-        Back
-      </Button>
     </View>
   );
 }
@@ -172,8 +177,9 @@ export function ManagerPickerStage(input: {
 const styles = StyleSheet.create({
   root: {
     gap: spacing.s3,
-    paddingHorizontal: spacing.s4,
-    paddingBottom: spacing.s6,
+    // The hosting `Sheet` already pads its content horizontally (spacing.s5)
+    // and reserves the measured footer height at the bottom — no side or
+    // bottom padding here, or the stage indents away from the sheet title.
   },
   list: {
     flexGrow: 0,
@@ -185,10 +191,27 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.s3,
-    minHeight: 52,
+    minHeight: 60,
     paddingVertical: spacing.s2,
     paddingHorizontal: spacing.s2,
-    borderRadius: 10,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: 'transparent',
+  },
+  rowSelected: {
+    backgroundColor: colors.primarySoft,
+    borderColor: colors.borderPrimarySoft,
+  },
+  pressed: {
+    backgroundColor: colors.surfaceSunken,
+  },
+  defaultIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: radius.md,
+    backgroundColor: colors.surfaceSunken,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   rowTexts: {
     flex: 1,
@@ -196,21 +219,30 @@ const styles = StyleSheet.create({
     gap: 1,
   },
   rowName: {
-    ...typography.body,
+    ...typography.bodyStrong,
     color: colors.textStrong,
-    flexShrink: 1,
   },
   rowSub: {
     ...typography.caption,
     color: colors.textMuted,
   },
-  pressed: {
-    backgroundColor: colors.surfaceSunken,
+  radio: {
+    width: 22,
+    height: 22,
+    borderRadius: radius.stadium,
+    borderWidth: 1.5,
+    borderColor: colors.borderDefault,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  radioOn: {
+    borderWidth: 0,
+    backgroundColor: colors.primary,
   },
   muted: {
     ...typography.bodySm,
     color: colors.textMuted,
     textAlign: 'center',
-    paddingVertical: spacing.s3,
+    paddingVertical: spacing.s4,
   },
 });

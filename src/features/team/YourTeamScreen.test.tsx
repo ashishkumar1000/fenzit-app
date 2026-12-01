@@ -80,8 +80,16 @@ function profile(overrides: Record<string, unknown> = {}) {
 
 const mounted: ReactTestRenderer[] = [];
 
-function render(params?: { segment?: 'leave' | 'jobs' | 'people' }) {
-  const navigation = { goBack: jest.fn(), navigate: jest.fn(), setParams: jest.fn() };
+function render(
+  params?: { segment?: 'leave' | 'jobs' | 'people' },
+  canGoBack = true,
+) {
+  const navigation = {
+    goBack: jest.fn(),
+    navigate: jest.fn(),
+    setParams: jest.fn(),
+    canGoBack: jest.fn(() => canGoBack),
+  };
   const route = { key: 'YourTeam', name: 'YourTeam', params };
   let renderer!: ReactTestRenderer;
   act(() => {
@@ -217,5 +225,53 @@ describe('the segment route param (a notification tap)', () => {
       root.findByType(SegmentedControl).props.onChange('leave');
     });
     expect(hasPane(root, 'leave')).toBe(true);
+  });
+});
+
+/**
+ * Back with no history (2026-12-01 sweep): a leave notification lands here
+ * directly, and a bare goBack() would strand the person on a dead screen.
+ * The fallback is the tab group of the tree the screen belongs to — Your team
+ * is registered on BOTH stacks.
+ */
+describe('back with no history', () => {
+  it('a manager bounced with no history lands on the technician tabs', () => {
+    holder.profile = profile({
+      role: 'employee',
+      team: { ...(profile().team as object), headcount: 0 },
+    });
+    const { navigation } = render(undefined, false);
+
+    expect(navigation.goBack).not.toHaveBeenCalled();
+    expect(navigation.navigate).toHaveBeenCalledWith('TechnicianTabs');
+  });
+
+  it('an owner-tree landing with no history lands on the main tabs', () => {
+    // The header's back (the only control in this branch) takes the same path.
+    holder.profile = profile({ role: 'viewer' });
+    const { root, navigation } = render(undefined, false);
+    const back = root.findAll(
+      n => n.props.accessibilityLabel === 'Go back' && typeof n.props.onPress === 'function',
+    )[0];
+    act(() => {
+      back.props.onPress();
+    });
+
+    expect(navigation.goBack).not.toHaveBeenCalled();
+    expect(navigation.navigate).toHaveBeenCalledWith('MainTabs');
+  });
+
+  it('with history every back control pops, as before', () => {
+    holder.profile = profile();
+    const { root, navigation } = render();
+    const back = root.findAll(
+      n => n.props.accessibilityLabel === 'Go back' && typeof n.props.onPress === 'function',
+    )[0];
+    act(() => {
+      back.props.onPress();
+    });
+
+    expect(navigation.goBack).toHaveBeenCalledTimes(1);
+    expect(navigation.navigate).not.toHaveBeenCalled();
   });
 });

@@ -33,6 +33,7 @@ import { DIAL_CODE, PHONE_LENGTH } from '../constants';
 import { toLocalMobile } from '../pickedPhone';
 import type { NewTechnicianInput } from '../types';
 import { ManagerPickerStage } from './ManagerPickerStage';
+import { ManagerPickerFooter } from './ManagerPickerFooter';
 
 /** API caps `skillIds` at 20 per invite — enforced client-side too so the multi-select can't collect a selection the backend will just reject. */
 const MAX_SKILLS = 20;
@@ -293,11 +294,32 @@ export function AddTechnicianSheet({ visible, onClose, onSubmit }: Props) {
       visible={visible}
       onClose={handleClose}
       dismissible={!submitting && stage === 'form'}
+      // On the "Reports to" stage back returns to the employee form, the
+      // same move its Cancel makes — never the whole sheet, and never a
+      // swallowed press with no visible effect. Mid-submit it is omitted,
+      // so the press is swallowed while the invite settles.
+      onBackStep={stage === 'manager' && !submitting ? () => setStage('form') : undefined}
+      // The stage blocks drag-down (see `onBackStep`), so its grabber would
+      // be a control that does nothing — hide it while the stage is open.
+      grabber={stage === 'form'}
       title={stage === 'manager' ? 'Reports to' : 'Add employee'}
       subtitle={
         stage === 'manager'
           ? 'Who this person reports to'
           : "They'll get an SMS invite to download the Fenzit app and come online."
+      }
+      footer={
+        stage === 'manager' ? (
+          <ManagerPickerFooter
+            saving={false}
+            saveDisabled={membersLoading || membersError != null}
+            onSave={() => {
+              setManager(pickedManager);
+              setStage('form');
+            }}
+            onCancel={() => setStage('form')}
+          />
+        ) : undefined
       }>
       {stage === 'manager' ? (
         <ManagerPickerStage
@@ -308,13 +330,6 @@ export function AddTechnicianSheet({ visible, onClose, onSubmit }: Props) {
           memberId={null}
           selected={pickedManager}
           onSelect={setPickedManager}
-          saving={false}
-          saveError={null}
-          onSave={() => {
-            setManager(pickedManager);
-            setStage('form');
-          }}
-          onCancel={() => setStage('form')}
         />
       ) : (
         <>

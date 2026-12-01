@@ -394,6 +394,28 @@ describe('manual-entry mode (no-results fallback)', () => {
     expect(hasSearchInput(root)).toBe(true);
   });
 
+  it('hardware back steps out of manual entry instead of closing the picker', () => {
+    // The typed address sits in this stage: back must do what its own
+    // "Back to search" does (2026-12-01 sweep), not drop the text with the
+    // whole picker.
+    const { root } = openManual();
+    const sheet = root.findByType(Sheet);
+    expect(sheet.props.onBackStep).toBeDefined();
+
+    act(() => {
+      sheet.props.onBackStep();
+    });
+
+    expect(hasSearchInput(root)).toBe(true);
+    expect(root.findByType(EmptyState)).toBeTruthy();
+  });
+
+  it('search mode hands back to the sheet itself (back closes the picker)', () => {
+    mockHook({ phase: 'idle' });
+    const { root } = renderSheet();
+    expect(root.findByType(Sheet).props.onBackStep).toBeUndefined();
+  });
+
   it('returns to search mode when the sheet is reopened', () => {
     const { root, renderer, onClose, onResolved, onManualAddress } = openManual();
     const props = { onClose, onResolved, onManualAddress };

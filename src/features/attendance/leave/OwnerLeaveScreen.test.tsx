@@ -22,6 +22,19 @@
  * props where a card button would share the label); async work flushes
  * through `await act(async () => {})`.
  */
+// The screen renders WITHOUT a navigator here, so the focus effect is the
+// mount effect; the hardware listener it registers is captured below.
+jest.mock('@react-navigation/native', () => {
+  const actual = jest.requireActual('@react-navigation/native');
+  return {
+    ...actual,
+    useFocusEffect: (callback: () => void | (() => void)) => {
+      const React = require('react');
+      React.useEffect(callback, [callback]);
+    },
+  };
+});
+
 jest.mock('../../../services', () => ({
   attendanceLeaveService: {
     listOwnerLeave: jest.fn(),
@@ -60,7 +73,14 @@ jest.mock('../../profile/useMyProfile', () => ({
 import type ReactTestRenderer from 'react-test-renderer';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { act, create } from 'react-test-renderer';
-import { AccessibilityInfo, AppState, FlatList, StyleSheet, Text } from 'react-native';
+import {
+  AccessibilityInfo,
+  AppState,
+  BackHandler,
+  FlatList,
+  StyleSheet,
+  Text,
+} from 'react-native';
 import { Button, Input, SegmentedControl, Sheet } from '../../../components/ui';
 import { InlineNotice } from '../../../components/ui';
 import { colors, radius } from '../../../theme';
@@ -200,8 +220,30 @@ async function renderScreen(
   return { renderer, root: renderer.root, navigation };
 }
 
+/** Every hardware-back handler the screen registered, newest last. */
+const backHandlers: Array<() => boolean> = [];
+function pressHardwareBack(): boolean {
+  return backHandlers[backHandlers.length - 1]();
+}
+
+/** The header chevron (ScreenHeader's 44dp ghost IconButton). */
+function headerBack(root: ReactTestRenderer.ReactTestInstance) {
+  return root.findAll(
+    n =>
+      n.props.accessibilityLabel === 'Go back' &&
+      typeof n.props.onPress === 'function',
+  )[0];
+}
+
 beforeEach(() => {
   jest.clearAllMocks();
+  backHandlers.length = 0;
+  jest
+    .spyOn(BackHandler, 'addEventListener')
+    .mockImplementation((_event, handler) => {
+      backHandlers.push(handler as unknown as () => boolean);
+      return { remove: jest.fn() } as never;
+    });
   jest
     .spyOn(AppState, 'addEventListener')
     .mockImplementation(() => ({ remove: () => undefined }) as never);
@@ -216,6 +258,7 @@ afterEach(() => {
     lastRenderer = null;
     act(() => renderer.unmount());
   }
+  jest.restoreAllMocks();
 });
 
 describe('first load and the CTA row (spec D1)', () => {
@@ -1049,13 +1092,13 @@ describe('a viewer (read-only)', () => {
 });
 
 describe('queue-first pane switch (2026-11)', () => {
-  it('pushed: the leave types live behind one header door, not a second tab row', async () => {
+  it('pushed: the settings live behind one header door, not a second tab row', async () => {
     listOwnerLeave.mockResolvedValue(page([], null));
     const { root } = await renderScreen();
 
     // No competing segmented control — the requests ARE the screen.
     expect(root.findAllByType(SegmentedControl)).toHaveLength(0);
-    const openTypes = findButtons(root, 'Leave types');
+    const openTypes = findButtons(root, 'Settings');
     expect(openTypes.length).toBeGreaterThan(0);
     // The door names its destination and carries the config glyph.
     expect(root.findAllByType(SlidersHorizontal)).toHaveLength(1);
@@ -1065,7 +1108,7 @@ describe('queue-first pane switch (2026-11)', () => {
     });
     // The same door now leads back, so the pane is never a trap.
     expect(findButtons(root, 'Requests').length).toBeGreaterThan(0);
-    expect(findButtons(root, 'Leave types')).toHaveLength(0);
+    expect(findButtons(root, 'Settings')).toHaveLength(0);
     expect(root.findAllByType(ArrowLeft)).toHaveLength(1);
   });
 
@@ -1077,7 +1120,7 @@ describe('queue-first pane switch (2026-11)', () => {
     // size="sm" — a 36dp blue label sitting on the title's line, reading as
     // a floating link. The door now clears the touch floor and wears the
     // soft brand tint, so it reads as a control.
-    const door = findButtons(root, 'Leave types')[0];
+    const door = findButtons(root, 'Settings')[0];
     const resolved =
       typeof door.props.style === 'function'
         ? door.props.style({ pressed: false })
@@ -1088,17 +1131,106 @@ describe('queue-first pane switch (2026-11)', () => {
     expect(style.borderColor).toBe(colors.borderPrimarySoft);
     expect(style.borderRadius).toBe(radius.stadium);
     // Icon + words: the label lives inside the same pressable as the glyph.
-    expect(door.findAllByType(Text).map(t => t.props.children)).toContain('Leave types');
+    expect(door.findAllByType(Text).map(t => t.props.children)).toContain('Settings');
   });
 
-  it('embedded: the types editor has no door — Account → Leave already carries it', async () => {
+  it('embedded: the settings editor has no door — Account → Leave already carries it', async () => {
     listOwnerLeave.mockResolvedValue(page([], null));
     const { root } = await renderScreen({}, { embedded: true });
 
     // The tab pane is the request queue alone: no header action, no quiet
     // link, and therefore no way into the types pane (nor its way back).
-    expect(findButtons(root, 'Leave types')).toHaveLength(0);
+    expect(findButtons(root, 'Settings')).toHaveLength(0);
     expect(textsInOrder(root).join(' ')).not.toContain('Back to requests');
+  });
+});
+
+describe('back handling (owner, 2026-12-01)', () => {
+  it('the header back steps Settings → Requests without leaving the screen', async () => {
+    const { root, navigation } = await renderScreen();
+    await act(async () => {
+      findButtons(root, 'Settings')[0].props.onPress();
+    });
+    expect(findButtons(root, 'Requests')).toHaveLength(1);
+
+    act(() => {
+      headerBack(root).props.onPress();
+    });
+
+    // Back inside the screen: the queue returns, the stack stays put.
+    expect(findButtons(root, 'Settings')).toHaveLength(1);
+    expect(navigation.goBack).not.toHaveBeenCalled();
+  });
+
+  it('the header back leaves the screen from Requests', async () => {
+    const { root, navigation } = await renderScreen();
+    act(() => {
+      headerBack(root).props.onPress();
+    });
+    expect(navigation.goBack).toHaveBeenCalled();
+    expect(navigation.navigate).not.toHaveBeenCalled();
+  });
+
+  it('the header back with no history lands on the tabs', async () => {
+    const { root, navigation } = await renderScreen();
+    navigation.canGoBack.mockReturnValue(false);
+    act(() => {
+      headerBack(root).props.onPress();
+    });
+    expect(navigation.navigate).toHaveBeenCalledWith('MainTabs');
+    expect(navigation.goBack).not.toHaveBeenCalled();
+  });
+
+  it('hardware back from Settings returns to Requests and consumes the press', async () => {
+    const { root, navigation } = await renderScreen();
+    await act(async () => {
+      findButtons(root, 'Settings')[0].props.onPress();
+    });
+
+    let consumed = false;
+    act(() => {
+      consumed = pressHardwareBack();
+    });
+
+    expect(consumed).toBe(true);
+    expect(findButtons(root, 'Settings')).toHaveLength(1);
+    expect(navigation.goBack).not.toHaveBeenCalled();
+  });
+
+  it('hardware back from Requests lets the navigator pop', async () => {
+    const { navigation } = await renderScreen();
+    let consumed = true;
+    act(() => {
+      consumed = pressHardwareBack();
+    });
+    // false = unhandled: the stack pops this screen (never a double pop).
+    expect(consumed).toBe(false);
+    expect(navigation.goBack).not.toHaveBeenCalled();
+  });
+
+  it('hardware back with no history lands on the tabs and consumes the press', async () => {
+    const { navigation } = await renderScreen();
+    navigation.canGoBack.mockReturnValue(false);
+    let consumed = false;
+    act(() => {
+      consumed = pressHardwareBack();
+    });
+    expect(consumed).toBe(true);
+    expect(navigation.navigate).toHaveBeenCalledWith('MainTabs');
+  });
+
+  it('a Settings deep link steps back to Requests first', async () => {
+    const { root } = await renderScreen({ tab: 'types' });
+    expect(findButtons(root, 'Requests')).toHaveLength(1);
+    act(() => {
+      pressHardwareBack();
+    });
+    expect(findButtons(root, 'Settings')).toHaveLength(1);
+  });
+
+  it('the embedded tab pane registers no listener — back belongs to the host', async () => {
+    await renderScreen({}, { embedded: true });
+    expect(backHandlers).toHaveLength(0);
   });
 });
 
@@ -1245,7 +1377,7 @@ describe('post-write bookkeeping (found on device, 2026-11-26)', () => {
     );
     // Queue-first (2026-11): the types editor lives behind the header door.
     await act(async () => {
-      findButtons(root, 'Leave types')[0].props.onPress();
+      findButtons(root, 'Settings')[0].props.onPress();
     });
     expect(textsInOrder(root)).toContain(
       "The leave your team can take, and the requests waiting on you — set each type's rules once, decide requests as they come.",

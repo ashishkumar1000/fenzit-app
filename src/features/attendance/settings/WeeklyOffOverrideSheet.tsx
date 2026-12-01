@@ -238,6 +238,10 @@ export default function WeeklyOffOverrideSheet({
       // Edit mode names the employee right in the chrome — previously only
       // the Remove alert said who was being edited (15-6 review iteration 1).
       subtitle={isEdit ? employeeName : undefined}
+      // A save, or the destructive Remove, must settle before the sheet can
+      // go away: the failure copy renders in this sheet's footer, so a back
+      // press mid-write would hide it and read as a silent success.
+      dismissible={!isSaving}
       // A 0.9 detent + scrollable body: the inline calendar is ~360px and
       // would otherwise squeeze behind the pinned footer.
       detents={[0.9]}

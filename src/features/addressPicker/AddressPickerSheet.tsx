@@ -147,6 +147,10 @@ export default function AddressPickerSheet({
         onClose={onClose}
         title="Enter address"
         subtitle="Saved as text — no map pin"
+        // The typed address form is a stage inside the picker: back returns
+        // to the search results exactly like its own "Back to search", not
+        // out of the picker (that would drop the text with no confirmation).
+        onBackStep={() => setMode('search')}
         detents={[0.9]}>
         <ManualAddressForm onBack={() => setMode('search')} onUse={onManualAddress} />
       </Sheet>

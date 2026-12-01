@@ -33,7 +33,7 @@ jest.mock('../../../services/resources/attendanceCorrections', () => ({
 import type ReactTestRenderer from 'react-test-renderer';
 import { act, create } from 'react-test-renderer';
 import { AccessibilityInfo, Text } from 'react-native';
-import { Button, ConfirmDialog, Skeleton } from '../../../components/ui';
+import { Button, ConfirmDialog, Sheet, Skeleton } from '../../../components/ui';
 import { ConvertStage } from './ConvertStage';
 import { DayDetailSheet } from './DayDetailSheet';
 import { CancelSheet } from '../leave/CancelSheet';
@@ -380,5 +380,39 @@ describe('the write-settle morph (the 17-7 shape)', () => {
     });
     expect(announce).toHaveBeenCalledWith('Leave cancelled');
     expect(texts(renderer.root).includes('This request was already handled')).toBe(false);
+  });
+});
+/**
+ * Hardware back on a leave stage (2026-12-01 sweep): the sheet's stages step
+ * toward the detail body, exactly like the stage's own Back button. Only a
+ * back from the detail body closes the sheet.
+ */
+describe('hardware back on the leave stages (2026-12-01 sweep)', () => {
+  const sheetOf = (root: ReactTestRenderer.ReactTestInstance) =>
+    root.findAllByType(Sheet)[0];
+
+  it('the Cancel request stage steps back to the day detail', () => {
+    const root = renderSheet({ day: day(), leaveRequest: request() });
+    act(() => {
+      buttonByLabel(root, 'Cancel request')!.props.onPress();
+    });
+    act(() => {
+      upDialog(root)!.props.onConfirm();
+    });
+    expect(root.findAllByType(CancelSheet)).toHaveLength(1);
+
+    const back = sheetOf(root).props.onBackStep;
+    expect(back).toBeDefined();
+    act(() => {
+      back();
+    });
+
+    expect(root.findAllByType(CancelSheet)).toHaveLength(0);
+    expect(buttonByLabel(root, 'Cancel request')).toBeDefined();
+  });
+
+  it('the detail body hands back to the sheet itself (no step)', () => {
+    const root = renderSheet({ day: day(), leaveRequest: request() });
+    expect(sheetOf(root).props.onBackStep).toBeUndefined();
   });
 });

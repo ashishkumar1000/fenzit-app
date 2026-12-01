@@ -375,7 +375,16 @@ export function DayDetailSheet({
             : undefined
       }
       detents={['auto']}
-      dismissible={!saving && !leaveSubmitting}>
+      dismissible={!saving && !leaveSubmitting}
+      // Inside a stage, back steps back to the day's detail — the same move
+      // its own Back makes — and only a back on the detail stage closes the
+      // sheet. Mid-write it is omitted, so the press is swallowed (the write
+      // must settle); the press never reaches the calendar behind.
+      onBackStep={
+        stage === 'detail' || saving || leaveSubmitting || leaveHandled
+          ? undefined
+          : backToDetail
+      }>
       {leaveHandled ? (
         <>
           <InlineNotice message="This request was already handled" tone="neutral" />

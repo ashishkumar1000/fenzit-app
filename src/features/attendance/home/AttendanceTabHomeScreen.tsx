@@ -29,7 +29,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { BackHandler, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { CompositeScreenProps } from '@react-navigation/native';
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
@@ -39,7 +39,7 @@ import {
   CalendarOff,
   CalendarRange,
 } from 'lucide-react-native';
-import { colors, fontSize, spacing } from '../../../theme';
+import { colors, spacing } from '../../../theme';
 import { useCanWrite } from '../../auth';
 import { attendanceSetupService } from '../../../services';
 import type { SetupState } from '../../../services';
@@ -160,14 +160,41 @@ export default function AttendanceTabHomeScreen({ navigation, route }: Props) {
   const visibleTab: AttendanceTabKey =
     canWrite || activeTab !== 'leave' ? activeTab : 'today';
 
-  // Back that works from anywhere (the AttendanceHome goBackSafely idiom).
+  // Back that works from anywhere (the AttendanceHome goBackSafely idiom)
+  // and unwinds the SEGMENTS first (owner, 2026-12-01): Monthly and Leave
+  // sit one tap deeper than Today, so both the header chevron and the
+  // device key return to Today before they leave the tab — never a jump to
+  // Home with the segment lost. From Today it pops what sits on the stack,
+  // or lands on the tab group for a deep-link arrival.
   const goBackSafely = useCallback(() => {
+    if (activeTab !== 'today') {
+      setActiveTab('today');
+      return;
+    }
     if (navigation.canGoBack()) {
       navigation.goBack();
     } else {
       navigation.navigate('MainTabs');
     }
-  }, [navigation]);
+  }, [activeTab, navigation]);
+
+  // The same rule for the hardware key: on Monthly/Leave the press is
+  // consumed (the segment unwinds); on Today it is UNHANDLED, so the tab
+  // navigator's backBehavior decides (Home, then out of the app). The focus
+  // guard matters: while a pushed screen (the setup wizard, a leave detail)
+  // covers this tab, back belongs to that screen and this listener must
+  // stay out of its way.
+  useEffect(() => {
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (navigation.isFocused?.() === false) return false;
+      if (activeTab !== 'today') {
+        setActiveTab('today');
+        return true;
+      }
+      return false;
+    });
+    return () => subscription.remove();
+  }, [activeTab, navigation]);
 
   // CAP-3, 2026-10 redesign: a pending setup renders the invitation screen
   // instead of the tabs — and it cannot be skipped (owner ruling

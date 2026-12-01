@@ -7,17 +7,29 @@
  * tap retries. An invited (not-yet-joined) member shows a note instead of
  * switches — the switches apply once they've joined.
  *
+ * Layout (device + Stitch finding 2026-12-01): the hosting `Sheet` owns the
+ * horizontal padding (spacing.s5), so this body adds NONE — every divider,
+ * row text and meta line shares the title's left edge. A row's pressed fill
+ * reaches slightly past that edge with a negative margin, never the other way
+ * round. The sheet has ONE full-width hairline (under the header); the job
+ * switches live in a single card with a full 1dp neutral border, so that group
+ * reads as the action, not as a continuation of the manager context above it,
+ * while every rule INSIDE it stays a soft hairline. Each switch's consequence
+ * hint lives INSIDE its row, and the row is the one accessible switch, so a
+ * hint can never bind to the next switch or to nothing at all.
+ *
  * Plain English per the product rule: no "override"/jargon on this surface.
  */
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
-import { ChevronRight } from 'lucide-react-native';
-import { InlineError, SectionHead, Sheet, Switch } from '../../../components/ui';
-import { colors, spacing, typography } from '../../../theme';
+import { ChevronRight, Info, TriangleAlert } from 'lucide-react-native';
+import { InlineError, InlineNotice, Sheet, Switch, Eyebrow } from '../../../components/ui';
+import { colors, radius, spacing, touch, typography } from '../../../theme';
 import { membersService } from '../../../services';
 import type { CompanyMember, ApiError } from '../../../services';
 import { chainLine, reportHeadcountLine } from '../../team/teamModel';
 import { ManagerPickerStage } from './ManagerPickerStage';
+import { ManagerPickerFooter } from './ManagerPickerFooter';
 
 type Props = {
   visible: boolean;
@@ -26,14 +38,18 @@ type Props = {
   onClose: () => void;
 };
 
+type ToggleKey = 'canCreateJobs' | 'jobApprovalRequired';
+
 export function JobSettingsSheet({ visible, technician, onClose }: Props) {
   const [members, setMembers] = useState<CompanyMember[]>([]);
   const [member, setMember] = useState<CompanyMember | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
   // One in-flight save at a time; a failed toggle reverts to `member`.
-  const [savingKey, setSavingKey] = useState<'canCreateJobs' | 'jobApprovalRequired' | null>(null);
-  const [saveError, setSaveError] = useState<string | null>(null);
+  const [savingKey, setSavingKey] = useState<ToggleKey | null>(null);
+  // The failed save names its switch, so the error renders under the row
+  // that actually failed instead of below the whole group.
+  const [saveError, setSaveError] = useState<{ key: ToggleKey; message: string } | null>(null);
   // Epic 24 — the Reporting manager stage (a morph inside THIS sheet, the
   // shipped LeaveDetailSheet precedent; never a nested native sheet).
   const [stage, setStage] = useState<'settings' | 'manager'>('settings');
@@ -78,7 +94,7 @@ export function JobSettingsSheet({ visible, technician, onClose }: Props) {
   }, []);
 
   const handleToggle = useCallback(
-    (key: 'canCreateJobs' | 'jobApprovalRequired', next: boolean) => {
+    (key: ToggleKey, next: boolean) => {
       if (!member || savingKey) return;
       // Optimistic: the switch flips now; a failure reverts it. The target
       // is captured so a LATE failure cannot touch a different member: the
@@ -111,7 +127,10 @@ export function JobSettingsSheet({ visible, technician, onClose }: Props) {
           setMember(prev =>
             prev && prev.userId === targetId ? { ...prev, [key]: fallback[key] } : prev,
           );
-          setSaveError(err?.message || "Couldn't save. Try again.");
+          setSaveError({
+            key,
+            message: err?.message || "Couldn't save. Try again.",
+          });
         })
         .finally(() => setSavingKey(null));
     },
@@ -160,6 +179,13 @@ export function JobSettingsSheet({ visible, technician, onClose }: Props) {
       visible={visible}
       onClose={onClose}
       dismissible={!savingManager}
+      // On the "Reports to" stage back returns to the settings, the same
+      // move its Cancel makes; mid-save it is omitted so the press is
+      // swallowed while the manager write settles.
+      onBackStep={stage === 'manager' && !savingManager ? () => setStage('settings') : undefined}
+      // The stage blocks drag-down (see `onBackStep`), so its grabber would
+      // be a control that does nothing — hide it while the stage is open.
+      grabber={stage === 'settings'}
       title={
         stage === 'manager' ? 'Reports to' : technician?.name ?? 'Job settings'
       }
@@ -167,6 +193,16 @@ export function JobSettingsSheet({ visible, technician, onClose }: Props) {
         stage === 'manager'
           ? 'Who this person reports to'
           : 'What this employee can do with jobs'
+      }
+      footer={
+        stage === 'manager' ? (
+          <ManagerPickerFooter
+            saving={savingManager}
+            saveError={managerError}
+            onSave={saveManager}
+            onCancel={() => setStage('settings')}
+          />
+        ) : undefined
       }>
       {stage === 'manager' ? (
         <ManagerPickerStage
@@ -177,119 +213,241 @@ export function JobSettingsSheet({ visible, technician, onClose }: Props) {
           memberId={member?.userId ?? null}
           selected={pickedManager}
           onSelect={setPickedManager}
-          saving={savingManager}
-          saveError={managerError}
-          onSave={saveManager}
-          onCancel={() => setStage('settings')}
         />
       ) : (
-      <View style={styles.body}>
-        {isLoading ? (
-          <ActivityIndicator size="small" color={colors.primary} style={styles.loader} />
-        ) : loadError ? (
-          <InlineError message={loadError} />
-        ) : !member ? (
-          <InlineError message="This person isn't in your company list." />
-        ) : (
-          <>
-            {/* Epic 24 — "Reporting manager" sits above every role arm (only
-                admins sit at the top and cannot be assigned). A viewer can
-                hold a manager too, so this section must not hide inside the
-                employee-only job-switch arm. */}
-            {member.status !== 'removed' ? (
-              <View style={styles.managerSection}>
-                <SectionHead title="Reporting manager" />
-                {member.role === 'company_admin' ? (
-                  <Text style={styles.note}>Admins sit at the top of the team.</Text>
-                ) : (
-                  <Pressable
-                    accessibilityRole="button"
-                    accessibilityLabel={`Reports to ${member.managerName ?? 'the company owner'}`}
-                    onPress={openManagerPicker}
-                    style={({ pressed }) => [
-                      styles.managerRow,
-                      pressed ? styles.managerRowPressed : null,
-                    ]}>
-                    <View style={styles.managerTexts}>
-                      <Text style={styles.managerLabel}>Reports to</Text>
-                      <Text style={styles.managerValue} numberOfLines={1}>
-                        {member.managerName ?? 'The company owner'}
+        <View style={styles.body}>
+          {isLoading ? (
+            <View style={styles.statusRow}>
+              <ActivityIndicator size="small" color={colors.primary} />
+              <Text style={styles.statusText} maxFontSizeMultiplier={FONT.meta}>
+                Loading this person's settings…
+              </Text>
+            </View>
+          ) : loadError ? (
+            <InlineError message={loadError} />
+          ) : !member ? (
+            <InlineError message="This person isn't in your company list." />
+          ) : (
+            <>
+              {/* One full-bleed hairline under the header — the sheet's ONLY
+                  rule. The card in the job-settings group carries a full 1dp
+                  border instead, so the outer edge is the loud line and every
+                  inner separator stays a soft hairline. */}
+              <View testID="sheet-rule" style={styles.sheetRule} />
+              <View style={styles.groups}>
+                {/* Epic 24 — "Reporting manager" sits above every role arm
+                    (only admins sit at the top and cannot be assigned). A
+                    viewer can hold a manager too, so this section must not
+                    hide inside the employee-only job-switch arm. Context about
+                    the person: open layout, no container. */}
+                {member.status !== 'removed' ? (
+                  <View style={styles.section}>
+                    <Eyebrow>Reporting manager</Eyebrow>
+                    {member.role === 'company_admin' ? (
+                      <Text style={styles.sectionNote} maxFontSizeMultiplier={FONT.meta}>
+                        Admins sit at the top of the team.
                       </Text>
-                    </View>
-                    <ChevronRight size={18} color={colors.textMuted} strokeWidth={2} />
-                  </Pressable>
-                )}
-                {member.role !== 'company_admin' ? (
-                  <Text style={styles.chainLine} numberOfLines={2}>
-                    {chainLine(member.chain, members) ??
-                      'No one above them in the team yet.'}
-                  </Text>
-                ) : null}
-                {reportHeadcountLine(member.headcount) != null ? (
-                  <Text style={styles.chainLine}>
-                    {reportHeadcountLine(member.headcount)}
-                  </Text>
-                ) : null}
-              </View>
-            ) : null}
-
-            {member.status === 'invited' ? (
-              <Text style={styles.note}>
-                {member.name?.trim() || 'This person'} hasn't joined yet. The job
-                settings open up once they've signed in with their invite.
-              </Text>
-            ) : member.status === 'removed' ? (
-              // The type anticipates this state; rendering switches for a
-              // removed member would PATCH into a guaranteed 404 (review
-              // 2026-11-13).
-              <Text style={styles.note}>
-                {member.name?.trim() || 'This person'} is no longer on your team,
-                so their job settings can't be changed.
-              </Text>
-            ) : member.status === 'deactivated' ? (
-              <Text style={styles.note}>
-                {member.name?.trim() || 'This person'}'s account is paused, so
-                their job settings can't be changed right now.
-              </Text>
-            ) : !isEmployee ? (
-              <Text style={styles.note}>
-                Job settings apply to employees only. {member.name?.trim() || 'This person'} is{' '}
-                {formatRoleWithArticle(member.role)}.
-              </Text>
-            ) : (
-              <>
-                <Switch
-                  label="Can create jobs"
-                  value={member.canCreateJobs}
-                  disabled={savingKey !== null}
-                  onValueChange={v => handleToggle('canCreateJobs', v)}
-                />
-                <Text style={styles.switchHint}>
-                  They can add new jobs from their app.
-                </Text>
-                <Switch
-                  label="Needs your approval"
-                  value={member.jobApprovalRequired}
-                  disabled={savingKey !== null}
-                  onValueChange={v => handleToggle('jobApprovalRequired', v)}
-                />
-                <Text style={styles.switchHint}>
-                  Their new jobs wait for your approval before being assigned.
-                </Text>
-                {savingKey ? (
-                  <View style={styles.savingRow}>
-                    <ActivityIndicator size="small" color={colors.primary} />
-                    <Text style={styles.savingText}>Saving…</Text>
+                    ) : (
+                      <View style={styles.managerBlock}>
+                        <Pressable
+                          accessibilityRole="button"
+                          accessibilityLabel={`Reports to ${member.managerName ?? 'the company owner'}`}
+                          onPress={openManagerPicker}
+                          style={({ pressed }) => [
+                            styles.row,
+                            styles.managerRow,
+                            pressed ? styles.rowPressed : null,
+                          ]}>
+                          <View style={styles.managerTexts}>
+                            <Text
+                              style={styles.managerLabel}
+                              maxFontSizeMultiplier={FONT.meta}>
+                              Reports to
+                            </Text>
+                            <Text
+                              style={styles.managerValue}
+                              numberOfLines={2}
+                              maxFontSizeMultiplier={FONT.label}>
+                              {member.managerName ?? 'The company owner'}
+                            </Text>
+                          </View>
+                          <ChevronRight size={18} color={colors.textMuted} strokeWidth={2} />
+                        </Pressable>
+                        {/* The chain explains the row above (its first name IS
+                            the row's value); the headcount is a separate fact
+                            about how many people report to this employee. Two
+                            calm caption lines, one fact each. */}
+                        <View style={styles.meta}>
+                          {/* A ONE-link chain is the row above: printing it
+                              again ("Reports to Sanjay" then "Sanjay") read
+                              as a duplicate (owner, 2026-12-02). Only a chain
+                              with something ABOVE the manager, or an empty
+                              one, earns its own line. */}
+                          {member.chain.length === 1 ? null : (
+                            <Text
+                              style={styles.metaLine}
+                              numberOfLines={3}
+                              maxFontSizeMultiplier={FONT.meta}>
+                              {chainLine(member.chain, members) ??
+                                'No one above them in the team yet.'}
+                            </Text>
+                          )}
+                          {reportHeadcountLine(member.headcount) != null ? (
+                            <Text style={styles.metaLine} maxFontSizeMultiplier={FONT.meta}>
+                              {reportHeadcountLine(member.headcount)}
+                            </Text>
+                          ) : null}
+                        </View>
+                      </View>
+                    )}
                   </View>
                 ) : null}
-                {saveError ? <InlineError message={saveError} /> : null}
-              </>
-            )}
-          </>
-        )}
-      </View>
+
+                {/* The job switches — or, for a member whose settings can't
+                    be written, the reason. This group is the ACTION, so its
+                    controls sit inside one bordered card; the manager block
+                    above stays open, and the 24dp step between the groups is
+                    larger than anything inside them. */}
+                <View style={styles.section}>
+                  <Eyebrow>Job settings</Eyebrow>
+                  {member.status === 'invited' ? (
+                    <InlineNotice
+                      tone="neutral"
+                      icon={<Info size={20} color={colors.textMuted} strokeWidth={2} />}
+                      message={`${member.name?.trim() || 'This person'} hasn't joined yet. The job settings open up once they've signed in with their invite.`}
+                    />
+                  ) : member.status === 'removed' ? (
+                    // The type anticipates this state; rendering switches for
+                    // a removed member would PATCH into a guaranteed 404
+                    // (review 2026-11-13).
+                    <InlineNotice
+                      tone="warning"
+                      icon={
+                        <TriangleAlert
+                          size={20}
+                          color={colors.status.scheduled.fg}
+                          strokeWidth={2}
+                        />
+                      }
+                      message={`${member.name?.trim() || 'This person'} is no longer on your team, so their job settings can't be changed.`}
+                    />
+                  ) : member.status === 'deactivated' ? (
+                    <InlineNotice
+                      tone="warning"
+                      icon={
+                        <TriangleAlert
+                          size={20}
+                          color={colors.status.scheduled.fg}
+                          strokeWidth={2}
+                        />
+                      }
+                      message={`${member.name?.trim() || 'This person'}'s account is paused, so their job settings can't be changed right now.`}
+                    />
+                  ) : !isEmployee ? (
+                    <InlineNotice
+                      tone="neutral"
+                      icon={<Info size={20} color={colors.textMuted} strokeWidth={2} />}
+                      message={`Job settings apply to employees only. ${member.name?.trim() || 'This person'} is ${formatRoleWithArticle(member.role)}.`}
+                    />
+                  ) : (
+                    <>
+                      <View testID="job-settings-card" style={styles.card}>
+                        <JobSwitchRow
+                          label="Can create jobs"
+                          hint="They can add new jobs from their app."
+                          value={member.canCreateJobs}
+                          disabled={savingKey !== null}
+                          saving={savingKey === 'canCreateJobs'}
+                          onValueChange={v => handleToggle('canCreateJobs', v)}
+                        />
+                        <View testID="job-settings-rule" style={styles.cardRule} />
+                        <JobSwitchRow
+                          label="Needs your approval"
+                          hint="Their new jobs wait for your approval before being assigned."
+                          value={member.jobApprovalRequired}
+                          disabled={savingKey !== null}
+                          saving={savingKey === 'jobApprovalRequired'}
+                          onValueChange={v => handleToggle('jobApprovalRequired', v)}
+                        />
+                      </View>
+                      {saveError != null ? (
+                        <View style={styles.cardFeedback}>
+                          <InlineError
+                            message={saveError.message}
+                            onDismiss={() => setSaveError(null)}
+                          />
+                        </View>
+                      ) : null}
+                    </>
+                  )}
+                </View>
+              </View>
+            </>
+          )}
+        </View>
       )}
     </Sheet>
+  );
+}
+
+/** Font caps — the picker stage carries the same ones; a 1.6× meta line that
+ *  wraps is fine, 2×+ is what clips inside an auto-height sheet. */
+const FONT = { label: 1.4, meta: 1.6 } as const;
+
+/**
+ * One job-settings switch row — the EnrolmentRow idiom: the Pressable is the
+ * ONE accessible switch (label + consequence announced together) and the DS
+ * `Switch` beside it is visual only. The hint lives inside the row, directly
+ * under its own label, so it can never read as a paragraph for the next row
+ * or float at the sheet edge; the spinner and the failed-save banner render
+ * under the row that actually changed.
+ */
+function JobSwitchRow(input: {
+  label: string;
+  hint: string;
+  value: boolean;
+  disabled: boolean;
+  saving: boolean;
+  onValueChange: (next: boolean) => void;
+}) {
+  const { label, hint, value, disabled, saving, onValueChange } = input;
+  return (
+    <Pressable
+      accessibilityRole="switch"
+      accessibilityLabel={`${label}. ${hint}`}
+      accessibilityState={{ checked: value, disabled }}
+      disabled={disabled}
+      onPress={() => onValueChange(!value)}
+      style={({ pressed }) => [
+        styles.switchRow,
+        pressed && !disabled ? styles.rowPressed : null,
+      ]}>
+      <View style={styles.switchTexts}>
+        <Text style={styles.switchLabel} maxFontSizeMultiplier={FONT.label}>
+          {label}
+        </Text>
+        <Text style={styles.switchHint} maxFontSizeMultiplier={FONT.meta}>
+          {hint}
+        </Text>
+        {saving ? (
+          <View style={styles.savingRow}>
+            <ActivityIndicator size="small" color={colors.primary} />
+            <Text style={styles.savingText} maxFontSizeMultiplier={FONT.meta}>
+              Saving…
+            </Text>
+          </View>
+        ) : null}
+      </View>
+      {/* The visual control only: the row above is the switch for a screen
+          reader (two switch roles for one control made the visible one
+          anonymous — EnrolmentRow review finding). */}
+      <View
+        pointerEvents="none"
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants">
+        <Switch value={value} disabled={disabled} onValueChange={onValueChange} />
+      </View>
+    </Pressable>
   );
 }
 
@@ -308,39 +466,108 @@ function formatRoleWithArticle(role: CompanyMember['role']): string {
 }
 
 const styles = StyleSheet.create({
+  // The hosting `Sheet` pads its content by spacing.s5 — no horizontal
+  // padding here, or every divider, row and meta line indents away from the
+  // sheet title (the row-layout class of bug found on the Reports-to sheet,
+  // 2026-12-01). The s1 top pad completes the design's 20dp header gap (the
+  // Sheet contributes spacing.s4); the s2 foot pad plus the sheet's own s4
+  // gives the 24dp clearance after the last row.
   body: {
-    gap: spacing.s2,
-    paddingHorizontal: spacing.s4,
-    paddingBottom: spacing.s6,
+    paddingBottom: spacing.s2,
   },
-  loader: {
-    alignSelf: 'center',
-    paddingVertical: spacing.s4,
+  // The sheet's only full-width separator: one hairline, bled to the sheet
+  // edges (Stitch v2). Section A's head sits spacing.s4 under it; the two
+  // groups then sit spacing.s6 apart — a clearly larger step than the s2/s1
+  // rhythm inside either group.
+  sheetRule: {
+    height: StyleSheet.hairlineWidth,
+    backgroundColor: colors.borderSubtle,
+    marginHorizontal: -spacing.s5,
   },
-  note: {
-    ...typography.body,
-    color: colors.textMuted,
-    paddingVertical: spacing.s2,
+  groups: {
+    gap: spacing.s6,
+    paddingTop: spacing.s4,
   },
-  managerSection: {
-    gap: spacing.s1,
-    marginBottom: spacing.s3,
-  },
-  managerRow: {
+  // The mock has no centred spinner: loading reads as an inline status line
+  // in the same muted language as every other note.
+  statusRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.s3,
-    minHeight: 52,
-    paddingHorizontal: spacing.s2,
-    borderRadius: 10,
+    gap: spacing.s2,
+    minHeight: touch.min,
   },
-  managerRowPressed: {
+  statusText: {
+    ...typography.bodySm,
+    color: colors.textMuted,
+    flexShrink: 1,
+  },
+  section: {
+    gap: spacing.s2,
+  },
+  sectionNote: {
+    ...typography.bodySm,
+    color: colors.textMuted,
+  },
+  // The Reports-to row and its two meta facts read as one block (4dp between
+  // them), separate from the section head above (8dp).
+  managerBlock: {
+    gap: spacing.s1,
+  },
+  /**
+   * The manager row: TEXT on the sheet's content edge (0), pressed fill
+   * reaching spacing.s2 toward the sheet edge — never the other way round.
+   * 56dp tall (touch.large) so the whole row is the target.
+   */
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    minHeight: touch.large,
+    marginHorizontal: -spacing.s2,
+    paddingHorizontal: spacing.s2,
+    paddingVertical: spacing.s2,
+    borderRadius: radius.md,
+  },
+  managerRow: {
+    gap: spacing.s3,
+  },
+  /**
+   * The job-settings group is ONE card (Stitch v2): a LOUD 1dp outer edge
+   * (the theme's strongest neutral border token) and soft hairline separators
+   * INSIDE it — the contrast between edge and row rules is the point. Rows
+   * inside the card cannot bleed past the border, so they carry no negative
+   * margin; the divider between them is a hairline indented to the row text.
+   */
+  card: {
+    borderWidth: 1,
+    borderColor: colors.borderStrong,
+    borderRadius: radius.lg,
+    backgroundColor: colors.surfaceCard,
+    padding: spacing.s1,
+  },
+  switchRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.s2,
+    minHeight: touch.large,
+    paddingHorizontal: spacing.s3,
+    paddingVertical: spacing.s3,
+    borderRadius: radius.md,
+  },
+  cardRule: {
+    height: StyleSheet.hairlineWidth,
+    backgroundColor: colors.borderSubtle,
+    marginLeft: spacing.s4,
+  },
+  cardFeedback: {
+    marginTop: spacing.s3,
+  },
+  rowPressed: {
     backgroundColor: colors.surfaceSunken,
   },
   managerTexts: {
     flex: 1,
     minWidth: 0,
-    gap: 1,
+    gap: spacing.s1 / 2,
   },
   managerLabel: {
     ...typography.caption,
@@ -350,21 +577,33 @@ const styles = StyleSheet.create({
     ...typography.bodyStrong,
     color: colors.textStrong,
   },
-  chainLine: {
-    ...typography.caption,
-    color: colors.textMuted,
-    paddingHorizontal: spacing.s2,
+  // Chain + headcount: two calm caption facts under the row, one per line.
+  meta: {
+    gap: spacing.s1,
   },
-  switchHint: {
+  metaLine: {
     ...typography.caption,
     color: colors.textMuted,
-    marginTop: -spacing.s1,
-    marginBottom: spacing.s3,
+  },
+  switchTexts: {
+    flex: 1,
+    minWidth: 0,
+    gap: spacing.s1 / 2,
+  },
+  switchLabel: {
+    ...typography.bodyStrong,
+    color: colors.textStrong,
+  },
+  // The consequence, INSIDE its row and under its own label.
+  switchHint: {
+    ...typography.bodySm,
+    color: colors.textMuted,
   },
   savingRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.s2,
+    marginTop: spacing.s1,
   },
   savingText: {
     ...typography.caption,
