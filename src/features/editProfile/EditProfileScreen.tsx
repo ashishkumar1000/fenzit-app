@@ -8,17 +8,26 @@
  * picked, since it has its own upload step.
  */
 import { useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { ArrowLeft } from 'lucide-react-native';
+import { ChevronLeft, Lock, Phone } from 'lucide-react-native';
 import { Button, Card, IconButton, Input, InlineError } from '../../components/ui';
-import { colors, spacing, typography } from '../../theme';
+import { colors, radius, spacing, typography } from '../../theme';
 import type { RootStackParamList } from '../../navigation/types';
 import { companyApi, usersApi, type ApiError, type MyProfile } from '../../services';
 import { currentResetEpoch } from '../../services/resetRegistry';
-import { loadMyProfile, setProfileFromServer, useMyProfile } from '../profile';
+import { formatPhone, loadMyProfile, setProfileFromServer, useMyProfile } from '../profile';
 import { useCanWrite } from '../auth';
 import { CompanyDetailsFields } from './components/CompanyDetailsFields';
 import { ProfilePhotoField } from './components/ProfilePhotoField';
@@ -74,8 +83,8 @@ export function EditProfileScreen() {
 function Header({ onBack }: { onBack: () => void }) {
   return (
     <View style={styles.header}>
-      <IconButton label="Back" size="md" onPress={onBack}>
-        <ArrowLeft size={22} color={colors.textStrong} strokeWidth={2} />
+      <IconButton variant="ghost" size="md" label="Go back" onPress={onBack}>
+        <ChevronLeft size={22} color={colors.textStrong} strokeWidth={2} />
       </IconButton>
       <Text style={styles.title}>Edit profile</Text>
     </View>
@@ -114,14 +123,6 @@ function EditProfileForm({ profile, canEdit, onDone }: FormProps) {
   const dirty = nameChanged || companyPatch !== null;
   const hasErrors = nameErr !== null || gstErr !== null || typesErr !== null;
   const canSave = dirty && !hasErrors && !saving;
-  const saveHint = saving
-    ? null
-    : !dirty
-      ? 'Change something to save'
-      : hasErrors
-        ? 'Fix the highlighted fields to save'
-        : null;
-
   const save = async () => {
     if (!canSave) return;
     setSaving(true);
@@ -160,62 +161,87 @@ function EditProfileForm({ profile, canEdit, onDone }: FormProps) {
 
   return (
     <SafeAreaView style={styles.root} edges={['top']}>
+      <StatusBar barStyle="dark-content" />
       <Header onBack={onDone} />
-      <ScrollView
-        contentContainerStyle={styles.content}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}>
-        <Card padding="none" style={styles.section}>
-          <View style={styles.sectionBody}>
-            <Text style={styles.sectionTitle}>About you</Text>
-            <ProfilePhotoField
-              name={profile.name}
-              uri={profile.avatarUrl ?? null}
-              busy={photo.busy}
-              error={photo.error}
-              onChangePhoto={photo.changePhoto}
-            />
-            <Input
-              label="Your name"
-              value={name}
-              onChangeText={setName}
-              placeholder="e.g. Ravi Kumar"
-              autoCapitalize="words"
-              error={nameErr ?? undefined}
-            />
+      <KeyboardAvoidingView
+        style={styles.flex}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <ScrollView
+          contentContainerStyle={styles.content}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}>
+          <View>
+            <Card padding="none">
+              <View style={styles.sectionBody}>
+                <ProfilePhotoField
+                  name={profile.name}
+                  uri={profile.avatarUrl ?? null}
+                  busy={photo.busy}
+                  error={photo.error}
+                  onChangePhoto={photo.changePhoto}
+                />
+                <Input
+                  label="Your name"
+                  floatingLabel
+                  value={name}
+                  onChangeText={setName}
+                  placeholder="e.g. Ravi Kumar"
+                  autoCapitalize="words"
+                  error={nameErr ?? undefined}
+                />
+                {/* The sign-in number is identity, not a profile field: it is
+                    read-only here and changes only through support. */}
+                <View style={styles.readonlyRow}>
+                  <View style={styles.readonlyLabelRow}>
+                    <Phone size={15} color={colors.textMuted} strokeWidth={1.8} />
+                    <Text style={styles.readonlyLabel}>Sign-in number</Text>
+                    <Lock size={13} color={colors.textMuted} strokeWidth={1.8} />
+                  </View>
+                  <Text style={styles.readonlyValue}>{formatPhone(profile)}</Text>
+                  <Text style={styles.readonlyHint}>
+                    Contact support to change your sign-in number.
+                  </Text>
+                </View>
+              </View>
+            </Card>
           </View>
-        </Card>
 
-        <Card padding="none" style={styles.section}>
-          <View style={styles.sectionBody}>
-            <Text style={styles.sectionTitle}>Company</Text>
-            <CompanyDetailsFields
-              canEdit={canEdit}
-              gstin={gstin}
-              onChangeGstin={setGstin}
-              gstinError={gstErr}
-              selectedCodes={codes}
-              onChangeCodes={setCodes}
-              typesError={typesErr}
-              savedTypes={savedTypes}
-              options={options}
-            />
+          <View>
+            <Card padding="none">
+              <View style={styles.sectionBody}>
+                <CompanyDetailsFields
+                  canEdit={canEdit}
+                  gstin={gstin}
+                  onChangeGstin={setGstin}
+                  gstinError={gstErr}
+                  selectedCodes={codes}
+                  onChangeCodes={setCodes}
+                  typesError={typesErr}
+                  savedTypes={savedTypes}
+                  options={options}
+                />
+              </View>
+            </Card>
           </View>
-        </Card>
 
-        {saveError ? <InlineError message={saveError} /> : null}
+        </ScrollView>
 
-        <Button
-          variant="primary"
-          size="lg"
-          fullWidth
-          disabled={!canSave}
-          loading={saving}
-          onPress={() => void save()}>
-          Save changes
-        </Button>
-        {saveHint ? <Text style={styles.hint}>{saveHint}</Text> : null}
-      </ScrollView>
+        <View style={styles.footer}>
+          {/* The failure belongs beside the button that caused it: in the
+              scroll body it landed below the fold on a small screen, so a
+              rejected save read as a no-op. */}
+          {saveError ? <InlineError message={saveError} /> : null}
+          <Button
+            variant="primary"
+            size="lg"
+            fullWidth
+            disabled={!canSave}
+            loading={saving}
+            onPress={() => void save()}>
+            Save changes
+          </Button>
+        </View>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
@@ -224,6 +250,9 @@ const styles = StyleSheet.create({
   root: {
     flex: 1,
     backgroundColor: colors.surfacePage,
+  },
+  flex: {
+    flex: 1,
   },
   center: {
     flex: 1,
@@ -235,34 +264,58 @@ const styles = StyleSheet.create({
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.s3,
+    gap: spacing.s2,
     paddingHorizontal: spacing.s4,
-    paddingVertical: spacing.s2,
+    paddingTop: spacing.s3,
+    paddingBottom: spacing.s3,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.borderSubtle,
   },
   title: {
-    ...typography.heading,
+    ...typography.title,
     color: colors.textStrong,
+    flex: 1,
   },
   content: {
     padding: spacing.s4,
-    gap: spacing.s4,
-    paddingBottom: spacing.s10,
-  },
-  section: {
-    backgroundColor: colors.surfaceCard,
+    gap: spacing.s5,
+    paddingBottom: spacing.s8,
   },
   sectionBody: {
     padding: spacing.s5,
     gap: spacing.s5,
   },
-  sectionTitle: {
-    ...typography.body,
-    color: colors.textStrong,
-    fontWeight: '600',
+  readonlyRow: {
+    gap: spacing.s1,
+    padding: spacing.s4,
+    borderRadius: radius.md,
+    backgroundColor: colors.surfaceSunken,
   },
-  hint: {
+  readonlyLabelRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.s1,
+  },
+  readonlyLabel: {
+    ...typography.captionStrong,
+    color: colors.textMuted,
+    flex: 1,
+  },
+  readonlyValue: {
+    ...typography.bodyStrong,
+    color: colors.textStrong,
+  },
+  readonlyHint: {
     ...typography.caption,
     color: colors.textMuted,
-    textAlign: 'center',
+  },
+  footer: {
+    paddingHorizontal: spacing.s4,
+    paddingTop: spacing.s3,
+    paddingBottom: spacing.s3,
+    gap: spacing.s2,
+    backgroundColor: colors.surfaceCard,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.borderSubtle,
   },
 });

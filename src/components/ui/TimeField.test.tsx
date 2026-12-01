@@ -18,6 +18,7 @@ import { act, create } from 'react-test-renderer';
 import { Modal, Platform, Text } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Button } from './Button';
+import { FloatingLabel } from './FloatingLabel';
 import { TimeField } from './TimeField';
 
 const realOs = Platform.OS;
@@ -362,5 +363,24 @@ describe('TimeField', () => {
     expect(findFieldButton(renderer).props.accessibilityLabel).toBe(
       'Check-out time (optional), 18:00',
     );
+  });
+});
+
+
+describe('TimeField label (2026-11 notched pattern)', () => {
+  it('notches its label into the border by default', () => {
+    const renderer = renderField({ label: 'Check-in time', value: '09:00', onChangeValue: jest.fn() });
+    expect(renderer.root.findAllByType(FloatingLabel)).toHaveLength(1);
+  });
+
+  it('stacks the label only when the caller opts out', () => {
+    const renderer = renderField({
+      label: 'Check-in time',
+      value: '09:00',
+      onChangeValue: jest.fn(),
+      floatingLabel: false,
+    });
+    expect(renderer.root.findAllByType(FloatingLabel)).toHaveLength(0);
+    expect(texts(renderer)).toContain('Check-in time');
   });
 });

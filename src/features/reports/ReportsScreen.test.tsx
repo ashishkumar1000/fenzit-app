@@ -71,7 +71,7 @@ jest.mock('./components/ReportRequestForm', () => ({
 }));
 
 import { useFocusEffect } from '@react-navigation/native';
-import { Button, Card } from '../../components/ui';
+import { Button, Card, Sheet } from '../../components/ui';
 import { openUrl } from '../../utils/linking';
 import { reportService } from '../../services';
 import type { ReportListItem } from '../../services';
@@ -208,6 +208,95 @@ function retryButton(root: ReactTestInstance) {
     .findAllByType(Button)
     .find(b => flatten(b.props.children) === 'Retry');
 }
+
+describe('history-first request sheet (2026-11)', () => {
+  function newReportButton(root: ReactTestInstance) {
+    return root
+      .findAllByType(Button)
+      .find(b => flatten(b.props.children) === 'New report');
+  }
+
+  it('opens on the history with the form behind a header action', () => {
+    store.reports = [makeRow({ id: 'r-1' })];
+    const root = renderScreen();
+
+    // The sheet is closed until asked for — the list is the screen.
+    expect(root.findByType(Sheet).props.visible).toBe(false);
+    expect(newReportButton(root)).toBeDefined();
+  });
+
+  it('the header action opens the sheet WITH the form inside it', () => {
+    const root = renderScreen();
+    act(() => {
+      newReportButton(root)!.props.onPress();
+    });
+    expect(root.findByType(Sheet).props.visible).toBe(true);
+    // The form is the sheet's content, not something that merely rendered.
+    expect(root.findByType(Sheet).findAllByType(ReportRequestFormMock)).toHaveLength(1);
+  });
+
+  it('dismissing the sheet (its close button) hides it', () => {
+    const root = renderScreen();
+    act(() => {
+      newReportButton(root)!.props.onPress();
+    });
+    act(() => {
+      root.findByType(Sheet).props.onClose();
+    });
+    expect(root.findByType(Sheet).props.visible).toBe(false);
+  });
+
+  it('refuses to close mid-submit, so the failure banner cannot vanish', () => {
+    store.isSubmitting = true;
+    const root = renderScreen();
+    act(() => {
+      root.findByType(Sheet).props.onClose();
+    });
+    // `dismissible` blocks drag/back; this guard covers the close button.
+    expect(root.findByType(Sheet).props.dismissible).toBe(false);
+  });
+
+  it('a successful generate closes the sheet and shows the queued notice', async () => {
+    const root = renderScreen();
+    act(() => {
+      newReportButton(root)!.props.onPress();
+    });
+
+    await act(async () => {
+      formProps().onSubmit();
+    });
+
+    expect(createReportRequestMock).toHaveBeenCalledTimes(1);
+    expect(root.findByType(Sheet).props.visible).toBe(false);
+    const text = root
+      .findAllByType(Text)
+      .map(t => flatten(t.props.children))
+      .join('\n');
+    expect(text).toContain("Report queued");
+  });
+
+  it('an in-flight submit cannot be dismissed away', () => {
+    store.isSubmitting = true;
+    const root = renderScreen();
+    expect(root.findByType(Sheet).props.dismissible).toBe(false);
+  });
+
+  it('the empty state offers the same door', () => {
+    const root = renderScreen();
+    const cta = root
+      .findAllByType(Button)
+      .find(b => flatten(b.props.children) === 'New report' && b.props.onPress);
+    expect(cta).toBeDefined();
+    // One header action + the empty state's CTA both open the sheet.
+    const presses = root
+      .findAllByType(Button)
+      .filter(b => flatten(b.props.children) === 'New report');
+    act(() => {
+      presses[presses.length - 1].props.onPress();
+    });
+    expect(root.findByType(Sheet).props.visible).toBe(true);
+  });
+});
 
 describe('history list', () => {
   it('renders one row per history item from the store', () => {

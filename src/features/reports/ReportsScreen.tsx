@@ -2,24 +2,26 @@
  * ReportsScreen — the owner's PDF reports (story 12-6, FR19–FR22).
  *
  * A full-screen root-stack route (covers the tab bar), opened from the
- * Account tab. Two halves:
+ * Account tab. History-first since the 2026-11 revamp: the list IS the
+ * screen, and the request form lives behind the header's "New report"
+ * action in a sheet.
  *
- * 1. Request form — range pickers + technician MultiSelect + Generate.
- *    Generate queues the request (async backend) with a fresh idempotency
- *    key; the new "Queued" row appears at the top of the history list.
- * 2. History list — newest-first rows from the `useReports` shared store.
+ * 1. History list — newest-first rows from the `useReports` shared store.
  *    While anything is queued/generating the store polls every 5 s, and
  *    `report_ready`/`report_failed` Realtime events force-refetch it too —
  *    a row turns Ready without the user doing anything. Tapping a Ready row
  *    fetches a FRESH presigned URL from the status endpoint and hands it to
  *    the system viewer (presigned URLs are short-lived and never cached).
+ * 2. Request sheet — range pickers + technician MultiSelect + Generate.
+ *    Generate queues the request (async backend) with a fresh idempotency
+ *    key; the new "Queued" row appears at the top of the history list and
+ *    the sheet closes.
  *
  * Owner-only by construction: the route lives in the owner's
  * RootNavigator tree (App.tsx's role gate renders it for owners only).
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  ActivityIndicator,
   RefreshControl,
   ScrollView,
   StatusBar,
@@ -27,13 +29,20 @@ import {
   Text,
   View,
 } from 'react-native';
-import { ChevronLeft, FileText } from 'lucide-react-native';
+import { ChevronLeft, FileText, Plus } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import type { CompositeScreenProps } from '@react-navigation/native';
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Button, EmptyState, IconButton, InlineError, Skeleton } from '../../components/ui';
+import {
+  Button,
+  EmptyState,
+  IconButton,
+  InlineError,
+  Sheet,
+  Skeleton,
+} from '../../components/ui';
 import { colors, spacing, typography } from '../../theme';
 import { reportService } from '../../services';
 import type { ReportListItem } from '../../services';
@@ -156,6 +165,11 @@ export default function ReportsScreen({ navigation }: Props) {
   const [openingId, setOpeningId] = useState<string | null>(null);
   const [openError, setOpenError] = useState<string | null>(null);
 
+  // The request form is a sheet (2026-11): the history is the screen, so the
+  // form opens on demand. It stays mounted while hidden (Sheet's contract),
+  // which keeps the typed draft alive across a dismiss.
+  const [formOpen, setFormOpen] = useState(false);
+
   // Success toast: auto-dismisses after 2s (AC 3)
   const [showSuccess, setShowSuccess] = useState(false);
   useEffect(() => {
@@ -216,6 +230,8 @@ export default function ReportsScreen({ navigation }: Props) {
         setEmployeeIds([]);
         setOfficeIds([]);
         setShowSuccess(true);
+        // The queued row is now at the top of history — get out of the way.
+        setFormOpen(false);
       })
       .catch(() => {
         // The store holds `submitError` for the form's banner; nothing else to
@@ -316,18 +332,26 @@ export default function ReportsScreen({ navigation }: Props) {
           onPress={() => navigation.goBack()}>
           <ChevronLeft size={22} color={colors.textStrong} strokeWidth={2} />
         </IconButton>
-        <Text style={styles.title}>Reports</Text>
-        {isPolling ? (
-          <Text style={styles.syncingIndicator}>Refreshing…</Text>
-        ) : null}
+        <Text style={styles.title} numberOfLines={1}>
+          Reports
+        </Text>
+        <Button
+          variant="primary"
+          size="sm"
+          onPress={() => setFormOpen(true)}
+          leadingIcon={<Plus size={16} color={colors.onPrimary} strokeWidth={2.5} />}>
+          New report
+        </Button>
       </View>
 
       {isLoading && reports.length === 0 ? (
         <ScrollView
           contentContainerStyle={styles.content}
           showsVerticalScrollIndicator={false}>
-          {form}
-          <Text style={styles.historyTitle}>History</Text>
+          <View style={styles.historyHeader}>
+            <Text style={styles.historyTitle}>History</Text>
+            {isPolling ? <Text style={styles.syncingIndicator}>Refreshing…</Text> : null}
+          </View>
           {/* Story 19-4 D2 — UX-DR5: the report-local skeleton became the
               shared DS `Skeleton`; identical output. */}
           <Skeleton />
@@ -353,8 +377,6 @@ export default function ReportsScreen({ navigation }: Props) {
               onRefresh={() => void onRefresh()}
             />
           }>
-          {form}
-
           {showSuccess ? (
             <View style={[styles.successBanner]}>
               <Text style={styles.successText}>
@@ -363,7 +385,10 @@ export default function ReportsScreen({ navigation }: Props) {
             </View>
           ) : null}
 
-          <Text style={styles.historyTitle}>History</Text>
+          <View style={styles.historyHeader}>
+            <Text style={styles.historyTitle}>History</Text>
+            {isPolling ? <Text style={styles.syncingIndicator}>Refreshing…</Text> : null}
+          </View>
 
           {openError || retryError ? (
             <InlineError message={retryError ?? openError ?? ''} />
@@ -392,6 +417,8 @@ export default function ReportsScreen({ navigation }: Props) {
               icon={<FileText size={30} color={colors.textMuted} strokeWidth={1.5} />}
               title="No reports yet"
               description="Create your first report to get started"
+              ctaLabel="New report"
+              onPressCta={() => setFormOpen(true)}
               style={styles.empty}
             />
           ) : (
@@ -423,6 +450,30 @@ export default function ReportsScreen({ navigation }: Props) {
           )}
         </ScrollView>
       )}
+
+      {/* History-first (2026-11): the request form lives in this sheet, so
+          the screen opens on what was generated rather than on a form. The
+          native sheet handles the keyboard; `scrollable` hands vertical
+          drags to the form's ScrollView. */}
+      <Sheet
+        visible={formOpen}
+        // The Sheet's own close button is NOT gated by `dismissible`, so the
+        // guard has to live here: closing mid-submit would hide the error
+        // banner that a failed request renders inside the form.
+        onClose={() => {
+          if (!isSubmitting) setFormOpen(false);
+        }}
+        title="New report"
+        subtitle="Choose what to include. The PDF is ready in a few minutes."
+        // Content-sized: the form is short (every field is a picker, so no
+        // keyboard rides over it) and the sheet hugs it instead of opening
+        // at a fixed height with empty space at the bottom. Verified on
+        // device: `scrollable` here forces the largest detent, which is why
+        // this is a plain content body.
+        // A submit in flight must not lose the sheet (and its error banner).
+        dismissible={!isSubmitting}>
+        {form}
+      </Sheet>
     </SafeAreaView>
   );
 }
@@ -451,15 +502,23 @@ const styles = StyleSheet.create({
     ...typography.caption,
     color: colors.textMuted,
   },
+
+
+
   content: {
     padding: spacing.s4,
     gap: spacing.s4,
     flexGrow: 1,
   },
+  historyHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: spacing.s2,
+  },
   historyTitle: {
     ...typography.labelStrong,
     color: colors.textMuted,
-    marginTop: spacing.s2,
   },
   rows: {
     gap: spacing.s3,

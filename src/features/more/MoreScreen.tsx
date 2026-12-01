@@ -1,44 +1,76 @@
 /**
- * MoreScreen — the account/settings tab. Header is a plain "Account &
- * settings"; below it, the account card (avatar, name + role badge, phone,
- * edit), the Technicians / Notifications tiles, and full-width rows for
- * Customers and Log out. Logging out runs the same forced-logout flow as a
- * 401 expiry (story 5.3): the reset registry wipes every store, the token
- * is cleared, and `useAuth().reset()` sends the user back to login.
+ * MoreScreen — the account/settings tab. One compact scroll of three
+ * unlabelled groups (People, Work, App) plus a quiet account floor: the card
+ * break carries the grouping (the owner removed the eyebrows in 2026-11).
+ * Every row carries its own state where the store already has it, so opening
+ * a destination is optional rather than the only way to learn anything.
+ *
+ * The profile card is the Edit profile entry (the whole card is the target,
+ * not a pencil in the corner). Rows are SettingsRow inside SettingsGroup, so
+ * a group of three costs one card, not three.
+ *
+ * Log out still runs the same forced-logout flow as a 401 expiry (story 5.3):
+ * the reset registry wipes every store, the token is cleared, and
+ * `useAuth().reset()` sends the user back to login. Delete account stays the
+ * Play-mandated in-app path, demoted to a text link but unchanged in
+ * behaviour.
  *
  * Tile/row counts read the shared stores — `technicianCount` is server
  * truth on the profile; the customers row mirrors the Customers screen's own
- * store and the notifications tile mirrors the bells' unread count. Both
- * loaders are focus-throttled in their stores, so a focus refresh here
- * costs at most one request per window.
+ * store and the notifications row mirrors the bells' unread count. Both
+ * loaders are focus-throttled in their stores, so a focus refresh here costs
+ * at most one request per window.
  */
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Pressable,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import type { CompositeScreenProps } from '@react-navigation/native';
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Bell, Building2, CalendarOff, FileText, HardHat, LogOut, Pencil, Phone, ScrollText, ShieldCheck, Trash2, Users } from 'lucide-react-native';
+import {
+  Bell,
+  Building2,
+  ChevronLeft,
+  CalendarOff,
+  ChevronRight,
+  FileText,
+  HardHat,
+  LogOut,
+  Phone,
+  ScrollText,
+  ShieldCheck,
+  Users,
+} from 'lucide-react-native';
 import { Avatar, Badge, Card, ConfirmDialog, IconButton } from '../../components/ui';
+import { SettingsGroup } from '../../components/SettingsGroup';
+import { SettingsRow } from '../../components/SettingsRow';
 import { PRIVACY_POLICY_URL, TERMS_URL } from '../../config';
-import { colors, radius, spacing, typography } from '../../theme';
+import { colors, radius, spacing, touch, typography } from '../../theme';
 import { runAllResets } from '../../services';
 import { clearAuthToken } from '../../services/authToken';
 import { openWebPage } from '../../utils/linking';
 import { useAuth, useCanWrite } from '../auth';
 import { formatPhone, formatRole, useMyProfile } from '../profile';
+import { bellBadgeLabel } from '../notifications/bellBadge';
 import { loadUnreadCount, useNotifications } from '../notifications';
 import { loadCustomers, useCustomers } from '../customers';
-import { MoreTile } from './components/MoreTile';
-import { MoreRow } from './components/MoreRow';
 import { DeleteAccountConfirm } from './components/DeleteAccountConfirm';
+import { hasTeam } from '../team/teamModel';
 import type { MainTabParamList, RootStackParamList } from '../../navigation/types';
 
 /**
- * A tab screen that also pushes root-stack routes (Technicians,
- * Notifications) — hence the composite navigation, the same shape
- * NotificationsScreen uses in mirror image.
+ * A tab screen that also pushes root-stack routes (Employees, Notifications,
+ * …) — hence the composite navigation, the same shape NotificationsScreen
+ * uses in mirror image.
  */
 type Props = CompositeScreenProps<
   BottomTabScreenProps<MainTabParamList, 'More'>,
@@ -46,10 +78,7 @@ type Props = CompositeScreenProps<
 >;
 
 export default function MoreScreen({ navigation }: Props) {
-  const { width } = useWindowDimensions();
-  const tileSize = (width - spacing.s4 * 2 - spacing.s3) / 2;
   const { reset } = useAuth();
-  // A viewer sees counts and lists but is never told to "add" anything.
   const canWrite = useCanWrite();
   const { profile, isLoading } = useMyProfile();
   const { unreadCount } = useNotifications();
@@ -67,37 +96,50 @@ export default function MoreScreen({ navigation }: Props) {
     useCallback(() => {
       void loadUnreadCount();
       void loadCustomers();
+      // The page carries a light header, so the system icons must be dark
+      // while this tab is focused. Pushed/popped rather than set outright:
+      // App's global bar is light-content on a dark-mode phone, and a bare
+      // <StatusBar> here would leak dark icons onto the tabs behind this one
+      // (Home's blue band). The entry is popped when the tab loses focus.
+      const bar = StatusBar.pushStackEntry({ barStyle: 'dark-content' });
+      return () => StatusBar.popStackEntry(bar);
     }, []),
   );
 
   // Server truth (`technicianCount`), not the local invite store. The API has
-  // no active/offline split, so the tile shows the count only.
+  // no active/offline split, so the row shows the count only.
   const technicianCount = profile?.technicianCount ?? 0;
-  const techSubtitle =
-    technicianCount === 0
-      ? canWrite
-        ? 'Add your team'
-        : 'No team members yet'
-      : `${technicianCount} ${technicianCount === 1 ? 'employee' : 'employees'}`;
-
-  // The count arrives async (null until the throttled count lands).
-  const notificationsSubtitle =
-    unreadCount === null
-      ? 'Job & team updates'
-      : unreadCount === 0
-        ? 'All caught up'
-        : `${unreadCount} unread`;
-
   // The customers count reads 0 while the first load is still in flight —
-  // `hasLoaded` separates "no customers yet" from "not fetched", so the tile
-  // never invites an owner to add a customer they may already have.
-  const customersSubtitle = !customersHasLoaded
-    ? 'People you serve'
-    : customerCount === 0
-      ? canWrite
-        ? 'Add your first customer'
-        : 'No customers yet'
-      : `${customerCount} ${customerCount === 1 ? 'customer' : 'customers'}`;
+  // `hasLoaded` separates "no customers yet" from "not fetched", so the row
+  // never states a count it does not have.
+  const customerTrailing = customersHasLoaded ? String(customerCount) : undefined;
+  // The unread badge rides the bell count, capped like the bells themselves.
+  const unreadBadge =
+    unreadCount !== null && unreadCount > 0
+      ? { text: bellBadgeLabel(unreadCount), tone: 'danger' as const }
+      : undefined;
+  // The owner's own open leave requests — stamped on the profile mirror, the
+  // same fail-hidden count the Attendance tab's Leave badge uses. A viewer
+  // never sees it.
+  const pendingLeave =
+    canWrite && profile?.attendance?.attendanceEnabled === true
+      ? (profile.attendance?.pendingLeaveRequests ?? 0)
+      : 0;
+  const leaveBadge =
+    pendingLeave > 0
+      ? { text: `${pendingLeave} to review`, tone: 'warning' as const }
+      : undefined;
+
+  // The tab-root header's back chevron (the Attendance tab's idiom): leave
+  // whatever was pushed on top; at the root there is nothing to pop, so it
+  // lands on the tab group it is already in.
+  const goBackSafely = useCallback(() => {
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+    } else {
+      navigation.navigate('MainTabs');
+    }
+  }, [navigation]);
 
   const handleLogOut = () => setLogOutOpen(true);
 
@@ -120,8 +162,8 @@ export default function MoreScreen({ navigation }: Props) {
   // nothing is hardcoded, so hold the screen until the profile is in.
   if (isLoading || !profile) {
     return (
-      <SafeAreaView style={styles.loadingRoot} edges={['top']}>
-        <ActivityIndicator size="large" color={colors.onPrimary} />
+      <SafeAreaView style={[styles.loadingRoot, styles.centered]} edges={['top']}>
+        <ActivityIndicator size="large" color={colors.primary} />
       </SafeAreaView>
     );
   }
@@ -129,11 +171,20 @@ export default function MoreScreen({ navigation }: Props) {
   return (
     <SafeAreaView style={styles.root} edges={['top']}>
       <View style={styles.header}>
-        <Text style={styles.title}>Account &amp; settings</Text>
+        <IconButton variant="ghost" size="md" label="Go back" onPress={goBackSafely}>
+          <ChevronLeft size={22} color={colors.textStrong} strokeWidth={2} />
+        </IconButton>
+        <Text style={styles.title}>Account</Text>
       </View>
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <Card padding="none" style={styles.accountCard}>
+        <Card
+          padding="none"
+          interactive
+          onPress={() => navigation.navigate('EditProfile')}
+          accessibilityRole="button"
+          accessibilityLabel={`Edit profile, ${profile.name ?? 'your profile'}, ${formatRole(profile.role)}`}
+          style={styles.accountCard}>
           <View style={styles.accountRow}>
             <Avatar
               name={profile.name ?? undefined}
@@ -146,14 +197,12 @@ export default function MoreScreen({ navigation }: Props) {
                 <Text style={styles.rowTitle} numberOfLines={1}>
                   {profile.name}
                 </Text>
-                <View style={styles.badgeWrap}>
-                  <Badge
-                    status="neutral"
-                    size="sm"
-                    icon={<ShieldCheck size={12} color={colors.textMuted} strokeWidth={2} />}>
-                    {formatRole(profile.role)}
-                  </Badge>
-                </View>
+                <Badge
+                  status="neutral"
+                  size="sm"
+                  icon={<ShieldCheck size={12} color={colors.textMuted} strokeWidth={2} />}>
+                  {formatRole(profile.role)}
+                </Badge>
               </View>
 
               <View style={styles.metaRow}>
@@ -161,118 +210,130 @@ export default function MoreScreen({ navigation }: Props) {
                 <Text style={styles.rowSubtitle}>{formatPhone(profile)}</Text>
               </View>
             </View>
-
-            <IconButton
-              label="Edit profile"
-              size="md"
-              style={styles.editButton}
-              onPress={() => navigation.navigate('EditProfile')}>
-              <Pencil size={18} color={colors.textMuted} strokeWidth={2} />
-            </IconButton>
+            <ChevronRight size={18} color={colors.textMuted} strokeWidth={2} />
           </View>
         </Card>
 
-        <View style={styles.tileRow}>
-          <MoreTile
-            icon={<HardHat size={22} color={colors.status.progress.solid} strokeWidth={1.5} />}
-            iconBg={colors.status.progress.bg}
-            title="Employees"
-            subtitle={techSubtitle}
-            size={tileSize}
-            onPress={() => navigation.navigate('Technicians')}
-          />
-          <MoreTile
-            icon={<Bell size={22} color={colors.status.scheduled.solid} strokeWidth={1.5} />}
-            iconBg={colors.status.scheduled.bg}
-            title="Notifications"
-            subtitle={notificationsSubtitle}
-            size={tileSize}
-            onPress={() => navigation.navigate('Notifications')}
-          />
+        <View style={styles.section}>
+          <SettingsGroup>
+            <SettingsRow
+              icon={<HardHat size={18} color={colors.status.progress.solid} strokeWidth={1.5} />}
+              iconBg={colors.status.progress.bg}
+              title="Employees"
+              trailingText={String(technicianCount)}
+              accessibilityLabel={`Employees, ${technicianCount} ${technicianCount === 1 ? 'employee' : 'employees'}`}
+              onPress={() => navigation.navigate('Technicians')}
+            />
+            <SettingsRow
+              icon={<Users size={18} color={colors.status.done.solid} strokeWidth={1.5} />}
+              iconBg={colors.status.done.bg}
+              title="Customers"
+              trailingText={customerTrailing}
+              accessibilityLabel={
+                customersHasLoaded
+                  ? `Customers, ${customerCount} ${customerCount === 1 ? 'customer' : 'customers'}`
+                  : 'Customers'
+              }
+              onPress={() => navigation.navigate('Customers')}
+            />
+            {/* A viewer who manages people gets the team surface. The gate is
+                `team.headcount > 0` and non-admin, so the owner's console
+                never grows a second, narrower team view. */}
+            {hasTeam(profile) ? (
+              <SettingsRow
+                icon={<Users size={18} color={colors.status.progress.solid} strokeWidth={1.5} />}
+                iconBg={colors.status.progress.bg}
+                title="Your team"
+                onPress={() => navigation.navigate('YourTeam')}
+              />
+            ) : null}
+          </SettingsGroup>
         </View>
 
-        {/* 2026-10 — pushes the customer list as a stacked root-stack
-            screen (Attendance took the footer slot); it covers the tab bar
-            and pops back here on back. */}
-        <MoreRow
-          icon={<Users size={20} color={colors.status.done.solid} strokeWidth={1.5} />}
-          iconBg={colors.status.done.bg}
-          title="Customers"
-          subtitle={customersSubtitle}
-          onPress={() => navigation.navigate('Customers')}
-        />
+        <View style={styles.section}>
+          <SettingsGroup>
+            {/* Deliberately UNGATED (2026-09-30 triage): this row is the only
+                funnel into attendance SETUP — the hub's focus gate is the sole
+                navigation into the 15-8 wizard — so it must render before
+                attendance is enabled. */}
+            <SettingsRow
+              icon={<Building2 size={18} color={colors.status.scheduled.solid} strokeWidth={1.5} />}
+              iconBg={colors.status.scheduled.bg}
+              title="Attendance"
+              onPress={() => navigation.navigate('AttendanceHome')}
+            />
+            {/* The viewer guard lives inside the screen (a viewer taps into
+                the plain explanation). */}
+            <SettingsRow
+              icon={<CalendarOff size={18} color={colors.status.leave.solid} strokeWidth={1.5} />}
+              iconBg={colors.status.leave.bg}
+              title="Leave"
+              trailingBadge={leaveBadge}
+              accessibilityLabel={
+                pendingLeave > 0
+                  ? `Leave, ${pendingLeave} ${pendingLeave === 1 ? 'request' : 'requests'} to review`
+                  : 'Leave'
+              }
+              onPress={() => navigation.navigate('OwnerLeave')}
+            />
+            <SettingsRow
+              icon={<FileText size={18} color={colors.status.progress.solid} strokeWidth={1.5} />}
+              iconBg={colors.status.progress.bg}
+              title="Reports"
+              onPress={() => navigation.navigate('Reports')}
+            />
+          </SettingsGroup>
+        </View>
 
-        {/* Story 12-6 — owner PDF reports (request + live history). */}
-        <MoreRow
-          icon={<FileText size={20} color={colors.status.progress.solid} strokeWidth={1.5} />}
-          iconBg={colors.status.progress.bg}
-          title="Reports"
-          subtitle="Job & attendance reports (PDF)"
-          onPress={() => navigation.navigate('Reports')}
-        />
+        <View style={styles.section}>
+          <SettingsGroup>
+            <SettingsRow
+              icon={<Bell size={18} color={colors.status.scheduled.solid} strokeWidth={1.5} />}
+              iconBg={colors.status.scheduled.bg}
+              title="Notifications"
+              trailingBadge={unreadBadge}
+              onPress={() => navigation.navigate('Notifications')}
+            />
+            {/* Play User Data policy — the privacy policy must be reachable
+                inside the app. Both rows open fenzit.com in the device
+                browser. */}
+            <SettingsRow
+              icon={<ShieldCheck size={18} color={colors.status.done.solid} strokeWidth={1.5} />}
+              iconBg={colors.status.done.bg}
+              title="Privacy policy"
+              onPress={() => void openWebPage(PRIVACY_POLICY_URL)}
+            />
+            <SettingsRow
+              icon={<ScrollText size={18} color={colors.status.progress.solid} strokeWidth={1.5} />}
+              iconBg={colors.status.progress.bg}
+              title="Terms of service"
+              onPress={() => void openWebPage(TERMS_URL)}
+            />
+          </SettingsGroup>
+        </View>
 
-        {/* Story 15-6 — the attendance SETUP hub (FR-5 + FR-18/19/20; the
-            daily reads moved to the Attendance tab, 2026-10). Deliberately
-            UNGATED (2026-09-30 triage): this row is the only funnel into
-            attendance SETUP — the hub's focus gate is the sole navigation
-            into the 15-8 wizard — so it must render before attendance is
-            enabled, unlike Home's tile. Subtitle is setup-focused (2026-10). */}
-        <MoreRow
-          icon={<Building2 size={20} color={colors.status.scheduled.solid} strokeWidth={1.5} />}
-          iconBg={colors.status.scheduled.bg}
-          title="Attendance"
-          subtitle="Offices, team, weekly off & holidays"
-          onPress={() => navigation.navigate('AttendanceHome')}
-        />
+        <View style={styles.footer}>
+          <SettingsGroup>
+            <SettingsRow
+              icon={<LogOut size={18} color={colors.textMuted} strokeWidth={2} />}
+              iconBg={colors.surfaceSunken}
+              title="Log out"
+              onPress={handleLogOut}
+            />
+          </SettingsGroup>
 
-        {/* 2026-11-25 — the Leave surface (two-tab: Requests | Config). The
-            viewer guard lives inside the screen (a viewer taps into the
-            plain explanation, same as the attendance rows above). */}
-        <MoreRow
-          icon={<CalendarOff size={20} color={colors.status.leave.solid} strokeWidth={1.5} />}
-          iconBg={colors.status.leave.bg}
-          title="Leave"
-          subtitle="Requests & leave types"
-          onPress={() => navigation.navigate('OwnerLeave')}
-        />
-
-        {/* Play User Data policy — the privacy policy must be reachable inside
-            the app. Both rows open fenzit.com in the device browser. */}
-        <MoreRow
-          icon={<ShieldCheck size={20} color={colors.status.done.solid} strokeWidth={1.5} />}
-          iconBg={colors.status.done.bg}
-          title="Privacy policy"
-          subtitle="How Fenzit handles your data"
-          onPress={() => void openWebPage(PRIVACY_POLICY_URL)}
-        />
-
-        <MoreRow
-          icon={<ScrollText size={20} color={colors.status.progress.solid} strokeWidth={1.5} />}
-          iconBg={colors.status.progress.bg}
-          title="Terms of service"
-          subtitle="The rules for using Fenzit"
-          onPress={() => void openWebPage(TERMS_URL)}
-        />
-
-        {/* The Play-mandated in-app deletion path: the dialog names the
-            consequences per role, consent files the reviewed request, and
-            success signs the person out. */}
-        <MoreRow
-          danger
-          icon={<Trash2 size={20} color={colors.danger} strokeWidth={2} />}
-          iconBg={colors.status.cancelled.bg}
-          title="Delete account"
-          subtitle="Ask us to delete your account and data"
-          onPress={() => setDeleteOpen(true)}
-        />
-
-        <MoreRow
-          danger
-          icon={<LogOut size={20} color={colors.danger} strokeWidth={2} />}
-          iconBg={colors.status.cancelled.bg}
-          title="Log out"
-          onPress={handleLogOut}
-        />
+          {/* The Play-mandated in-app deletion path, demoted to a link: the
+              dialog names the consequences per role, consent files the
+              reviewed request, and success signs the person out. */}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Delete account"
+            accessibilityHint="Opens a confirmation"
+            onPress={() => setDeleteOpen(true)}
+            style={styles.deleteLink}>
+            <Text style={styles.deleteText}>Delete account</Text>
+          </Pressable>
+        </View>
       </ScrollView>
 
       <ConfirmDialog
@@ -300,35 +361,45 @@ export default function MoreScreen({ navigation }: Props) {
 const styles = StyleSheet.create({
   loadingRoot: {
     flex: 1,
-    backgroundColor: colors.primary,
+    backgroundColor: colors.surfacePage,
+  },
+  centered: {
     alignItems: 'center',
     justifyContent: 'center',
   },
   root: {
     flex: 1,
-    backgroundColor: colors.primary,
+    backgroundColor: colors.surfacePage,
   },
+  // The tab-screen header the other tabs wear (Jobs, Customers,
+  // Notifications): a dark title on the page, not a coloured band — the
+  // primary band read as a second, heavier screen title next to them.
   header: {
-    backgroundColor: colors.primary,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.s2,
     paddingHorizontal: spacing.s4,
-    paddingTop: spacing.s2,
-    paddingBottom: spacing.s6,
+    paddingTop: spacing.s3,
+    paddingBottom: spacing.s3,
   },
   title: {
     ...typography.title,
-    color: colors.onPrimary,
-    fontSize: 28,
+    color: colors.textStrong,
+    flex: 1,
   },
   content: {
-    backgroundColor: colors.surfacePage,
     flexGrow: 1,
-    padding: spacing.s4,
-    gap: spacing.s4,
-    borderTopLeftRadius: 0,
+    paddingHorizontal: spacing.s4,
+    // The header's bottom pad is the gap to the first card.
+    paddingTop: 0,
+    paddingBottom: spacing.s8,
   },
-  tileRow: {
-    flexDirection: 'row',
-    gap: spacing.s3,
+  section: {
+    marginTop: spacing.s5,
+  },
+  footer: {
+    marginTop: spacing.s5,
+    gap: spacing.s2,
   },
   accountCard: {
     gap: 0,
@@ -354,17 +425,13 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: 2,
   },
+  // The card's primary name: `heading`, the role every card title uses
+  // (job card, customer row). It was `heading` patched to 18, which left
+  // 30px of leading on an 18px name and read one size off the app.
   rowTitle: {
     ...typography.heading,
     color: colors.textStrong,
-    // Truncate instead of pushing the role badge to a second line, where the
-    // badge's negative top margin would collide with the name above.
     flexShrink: 1,
-  },
-  // The role badge rides slightly high on the cap-height of the name beside
-  // it (visual baseline alignment against the taller heading text).
-  badgeWrap: {
-    marginTop: -spacing.s2,
   },
   rowSubtitle: {
     ...typography.bodySm,
@@ -375,11 +442,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.s2,
   },
-  editButton: {
-    borderWidth: 1,
-    borderColor: colors.borderSubtle,
-    // radius['2xl'] (28) >= half the 44px button, so the border renders as a
-    // true circle — radius.pill is only 5px in this theme (a badge rounding).
-    borderRadius: radius['2xl'],
+  deleteLink: {
+    minHeight: touch.min,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: spacing.s1,
+  },
+  deleteText: {
+    ...typography.bodySm,
+    color: colors.danger,
   },
 });

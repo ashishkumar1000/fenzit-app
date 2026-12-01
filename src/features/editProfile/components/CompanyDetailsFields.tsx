@@ -33,6 +33,7 @@ export function CompanyDetailsFields(props: Props) {
       <View style={styles.field}>
         <Input
           label="GST number (optional)"
+          floatingLabel
           value={props.gstin}
           onChangeText={props.onChangeGstin}
           placeholder="e.g. 29ABCDE1234F1Z5"
@@ -63,6 +64,7 @@ export function CompanyDetailsFields(props: Props) {
             ) : (
               <MultiSelect
                 label="Business types"
+                floatingLabel
                 value={props.selectedCodes}
                 onChange={props.onChangeCodes}
                 options={options.options.map((o) => ({ value: o.code, label: o.label }))}

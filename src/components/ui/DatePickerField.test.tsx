@@ -9,6 +9,7 @@ import { act, create } from 'react-test-renderer';
 import { Text } from 'react-native';
 import RNCDateTimePicker from 'react-native-ui-datepicker';
 import { DatePickerField } from './DatePickerField';
+import { FloatingLabel } from './FloatingLabel';
 
 const TODAY = '2026-09-27';
 
@@ -226,5 +227,53 @@ describe('DatePickerField', () => {
     expect(
       renderer.root.findAllByProps({ children: TODAY }).length,
     ).toBeGreaterThan(0);
+  });
+});
+
+
+describe('field label (2026-11 notched pattern)', () => {
+  it('notches its label into the border by default', () => {
+    const renderer = renderField({
+      label: 'From',
+      value: '2026-09-30',
+      today: TODAY,
+      onChange: jest.fn(),
+    });
+    expect(renderer.root.findAllByType(FloatingLabel)).toHaveLength(1);
+  });
+
+  it('still notches when an in-field subtitle sits under the value', () => {
+    const renderer = renderField({
+      label: 'Effective from',
+      value: '2026-09-30',
+      today: TODAY,
+      onChange: jest.fn(),
+      subtitle: 'Starts from the beginning of this day',
+    });
+    expect(renderer.root.findAllByType(FloatingLabel)).toHaveLength(1);
+  });
+
+  it('shows no notch when there is no label (the Eyebrow names the field)', () => {
+    const renderer = renderField({
+      value: '2026-09-30',
+      today: TODAY,
+      onChange: jest.fn(),
+      subtitle: 'Starts from the beginning of this day',
+    });
+    expect(renderer.root.findAllByType(FloatingLabel)).toHaveLength(0);
+  });
+
+  it('opts out to a stacked label when asked', () => {
+    const renderer = renderField({
+      label: 'From',
+      value: '2026-09-30',
+      today: TODAY,
+      onChange: jest.fn(),
+      floatingLabel: false,
+    });
+    expect(renderer.root.findAllByType(FloatingLabel)).toHaveLength(0);
+    expect(
+      renderer.root.findAll(n => n.type === Text && n.props.children === 'From'),
+    ).toHaveLength(1);
   });
 });

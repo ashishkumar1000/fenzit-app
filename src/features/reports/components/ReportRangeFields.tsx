@@ -15,8 +15,8 @@ import DateTimePicker, {
   DateTimePickerAndroid,
 } from '@react-native-community/datetimepicker';
 import { CalendarDays } from 'lucide-react-native';
-import { Button } from '../../../components/ui';
-import { colors, radius, shadow, spacing, touch, typography } from '../../../theme';
+import { Button, FloatingLabel } from '../../../components/ui';
+import { colors, radius, shadow, spacing, typography } from '../../../theme';
 import { isoToPickerDate, pickerDateToIso } from '../reportModel';
 
 /** e.g. "17 Jun 2026" — hand-rolled (Hermes ships without full Intl). */
@@ -67,21 +67,31 @@ export function ReportRangeFields({ startDate, endDate, todayIso, onChange }: Pr
     setIosField(field);
   };
 
-  const field = (key: 'start' | 'end', value: string) => (
-    <View style={styles.fieldWrap}>
-      <Text style={styles.label}>{key === 'start' ? 'From' : 'To'}</Text>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`${label2(key)}: ${value}`}
-        onPress={() => open(key)}
-        style={styles.field}>
-        <CalendarDays size={18} color={colors.textMuted} strokeWidth={2} />
-        <Text style={styles.fieldText} numberOfLines={1}>
-          {formatDate(isoToPickerDate(value))}
-        </Text>
-      </Pressable>
-    </View>
-  );
+  // The label is notched into the border like every other field (2026-11):
+  // these two are tap-to-open date fields, not `Input`s, but they sit beside
+  // the form's notched controls and must read as the same control.
+  const field = (key: 'start' | 'end', value: string) => {
+    const label = key === 'start' ? 'From' : 'To';
+    return (
+      <View style={styles.fieldWrap}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`${label2(key)}: ${value}`}
+          onPress={() => open(key)}
+          style={styles.field}>
+          <CalendarDays size={18} color={colors.textMuted} strokeWidth={2} />
+          <Text style={styles.fieldText} numberOfLines={1}>
+            {formatDate(isoToPickerDate(value))}
+          </Text>
+          <FloatingLabel
+            label={label}
+            focused={false}
+            maskColor={colors.surfaceCard}
+          />
+        </Pressable>
+      </View>
+    );
+  };
 
   const commitIos = () => {
     if (iosField === 'start') {
@@ -137,17 +147,13 @@ const styles = StyleSheet.create({
   },
   fieldWrap: {
     flex: 1,
-    gap: 6,
-  },
-  label: {
-    ...typography.label,
-    color: colors.textStrong,
   },
   field: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    height: touch.comfort,
+    // Notched-label height, matching `Input`'s `fieldLarge`.
+    height: 56,
     paddingHorizontal: 14,
     borderWidth: 1,
     borderColor: colors.borderDefault,

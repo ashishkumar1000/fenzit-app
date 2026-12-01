@@ -1,9 +1,11 @@
 /**
- * MoreScreen — the tile contracts this screen owns: each tile's subtitle
- * maps the shared stores' state (notifications unread, customers count with
- * a loading state), the focus refresh calls both stores' throttled loaders,
- * and each tile navigates to its own route. The stores themselves are
- * mocked — their internals are their own tests' job.
+ * MoreScreen — the compact Account tab. Pins the row contracts the screen
+ * owns: live trailing state only where a store already has it (employees,
+ * customers, unread, leave), the grouped rows' routes, the viewer posture,
+ * the legal links, and the logout/delete flows (unchanged behaviour).
+ *
+ * The stores themselves are mocked — their internals are their own tests'
+ * job.
  */
 const mockNavigate = jest.fn();
 
@@ -19,8 +21,15 @@ jest.mock('../auth', () => ({
   useCanWrite: () => mockCanWrite,
 }));
 
-// The role the profile store reports — the delete-account copy switches on it.
+// The profile the store reports. `mockTeam` flips `hasTeam` for the manager
+// row; `mockAttendance` drives the Leave badge.
 let mockRole = 'company_admin';
+let mockTechnicianCount = 200;
+let mockAttendance: {
+  attendanceEnabled: boolean;
+  pendingLeaveRequests?: number;
+} | null = null;
+let mockTeam: { headcount: number } | undefined;
 jest.mock('../profile', () => ({
   useMyProfile: () => ({
     profile: {
@@ -28,7 +37,9 @@ jest.mock('../profile', () => ({
       role: mockRole,
       countryCode: '+91',
       phoneNumber: '9000000000',
-      technicianCount: 0,
+      technicianCount: mockTechnicianCount,
+      attendance: mockAttendance,
+      team: mockTeam,
     },
     isLoading: false,
   }),
@@ -62,10 +73,10 @@ jest.mock('../../utils/linking', () => ({
 
 import type ReactTestRenderer from 'react-test-renderer';
 import React from 'react';
-import { Text } from 'react-native';
 import { act, create } from 'react-test-renderer';
 import { useFocusEffect } from '@react-navigation/native';
-import { ConfirmDialog } from '../../components/ui';
+import { Card, ConfirmDialog } from '../../components/ui';
+import { SettingsRow } from '../../components/SettingsRow';
 import { PRIVACY_POLICY_URL, TERMS_URL } from '../../config';
 import { loadCustomers, useCustomers } from '../customers';
 import { loadUnreadCount, useNotifications } from '../notifications';
@@ -73,8 +84,6 @@ import { accountDeletionApi, runAllResets } from '../../services';
 import { clearAuthToken } from '../../services/authToken';
 import { openWebPage } from '../../utils/linking';
 import MoreScreen from './MoreScreen';
-import { MoreRow } from './components/MoreRow';
-import { MoreTile } from './components/MoreTile';
 
 /** The ConfirmDialogs currently PRESENTED in the tree — a Modal keeps its
  *  children composed while invisible, so presence reads props.visible,
@@ -98,7 +107,10 @@ function renderScreen() {
   return renderer.root;
 }
 
-// Unmount so no store subscription or timer outlives the suite.
+function row(root: ReactTestRenderer.ReactTestRenderer['root'], title: string) {
+  return root.findAllByType(SettingsRow).find(r => r.props.title === title);
+}
+
 const mounted: ReactTestRenderer.ReactTestRenderer[] = [];
 afterEach(() => {
   for (const renderer of mounted.splice(0)) {
@@ -108,54 +120,62 @@ afterEach(() => {
   }
 });
 
-function subtitleTexts(root: ReactTestRenderer.ReactTestRenderer['root']): string[] {
-  return root
-    .findAllByType(Text)
-    .map(t => t.props.children)
-    .filter((c: unknown): c is string => typeof c === 'string');
-}
-
 beforeEach(() => {
   jest.clearAllMocks();
   mockCanWrite = true;
   mockRole = 'company_admin';
+  mockTechnicianCount = 200;
+  mockAttendance = null;
+  mockTeam = undefined;
   useNotificationsMock.mockReturnValue({ unreadCount: null });
   useCustomersMock.mockReturnValue({ count: 0, hasLoaded: true });
 });
 
-describe('MoreScreen tile subtitles', () => {
-  it('shows a neutral notifications subtitle until the unread count lands', () => {
-    expect(subtitleTexts(renderScreen())).toContain('Job & team updates');
+describe('MoreScreen trailing state', () => {
+  it('shows the employee count from the profile mirror', () => {
+    expect(row(renderScreen(), 'Employees')?.props.trailingText).toBe('200');
   });
 
-  it('reads the unread count once the store has it', () => {
-    useNotificationsMock.mockReturnValue({ unreadCount: 3 });
-    expect(subtitleTexts(renderScreen())).toContain('3 unread');
-
-    useNotificationsMock.mockReturnValue({ unreadCount: 0 });
-    expect(subtitleTexts(renderScreen())).toContain('All caught up');
-  });
-
-  it('does not invite adding a customer while the customers store is still loading', () => {
+  it('distinguishes a loading customers store from zero customers', () => {
     useCustomersMock.mockReturnValue({ count: 0, hasLoaded: false });
-    const texts = subtitleTexts(renderScreen());
-    expect(texts).toContain('People you serve');
-    expect(texts).not.toContain('Add your first customer');
-  });
-
-  it('distinguishes zero customers from a still-loading store', () => {
-    useCustomersMock.mockReturnValue({ count: 0, hasLoaded: true });
-    expect(subtitleTexts(renderScreen())).toContain('Add your first customer');
+    expect(row(renderScreen(), 'Customers')?.props.trailingText).toBeUndefined();
 
     useCustomersMock.mockReturnValue({ count: 2, hasLoaded: true });
-    expect(subtitleTexts(renderScreen())).toContain('2 customers');
+    expect(row(renderScreen(), 'Customers')?.props.trailingText).toBe('2');
+  });
+
+  it('shows the unread count as a red badge only when there is one', () => {
+    useNotificationsMock.mockReturnValue({ unreadCount: 3 });
+    expect(row(renderScreen(), 'Notifications')?.props.trailingBadge).toEqual({
+      text: '3',
+      tone: 'danger',
+    });
+
+    useNotificationsMock.mockReturnValue({ unreadCount: 0 });
+    expect(row(renderScreen(), 'Notifications')?.props.trailingBadge).toBeUndefined();
+
+    useNotificationsMock.mockReturnValue({ unreadCount: null });
+    expect(row(renderScreen(), 'Notifications')?.props.trailingBadge).toBeUndefined();
+  });
+
+  it('shows the owner’s pending leave count only when attendance is on', () => {
+    mockAttendance = { attendanceEnabled: true, pendingLeaveRequests: 2 };
+    expect(row(renderScreen(), 'Leave')?.props.trailingBadge).toEqual({
+      text: '2 to review',
+      tone: 'warning',
+    });
+
+    mockAttendance = { attendanceEnabled: false, pendingLeaveRequests: 2 };
+    expect(row(renderScreen(), 'Leave')?.props.trailingBadge).toBeUndefined();
+
+    mockAttendance = { attendanceEnabled: true, pendingLeaveRequests: 0 };
+    expect(row(renderScreen(), 'Leave')?.props.trailingBadge).toBeUndefined();
   });
 });
 
 describe('MoreScreen wiring', () => {
-  it('refreshes both tile stores on focus through the throttled loaders', () => {
+  it('refreshes both shared stores on focus through the throttled loaders', () => {
     renderScreen();
-    // The useFocusEffect callback is the refresh — invoke what focus would.
     const focusCallback = useFocusEffectMock.mock.calls.at(-1)?.[0] as () => void;
     act(() => {
       focusCallback();
@@ -164,62 +184,48 @@ describe('MoreScreen wiring', () => {
     expect(loadCustomers).toHaveBeenCalled();
   });
 
-  it('navigates each tile and row to its own route', () => {
+  it('navigates every row to its own route', () => {
     const root = renderScreen();
-    // The tile says "Employees"; its route name stays "Technicians".
     for (const [title, route] of [
       ['Employees', 'Technicians'],
+      ['Customers', 'Customers'],
+      ['Attendance', 'AttendanceHome'],
+      ['Leave', 'OwnerLeave'],
+      ['Reports', 'Reports'],
       ['Notifications', 'Notifications'],
     ] as const) {
-      const tile = root
-        .findAllByType(MoreTile)
-        .find(t => t.props.title === title);
       act(() => {
-        tile?.props.onPress();
+        row(root, title)?.props.onPress();
       });
       expect(mockNavigate).toHaveBeenCalledWith(route);
     }
+  });
 
-    const customersRow = root
-      .findAllByType(MoreRow)
-      .find(t => t.props.title === 'Customers');
+  it('opens Edit profile from the whole profile card', () => {
+    const root = renderScreen();
+    const profileCard = root
+      .findAllByType(Card)
+      .find(c => String(c.props.accessibilityLabel ?? '').startsWith('Edit profile'));
     act(() => {
-      customersRow?.props.onPress();
+      profileCard?.props.onPress();
     });
-    expect(mockNavigate).toHaveBeenCalledWith('Customers');
+    expect(mockNavigate).toHaveBeenCalledWith('EditProfile');
+  });
 
-    // The Attendance row is the entry point for the attendance SETUP hub
-    // (the daily reads live on the Attendance tab since 2026-10). It must
-    // navigate to the hub route, not a dead-end, and its subtitle must
-    // promise only the setup surfaces the hub actually holds.
-    const attendanceRow = root
-      .findAllByType(MoreRow)
-      .find(t => t.props.title === 'Attendance');
-    expect(subtitleTexts(renderScreen())).toContain(
-      'Offices, team, weekly off & holidays',
-    );
-    act(() => {
-      attendanceRow?.props.onPress();
-    });
-    expect(mockNavigate).toHaveBeenCalledWith('AttendanceHome');
+  it('renders Your team only for a non-admin with reports', () => {
+    mockRole = 'manager';
+    mockTeam = { headcount: 2 };
+    expect(row(renderScreen(), 'Your team')).toBeTruthy();
 
-    // The Leave row is the redesigned surface's only manual entry point —
-    // its silent removal used to ship no failure (the review's
-    // verification gap, 2026-11-26).
-    const leaveRow = root
-      .findAllByType(MoreRow)
-      .find(t => t.props.title === 'Leave');
-    act(() => {
-      leaveRow?.props.onPress();
-    });
-    expect(mockNavigate).toHaveBeenCalledWith('OwnerLeave');
+    mockRole = 'company_admin';
+    mockTeam = { headcount: 2 };
+    expect(row(renderScreen(), 'Your team')).toBeUndefined();
   });
 
   it('logs out only through the ConfirmDialog, running the forced-logout flow after the confirm', () => {
     const root = renderScreen();
-    const logoutRow = root.findAllByType(MoreRow).find(t => t.props.title === 'Log out');
+    const logoutRow = row(root, 'Log out');
 
-    // Pressing the row opens the shared ConfirmDialog — nothing resets yet.
     act(() => {
       logoutRow?.props.onPress();
     });
@@ -228,8 +234,6 @@ describe('MoreScreen wiring', () => {
     expect(clearAuthToken).not.toHaveBeenCalled();
     expect(runAllResets).not.toHaveBeenCalled();
 
-    // CANCEL runs nothing (a confirmation default — Log out never fires
-    // through the secondary).
     act(() => {
       dialog.props.onCancel();
     });
@@ -237,7 +241,6 @@ describe('MoreScreen wiring', () => {
     expect(runAllResets).not.toHaveBeenCalled();
     expect(dialogsUp(root)).toHaveLength(0);
 
-    // Re-open, then CONFIRM: the flow runs after the dialog closes.
     act(() => {
       logoutRow?.props.onPress();
     });
@@ -256,23 +259,24 @@ describe('MoreScreen — a viewer (read-only)', () => {
     mockCanWrite = false;
   });
 
-  it('is never invited to add customers or a team', () => {
-    useCustomersMock.mockReturnValue({ count: 0, hasLoaded: true });
-    const texts = subtitleTexts(renderScreen());
-
-    expect(texts).toContain('No customers yet');
-    expect(texts).toContain('No team members yet');
-    expect(texts).not.toContain('Add your first customer');
-    expect(texts).not.toContain('Add your team');
+  it('still reaches the same read surfaces', () => {
+    const root = renderScreen();
+    for (const expected of [
+      'Employees',
+      'Customers',
+      'Reports',
+      'Attendance',
+      'Notifications',
+      'Leave',
+      'Log out',
+    ]) {
+      expect(row(root, expected)).toBeTruthy();
+    }
   });
 
-  it('still reaches Technicians, Customers, Reports, Attendance and Notifications (reads and report requests)', () => {
-    const root = renderScreen();
-    const titles = [...root.findAllByType(MoreTile), ...root.findAllByType(MoreRow)].map(n => n.props.title);
-
-    for (const expected of ['Employees', 'Notifications', 'Customers', 'Reports', 'Attendance', 'Log out', 'Leave']) {
-      expect(titles).toContain(expected);
-    }
+  it('never shows the owner’s pending leave badge', () => {
+    mockAttendance = { attendanceEnabled: true, pendingLeaveRequests: 2 };
+    expect(row(renderScreen(), 'Leave')?.props.trailingBadge).toBeUndefined();
   });
 });
 
@@ -283,9 +287,8 @@ describe('MoreScreen — the Play legal rows', () => {
       ['Privacy policy', PRIVACY_POLICY_URL],
       ['Terms of service', TERMS_URL],
     ] as const) {
-      const row = root.findAllByType(MoreRow).find(t => t.props.title === title);
       act(() => {
-        row?.props.onPress();
+        row(root, title)?.props.onPress();
       });
       expect(openWebPage).toHaveBeenCalledWith(url);
     }
@@ -295,9 +298,8 @@ describe('MoreScreen — the Play legal rows', () => {
 
 describe('MoreScreen — the delete-account flow (Play in-app path)', () => {
   function pressDeleteRow(root: ReactTestRenderer.ReactTestRenderer['root']) {
-    const row = root.findAllByType(MoreRow).find(t => t.props.title === 'Delete account');
     act(() => {
-      row?.props.onPress();
+      root.findByProps({ accessibilityLabel: 'Delete account' }).props.onPress();
     });
   }
 

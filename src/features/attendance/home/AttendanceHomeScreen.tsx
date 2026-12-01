@@ -25,14 +25,15 @@
  * sees only the view-only notice — no tiles.
  */
 import { useCallback, useEffect, useRef } from 'react';
-import { ScrollView, StyleSheet } from 'react-native';
+import { ScrollView, StatusBar, StyleSheet, Text } from 'react-native';
 import { Building2, Calendar, CalendarDays, Users } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { colors, spacing } from '../../../theme';
+import { colors, spacing, typography } from '../../../theme';
 import { VIEW_ONLY_REASON, useCanWrite } from '../../auth';
 import { attendanceSetupService } from '../../../services';
-import { Tile } from '../../../components/Tile';
+import { SettingsGroup } from '../../../components/SettingsGroup';
+import { SettingsRow } from '../../../components/SettingsRow';
 import { InlineNotice } from '../../../components/ui';
 import { useFlashMessage } from '../../../hooks/useFlashMessage';
 import ScreenHeader from '../offices/ScreenHeader';
@@ -111,7 +112,8 @@ export default function AttendanceHomeScreen({ navigation, route }: Props) {
 
   return (
     <SafeAreaView style={styles.root} edges={['top']}>
-      <ScreenHeader title="Attendance" onBack={goBackSafely} />
+      <StatusBar barStyle="dark-content" />
+      <ScreenHeader title="Attendance setup" onBack={goBackSafely} />
 
       <ScrollView
         contentContainerStyle={styles.content}
@@ -127,36 +129,39 @@ export default function AttendanceHomeScreen({ navigation, route }: Props) {
         {canWrite ? (
           <>
             {/* No "Set up" eyebrow (owner, 2026-10-23): with the reads moved
-                to the tab, every tile here IS setup — the header said nothing
+                to the tab, every row here IS setup — the header said nothing
                 the page didn't. */}
-            <Tile
-              icon={<Building2 size={20} color={colors.status.scheduled.solid} strokeWidth={1.5} />}
-              iconBg={colors.status.scheduled.bg}
-              title="Offices"
-              subtitle="Add offices, set location and timings"
-              onPress={() => navigation.navigate('AttendanceOffices')}
-            />
-            <Tile
-              icon={<Users size={20} color={colors.primary} strokeWidth={1.5} />}
-              iconBg={colors.surfacePage}
-              title="Team attendance"
-              subtitle="Choose each person's office and start date"
-              onPress={() => navigation.navigate('AttendanceEnrolments')}
-            />
-            <Tile
-              icon={<CalendarDays size={20} color={colors.status.scheduled.solid} strokeWidth={1.5} />}
-              iconBg={colors.status.scheduled.bg}
-              title="Weekly off"
-              subtitle="Same for everyone, or set per employee"
-              onPress={() => navigation.navigate('AttendanceWeeklyOff')}
-            />
-            <Tile
-              icon={<Calendar size={20} color={colors.status.progress.solid} strokeWidth={1.5} />}
-              iconBg={colors.status.progress.bg}
-              title="Holidays"
-              subtitle="Company holiday list"
-              onPress={() => navigation.navigate('AttendanceHolidays')}
-            />
+            <SettingsGroup>
+              <SettingsRow
+                icon={<Building2 size={18} color={colors.status.scheduled.solid} strokeWidth={1.5} />}
+                iconBg={colors.status.scheduled.bg}
+                title="Offices"
+                subtitle="Locations and timings"
+                onPress={() => navigation.navigate('AttendanceOffices')}
+              />
+              <SettingsRow
+                icon={<Users size={18} color={colors.status.progress.solid} strokeWidth={1.5} />}
+                iconBg={colors.status.progress.bg}
+                title="Team attendance"
+                subtitle="Who is enrolled"
+                onPress={() => navigation.navigate('AttendanceEnrolments')}
+              />
+              <SettingsRow
+                icon={<CalendarDays size={18} color={colors.status.scheduled.solid} strokeWidth={1.5} />}
+                iconBg={colors.status.scheduled.bg}
+                title="Weekly off"
+                subtitle="Company-wide or per person"
+                onPress={() => navigation.navigate('AttendanceWeeklyOff')}
+              />
+              <SettingsRow
+                icon={<Calendar size={18} color={colors.status.progress.solid} strokeWidth={1.5} />}
+                iconBg={colors.status.progress.bg}
+                title="Holidays"
+                subtitle="Company holiday list"
+                onPress={() => navigation.navigate('AttendanceHolidays')}
+              />
+            </SettingsGroup>
+            <Text style={styles.note}>Daily attendance lives in the Attendance tab.</Text>
           </>
         ) : null}
       </ScrollView>
@@ -172,5 +177,11 @@ const styles = StyleSheet.create({
   content: {
     padding: spacing.s4,
     gap: spacing.s3,
+  },
+  note: {
+    ...typography.caption,
+    color: colors.textMuted,
+    textAlign: 'center',
+    marginTop: spacing.s2,
   },
 });

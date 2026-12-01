@@ -121,6 +121,31 @@ eyebrow names the group (e.g. "Date & time" over Date/Time).
 `layout.contentMax` 480px, 16px screen gutters (`layout.gutterMobile`), 56px app
 bar, 64px bottom nav. Lists are single-column stacks of cards with ~10px gaps.
 
+**Grouped settings lists (2026-11).** Settings surfaces (Account and its child
+screens) use one `Card` per group, not one card per row: `SettingsGroup` draws
+the surface and `SettingsRow` renders each 56px row (`layout.settingsRowH`) with
+a 32px tinted icon square (`spacing.s8`), label and an optional trailing value
+or state pill. Dividers are hairlines inset by
+`layout.settingsDividerInset` (60 = gutter + icon + gap), so they start where
+the text starts. Row labels use `bodyStrong` — the same role as every other
+compact row title (employee, payslip, report rows), never `body` regular —
+with `bodySm` muted for the optional second line and the trailing value. The
+people directory uses the taller
+`layout.employeeRowH` (64) for avatar rows. Groups carry **no headings**: the
+card break and the gap do the grouping (owner decision, 2026-11 — an `Eyebrow`
+above every group made the Account tab read as a form). Destructive actions
+live in their own quiet group or a text link, never as a full-weight row among
+navigation rows.
+
+**Screen headers (2026-11).** A screen's title bar sits on `surfacePage`, not
+in a coloured band: a 44px ghost `ChevronLeft` `IconButton`, the `title` role
+in `textStrong`, and the screen's own actions on the trailing edge (Jobs' bell
+and New job, Attendance's refresh). Tab roots carry the chevron too — Account,
+Jobs and the Attendance tab all read the same. A light header pins
+`dark-content` system icons with a `StatusBar` stack entry held while the
+screen is focused (App's default is `light-content` on a dark-mode phone); a
+bare `<StatusBar>` would leak onto the tabs behind it.
+
 **Shape.** Soft, friendly rounding — inputs/buttons `radius.md` (10), cards
 `radius.lg` (14), sheets/modals `radius.xl` (20), badges & avatars `radius.pill`
 (a chip corner, 5 — not a capsule). Full capsules (pills, stadium badges,
@@ -143,7 +168,17 @@ no textures or repeating patterns.**
 down (buttons 0.97, icon buttons 0.92). No bounces, no decorative loops.
 
 **Touch targets.** Never below 44px on mobile (`touch.min`). Inputs are 48px
-(`touch.comfort`).
+(`touch.comfort`); a field with its label notched into the border is 56px so
+the label never crowds the value.
+
+**Field labels (2026-11).** Every field control puts its label in the top
+border of the field — `Input`, `Select`, `MultiSelect`, `TimeField` and
+`DatePickerField` all do it by default, via the shared `FloatingLabel`, and
+tap-to-open date groups (`DateTimeFields`, `ReportRangeFields`, `LeaveDateRow`)
+follow the same geometry. Do not stack a separate label line above a control;
+pass `floatingLabel={false}` only for a control whose label genuinely belongs
+to a surrounding section header. Keep the placeholder inside the field: it is
+an example, not the label.
 
 ---
 

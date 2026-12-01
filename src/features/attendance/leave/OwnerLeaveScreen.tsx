@@ -24,11 +24,11 @@
  * a stale in-sheet figure beside it contradict it.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, Pressable, StyleSheet, Text, View } from 'react-native';
 import { CalendarOff } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { EmptyState, SegmentedControl } from '../../../components/ui';
+import { Button, EmptyState } from '../../../components/ui';
 import { LeaveEmptyArt } from './LeaveEmptyArt';
 import { colors, spacing, typography } from '../../../theme';
 import { attendanceLeaveService } from '../../../services';
@@ -61,14 +61,7 @@ type Props = Omit<StackProps, 'route'> & {
   initialFilter?: LeaveFilter;
 };
 
-/** Requests first (the owner's order, 2026-11-26); the rules editor's
- *  tab reads "Config" (the leave-type configuration pane). */
-const PANE_SEGMENTS = [
-  { value: 'requests' as const, label: 'Requests' },
-  { value: 'types' as const, label: 'Config' },
-];
-
-/** The design's framing line — one sentence under the pane switch. */
+/** The design's framing line — one sentence above the types pane. */
 const PANE_TAGLINE =
   "The leave your team can take, and the requests waiting on you — set each type's rules once, decide requests as they come.";
 
@@ -290,20 +283,46 @@ function OwnerLeaveContent({ navigation, route, embedded, initialFilter }: Props
   return (
     <SafeAreaView style={styles.root} edges={embedded ? [] : ['top']}>
       {embedded ? null : (
-        <ScreenHeader title="Leave" onBack={() => navigation.goBack()} />
+        <ScreenHeader
+          title="Leave"
+          onBack={() => navigation.goBack()}
+          // Queue-first (2026-11): the requests ARE the screen, so the leave
+          // types live behind one header action instead of a peer tab.
+          right={
+            <Button
+              variant="ghost"
+              size="sm"
+              onPress={() => setPane(pane === 'requests' ? 'types' : 'requests')}>
+              {pane === 'requests' ? 'Leave types' : 'Requests'}
+            </Button>
+          }
+        />
       )}
 
-      <View style={styles.paneSwitch}>
-        <SegmentedControl
-          options={PANE_SEGMENTS}
-          value={pane}
-          onChange={setPane}
-        />
-        {/* The framing line explains the Rules editor — the Requests pane
-            keeps its stack short (the review P2: five stacked elements
-            pushed the first card past half the screen). */}
-        {pane === 'types' ? <Text style={styles.tagline}>{PANE_TAGLINE}</Text> : null}
-      </View>
+      {embedded ? (
+        // A tab pane has no header of its own — the same one-action door
+        // rides as a quiet right-aligned link above the pane.
+        <View style={styles.paneLinks}>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => setPane(pane === 'requests' ? 'types' : 'requests')}
+            hitSlop={8}
+            style={({ pressed }) => [styles.paneLink, pressed && styles.paneLinkPressed]}>
+            <Text style={styles.paneLinkText}>
+              {pane === 'requests' ? 'Leave types' : 'Back to requests'}
+            </Text>
+          </Pressable>
+        </View>
+      ) : null}
+
+      {pane === 'types' ? (
+        <View style={styles.paneSwitch}>
+          {/* The framing line explains the types editor — the Requests pane
+              keeps its stack short (the review P2: five stacked elements
+              pushed the first card past half the screen). */}
+          <Text style={styles.tagline}>{PANE_TAGLINE}</Text>
+        </View>
+      ) : null}
 
       {pane === 'requests' ? (
         <LeaveRequestsPane
@@ -361,6 +380,24 @@ const styles = StyleSheet.create({
   paneSwitch: {
     paddingHorizontal: spacing.s4,
     paddingTop: spacing.s2,
+  },
+  paneLinks: {
+    paddingHorizontal: spacing.s4,
+    paddingTop: spacing.s2,
+    alignItems: 'flex-end',
+  },
+  paneLink: {
+    // 44px touch floor without a visible chrome around one quiet word.
+    minHeight: 44,
+    justifyContent: 'center',
+  },
+  paneLinkPressed: {
+    opacity: 0.6,
+  },
+  paneLinkText: {
+    ...typography.bodySm,
+    color: colors.textLink,
+    fontWeight: '600',
   },
   tagline: {
     ...typography.bodySm,

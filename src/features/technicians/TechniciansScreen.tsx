@@ -17,10 +17,10 @@
  */
 import { useCallback, useRef, useState } from 'react';
 import {
-  FlatList,
   Pressable,
   RefreshControl,
   ScrollView,
+  SectionList,
   StatusBar,
   StyleSheet,
   Text,
@@ -31,8 +31,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArrowLeft, HardHat, Search, UserPlus } from 'lucide-react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Button, EmptyState, InlineError, Skeleton } from '../../components/ui';
-import { colors, radius, spacing, touch, typography } from '../../theme';
-import { matchesTechnicianQuery } from './format';
+import { colors, layout, radius, spacing, touch, typography } from '../../theme';
+import { matchesTechnicianQuery, groupTechniciansByLetter } from './format';
 import type { RootStackParamList } from '../../navigation/types';
 import { useTechnicians } from './useTechnicians';
 import { AddTechnicianSheet } from './components/AddTechnicianSheet';
@@ -70,11 +70,13 @@ export default function TechniciansScreen({ navigation, route }: Props) {
   const [isRefreshing, setIsRefreshing] = useState(false);
   // Search narrows the list only; the counts always describe the whole team.
   const [query, setQuery] = useState('');
+  type StatusFilter = 'all' | 'active' | 'offline';
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const activeCount = technicians.filter(t => t.status === 'active').length;
   const offlineCount = technicians.length - activeCount;
   const needle = query.trim().toLowerCase();
   // The same match rule as the New Job picker (format.ts), so both lists agree.
-  const visibleTechnicians = needle
+  const searchedTechnicians = needle
     ? technicians.filter(t =>
         matchesTechnicianQuery(
           { name: t.name, phoneNumber: t.phone, employeeCode: t.employeeCode },
@@ -82,6 +84,28 @@ export default function TechniciansScreen({ navigation, route }: Props) {
         ),
       )
     : technicians;
+  // The status chips narrow the search result; alphabet sections keep the
+  // directory scannable at 200 rows.
+  const visibleTechnicians = searchedTechnicians.filter(t =>
+    statusFilter === 'all'
+      ? true
+      : statusFilter === 'active'
+        ? t.status === 'active'
+        : t.status !== 'active',
+  );
+  const sections = groupTechniciansByLetter(visibleTechnicians);
+  const filters = [
+    { key: 'all' as const, label: 'All', count: technicians.length },
+    { key: 'active' as const, label: 'Active', count: activeCount },
+    { key: 'offline' as const, label: 'Offline', count: offlineCount },
+  ];
+  const noMatchCopy = needle
+    ? `No employees match "${query.trim()}".`
+    : statusFilter === 'offline'
+      ? 'No offline employees.'
+      : statusFilter === 'active'
+        ? 'No active employees.'
+        : 'No employees yet.';
   // The latch is a REF, not the spinner state — a same-tick double pull
   // would pass a state guard twice before React re-renders (the race the
   // 20-1 sweep latches guard everywhere else too).
@@ -173,36 +197,46 @@ export default function TechniciansScreen({ navigation, route }: Props) {
                 style={styles.searchInput}
               />
             </View>
-            <View style={styles.summary}>
-              <Text style={styles.summaryTotal}>
-                {technicians.length} {technicians.length === 1 ? 'employee' : 'employees'}
-              </Text>
-              <Text style={styles.summaryDot}>·</Text>
-              <View style={styles.summaryItem}>
-                <View style={[styles.dot, { backgroundColor: colors.success }]} />
-                <Text style={[styles.summaryText, { color: colors.success }]}>
-                  {activeCount} active
-                </Text>
-              </View>
-              <Text style={styles.summaryDot}>·</Text>
-              <View style={styles.summaryItem}>
-                <View style={[styles.dot, { backgroundColor: colors.textMuted }]} />
-                <Text style={styles.summaryText}>{offlineCount} offline</Text>
-              </View>
+            <View style={styles.filterRow}>
+              {filters.map(filter => {
+                const selected = statusFilter === filter.key;
+                return (
+                  <Pressable
+                    key={filter.key}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected }}
+                    accessibilityLabel={`${filter.label}, ${filter.count} ${
+                      filter.count === 1 ? 'employee' : 'employees'
+                    }`}
+                    onPress={() => setStatusFilter(filter.key)}
+                    style={[styles.filterChip, selected && styles.filterChipActive]}>
+                    <Text style={[styles.filterLabel, selected && styles.filterLabelActive]}>
+                      {filter.label}
+                    </Text>
+                    <Text style={[styles.filterCount, selected && styles.filterLabelActive]}>
+                      {filter.count}
+                    </Text>
+                  </Pressable>
+                );
+              })}
             </View>
           </View>
-        <FlatList
-          data={visibleTechnicians}
-          ListEmptyComponent={
-            needle ? (
-              <Text style={styles.noMatch}>No employees match "{query.trim()}".</Text>
-            ) : undefined
-          }
+        <SectionList
+          sections={sections}
+          ListEmptyComponent={<Text style={styles.noMatch}>{noMatchCopy}</Text>}
           keyExtractor={item => item.id}
-          renderItem={({ item }) => (
+          renderSectionHeader={({ section }) => (
+            <Text style={styles.sectionLabel}>{section.title}</Text>
+          )}
+          renderItem={({ item, index, section }) => (
             <TechnicianRow
               technician={item}
               canResend={canResend}
+              style={[
+                styles.sectionRow,
+                index === 0 ? styles.sectionRowFirst : null,
+                index === section.data.length - 1 ? styles.sectionRowLast : null,
+              ]}
               onPress={
                 canWrite
                   ? t => setSettingsTarget({ id: t.id, name: t.name })
@@ -211,7 +245,9 @@ export default function TechniciansScreen({ navigation, route }: Props) {
             />
           )}
           contentContainerStyle={styles.listContent}
-          ItemSeparatorComponent={() => <View style={styles.separator} />}
+          ItemSeparatorComponent={RowDivider}
+          SectionSeparatorComponent={SectionGap}
+          stickySectionHeadersEnabled={false}
           // A failed pull over live rows says so above them; the rows
           // never get cleared out of the way.
           ListHeaderComponent={
@@ -257,6 +293,14 @@ export default function TechniciansScreen({ navigation, route }: Props) {
       />
     </SafeAreaView>
   );
+}
+
+function RowDivider() {
+  return <View style={styles.rowDivider} />;
+}
+
+function SectionGap() {
+  return <View style={styles.sectionGap} />;
 }
 
 const styles = StyleSheet.create({
@@ -317,34 +361,39 @@ const styles = StyleSheet.create({
     color: colors.textStrong,
     paddingVertical: spacing.s2,
   },
-  summary: {
+  filterRow: {
     flexDirection: 'row',
-    alignItems: 'center',
-    flexWrap: 'wrap',
     gap: spacing.s2,
   },
-  summaryTotal: {
-    ...typography.bodySm,
-    fontWeight: '600',
-    color: colors.textStrong,
-  },
-  summaryItem: {
+  // The app's filter-chip grammar (StatusFilterBar): 44px touch floor,
+  // labelStrong, borderDefault, primaryHover for the selected label.
+  filterChip: {
+    flex: 1,
+    minHeight: touch.min,
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'center',
     gap: spacing.s1,
+    paddingHorizontal: spacing.s2,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: colors.borderDefault,
+    backgroundColor: colors.surfaceCard,
   },
-  summaryText: {
-    ...typography.bodySm,
+  filterChipActive: {
+    backgroundColor: colors.primarySoft,
+    borderColor: colors.primary,
+  },
+  filterLabel: {
+    ...typography.labelStrong,
     color: colors.textMuted,
   },
-  summaryDot: {
-    ...typography.bodySm,
-    color: colors.textMuted,
+  filterLabelActive: {
+    color: colors.primaryHover,
   },
-  dot: {
-    width: spacing.s2,
-    height: spacing.s2,
-    borderRadius: radius.xs,
+  filterCount: {
+    ...typography.caption,
+    color: colors.textMuted,
   },
   noMatch: {
     ...typography.bodySm,
@@ -353,9 +402,43 @@ const styles = StyleSheet.create({
     paddingTop: spacing.s6,
   },
   listContent: {
-    padding: spacing.s4,
+    paddingHorizontal: spacing.s4,
+    paddingTop: spacing.s2,
+    paddingBottom: spacing.s6,
   },
-  separator: {
+  sectionLabel: {
+    ...typography.eyebrow,
+    color: colors.textMuted,
+    textTransform: 'uppercase',
+    marginTop: spacing.s4,
+    marginBottom: spacing.s2,
+    paddingHorizontal: spacing.s1,
+  },
+  // One card per alphabet section, matching every other list surface
+  // (`Card`: 1px borderSubtle + radius.lg). The sides ride on every row so
+  // the outline stays continuous; the caps close the top and bottom.
+  sectionRow: {
+    borderRadius: 0,
+    borderLeftWidth: 1,
+    borderRightWidth: 1,
+    borderColor: colors.borderSubtle,
+  },
+  sectionRowFirst: {
+    borderTopWidth: 1,
+    borderTopLeftRadius: radius.lg,
+    borderTopRightRadius: radius.lg,
+  },
+  sectionRowLast: {
+    borderBottomWidth: 1,
+    borderBottomLeftRadius: radius.lg,
+    borderBottomRightRadius: radius.lg,
+  },
+  rowDivider: {
+    height: StyleSheet.hairlineWidth,
+    marginLeft: layout.employeeDividerInset,
+    backgroundColor: colors.borderSubtle,
+  },
+  sectionGap: {
     height: spacing.s3,
   },
   center: {

@@ -176,7 +176,9 @@ export function CorrectionStage(input: {
             style={styles.timeInput}
           />
           <TimeField
-            label="Check-out time (optional)"
+            // One line in a notched label — the "(optional)" is carried by
+            // the Clear action being offered instead.
+            label="Check-out"
             value={checkout}
             placeholder="18:00"
             pickerSubtitle="Select the check-out time"

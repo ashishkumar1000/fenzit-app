@@ -21,6 +21,7 @@ import { CalendarDays } from 'lucide-react-native';
 import { colors, radius, spacing, typography, touch } from '../../theme';
 import { formatLongDate } from '../../utils';
 import { Calendar } from './Calendar';
+import { FloatingLabel } from './FloatingLabel';
 
 export type DatePickerFieldProps = {
   label?: string;
@@ -45,6 +46,11 @@ export type DatePickerFieldProps = {
   minDate?: string;
   maxDate?: string;
   disabled?: boolean;
+  /**
+   * Notch the label into the field's top border (the app-wide field pattern,
+   * same as `Input`). Pass `false` to stack it above instead.
+   */
+  floatingLabel?: boolean;
 };
 
 export function DatePickerField({
@@ -59,6 +65,7 @@ export function DatePickerField({
   minDate,
   maxDate,
   disabled = false,
+  floatingLabel = true,
 }: DatePickerFieldProps) {
   const [open, setOpen] = useState(false);
   const invalid = Boolean(error);
@@ -72,7 +79,9 @@ export function DatePickerField({
 
   return (
     <View style={styles.wrap}>
-      {label ? <Text style={styles.label}>{label}</Text> : null}
+      {label && !floatingLabel ? (
+        <Text style={styles.label}>{label}</Text>
+      ) : null}
 
       <Pressable
         accessibilityRole="button"
@@ -86,7 +95,12 @@ export function DatePickerField({
         disabled={disabled}
         style={({ pressed }) => [
           styles.field,
+          // Every geometry branch is keyed on a label being shown: a
+          // label-less date field (its name lives in a surrounding Eyebrow)
+          // keeps the compact 48px box.
+          floatingLabel && label && !subtitle ? styles.fieldLarge : null,
           subtitle ? styles.fieldWithSubtitle : null,
+          subtitle && floatingLabel && label ? styles.fieldWithSubtitleNotched : null,
           {
             borderColor,
             backgroundColor: disabled
@@ -114,6 +128,13 @@ export function DatePickerField({
             strokeWidth={2}
           />
         </View>
+        {label && floatingLabel ? (
+          <FloatingLabel
+            label={label}
+            focused={false}
+            maskColor={disabled ? colors.surfaceSunken : colors.surfaceCard}
+          />
+        ) : null}
       </Pressable>
 
       {helper || error ? (
@@ -167,6 +188,18 @@ const styles = StyleSheet.create({
     height: undefined,
     minHeight: touch.comfort,
     paddingVertical: spacing.s2,
+  },
+  // Same notched-field height as `Input`'s `fieldLarge`.
+  fieldLarge: {
+    height: 56,
+  },
+  // The notched label needs room above the first line of an in-field
+  // subtitle, or the two would collide inside the border.
+  fieldWithSubtitleNotched: {
+    height: undefined,
+    minHeight: 64,
+    paddingTop: spacing.s3,
+    paddingBottom: spacing.s2,
   },
   valueBlock: {
     flex: 1,

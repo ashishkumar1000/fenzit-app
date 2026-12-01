@@ -1047,6 +1047,42 @@ describe('a viewer (read-only)', () => {
   });
 });
 
+describe('queue-first pane switch (2026-11)', () => {
+  it('pushed: the leave types live behind one header action, not a second tab row', async () => {
+    listOwnerLeave.mockResolvedValue(page([], null));
+    const { root } = await renderScreen();
+
+    // No competing segmented control — the requests ARE the screen.
+    expect(root.findAllByType(SegmentedControl)).toHaveLength(0);
+    const openTypes = findButtonByText(root, 'Leave types');
+    expect(openTypes).toBeDefined();
+
+    await act(async () => {
+      openTypes!.props.onPress();
+    });
+    // The same door now leads back, so the pane is never a trap.
+    expect(findButtonByText(root, 'Requests')).toBeDefined();
+    expect(findButtonByText(root, 'Leave types')).toBeUndefined();
+  });
+
+  it('embedded: a quiet link carries the same door (a tab pane has no header)', async () => {
+    listOwnerLeave.mockResolvedValue(page([], null));
+    const { root } = await renderScreen({}, { embedded: true });
+
+    const link = root.findAll(
+      n =>
+        n.props.accessibilityRole === 'button' &&
+        typeof n.props.onPress === 'function' &&
+        textsInOrder(n).join('').includes('Leave types'),
+    )[0];
+    expect(link).toBeDefined();
+    await act(async () => {
+      link.props.onPress();
+    });
+    expect(textsInOrder(root).join(' ')).toContain('Back to requests');
+  });
+});
+
 describe('OwnerLeaveScreen — embedded pane chrome (the tab host)', () => {
   beforeEach(() => {
     mockCanWrite = true;
@@ -1188,8 +1224,9 @@ describe('post-write bookkeeping (found on device, 2026-11-26)', () => {
     expect(textsInOrder(root)).not.toContain(
       "The leave your team can take, and the requests waiting on you — set each type's rules once, decide requests as they come.",
     );
+    // Queue-first (2026-11): the types editor lives behind the header action.
     await act(async () => {
-      root.findAllByType(SegmentedControl)[0].props.onChange('types');
+      findButtonByText(root, 'Leave types')!.props.onPress();
     });
     expect(textsInOrder(root)).toContain(
       "The leave your team can take, and the requests waiting on you — set each type's rules once, decide requests as they come.",

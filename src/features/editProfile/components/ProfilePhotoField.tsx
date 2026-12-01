@@ -49,7 +49,8 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
   },
   label: {
-    ...typography.body,
+    // Same role as the field labels beside it (Input's notched label).
+    ...typography.label,
     color: colors.textStrong,
   },
   hint: {

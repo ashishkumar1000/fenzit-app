@@ -32,4 +32,12 @@ export const layout = {
   contentMax: 480,
   bottomNavH: 64,
   appBarH: 56,
+  /** Compact settings row (grouped list, 32px icon square). */
+  settingsRowH: 56,
+  /** People directory row (avatar + two text lines + trailing status). */
+  employeeRowH: 64,
+  /** Divider indent inside a grouped settings card: gutter + icon + gap. */
+  settingsDividerInset: 60,
+  /** Divider indent on a people row: gutter + avatar (40) + gap. */
+  employeeDividerInset: 68,
 } as const;

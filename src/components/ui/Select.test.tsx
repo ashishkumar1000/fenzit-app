@@ -10,6 +10,7 @@ import type ReactTestRenderer from 'react-test-renderer';
 import React from 'react';
 import { act, create } from 'react-test-renderer';
 import { Modal, Text } from 'react-native';
+import { FloatingLabel } from './FloatingLabel';
 import { Select } from './Select';
 
 const baseProps = {
@@ -75,22 +76,35 @@ it('names the collapsed trigger with sheetTitle when label is absent', () => {
   expect(triggerAccessibilityLabel(renderer)).toBe('Customer');
 });
 
-it('falls back to label for the sheet title, rendered above the field too', () => {
+it('falls back to label for the sheet title and notches it into the field', () => {
   const renderer = renderSelect({
     ...baseProps,
     label: 'Customer',
     placeholder: 'Choose customer…',
   });
 
-  // The label names the field before the sheet opens…
-  expect(
-    renderer.root
-      .findAllByType(Text)
-      .some(t => t.props.children === 'Customer'),
-  ).toBe(true);
+  // The label names the field before the sheet opens — in the border, the
+  // app-wide field pattern.
+  expect(renderer.root.findByType(FloatingLabel).props.label).toBe('Customer');
 
   // …and titles the sheet once it does.
   expect(openSheetAndGetTexts(renderer)).toContain('Customer');
+});
+
+it('still stacks the label when a caller opts out', () => {
+  const renderer = renderSelect({
+    ...baseProps,
+    label: 'Customer',
+    placeholder: 'Choose customer…',
+    floatingLabel: false,
+  });
+
+  expect(renderer.root.findAllByType(FloatingLabel)).toHaveLength(0);
+  expect(
+    renderer.root
+      .findAllByType(Text)
+      .some(t => [t.props.children].flat().join('') === 'Customer'),
+  ).toBe(true);
 });
 
 it('prefers sheetTitle over label for the sheet when both are set', () => {
