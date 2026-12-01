@@ -9,6 +9,8 @@ import { useEffect, useState } from 'react';
 import {
   AppState,
   StatusBar,
+  StyleSheet,
+  View,
   useColorScheme,
 } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -43,6 +45,7 @@ import {
   useRemoteConfig,
 } from './features/remoteConfig';
 import { loadMyProfile, useMyProfileSnapshot } from './features/profile/useMyProfile';
+import { TrialSurfaces } from './features/trial';
 import { RealtimeBridge } from './features/notifications/RealtimeBridge';
 // Firebase (spec CAP-1/3/4/5): the push bridge mounts beside RealtimeBridge
 // in BOTH role branches; the 401 handler drops the token locally; the
@@ -83,10 +86,32 @@ function App() {
   const updateRequired = isVersionUnsupported(rule.minVersion);
   // Subscription roadblock (CAP-1): company admins only ("owner" on the spec
   // side), and only once the profile has loaded. No profile = no roadblock.
+  // Access is the server's answer; the device clock is only a fallback when an
+  // older backend omits it.
   const profile = useMyProfileSnapshot();
-  const validUntil = profile?.subscription?.validUntil ?? null;
+  const companySubscription = profile?.subscription;
+  const validUntil = companySubscription?.validUntil ?? null;
+  // Fenzit staff are never blocked, even when their account also carries the
+  // owner role (the backend's guard exempts them too).
+  const isStaff = session?.platformAdmin === true;
   const subscriptionExpired =
-    isAdminRole(session?.role) && isSubscriptionExpired(validUntil, Date.now());
+    !isStaff &&
+    isAdminRole(session?.role) &&
+    (companySubscription?.access === 'expired' ||
+      (companySubscription?.access === undefined &&
+        isSubscriptionExpired(validUntil, Date.now())));
+  // Owner-only trial surfaces, resolved on the server. Both wait behind the
+  // force-update and expiry roadblocks, so nobody sees a welcome over a block.
+  const trial = companySubscription?.trial ?? null;
+  const daysLeft = companySubscription?.daysLeft ?? null;
+  const reminderReady =
+    companySubscription?.renewalDue === true && daysLeft !== null && validUntil !== null;
+  const trialSurfacesReady =
+    !isStaff &&
+    isAdminRole(session?.role) &&
+    !updateRequired &&
+    !subscriptionExpired &&
+    (trial != null || reminderReady);
 
   // Server-driven config (SPEC-server-driven-config): pull on start and on
   // every foreground return (throttled inside the service — a cold start
@@ -266,7 +291,18 @@ function App() {
 
         {!updateRequired && <MaintenanceBanner text={config.maintenance_banner} />}
 
-        {content}
+        {/* The owner's expired card sits over the app, and the app is blurred
+            behind it so the lock reads as glass over the console. */}
+        <View
+          style={[styles.appContent, subscriptionExpired ? styles.appBlurred : null]}
+          pointerEvents={subscriptionExpired ? 'none' : 'auto'}
+          // Screen readers must not walk the locked console behind the card.
+          importantForAccessibility={
+            subscriptionExpired ? 'no-hide-descendants' : 'auto'
+          }
+          accessibilityElementsHidden={subscriptionExpired}>
+          {content}
+        </View>
 
         {/* Roadblock cards sit over the content (UX-app-roadblocks, Presentation). */}
         {updateRequired ? (
@@ -283,6 +319,16 @@ function App() {
             supportPhone={config.support_phone}
           />
         ) : null}
+        {trialSurfacesReady ? (
+          <TrialSurfaces
+            key={profile?.id ?? 'trial'}
+            trial={trial}
+            renewalDue={companySubscription?.renewalDue === true}
+            daysLeft={daysLeft}
+            validUntil={validUntil}
+            supportPhone={config.support_phone}
+          />
+        ) : null}
 
         {splashVisible && (
           <AnimatedBootSplash onAnimationEnd={() => setSplashVisible(false)} />
@@ -293,3 +339,14 @@ function App() {
 }
 
 export default Sentry.wrap(App);
+
+const styles = StyleSheet.create({
+  appContent: {
+    flex: 1,
+  },
+  // Android applies the filter on 12+ (a RenderEffect); older devices ignore
+  // it and get the plain scrim, which still keeps the card readable.
+  appBlurred: {
+    filter: [{ blur: 6 }],
+  },
+});

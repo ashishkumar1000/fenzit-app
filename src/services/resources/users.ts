@@ -299,8 +299,19 @@ export interface MyProfile {
    * Company subscription (fenzit-be `/users/me`). `validUntil` is the company's
    * validity as a UTC ISO-8601 string, or null when no date is set. Optional so
    * an older backend fails hidden: no date means no roadblock.
+   *
+   * `access`, `daysLeft`, `renewalDue` and the owner-only `trial` window are
+   * resolved on the SERVER from the stored date and the server clock, so a
+   * device clock or a local flag can never extend access. Optional for the
+   * same old-backend reason; every reader falls back to `validUntil`.
    */
-  subscription?: { validUntil: string | null };
+  subscription?: {
+    validUntil: string | null;
+    access?: 'active' | 'expired';
+    daysLeft?: number | null;
+    renewalDue?: boolean;
+    trial?: { endsAt: string; welcomeSeen: boolean } | null;
+  };
   customers: Paginated<unknown>;
   jobs: Paginated<ProfileJob>;
   jobCounts: JobCounts;
@@ -352,6 +363,17 @@ async function getAccess(signal?: AbortSignal): Promise<UserAccess> {
 }
 
 /**
+ * `POST /users/me/trial-welcome-seen` — records the one-time trial welcome as
+ * shown. Owner only and idempotent on the server, so calling it again (or from
+ * a second device) never moves the original instant. The app calls it as soon
+ * as the card appears, not only on dismiss, so a force-quit cannot repeat it.
+ */
+async function markTrialWelcomeSeen(): Promise<{ welcomeSeen: boolean }> {
+  const res = await apiClient.post<{ welcomeSeen: boolean }>('/users/me/trial-welcome-seen');
+  return res.data;
+}
+
+/**
  * `PATCH /users/me` — updates the signed-in user's display name. The server
  * trims and validates (`MinLength(1)`, `MaxLength(100)` → 422) and returns
  * the SAME full role-branched profile payload as `GET /users/me`, so callers
@@ -398,4 +420,5 @@ export const usersApi = {
   updateMe,
   requestAvatarUpload,
   confirmAvatar,
+  markTrialWelcomeSeen,
 };
