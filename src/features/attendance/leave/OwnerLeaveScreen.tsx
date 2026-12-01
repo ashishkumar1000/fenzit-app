@@ -17,6 +17,9 @@
  * pushed-screen chrome and makes the `{ tab, filter }` params consume
  * PUSHED-MODE ONLY — embedded, `route.params` (when a host ever passes
  * one) belongs to the tab page and must never be read or cleared here.
+ * The types editor is PUSHED-ONLY (owner call, 2026-12-01): Account →
+ * Leave already carries the "Leave types" door, so the tab pane is the
+ * request queue alone — no second door to the same editor.
  *
  * Post-write bookkeeping (found on device): every decided row also
  * refreshes the pills' /summary snapshot and bumps the detail-balances
@@ -24,7 +27,7 @@
  * a stale in-sheet figure beside it contradict it.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Pressable, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, StyleSheet, Text, View } from 'react-native';
 import { CalendarOff } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -299,22 +302,6 @@ function OwnerLeaveContent({ navigation, route, embedded, initialFilter }: Props
         />
       )}
 
-      {embedded ? (
-        // A tab pane has no header of its own — the same one-action door
-        // rides as a quiet right-aligned link above the pane.
-        <View style={styles.paneLinks}>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => setPane(pane === 'requests' ? 'types' : 'requests')}
-            hitSlop={8}
-            style={({ pressed }) => [styles.paneLink, pressed && styles.paneLinkPressed]}>
-            <Text style={styles.paneLinkText}>
-              {pane === 'requests' ? 'Leave types' : 'Back to requests'}
-            </Text>
-          </Pressable>
-        </View>
-      ) : null}
-
       {pane === 'types' ? (
         <View style={styles.paneSwitch}>
           {/* The framing line explains the types editor — the Requests pane
@@ -380,24 +367,6 @@ const styles = StyleSheet.create({
   paneSwitch: {
     paddingHorizontal: spacing.s4,
     paddingTop: spacing.s2,
-  },
-  paneLinks: {
-    paddingHorizontal: spacing.s4,
-    paddingTop: spacing.s2,
-    alignItems: 'flex-end',
-  },
-  paneLink: {
-    // 44px touch floor without a visible chrome around one quiet word.
-    minHeight: 44,
-    justifyContent: 'center',
-  },
-  paneLinkPressed: {
-    opacity: 0.6,
-  },
-  paneLinkText: {
-    ...typography.bodySm,
-    color: colors.textLink,
-    fontWeight: '600',
   },
   tagline: {
     ...typography.bodySm,

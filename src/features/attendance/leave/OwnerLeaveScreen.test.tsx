@@ -1065,21 +1065,14 @@ describe('queue-first pane switch (2026-11)', () => {
     expect(findButtonByText(root, 'Leave types')).toBeUndefined();
   });
 
-  it('embedded: a quiet link carries the same door (a tab pane has no header)', async () => {
+  it('embedded: the types editor has no door — Account → Leave already carries it', async () => {
     listOwnerLeave.mockResolvedValue(page([], null));
     const { root } = await renderScreen({}, { embedded: true });
 
-    const link = root.findAll(
-      n =>
-        n.props.accessibilityRole === 'button' &&
-        typeof n.props.onPress === 'function' &&
-        textsInOrder(n).join('').includes('Leave types'),
-    )[0];
-    expect(link).toBeDefined();
-    await act(async () => {
-      link.props.onPress();
-    });
-    expect(textsInOrder(root).join(' ')).toContain('Back to requests');
+    // The tab pane is the request queue alone: no header action, no quiet
+    // link, and therefore no way into the types pane (nor its way back).
+    expect(findButtonByText(root, 'Leave types')).toBeUndefined();
+    expect(textsInOrder(root).join(' ')).not.toContain('Back to requests');
   });
 });
 
