@@ -7,6 +7,7 @@ jest.mock('./../api/apiClient', () => ({
   apiClient: {
     get: jest.fn().mockResolvedValue({ data: {} }),
     patch: jest.fn().mockResolvedValue({ data: {} }),
+    post: jest.fn().mockResolvedValue({ data: {} }),
   },
 }));
 
@@ -16,6 +17,7 @@ import type { MyProfile } from './users';
 
 const get = apiClient.get as jest.Mock;
 const patch = apiClient.patch as jest.Mock;
+const post = apiClient.post as jest.Mock;
 
 /** A completed-setup owner profile, exactly the shape `/users/me` returns. */
 const PROFILE: MyProfile = {
@@ -74,5 +76,31 @@ describe('usersApi.updateMe (story 5.2)', () => {
     expect(returned).toBe(patched);
     expect(patch).toHaveBeenCalledWith('/users/me', { name: 'Kumar S' });
     expect(patch).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('usersApi.markTrialWelcomeSeen (180-day trial)', () => {
+  it('POSTs the owner-only trial-welcome endpoint through the authenticated client', async () => {
+    post.mockResolvedValueOnce({ data: { welcomeSeen: true } });
+
+    const returned = await usersApi.markTrialWelcomeSeen();
+
+    expect(returned).toEqual({ welcomeSeen: true });
+    expect(post).toHaveBeenCalledWith('/users/me/trial-welcome-seen');
+    expect(post).toHaveBeenCalledTimes(1);
+  });
+
+  it('sends no body — the server stamps its own instant (idempotent on repeat calls)', async () => {
+    post.mockClear();
+    post.mockResolvedValueOnce({ data: { welcomeSeen: true } });
+    post.mockResolvedValueOnce({ data: { welcomeSeen: true } });
+
+    await usersApi.markTrialWelcomeSeen();
+    await usersApi.markTrialWelcomeSeen();
+
+    expect(post.mock.calls).toEqual([
+      ['/users/me/trial-welcome-seen'],
+      ['/users/me/trial-welcome-seen'],
+    ]);
   });
 });

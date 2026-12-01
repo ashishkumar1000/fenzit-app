@@ -49,13 +49,15 @@ import { runAllResets } from '../../services';
 import { clearAuthToken } from '../../services/authToken';
 import { openWebPage } from '../../utils/linking';
 import { useAuth } from '../auth';
-import { EditNameSheet, formatPhone, useMyProfile } from '../profile';
+import { EditNameSheet, formatPhone, loadMyProfile, useMyProfile } from '../profile';
 import { DeleteAccountConfirm } from '../more/components/DeleteAccountConfirm';
 import { useAvatarUpload } from '../editProfile/useAvatarUpload';
+import { ConnectionErrorState } from '../../components/ConnectionErrorState';
 import type { TechnicianRootStackParamList } from '../../navigation/types';
 import MyJobsSummaryCard from './components/MyJobsSummaryCard';
 import { ProfileActionRow } from './components/ProfileActionRow';
 import { hasTeam } from '../team/teamModel';
+import { useModuleVisible } from '../appModules';
 
 /** The account-status pill's words and pairing. A server that omits the
  *  field (an older backend) reads as active — the common case. */
@@ -70,6 +72,10 @@ export default function ProfileScreen() {
     useNavigation<NativeStackNavigationProp<TechnicianRootStackParamList>>();
   const { reset } = useAuth();
   const { profile, isLoading } = useMyProfile();
+  // SPEC-employee-app-visibility: a component the owner turned off renders
+  // nothing here — no greyed row, no explanation the person cannot act on.
+  const teamVisible = useModuleVisible('your_team');
+  const payslipsVisible = useModuleVisible('payslips');
   const [editNameOpen, setEditNameOpen] = useState(false);
   // The technician's own photo: same picker, upload and store update as the
   // owner's Edit profile page.
@@ -97,10 +103,24 @@ export default function ProfileScreen() {
     signOutNow();
   };
 
-  if (isLoading || !profile) {
+  if (isLoading) {
     return (
       <SafeAreaView style={styles.loadingRoot} edges={['top']}>
         <ActivityIndicator size="large" color={colors.primary} />
+      </SafeAreaView>
+    );
+  }
+
+  // A failed first load must not spin forever (the offline-boot bug): say
+  // what happened and offer the one way out. `profile` stays null until a
+  // retry lands, and the shared store's success seeds the module map too.
+  if (!profile) {
+    return (
+      <SafeAreaView style={styles.loadingRoot} edges={['top']}>
+        <ConnectionErrorState
+          title="We could not load your profile."
+          onRetry={() => void loadMyProfile({ force: true })}
+        />
       </SafeAreaView>
     );
   }
@@ -196,7 +216,7 @@ export default function ProfileScreen() {
         {/* Epic 24 (24-5/CAP-5) — the manager's door into their team. Gated
             on the server's headcount: someone with no reports sees no row at
             all (no disabled state to explain). */}
-        {hasTeam(profile) ? (
+        {hasTeam(profile) && teamVisible ? (
           <Card padding="none" style={styles.group}>
             <ProfileActionRow
               icon={<Users size={18} color={colors.textMuted} strokeWidth={2} />}
@@ -215,13 +235,15 @@ export default function ProfileScreen() {
             PDF, visible only after the month is locked (the BE answers
             locked months only; the screen owns the empty state). Money
             documents sit with the personal record, not the legal block. */}
-        <Card padding="none" style={styles.group}>
-          <ProfileActionRow
-            icon={<Receipt size={18} color={colors.textMuted} strokeWidth={2} />}
-            label="Payslips"
-            onPress={() => navigation.navigate('MyPayslips')}
-          />
-        </Card>
+        {payslipsVisible ? (
+          <Card padding="none" style={styles.group}>
+            <ProfileActionRow
+              icon={<Receipt size={18} color={colors.textMuted} strokeWidth={2} />}
+              label="Payslips"
+              onPress={() => navigation.navigate('MyPayslips')}
+            />
+          </Card>
+        ) : null}
 
         {/* Play User Data policy — the privacy policy must be reachable
             inside the app from every role's settings surface, not only the

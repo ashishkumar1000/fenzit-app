@@ -65,6 +65,7 @@ import {
 import { useAttendanceSummary } from './useAttendanceSummary';
 import { AttendanceSummaryView } from './AttendanceSummaryView';
 import { AttendanceLeaveSection } from './AttendanceLeaveSection';
+import { useModuleVisible } from '../../appModules';
 import type { TechnicianTabParamList } from '../../../navigation/types';
 import type { TechnicianRootStackParamList } from '../../../navigation/types';
 
@@ -192,6 +193,12 @@ export default function AttendanceTabScreen({ navigation }: Props) {
   // The header's today line ("Today, Thursday · 12 Oct") and the My month
   // banner's month chip ("October") derive from the WIRE's today, never
   // the device clock.
+  // SPEC-employee-app-visibility — the four components this tab can show.
+  // Absence, not disablement: a hidden piece renders nothing at all.
+  const applyVisible = useModuleVisible('apply_leave');
+  const policyVisible = useModuleVisible('shift_location_policy');
+  const monthVisible = useModuleVisible('my_month');
+  const historyVisible = useModuleVisible('leave_history');
   const headerTodayLine = formatTodaySubtitle(summaryToday);
   const monthChip = monthChipName(summaryToday);
 
@@ -247,15 +254,21 @@ export default function AttendanceTabScreen({ navigation }: Props) {
                   the full screen; the Leave history stays BELOW and the
                   Apply entries are absent (subtraction in service of
                   "your record is closed"). */}
-              <BannerCard
-                tone="primary"
-                icon={CalendarDays}
-                title="My month"
-                chipLabel={null}
-                subtitle="Attendance history, calendar & summary"
-                onOpen={openMyMonth}
+              {monthVisible ? (
+                <BannerCard
+                  tone="primary"
+                  icon={CalendarDays}
+                  title="My month"
+                  chipLabel={null}
+                  subtitle="View your attendance history, calendar and summary"
+                  onOpen={openMyMonth}
+                />
+              ) : null}
+              <AttendanceLeaveSection
+                applyable={false}
+                onApply={openLeave}
+                historyVisible={historyVisible}
               />
-              <AttendanceLeaveSection applyable={false} onApply={openLeave} />
             </>
           ) : (
             <>
@@ -273,28 +286,30 @@ export default function AttendanceTabScreen({ navigation }: Props) {
               {/* The punch section moved to the Today tab (20-3) — this
                   tab keeps the record's read surfaces: summary card, My
                   month, Leave. No check-in control renders here any more. */}
-              {accessState === 'active' && (
+              {accessState === 'active' && applyVisible && (
                 <BannerCard
                   tone="success"
                   icon={CalendarPlus}
                   title="Apply for leave"
                   chipLabel="Time off"
-                  subtitle="Request planned time off or sick leave"
+                  subtitle="Request planned leave or sick leave"
                   onOpen={openLeave}
                 />
               )}
-              <AttendanceSummaryView state={summaryState} onRetry={onRetrySummary} />
+              {policyVisible ? (
+                <AttendanceSummaryView state={summaryState} onRetry={onRetrySummary} />
+              ) : null}
               {/* 2026-10 — My month is the banner → the FULL SCREEN
                   (calendar + summary + upcoming holidays + legend live
                   there now); active only, upcoming hides it entirely
                   (an all-zero render would lie). */}
-              {accessState === 'active' && (
+              {accessState === 'active' && monthVisible && (
                 <BannerCard
                   tone="primary"
                   icon={CalendarDays}
                   title="My month"
                   chipLabel={monthChip}
-                  subtitle="Attendance history, calendar & summary"
+                  subtitle="View your attendance history, calendar and summary"
                   onOpen={openMyMonth}
                 />
               )}
@@ -304,9 +319,10 @@ export default function AttendanceTabScreen({ navigation }: Props) {
                   entry now — while upcoming keeps it (no banner there).
                   history_only/none never reach this branch (D1). */}
               <AttendanceLeaveSection
-                applyable
+                applyable={applyVisible}
                 onApply={openLeave}
                 showApplyRow={accessState !== 'active'}
+                historyVisible={historyVisible}
               />
               {accessState === 'upcoming' && shouldShowIntro(access) && (
                 <Button variant="secondary" size="md" onPress={openIntro}>

@@ -17,6 +17,17 @@
  * pushed-screen chrome and makes the `{ tab, filter }` params consume
  * PUSHED-MODE ONLY — embedded, `route.params` (when a host ever passes
  * one) belongs to the tab page and must never be read or cleared here.
+ * The settings pane is PUSHED-ONLY (owner call, 2026-12-01): Account →
+ * Leave already carries the "Settings" door, so the tab pane is the request
+ * queue alone — no second door to the same editor. The pane is called
+ * "Settings" (it is where each leave type's rules are set); the hardware
+ * back key and the header chevron both step back to the queue first.
+ *
+ * The door itself is a soft pill, not a header text link (owner, 2026-12-01
+ * — the ghost label read as a floating link beside the title and sat under
+ * the 44dp touch floor at `size="sm"`): a tinted stadium at the touch floor,
+ * a 16dp glyph plus the words, so it reads as a control while staying quiet
+ * next to the page title. The same pill carries the way back ("Requests").
  *
  * Post-write bookkeeping (found on device): every decided row also
  * refreshes the pills' /summary snapshot and bumps the detail-balances
@@ -24,13 +35,21 @@
  * a stale in-sheet figure beside it contradict it.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Pressable, StyleSheet, Text, View } from 'react-native';
-import { CalendarOff } from 'lucide-react-native';
+import {
+  AccessibilityInfo,
+  BackHandler,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import { ArrowLeft, CalendarOff, SlidersHorizontal } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { useFocusEffect } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Button, EmptyState } from '../../../components/ui';
+import { EmptyState } from '../../../components/ui';
 import { LeaveEmptyArt } from './LeaveEmptyArt';
-import { colors, spacing, typography } from '../../../theme';
+import { colors, radius, spacing, touch, typography } from '../../../theme';
 import { attendanceLeaveService } from '../../../services';
 import type { ApiError } from '../../../services/api/apiError';
 import type { LeaveRequestRow } from '../../../services/resources/attendanceLeave';
@@ -78,7 +97,18 @@ export default function OwnerLeaveScreen(props: Props) {
     return (
       <SafeAreaView style={styles.root} edges={embedded ? [] : ['top']}>
         {embedded ? null : (
-          <ScreenHeader title="Leave" onBack={() => navigation.goBack()} />
+          <ScreenHeader
+            title="Leave"
+            // Same guard as the full screen (2026-12-01): a viewer's
+            // pushed entry can arrive with no history.
+            onBack={() => {
+              if (navigation.canGoBack()) {
+                navigation.goBack();
+              } else {
+                navigation.navigate('MainTabs');
+              }
+            }}
+          />
         )}
         <View style={styles.emptyWrap}>
           <EmptyState
@@ -160,6 +190,43 @@ function OwnerLeaveContent({ navigation, route, embedded, initialFilter }: Props
     navigation.setParams({ tab: undefined, filter: undefined });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [navTab, navFilter, embedded]);
+
+  // --- Back, both kinds (owner, 2026-12-01). Settings is a step INSIDE this
+  // screen, so the header chevron and the hardware back key both return to
+  // the queue first; only the queue leaves the screen. The hardware listener
+  // is registered on FOCUS only — a pushed form (Apply on behalf) must own
+  // back while it is open, and a tab pane (embedded) leaves back to its host.
+  // A deep-link landing with no history lands on the tabs, never strands.
+  const goBackSafely = useCallback(() => {
+    if (pane === 'types') {
+      setPane('requests');
+      return;
+    }
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+    } else {
+      navigation.navigate('MainTabs');
+    }
+  }, [pane, navigation]);
+
+  useFocusEffect(
+    useCallback(() => {
+      if (embedded) return undefined;
+      const subscription = BackHandler.addEventListener(
+        'hardwareBackPress',
+        () => {
+          if (pane === 'types') {
+            setPane('requests');
+            return true;
+          }
+          if (navigation.canGoBack()) return false; // the navigator pops
+          navigation.navigate('MainTabs');
+          return true;
+        },
+      );
+      return () => subscription.remove();
+    }, [embedded, pane, navigation]),
+  );
 
   // --- The inline Approve (the one direct write; input-less). --------------
   const approve = useCallback(
@@ -285,35 +352,37 @@ function OwnerLeaveContent({ navigation, route, embedded, initialFilter }: Props
       {embedded ? null : (
         <ScreenHeader
           title="Leave"
-          onBack={() => navigation.goBack()}
-          // Queue-first (2026-11): the requests ARE the screen, so the leave
-          // types live behind one header action instead of a peer tab.
+          onBack={goBackSafely}
+          // Queue-first (2026-11): the requests ARE the screen, so the
+          // settings live behind one header door instead of a peer tab. A
+          // door, not a link (2026-12-01): the soft pill carries its own
+          // glyph and words at the 44dp touch floor. The pane is labelled
+          // "Settings" (owner, 2026-12-01 — it sets each type's rules).
           right={
-            <Button
-              variant="ghost"
-              size="sm"
-              onPress={() => setPane(pane === 'requests' ? 'types' : 'requests')}>
-              {pane === 'requests' ? 'Leave types' : 'Requests'}
-            </Button>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={pane === 'requests' ? 'Settings' : 'Requests'}
+              onPress={() => setPane(pane === 'requests' ? 'types' : 'requests')}
+              hitSlop={4}
+              style={({ pressed }) => [
+                styles.paneDoor,
+                pressed && styles.paneDoorPressed,
+              ]}>
+              {pane === 'requests' ? (
+                <SlidersHorizontal size={16} color={colors.primary} strokeWidth={2} />
+              ) : (
+                <ArrowLeft size={16} color={colors.primary} strokeWidth={2} />
+              )}
+              <Text
+                style={styles.paneDoorLabel}
+                numberOfLines={1}
+                maxFontSizeMultiplier={1.3}>
+                {pane === 'requests' ? 'Settings' : 'Requests'}
+              </Text>
+            </Pressable>
           }
         />
       )}
-
-      {embedded ? (
-        // A tab pane has no header of its own — the same one-action door
-        // rides as a quiet right-aligned link above the pane.
-        <View style={styles.paneLinks}>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => setPane(pane === 'requests' ? 'types' : 'requests')}
-            hitSlop={8}
-            style={({ pressed }) => [styles.paneLink, pressed && styles.paneLinkPressed]}>
-            <Text style={styles.paneLinkText}>
-              {pane === 'requests' ? 'Leave types' : 'Back to requests'}
-            </Text>
-          </Pressable>
-        </View>
-      ) : null}
 
       {pane === 'types' ? (
         <View style={styles.paneSwitch}>
@@ -381,23 +450,23 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.s4,
     paddingTop: spacing.s2,
   },
-  paneLinks: {
-    paddingHorizontal: spacing.s4,
-    paddingTop: spacing.s2,
-    alignItems: 'flex-end',
+  paneDoor: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.s1,
+    minHeight: touch.min,
+    paddingHorizontal: spacing.s3,
+    borderRadius: radius.stadium,
+    borderWidth: 1,
+    borderColor: colors.borderPrimarySoft,
+    backgroundColor: colors.primarySoft,
   },
-  paneLink: {
-    // 44px touch floor without a visible chrome around one quiet word.
-    minHeight: 44,
-    justifyContent: 'center',
+  paneDoorPressed: {
+    opacity: 0.8,
   },
-  paneLinkPressed: {
-    opacity: 0.6,
-  },
-  paneLinkText: {
-    ...typography.bodySm,
-    color: colors.textLink,
-    fontWeight: '600',
+  paneDoorLabel: {
+    ...typography.labelStrong,
+    color: colors.primary,
   },
   tagline: {
     ...typography.bodySm,

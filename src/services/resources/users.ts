@@ -299,8 +299,19 @@ export interface MyProfile {
    * Company subscription (fenzit-be `/users/me`). `validUntil` is the company's
    * validity as a UTC ISO-8601 string, or null when no date is set. Optional so
    * an older backend fails hidden: no date means no roadblock.
+   *
+   * `access`, `daysLeft`, `renewalDue` and the owner-only `trial` window are
+   * resolved on the SERVER from the stored date and the server clock, so a
+   * device clock or a local flag can never extend access. Optional for the
+   * same old-backend reason; every reader falls back to `validUntil`.
    */
-  subscription?: { validUntil: string | null };
+  subscription?: {
+    validUntil: string | null;
+    access?: 'active' | 'expired';
+    daysLeft?: number | null;
+    renewalDue?: boolean;
+    trial?: { endsAt: string; welcomeSeen: boolean } | null;
+  };
   customers: Paginated<unknown>;
   jobs: Paginated<ProfileJob>;
   jobCounts: JobCounts;
@@ -314,6 +325,14 @@ export interface MyProfile {
    */
   canCreateJobs?: boolean;
   jobApprovalRequired?: boolean;
+  /**
+   * SPEC-employee-app-visibility — the resolved employee-app components for
+   * this person (`override ?? company ?? catalog default`), keyed by the
+   * `app_modules` vocabulary. Seeds the visibility store at boot so the first
+   * render already hides what is off — no second request, no flash. Optional
+   * so an older backend falls back to the catalog defaults.
+   */
+  appModules?: Partial<Record<string, boolean>> | null;
 }
 
 /**
@@ -348,6 +367,17 @@ export interface UserAccess {
 
 async function getAccess(signal?: AbortSignal): Promise<UserAccess> {
   const res = await apiClient.get<UserAccess>('/users/me/access', { signal });
+  return res.data;
+}
+
+/**
+ * `POST /users/me/trial-welcome-seen` — records the one-time trial welcome as
+ * shown. Owner only and idempotent on the server, so calling it again (or from
+ * a second device) never moves the original instant. The app calls it as soon
+ * as the card appears, not only on dismiss, so a force-quit cannot repeat it.
+ */
+async function markTrialWelcomeSeen(): Promise<{ welcomeSeen: boolean }> {
+  const res = await apiClient.post<{ welcomeSeen: boolean }>('/users/me/trial-welcome-seen');
   return res.data;
 }
 
@@ -398,4 +428,5 @@ export const usersApi = {
   updateMe,
   requestAvatarUpload,
   confirmAvatar,
+  markTrialWelcomeSeen,
 };

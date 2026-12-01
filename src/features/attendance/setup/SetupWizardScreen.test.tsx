@@ -54,7 +54,8 @@ jest.mock('../../../services', () => ({
 
 import type ReactTestRenderer from 'react-test-renderer';
 import { act, create } from 'react-test-renderer';
-import { Switch, Text } from 'react-native';
+import { BackHandler, Text } from 'react-native';
+import { Switch } from '../../../components/ui';
 import {
   attendanceSetupService,
   enrolmentsService,
@@ -259,6 +260,12 @@ function stepIndicatorLabel(
   return nodes[0].props.accessibilityLabel as string;
 }
 
+/** Every hardware-back handler the wizard registered, newest last. */
+const backHandlers: Array<() => boolean> = [];
+function pressHardwareBack(): boolean {
+  return backHandlers[backHandlers.length - 1]();
+}
+
 beforeEach(() => {
   // clearAllMocks (NOT resetAllMocks): this suite renders real RN native
   // components (the roster rows' Switch resolves through the preset's
@@ -268,6 +275,13 @@ beforeEach(() => {
   // Every test below sets the mock implementations it needs.
   jest.clearAllMocks();
   jest.useFakeTimers();
+  backHandlers.length = 0;
+  jest
+    .spyOn(BackHandler, 'addEventListener')
+    .mockImplementation((_event, handler) => {
+      backHandlers.push(handler as unknown as () => boolean);
+      return { remove: jest.fn() } as never;
+    });
 });
 
 afterEach(() => {
@@ -400,6 +414,42 @@ describe('bootstrap and resume', () => {
     // The marker only ever moved FORWARD (the three Continue-advance PATCHes;
     // back() and the exit PATCHed nothing).
     expect(saveSetupStep).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('device back (2026-12-01 sweep)', () => {
+  it('in-session it steps the wizard backward, exactly like the header Back', async () => {
+    getSetup.mockResolvedValue(setupState({ currentStep: 'holidays' }));
+    mockStepData();
+    const wizard = await renderLoaded();
+    expect(stepIndicatorLabel(wizard.root)).toBe('Step 3 of 4');
+
+    let consumed = false;
+    act(() => {
+      consumed = pressHardwareBack();
+    });
+
+    expect(consumed).toBe(true);
+    expect(stepIndicatorLabel(wizard.root)).toBe('Step 2 of 4');
+    // Back never moves the marker — the same rule as the header control.
+    expect(saveSetupStep).not.toHaveBeenCalled();
+    expect(wizard.navigation.goBack).not.toHaveBeenCalled();
+  });
+
+  it('at step 1 it is unhandled, so the navigator pops the route', async () => {
+    getSetup.mockResolvedValue(setupState({ currentStep: 'offices' }));
+    mockStepData();
+    const wizard = await renderLoaded();
+    expect(stepIndicatorLabel(wizard.root)).toBe('Step 1 of 4');
+
+    let consumed = true;
+    act(() => {
+      consumed = pressHardwareBack();
+    });
+
+    expect(consumed).toBe(false);
+    expect(stepIndicatorLabel(wizard.root)).toBe('Step 1 of 4');
+    expect(wizard.navigation.goBack).not.toHaveBeenCalled();
   });
 });
 

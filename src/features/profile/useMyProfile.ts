@@ -25,6 +25,7 @@ import type { ApiError, MyProfile } from '../../services';
 import { FOCUS_REFRESH_TTL_MS } from '../../constants';
 import { hydrateTechnicianRoster } from '../technicians/useTechnicians';
 import { seedAccessFromProfile } from '../attendance/me/attendanceAccessStore';
+import { seedModulesFromProfile } from '../appModules/visibilityStore';
 
 export interface MyProfileState {
   profile: MyProfile | null;
@@ -116,6 +117,10 @@ async function fetchProfile(): Promise<void> {
     setState({ profile, isLoading: false, error: null, lastLoadedAt: Date.now() });
     syncTechnicianRoster(profile);
     seedAccessFromProfile(profile);
+    // The employee-app components ride the same payload (SPEC-employee-app-
+    // visibility): one read at boot, no second round trip, and the first
+    // render after this point already hides what is off.
+    seedModulesFromProfile(profile);
   } catch (error) {
     console.warn('[useMyProfile] GET /users/me failed →', error);
     if (seq !== requestSeq) return;
@@ -158,6 +163,9 @@ export function setProfileFromServer(profile: MyProfile) {
   setState({ profile: { ...profile, jobs }, error: null, isLoading: false, lastLoadedAt: Date.now() });
   // A PATCH response carries the same roster as a GET — treat it like one.
   syncTechnicianRoster(profile);
+  // A no-op once the boot seed has landed; correct if a PATCH somehow got
+  // there first.
+  seedModulesFromProfile(profile);
 }
 
 /**

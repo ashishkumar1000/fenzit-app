@@ -111,6 +111,11 @@ function row(root: ReactTestRenderer.ReactTestRenderer['root'], title: string) {
   return root.findAllByType(SettingsRow).find(r => r.props.title === title);
 }
 
+import {
+  resetAppModulesStoreForTests,
+  seedModulesFromProfile,
+} from '../appModules/visibilityStore';
+
 const mounted: ReactTestRenderer.ReactTestRenderer[] = [];
 afterEach(() => {
   for (const renderer of mounted.splice(0)) {
@@ -118,6 +123,7 @@ afterEach(() => {
       renderer.unmount();
     });
   }
+  resetAppModulesStoreForTests();
 });
 
 beforeEach(() => {
@@ -220,6 +226,18 @@ describe('MoreScreen wiring', () => {
     mockRole = 'company_admin';
     mockTeam = { headcount: 2 };
     expect(row(renderScreen(), 'Your team')).toBeUndefined();
+  });
+
+  it('hides Your team when the owner turned that component off', () => {
+    mockRole = 'manager';
+    mockTeam = { headcount: 2 };
+    seedModulesFromProfile({ appModules: { your_team: false } });
+
+    expect(row(renderScreen(), 'Your team')).toBeUndefined();
+
+    resetAppModulesStoreForTests();
+    seedModulesFromProfile({ appModules: { your_team: true } });
+    expect(row(renderScreen(), 'Your team')).toBeTruthy();
   });
 
   it('logs out only through the ConfirmDialog, running the forced-logout flow after the confirm', () => {

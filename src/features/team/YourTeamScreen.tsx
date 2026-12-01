@@ -29,6 +29,7 @@ import type {
 } from '../../navigation/types';
 import type { TeamMember } from '../../services';
 import { hasTeam, teamHeaderLine } from './teamModel';
+import { useModuleVisible } from '../appModules';
 import { TeamLeavePane } from './components/TeamLeavePane';
 import { TeamJobsPane } from './components/TeamJobsPane';
 import { TeamPeoplePane } from './components/TeamPeoplePane';
@@ -48,6 +49,10 @@ const SEGMENTS: { value: Segment; label: string }[] = [
 
 export default function YourTeamScreen({ navigation, route }: Props) {
   const { profile, error, isLoading } = useMyProfile();
+  // SPEC-employee-app-visibility: Your team off hides the standing directory
+  // (the People segment) but NEVER the approval queues — a leave or job
+  // notification must still land somewhere the manager can decide.
+  const teamVisible = useModuleVisible('your_team');
   const [segment, setSegment] = useState<Segment>('leave');
   // The actionable counts the segment labels announce (never painted) —
   // EXPERIENCE Surface 1. Null until a queue has loaded its first page.
@@ -71,11 +76,25 @@ export default function YourTeamScreen({ navigation, route }: Props) {
     navigation.setParams({ segment: undefined });
   }, [requested, navigation]);
 
+  // Back that works from anywhere (the JobsScreen idiom): Your team is
+  // dual-registered, so a notification landing that leaves it with no
+  // history goes to the tab group of the tree it was opened in — never the
+  // other tree's (a technician has no MainTabs, an owner no TechnicianTabs).
+  const goBackSafely = useCallback(() => {
+    if (navigation.canGoBack()) {
+      navigation.goBack();
+    } else {
+      navigation.navigate(
+        isEmployeeRole(profile?.role ?? null) ? 'TechnicianTabs' : 'MainTabs',
+      );
+    }
+  }, [navigation, profile]);
+
   // A demoted manager (or a notification that arrived after the tree moved)
   // must not sit on a stale team surface: no reports means no team UI.
   useEffect(() => {
-    if (profile != null && !hasTeam(profile)) navigation.goBack();
-  }, [profile, navigation]);
+    if (profile != null && !hasTeam(profile)) goBackSafely();
+  }, [profile, goBackSafely]);
 
   if (profile == null) {
     // A failed `/users/me` is not "still loading": without this branch the
@@ -83,10 +102,10 @@ export default function YourTeamScreen({ navigation, route }: Props) {
     if (error != null && !isLoading) {
       return (
         <SafeAreaView style={styles.root} edges={['top']}>
-          <ScreenHeader title="Your team" onBack={() => navigation.goBack()} />
+          <ScreenHeader title="Your team" onBack={goBackSafely} />
           <View style={styles.pad}>
             <InlineError message={error} />
-            <Button variant="secondary" size="md" fullWidth onPress={() => navigation.goBack()}>
+            <Button variant="secondary" size="md" fullWidth onPress={goBackSafely}>
               Back
             </Button>
           </View>
@@ -107,7 +126,13 @@ export default function YourTeamScreen({ navigation, route }: Props) {
 
   // The announced count rides the accessibility label only (the segment is
   // a section name, not a counter).
-  const segments = SEGMENTS.map(option => {
+  // The People segment is the standing directory; the queues stay.
+  const available = teamVisible
+    ? SEGMENTS
+    : SEGMENTS.filter(option => option.value !== 'people');
+  const activeSegment: Segment =
+    !teamVisible && segment === 'people' ? 'leave' : segment;
+  const segments = available.map(option => {
     const count =
       option.value === 'leave' ? counts.leave : option.value === 'jobs' ? counts.jobs : null;
     return count == null
@@ -129,18 +154,18 @@ export default function YourTeamScreen({ navigation, route }: Props) {
 
   return (
     <SafeAreaView style={styles.root} edges={['top']}>
-      <ScreenHeader title="Your team" onBack={() => navigation.goBack()} />
+      <ScreenHeader title="Your team" onBack={goBackSafely} />
       <View style={styles.header}>
         <Text style={styles.subtitle} numberOfLines={1}>
           {teamHeaderLine(team)}
         </Text>
-        <SegmentedControl options={segments} value={segment} onChange={setSegment} />
+        <SegmentedControl options={segments} value={activeSegment} onChange={setSegment} />
       </View>
 
       <View style={styles.body}>
-        {segment === 'leave' ? (
+        {activeSegment === 'leave' ? (
           <TeamLeavePane myId={profile.id} enabled onCountChange={setLeaveCount} />
-        ) : segment === 'jobs' ? (
+        ) : activeSegment === 'jobs' ? (
           <TeamJobsPane
             team={team}
             enabled

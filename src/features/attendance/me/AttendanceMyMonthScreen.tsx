@@ -30,6 +30,7 @@ import ScreenHeader from '../offices/ScreenHeader';
 import { DayStatusLegend } from '../calendar/DayStatusLegend';
 import { AttendanceMyMonth } from './AttendanceMyMonth';
 import type { AttendanceMyMonthHandle } from './AttendanceMyMonth';
+import { useModuleVisible } from '../../appModules';
 import type { TechnicianRootStackParamList } from '../../../navigation/types';
 
 type Props = NativeStackScreenProps<TechnicianRootStackParamList, 'AttendanceMyMonth'>;
@@ -68,6 +69,9 @@ export default function AttendanceMyMonthScreen({ navigation, route }: Props) {
     });
   }, []);
 
+  // SPEC-employee-app-visibility: with Apply for leave off there is no door
+  // into the form from here — the sheet's CTA is absent, not disabled.
+  const applyVisible = useModuleVisible('apply_leave');
   // The day sheet's "Apply leave" (2026-10): leave is an ACTIVE-posture
   // move — history_only leaves the CTA undefined (nothing renders). The
   // picker route carries `prefillDate` = the tapped day and the section's
@@ -103,7 +107,7 @@ export default function AttendanceMyMonthScreen({ navigation, route }: Props) {
           historyOnly={historyOnly}
           todaySignal={todaySignal}
           showHead={false}
-          onApplyLeave={historyOnly ? undefined : onApplyLeave}
+          onApplyLeave={historyOnly || !applyVisible ? undefined : onApplyLeave}
         />
         <DayStatusLegend />
       </ScrollView>

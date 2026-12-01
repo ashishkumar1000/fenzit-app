@@ -90,7 +90,7 @@ jest.mock('../leave/OwnerLeaveScreen', () => {
 
 import type ReactTestRenderer from 'react-test-renderer';
 import { act, create } from 'react-test-renderer';
-import { Text } from 'react-native';
+import { BackHandler, Text } from 'react-native';
 import { loadMyProfile } from '../../profile/useMyProfile';
 import AttendanceTabHomeScreen from './AttendanceTabHomeScreen';
 import { attendanceSetupService } from '../../../services';
@@ -111,6 +111,8 @@ function setupState(overrides: Partial<SetupState> = {}): SetupState {
 function renderTab(params?: { tab?: string }) {
   const navigation = {
     navigate: jest.fn(),
+    goBack: jest.fn(),
+    canGoBack: jest.fn(() => true),
     // The banner must never REPLACE anything — the mock only exists so the
     // no-redirect assertions have something to read.
     replace: jest.fn(),
@@ -194,23 +196,21 @@ function findSegment(
   return node!;
 }
 
-/**
- * The setup banner Tile. `findByProps({ accessibilityLabel })` is
- * ambiguous: react-test-renderer mirrors the composite `Pressable` with
- * its host `View`, and both carry the label. The Pressable is the one with
- * the `onPress` handler.
- */
-function findTile(
-  renderer: ReactTestRenderer.ReactTestRenderer,
-  label: string,
-): ReactTestRenderer.ReactTestInstance {
-  const matches = renderer.root.findAll(
-    node => node.props.accessibilityLabel === label
-      && typeof node.props.onPress === 'function',
-  );
-  expect(matches).toHaveLength(1);
-  return matches[0];
+/** Every hardware-back handler the page registered, newest last. */
+const backHandlers: Array<() => boolean> = [];
+function pressHardwareBack(): boolean {
+  return backHandlers[backHandlers.length - 1]();
 }
+
+beforeEach(() => {
+  backHandlers.length = 0;
+  jest
+    .spyOn(BackHandler, 'addEventListener')
+    .mockImplementation((_event, handler) => {
+      backHandlers.push(handler as unknown as () => boolean);
+      return { remove: jest.fn() } as never;
+    });
+});
 
 describe('AttendanceTabHomeScreen — the segmented panes (CAP-1: tabs, not tiles)', () => {
   beforeEach(() => {
@@ -258,6 +258,92 @@ describe('AttendanceTabHomeScreen — the segmented panes (CAP-1: tabs, not tile
     expect(renderer.root.findAllByProps({ testID: 'pane-today' })).toHaveLength(0);
     expect(navigation.navigate).not.toHaveBeenCalled();
     expect(navigation.replace).not.toHaveBeenCalled();
+  });
+});
+
+describe('hardware back and the header back (2026-12-01 sweep)', () => {
+  it('Monthly steps back to Today and consumes the press', () => {
+    const { renderer, navigation } = renderTab();
+    act(() => {
+      findSegment(renderer, 'Monthly').props.onPress();
+    });
+    expect(renderer.root.findByProps({ testID: 'pane-monthly' })).toBeTruthy();
+
+    let consumed = false;
+    act(() => {
+      consumed = pressHardwareBack();
+    });
+
+    // The segment was one tap deeper than Today — back unwinds it, never
+    // jumps to Home with the segment lost.
+    expect(consumed).toBe(true);
+    expect(renderer.root.findByProps({ testID: 'pane-today' })).toBeTruthy();
+    expect(renderer.root.findAllByProps({ testID: 'pane-monthly' })).toHaveLength(0);
+    expect(navigation.navigate).not.toHaveBeenCalled();
+  });
+
+  it('Leave steps back to Today the same way', () => {
+    const { renderer } = renderTab();
+    act(() => {
+      findSegment(renderer, 'Leave').props.onPress();
+    });
+    let consumed = false;
+    act(() => {
+      consumed = pressHardwareBack();
+    });
+    expect(consumed).toBe(true);
+    expect(renderer.root.findByProps({ testID: 'pane-today' })).toBeTruthy();
+  });
+
+  it('Today is unhandled — the tab navigator decides (Home, then exit)', () => {
+    const { navigation } = renderTab();
+    let consumed = true;
+    act(() => {
+      consumed = pressHardwareBack();
+    });
+    expect(consumed).toBe(false);
+    expect(navigation.navigate).not.toHaveBeenCalled();
+  });
+
+  it('an unfocused tab ignores the press — a pushed screen owns back', () => {
+    const { renderer, navigation } = renderTab();
+    act(() => {
+      findSegment(renderer, 'Monthly').props.onPress();
+    });
+    navigation.isFocused.mockReturnValue(false);
+    let consumed = true;
+    act(() => {
+      consumed = pressHardwareBack();
+    });
+    expect(consumed).toBe(false);
+    expect(renderer.root.findByProps({ testID: 'pane-monthly' })).toBeTruthy();
+  });
+
+  it('the header chevron unwinds a segment the same way, then leaves the tab', () => {
+    const { renderer, navigation } = renderTab();
+    function headerBack() {
+      return renderer.root.findAll(
+        n =>
+          n.props.accessibilityLabel === 'Go back' &&
+          typeof n.props.onPress === 'function',
+      )[0];
+    }
+    act(() => {
+      findSegment(renderer, 'Monthly').props.onPress();
+    });
+    act(() => {
+      headerBack().props.onPress();
+    });
+    // Monthly → Today, inside the tab: the stack stays put.
+    expect(renderer.root.findByProps({ testID: 'pane-today' })).toBeTruthy();
+    expect(navigation.goBack).not.toHaveBeenCalled();
+
+    act(() => {
+      headerBack().props.onPress();
+    });
+    // From Today the chevron leaves the tab (the owner's 2026-11-29 Home
+    // door), popping what is on the stack.
+    expect(navigation.goBack).toHaveBeenCalledTimes(1);
   });
 });
 

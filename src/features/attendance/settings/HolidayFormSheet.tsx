@@ -231,6 +231,10 @@ export default function HolidayFormSheet({
       onClose={onClose}
       title={isEdit ? 'Edit holiday' : 'Add holiday'}
       subtitle={isEdit ? holiday?.date : undefined}
+      // A save or delete must settle before the sheet can go away: the
+      // failure copy renders in this sheet's footer, so a back press
+      // mid-write would hide it and read as a silent success.
+      dismissible={!isSaving}
       footer={
         <HolidayFormSheetFooter
           isEdit={isEdit}

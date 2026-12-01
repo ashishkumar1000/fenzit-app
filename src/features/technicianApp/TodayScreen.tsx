@@ -36,11 +36,11 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import NetInfo from '@react-native-community/netinfo';
-import { Button, Eyebrow, InlineError } from '../../components/ui';
+import { Eyebrow, InlineError } from '../../components/ui';
 import { PushEnableCard, PUSH_CARD_CLEARANCE } from '../push/PushEnableCard';
-import { colors, fontSize, spacing, typography } from '../../theme';
+import { colors, spacing, typography } from '../../theme';
 import { useNow } from '../../hooks';
-import { firstName, useMyProfile } from '../profile';
+import { firstName, loadMyProfile, useMyProfile } from '../profile';
 import { JobCard } from '../jobs/components/JobCard';
 import { loadUnreadCount, useNotifications } from '../notifications';
 import {
@@ -50,6 +50,7 @@ import {
 import { useAttendanceSummary } from '../attendance/me/useAttendanceSummary';
 import { PunchSection } from '../attendance/today/PunchSection';
 import { TodayHeader } from './components/TodayHeader';
+import { ConnectionErrorState } from '../../components/ConnectionErrorState';
 import { TodayEmptySchedule } from './components/TodayEmptySchedule';
 import type { ApiJob } from '../jobs/types';
 import { buildTodaySections } from './todaySections';
@@ -158,15 +159,17 @@ export default function TodayScreen() {
           <ActivityIndicator size="large" color={colors.primary} />
         </View>
       ) : errorToday && !hasLoadedToday ? (
-        <View style={styles.centered}>
-          {/* No onDismiss: with nothing on screen an X would only hide the
-              message while the store still holds the error — Retry is the
-              way out, so this banner stays non-dismissible. */}
-          <InlineError message={errorToday} />
-          <Button variant="secondary" size="md" onPress={() => void refreshToday()}>
-            Retry
-          </Button>
-        </View>
+        <ConnectionErrorState
+          title="We could not load today's details."
+          onRetry={() => {
+            // A boot that could not reach the server leaves the profile
+            // (and the map seeded from it) empty — Retry must fetch both,
+            // not just today's jobs. `force` skips the focus TTL: the retry
+            // exists precisely because the last profile read failed.
+            void loadMyProfile({ force: true });
+            void refreshToday();
+          }}
+        />
       ) : (
         <>
           {/* A failed refresh with rows already on screen: keep the rows,

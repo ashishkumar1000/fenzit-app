@@ -26,7 +26,6 @@ jest.mock('../authToken', () => {
   };
 });
 
-import axios from 'axios';
 import type { AxiosRequestConfig } from 'axios';
 import { apiClient, setOnUnauthorized } from './apiClient';
 import { clearAuthToken, getAuthToken, setAuthToken } from '../authToken';
@@ -160,6 +159,18 @@ describe('correlation + session headers (story 13.2)', () => {
     const sessionIds = seen.map(c => String(c.headers?.['X-Session-ID']));
     expect(sessionIds[0]).toMatch(UUID_V4);
     expect(sessionIds[0]).toBe(sessionIds[1]);
+  });
+
+  it('attaches the session bearer to an authenticated request (the trial-welcome POST is never anonymous)', async () => {
+    setAuthToken('session-token');
+    await apiClient.post('/users/me/trial-welcome-seen');
+
+    expect(seen).toHaveLength(1);
+    expect(seen[0].method).toBe('post');
+    expect(String(seen[0].headers?.Authorization)).toBe('Bearer session-token');
+
+    // Leave the token mock clean for the 401 suite's "no token" assumptions.
+    clearAuthToken();
   });
 
   it('does NOT re-mint the session id on logout — logout ends the auth session, not the sitting', async () => {

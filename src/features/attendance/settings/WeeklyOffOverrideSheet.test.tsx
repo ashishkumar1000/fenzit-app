@@ -17,7 +17,7 @@ import type ReactTestRenderer from 'react-test-renderer';
 import { act, create } from 'react-test-renderer';
 import { Text } from 'react-native';
 import WeeklyOffOverrideSheet from './WeeklyOffOverrideSheet';
-import { ConfirmDialog, DatePickerField } from '../../../components/ui';
+import { ConfirmDialog, DatePickerField, Sheet } from '../../../components/ui';
 import {
   WEEKLY_OFF_DAY_LETTERS,
   WEEKLY_OFF_DAY_ORDER,
@@ -537,5 +537,27 @@ describe('WeeklyOffOverrideSheet — why Save is disabled (UX finding 18)', () =
     if (!save.props.disabled) {
       expect(hasText(root, 'Choose an employee to save.')).toBe(false);
     }
+  });
+});
+
+/**
+ * Back mid-write (2026-12-01 sweep): the failure copy renders inside this
+ * sheet, so a back press must not close it while the write settles — it
+ * would read as a silent success. The press is swallowed at the native
+ * level (the shared Sheet's `dismissible`), never handed to the screen.
+ */
+describe('WeeklyOffOverrideSheet — back while a write is in flight', () => {
+  it('the sheet cannot be dismissed mid-save', () => {
+    const { root } = renderSheet({
+      override: overrideFor(PRIYA, [5]),
+      isSaving: true,
+    });
+    expect(root.findByType(Sheet).props.dismissible).toBe(false);
+  });
+
+  it('at rest it dismisses as usual', () => {
+    const { root } = renderSheet({ override: overrideFor(PRIYA, [5]) });
+    expect(root.findByType(Sheet).props.dismissible).toBe(true);
+    expect(root.findByType(Sheet).props.onBackStep).toBeUndefined();
   });
 });

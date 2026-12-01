@@ -31,6 +31,12 @@ export function LeaveDetailActions(input: {
   visible: boolean;
   /** Open straight at the reason stage (the team card's Decline). */
   initialReject?: boolean;
+  /** The reject stage, CONTROLLED by the sheet when it passes both props:
+   *  hardware back must close the reason input exactly like its own Back,
+   *  and only the sheet hears the key. Omitted = this action's own state
+   *  (the sheet's detail-only hosts). */
+  rejectStage?: 1 | 2;
+  onRejectStageChange?: (stage: 1 | 2) => void;
   /** Any host write in flight (buttons block + the sheet is pinned). */
   submitting: boolean;
   /** The approve write specifically (its button spins). */
@@ -47,10 +53,16 @@ export function LeaveDetailActions(input: {
 }) {
   const { request, readOnly, visible, initialReject = false, submitting, approveInFlight, rejectInFlight, onApprove, onReject, onEnterRevoke, onEnterCancel } = input;
 
-  // Stage 2 (reveal the reason input) is action-local state, reset per
-  // presentation — a stale stage from the previous request must not ride
-  // along (the sheet's fresh-state idiom).
-  const [rejectStage, setRejectStage] = useState<1 | 2>(1);
+  // Stage 2 (reveal the reason input) is action-local state unless the
+  // sheet controls it (see `rejectStage` above) — a stale stage from the
+  // previous request must not ride along either way (the sheet's
+  // fresh-state idiom).
+  const [localStage, setLocalStage] = useState<1 | 2>(1);
+  const rejectStage = input.rejectStage ?? localStage;
+  const setRejectStage = (next: 1 | 2) => {
+    setLocalStage(next);
+    input.onRejectStageChange?.(next);
+  };
   const [reason, setReason] = useState('');
   const reasonRef = useRef<TextInputInstance>(null);
 
@@ -59,6 +71,9 @@ export function LeaveDetailActions(input: {
       setRejectStage(initialReject ? 2 : 1);
       setReason('');
     }
+    // `setRejectStage` is re-created each render on purpose (it reads the
+    // live callback); the reset runs on PRESENTATION only.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible, initialReject]);
 
   useEffect(() => {
