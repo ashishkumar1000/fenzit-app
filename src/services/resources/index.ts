@@ -46,6 +46,14 @@ export type {
 } from './holidays';
 export { attendanceSetupService } from './attendanceSetup';
 export type { SetupState, SetupStep } from './attendanceSetup';
+export {
+  appModulesService,
+  APP_MODULE_KEYS,
+  APP_MODULE_DEFAULT,
+  isAppModuleKey,
+  normalizeModules,
+} from './appModules';
+export type { AppModuleKey, AppModuleMap } from './appModules';
 export { attendanceMeService } from './attendanceMe';
 export type {
   AttendanceAccess,

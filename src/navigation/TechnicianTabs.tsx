@@ -19,6 +19,7 @@ import {
   useAttendanceAccess,
   useAttendanceAccessLifecycle,
 } from '../features/attendance/me';
+import { useAppModulesLifecycle } from '../features/appModules';
 import { TabBar } from './TabBar';
 import type { TechnicianTabParamList } from './types';
 
@@ -30,6 +31,10 @@ export default function TechnicianTabs() {
   // for every technician session regardless of tab visibility, so a `none`
   // user's store still resolves (and stays resolved across tab flips).
   useAttendanceAccessLifecycle();
+  // The employee-app visibility store's foreground refresh (SPEC-employee-
+  // app-visibility): mounted for every technician session, seeded from the
+  // profile at boot.
+  useAppModulesLifecycle();
   // FR-3: the Attendance tab EXISTS only for a resolved non-`none` access
   // state (upcoming / active / history_only). `unknown` and `none` keep the
   // three-tab layout — an untracked technician sees no attendance UI

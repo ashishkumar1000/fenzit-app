@@ -31,6 +31,7 @@ import {
   HolidaysScreen,
 } from '../features/attendance/settings';
 import { SetupWizardScreen } from '../features/attendance/setup';
+import { useAppModulesLifecycle } from '../features/appModules';
 import RosterScreen from '../features/attendance/enrolments/RosterScreen';
 import DatePickerScreen from '../features/attendance/enrolments/DatePickerScreen';
 import type { RootStackParamList } from './types';
@@ -44,6 +45,10 @@ const Stack = createNativeStackNavigator<RootStackParamList>();
  * go here, as siblings of MainTabs.
  */
 export default function RootNavigator() {
+  // Viewers are employees too (SPEC-employee-app-visibility): the owner shell
+  // hides the Your-team row the same way the technician tree does, and this is
+  // its foreground refresh. Owners resolve all-on, so the hook is harmless.
+  useAppModulesLifecycle();
   return (
     <Stack.Navigator initialRouteName="MainTabs">
       <Stack.Screen

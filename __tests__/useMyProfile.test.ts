@@ -28,6 +28,10 @@ import {
   useMyProfile,
 } from '../src/features/profile/useMyProfile';
 import { usersApi } from '../src/services';
+import {
+  isModuleVisibleNow,
+  resetAppModulesStoreForTests,
+} from '../src/features/appModules/visibilityStore';
 import type { ApiError, MyProfile } from '../src/services';
 
 const getMe = usersApi.getMe as jest.Mock;
@@ -112,6 +116,7 @@ async function resetStore(): Promise<void> {
 
 beforeEach(async () => {
   await resetStore();
+  resetAppModulesStoreForTests();
   jest.clearAllMocks();
 });
 
@@ -484,4 +489,30 @@ it('ignores a GET response that lands after clearMyProfile (logout race, story 5
   });
   expect(probe?.profile).toBeNull();
   expect(probe?.error).toBeNull();
+});
+
+it('seeds the app-module map from the profile mirror, so the first render is already correct', async () => {
+  getMe.mockResolvedValueOnce(
+    makeProfile({ appModules: { payslips: false, create_jobs: true } }),
+  );
+  await act(async () => {
+    instance = create(React.createElement(Probe));
+  });
+
+  // The boot read is the only source of the map: the first render after the
+  // profile lands must already hide what the owner turned off.
+  expect(isModuleVisibleNow('payslips')).toBe(false);
+  expect(isModuleVisibleNow('create_jobs')).toBe(true);
+  // A key the mirror omits keeps its catalog default.
+  expect(isModuleVisibleNow('apply_leave')).toBe(true);
+});
+
+it('a profile pushed by another surface seeds the map too', async () => {
+  await act(async () => {
+    setProfileFromServer(
+      makeProfile({ appModules: { your_team: false } }) as never,
+    );
+  });
+
+  expect(isModuleVisibleNow('your_team')).toBe(false);
 });

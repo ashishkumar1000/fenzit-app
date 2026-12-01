@@ -65,6 +65,7 @@ import { loadUnreadCount, useNotifications } from '../notifications';
 import { loadCustomers, useCustomers } from '../customers';
 import { DeleteAccountConfirm } from './components/DeleteAccountConfirm';
 import { hasTeam } from '../team/teamModel';
+import { useModuleVisible } from '../appModules';
 import type { MainTabParamList, RootStackParamList } from '../../navigation/types';
 
 /**
@@ -81,6 +82,9 @@ export default function MoreScreen({ navigation }: Props) {
   const { reset } = useAuth();
   const canWrite = useCanWrite();
   const { profile, isLoading } = useMyProfile();
+  // SPEC-employee-app-visibility: a viewer is an employee too — the standing
+  // team door disappears when the owner turned Your team off.
+  const teamVisible = useModuleVisible('your_team');
   const { unreadCount } = useNotifications();
   const { count: customerCount, hasLoaded: customersHasLoaded } = useCustomers();
   // Log out asks through the shared ConfirmDialog instead of a system Alert
@@ -239,7 +243,7 @@ export default function MoreScreen({ navigation }: Props) {
             {/* A viewer who manages people gets the team surface. The gate is
                 `team.headcount > 0` and non-admin, so the owner's console
                 never grows a second, narrower team view. */}
-            {hasTeam(profile) ? (
+            {hasTeam(profile) && teamVisible ? (
               <SettingsRow
                 icon={<Users size={18} color={colors.status.progress.solid} strokeWidth={1.5} />}
                 iconBg={colors.status.progress.bg}

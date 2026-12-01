@@ -9,7 +9,9 @@
  * owner's, role-routed inside.
  */
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import TechnicianTabs from './TechnicianTabs';
+import { ModuleGate } from '../features/appModules';
 import TechJobDetailScreen from '../features/technicianApp/TechJobDetailScreen';
 import MyJobsScreen from '../features/technicianApp/MyJobsScreen';
 import TechNewJobScreen from '../features/technicianApp/TechNewJobScreen';
@@ -28,9 +30,108 @@ import SelectSkillsScreen from '../features/newJob/SelectSkillsScreen';
 import SelectCustomersScreen from '../features/newJob/SelectCustomersScreen';
 import { AddCustomerScreen } from '../features/customers';
 import { MapPinPickerScreen } from '../features/attendance/offices';
-import type { TechnicianRootStackParamList } from './types';
+import type {
+  RootStackParamList,
+  TechnicianRootStackParamList,
+} from './types';
 
 const Stack = createNativeStackNavigator<TechnicianRootStackParamList>();
+
+/**
+ * The employee-app visibility guards (SPEC-employee-app-visibility). Every
+ * route a hidden component owns is registered through one of these, so a
+ * notification tap or a stale link meets the same generic unavailable screen
+ * instead of a screen the owner turned off. Your team is deliberately absent:
+ * its route stays open for approval notifications (approvals-only posture).
+ */
+function LeaveApplyGate(
+  props: NativeStackScreenProps<TechnicianRootStackParamList, 'LeaveApply'>,
+) {
+  return (
+    <ModuleGate module="apply_leave">
+      <LeaveApplyScreen {...props} />
+    </ModuleGate>
+  );
+}
+
+function MyMonthGate(
+  props: NativeStackScreenProps<TechnicianRootStackParamList, 'AttendanceMyMonth'>,
+) {
+  return (
+    <ModuleGate module="my_month">
+      <AttendanceMyMonthScreen {...props} />
+    </ModuleGate>
+  );
+}
+
+function MyPayslipsGate(
+  props: NativeStackScreenProps<TechnicianRootStackParamList, 'MyPayslips'>,
+) {
+  return (
+    <ModuleGate module="payslips">
+      <PayslipsScreen {...props} />
+    </ModuleGate>
+  );
+}
+
+function MyPayslipDetailGate(
+  props: NativeStackScreenProps<TechnicianRootStackParamList, 'MyPayslipDetail'>,
+) {
+  return (
+    <ModuleGate module="payslips">
+      <PayslipDetailScreen {...props} />
+    </ModuleGate>
+  );
+}
+
+function NewJobGate(
+  props: NativeStackScreenProps<TechnicianRootStackParamList, 'TechNewJob'>,
+) {
+  return (
+    <ModuleGate module="create_jobs">
+      <TechNewJobScreen {...props} />
+    </ModuleGate>
+  );
+}
+
+function SelectSkillsGate(
+  props: NativeStackScreenProps<
+    RootStackParamList & TechnicianRootStackParamList,
+    'SelectSkills'
+  >,
+) {
+  return (
+    <ModuleGate module="create_jobs">
+      <SelectSkillsScreen {...props} />
+    </ModuleGate>
+  );
+}
+
+function SelectCustomersGate(
+  props: NativeStackScreenProps<
+    RootStackParamList & TechnicianRootStackParamList,
+    'SelectCustomers'
+  >,
+) {
+  return (
+    <ModuleGate module="create_jobs">
+      <SelectCustomersScreen {...props} />
+    </ModuleGate>
+  );
+}
+
+type AddCustomerGateProps = NativeStackScreenProps<
+  RootStackParamList & TechnicianRootStackParamList,
+  'AddCustomer'
+>;
+
+function AddCustomerGate(props: AddCustomerGateProps) {
+  return (
+    <ModuleGate module="create_jobs">
+      <AddCustomerScreen {...props} />
+    </ModuleGate>
+  );
+}
 
 export default function TechnicianRootNavigator() {
   return (
@@ -42,17 +143,17 @@ export default function TechnicianRootNavigator() {
       <Stack.Screen name="TechMyJobs" component={MyJobsScreen} options={{ headerShown: false }} />
       {/* Epic 22 — the employee's create-job form (entry: the Jobs tab's
           "Add job" button, gated on the profile's canCreateJobs flag). */}
-      <Stack.Screen name="TechNewJob" component={TechNewJobScreen} options={{ headerShown: false }} />
+      <Stack.Screen name="TechNewJob" component={NewJobGate} options={{ headerShown: false }} />
       {/* Epic 22 — the pickers' Browse-all browsers, dual-registered (the
           Notifications precedent); they pop back to `returnTo` ('TechNewJob'
           here). */}
-      <Stack.Screen name="SelectSkills" component={SelectSkillsScreen} options={{ headerShown: false }} />
-      <Stack.Screen name="SelectCustomers" component={SelectCustomersScreen} options={{ headerShown: false }} />
+      <Stack.Screen name="SelectSkills" component={SelectSkillsGate} options={{ headerShown: false }} />
+      <Stack.Screen name="SelectCustomers" component={SelectCustomersGate} options={{ headerShown: false }} />
       {/* Epic 22 — the owner's full add-customer form, dual-registered so
           TechNewJob's "New customer" mode opens it; here it runs in draft
           mode (collect and return, never POST — employees lack
           `customer.write`). */}
-      <Stack.Screen name="AddCustomer" component={AddCustomerScreen} options={{ headerShown: false }} />
+      <Stack.Screen name="AddCustomer" component={AddCustomerGate} options={{ headerShown: false }} />
       {/* Epic 22 — the shared map pin picker's second registration, so the
           technician-stack AddCustomer's location box can open it. */}
       <Stack.Screen name="MapPinPicker" component={MapPinPickerScreen} options={{ headerShown: false }} />
@@ -65,18 +166,18 @@ export default function TechnicianRootNavigator() {
       {/* 15-10 — the FR-4 intro, pushed over the tabs by the Attendance tab's gate. */}
       <Stack.Screen name="AttendanceIntro" component={AttendanceIntroScreen} options={{ headerShown: false }} />
       {/* 17-5 — the leave-apply form, pushed from the Attendance tab's Leave section. */}
-      <Stack.Screen name="LeaveApply" component={LeaveApplyScreen} options={{ headerShown: false }} />
+      <Stack.Screen name="LeaveApply" component={LeaveApplyGate} options={{ headerShown: false }} />
       {/* 2026-10 — the technician's own "My month" full screen, pushed from
           the Attendance tab's My month banner (calendar + summary + legend). */}
-      <Stack.Screen name="AttendanceMyMonth" component={AttendanceMyMonthScreen} options={{ headerShown: false }} />
+      <Stack.Screen name="AttendanceMyMonth" component={MyMonthGate} options={{ headerShown: false }} />
       {/* 17-5 — the date picker's second registration (the owner stack has it
           since 15-9); the leave form's From/To rows push it on THIS stack. */}
       <Stack.Screen name="DatePicker" component={DatePickerScreen} options={{ headerShown: false }} />
       {/* 23-12 — the employee's payslip history + detail (entry: the Profile
           tab's Payslips row). Month-keyed detail; own-payslip-only is the
           API's enforcement. */}
-      <Stack.Screen name="MyPayslips" component={PayslipsScreen} options={{ headerShown: false }} />
-      <Stack.Screen name="MyPayslipDetail" component={PayslipDetailScreen} options={{ headerShown: false }} />
+      <Stack.Screen name="MyPayslips" component={MyPayslipsGate} options={{ headerShown: false }} />
+      <Stack.Screen name="MyPayslipDetail" component={MyPayslipDetailGate} options={{ headerShown: false }} />
       {/* Epic 24 (24-5) — the employee manager's team surface (entry: the
           Profile tab's "Your team" row, gated on team.headcount > 0). */}
       <Stack.Screen name="YourTeam" component={YourTeamScreen} options={{ headerShown: false }} />

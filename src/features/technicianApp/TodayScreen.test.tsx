@@ -22,9 +22,10 @@ jest.mock('@react-navigation/native', () => {
 const mockNavigation = { navigate: jest.fn(), goBack: jest.fn() };
 
 let mockProfile: { name: string | null } | null = { name: 'Priya' };
+const mockLoadMyProfile = jest.fn();
 jest.mock('../profile', () => ({
   useMyProfile: () => ({ profile: mockProfile }),
-  loadMyProfile: jest.fn(),
+  loadMyProfile: (...args: unknown[]) => mockLoadMyProfile(...args),
   firstName: (name: string | null) => (name ? name.split(' ')[0] : null),
 }));
 
@@ -296,6 +297,33 @@ describe('the 20-3 punch hosting gate', () => {
       expect(renderedText(renderer)).not.toContain('PUNCH-STUB');
     },
   );
+
+  it('a failed first load shows the connection state, and Try again reloads profile AND today', async () => {
+    mockJobsStore = {
+      ...mockJobsStore,
+      errorToday: 'Could not reach the server.',
+      hasLoadedToday: false,
+    };
+    const renderer = await mountScreen();
+
+    expect(renderedText(renderer)).toContain("We could not load today's details.");
+
+    const retry = renderer.root
+      .findAll(
+        n => typeof n.type === 'function' && typeof n.props.onPress === 'function',
+      )
+      .find(n => n.findAllByType(Text).some(t => t.props.children === 'Try again'));
+    expect(retry).toBeDefined();
+
+    await act(async () => {
+      retry?.props.onPress();
+    });
+
+    // The profile seeds the module map, so a boot that could not reach the
+    // server must refetch it too — forced past the focus TTL.
+    expect(mockLoadMyProfile).toHaveBeenCalledWith({ force: true });
+    expect(mockJobsStore.refreshToday).toHaveBeenCalled();
+  });
 
   it('access unknown (fetch in flight/failed) → no punch section', async () => {
     mockAccessSnapshot = { status: 'unknown', access: null };

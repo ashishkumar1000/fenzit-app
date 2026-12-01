@@ -29,6 +29,7 @@ import type {
 } from '../../navigation/types';
 import type { TeamMember } from '../../services';
 import { hasTeam, teamHeaderLine } from './teamModel';
+import { useModuleVisible } from '../appModules';
 import { TeamLeavePane } from './components/TeamLeavePane';
 import { TeamJobsPane } from './components/TeamJobsPane';
 import { TeamPeoplePane } from './components/TeamPeoplePane';
@@ -48,6 +49,10 @@ const SEGMENTS: { value: Segment; label: string }[] = [
 
 export default function YourTeamScreen({ navigation, route }: Props) {
   const { profile, error, isLoading } = useMyProfile();
+  // SPEC-employee-app-visibility: Your team off hides the standing directory
+  // (the People segment) but NEVER the approval queues — a leave or job
+  // notification must still land somewhere the manager can decide.
+  const teamVisible = useModuleVisible('your_team');
   const [segment, setSegment] = useState<Segment>('leave');
   // The actionable counts the segment labels announce (never painted) —
   // EXPERIENCE Surface 1. Null until a queue has loaded its first page.
@@ -107,7 +112,13 @@ export default function YourTeamScreen({ navigation, route }: Props) {
 
   // The announced count rides the accessibility label only (the segment is
   // a section name, not a counter).
-  const segments = SEGMENTS.map(option => {
+  // The People segment is the standing directory; the queues stay.
+  const available = teamVisible
+    ? SEGMENTS
+    : SEGMENTS.filter(option => option.value !== 'people');
+  const activeSegment: Segment =
+    !teamVisible && segment === 'people' ? 'leave' : segment;
+  const segments = available.map(option => {
     const count =
       option.value === 'leave' ? counts.leave : option.value === 'jobs' ? counts.jobs : null;
     return count == null
@@ -134,13 +145,13 @@ export default function YourTeamScreen({ navigation, route }: Props) {
         <Text style={styles.subtitle} numberOfLines={1}>
           {teamHeaderLine(team)}
         </Text>
-        <SegmentedControl options={segments} value={segment} onChange={setSegment} />
+        <SegmentedControl options={segments} value={activeSegment} onChange={setSegment} />
       </View>
 
       <View style={styles.body}>
-        {segment === 'leave' ? (
+        {activeSegment === 'leave' ? (
           <TeamLeavePane myId={profile.id} enabled onCountChange={setLeaveCount} />
-        ) : segment === 'jobs' ? (
+        ) : activeSegment === 'jobs' ? (
           <TeamJobsPane
             team={team}
             enabled

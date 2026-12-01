@@ -325,6 +325,14 @@ export interface MyProfile {
    */
   canCreateJobs?: boolean;
   jobApprovalRequired?: boolean;
+  /**
+   * SPEC-employee-app-visibility — the resolved employee-app components for
+   * this person (`override ?? company ?? catalog default`), keyed by the
+   * `app_modules` vocabulary. Seeds the visibility store at boot so the first
+   * render already hides what is off — no second request, no flash. Optional
+   * so an older backend falls back to the catalog defaults.
+   */
+  appModules?: Partial<Record<string, boolean>> | null;
 }
 
 /**

@@ -73,6 +73,10 @@ import type { AttendanceAccess, AttendanceSummary } from '../../../services';
 import { attendanceLeaveService } from '../../../services';
 import { LeaveHistorySection } from '../leave/LeaveHistorySection';
 import AttendanceTabScreen from './AttendanceTabScreen';
+import {
+  resetAppModulesStoreForTests,
+  seedModulesFromProfile,
+} from '../../appModules/visibilityStore';
 
 const useAttendanceAccessMock = useAttendanceAccess as jest.Mock;
 const useAttendanceSummaryMock = useAttendanceSummary as jest.Mock;
@@ -271,6 +275,7 @@ afterEach(() => {
     mountedRenderers.forEach((r) => r.unmount());
   });
   mountedRenderers.length = 0;
+  resetAppModulesStoreForTests();
 });
 
 describe('the state router', () => {
@@ -288,6 +293,26 @@ describe('the state router', () => {
     expect(loadingBlocks(screen.root)).toHaveLength(0);
     expect(screen.root.findAllByType(AttendanceSummaryView)).toHaveLength(0);
     expect(textContaining(screen.root, 'Attendance tracking')).toHaveLength(0);
+  });
+
+  it('owner switches off → the four components are absent, not disabled', () => {
+    seedModulesFromProfile({
+      appModules: {
+        apply_leave: false,
+        shift_location_policy: false,
+        my_month: false,
+        leave_history: false,
+      },
+    });
+    const screen = renderScreen(ACTIVE);
+
+    expect(screen.root.findAllByType(AttendanceSummaryView)).toHaveLength(0);
+    expect(textNodes(screen.root, 'Apply for leave')).toHaveLength(0);
+    expect(textNodes(screen.root, 'My month')).toHaveLength(0);
+    // Apply and history both off → the Leave block renders nothing at all.
+    expect(textNodes(screen.root, 'Leave')).toHaveLength(0);
+    // Nothing replaces them: no message, no disabled row.
+    expect(textContaining(screen.root, 'turned off')).toHaveLength(0);
   });
 
   it('active → the summary view renders the FR-4 rows', () => {

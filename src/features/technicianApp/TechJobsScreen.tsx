@@ -65,6 +65,7 @@ import { bellBadgeLabel } from '../notifications/bellBadge';
 import { JobCard } from '../jobs/components/JobCard';
 import { StatusFilterBar } from '../jobs/components/StatusFilterBar';
 import { useJobs } from '../jobs/useJobs';
+import { useModuleVisible } from '../appModules';
 import { TODAY_FILTERS, filterForScope, HISTORY_FILTERS } from '../jobs/scopeFilters';
 import type { ApiJob, JobFilter, JobScope } from '../jobs/types';
 
@@ -208,9 +209,11 @@ export default function TechJobsScreen({ navigation, route }: Props) {
   // (`pending` is additive on the BE — an older cached profile omits it).
   const pendingCount = profile?.jobCounts?.pending ?? 0;
 
-  // Epic 22 — fail-hidden create entry: only an employee whose profile says
-  // `canCreateJobs: true` sees the button.
-  const canCreateJobs = profile?.canCreateJobs === true;
+  // Epic 22 + SPEC-employee-app-visibility — fail-hidden create entry. The
+  // resolved `create_jobs` component is the single switch now (the profile's
+  // derived `canCreateJobs` rides the same view on the wire, so nothing is
+  // re-checked here).
+  const canCreateJobs = useModuleVisible('create_jobs');
 
   // Refetch on every focus — the stores throttle (skipping within 15s of a
   // success), so returning from a created job shows it without extra load.

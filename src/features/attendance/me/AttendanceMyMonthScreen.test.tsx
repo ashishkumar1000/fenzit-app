@@ -55,6 +55,10 @@ jest.mock('../calendar/DayStatusLegend', () => ({
 import { RefreshControl } from 'react-native';
 import { act, create } from 'react-test-renderer';
 import AttendanceMyMonthScreen from './AttendanceMyMonthScreen';
+import {
+  resetAppModulesStoreForTests,
+  seedModulesFromProfile,
+} from '../../appModules/visibilityStore';
 import { AttendanceMyMonth } from './AttendanceMyMonth';
 import type ReactTestRendererType from 'react-test-renderer';
 
@@ -91,6 +95,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   handleState.__mounts.length = 0;
   handleState.__handles.length = 0;
+  act(() => resetAppModulesStoreForTests());
 });
 
 afterEach(() => {
@@ -119,6 +124,15 @@ it('an active push leaves the "Apply leave" CTA wired; history_only leaves it UN
   expect(typeof handleState.__mounts[0]?.onApplyLeave).toBe('function');
   renderScreen({ historyOnly: true });
   expect(handleState.__mounts[1]?.onApplyLeave).toBeUndefined();
+});
+
+it('the owner turning Apply leave off drops the day sheet CTA too', () => {
+  seedModulesFromProfile({ appModules: { apply_leave: false } });
+  renderScreen({ historyOnly: false });
+
+  // The screen's own door and the day sheet's CTA disappear together.
+  expect(handleState.__mounts[0]?.onApplyLeave).toBeUndefined();
+  act(() => resetAppModulesStoreForTests());
 });
 
 it('"Apply leave" pushes the form with prefill = the tapped day and the canonical today', () => {

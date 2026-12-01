@@ -11,7 +11,8 @@
  *  - tapping the amber row opens `scope=all` + the pending_approval filter;
  *  - while Pending is open NO segment is active and the chips are hidden;
  *  - History narrows the chips; Today keeps its five;
- *  - "Add job" renders only when `canCreateJobs === true` (fail-hidden).
+ *  - "Add job" renders only while the resolved `create_jobs` component is on
+ *    (fail-hidden; the store is mocked at its module boundary).
  *
  * The stores are mocked at their module boundaries — this suite pins the
  * screen's gating and routing, not the stores' internals (each store has
@@ -64,6 +65,14 @@ jest.mock('../src/features/profile', () => ({
 
 jest.mock('../src/features/notifications', () => ({
   useNotifications: () => ({ unreadCount: null, loadUnreadCount: jest.fn() }),
+}));
+
+// The create entry follows the resolved employee-app component
+// (SPEC-employee-app-visibility), so the suite pins the screen's gating
+// against the store's answer rather than the old profile flag.
+const mockModuleVisible = jest.fn((_key: string): boolean => false);
+jest.mock('../src/features/appModules', () => ({
+  useModuleVisible: (key: string) => mockModuleVisible(key),
 }));
 
 jest.mock('../src/hooks', () => ({
@@ -310,16 +319,23 @@ describe('TechJobsScreen — the status chips', () => {
 });
 
 describe('TechJobsScreen — the create entry', () => {
-  it('shows "Add job" only when canCreateJobs is exactly true', async () => {
+  afterEach(() => {
+    mockModuleVisible.mockReturnValue(false);
+  });
+
+  it('shows "Add job" only while the create_jobs component is on', async () => {
     useJobsMock.mockReturnValue(useJobsReturn());
     useMyProfileMock.mockReturnValue(profileReturn({ canCreateJobs: true }));
+    mockModuleVisible.mockReturnValue(true);
     const renderer = await mountScreen();
+    expect(mockModuleVisible).toHaveBeenCalledWith('create_jobs');
     expect(allText(renderer)).toContain('Add job');
   });
 
-  it('hides "Add job" when the flag is false or absent (fail-hidden)', async () => {
+  it('hides "Add job" when the component is off, even if the old flag says true (fail-hidden)', async () => {
     useJobsMock.mockReturnValue(useJobsReturn());
-    useMyProfileMock.mockReturnValue(profileReturn({ canCreateJobs: false }));
+    useMyProfileMock.mockReturnValue(profileReturn({ canCreateJobs: true }));
+    mockModuleVisible.mockReturnValue(false);
     const renderer = await mountScreen();
     expect(allText(renderer)).not.toContain('Add job');
     ReactTestRenderer.act(() => {
@@ -333,6 +349,7 @@ describe('TechJobsScreen — the create entry', () => {
   it('Add job opens TechNewJob, never the owner create screen', async () => {
     useJobsMock.mockReturnValue(useJobsReturn());
     useMyProfileMock.mockReturnValue(profileReturn({ canCreateJobs: true }));
+    mockModuleVisible.mockReturnValue(true);
     const renderer = await mountScreen();
     // The pill Button carries no accessibilityLabel, and the string
     // "Add job" appears in non-interactive text too — walk up from EACH

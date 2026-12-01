@@ -11,8 +11,13 @@
  * the history data decides whether the section shows at all: a settled
  * empty list renders NOTHING (owner call, 2026-10-24 — no "Leave /
  * No leave requests yet" shell over no data).
+ *
+ * SPEC-employee-app-visibility: `historyVisible` is the owner's Leave
+ * history component. Off means the past requests disappear, but the apply
+ * door is untouched — so the section renders the apply row alone (and
+ * nothing at all when that row is off too).
  */
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { ChevronRight } from 'lucide-react-native';
 import { SectionHead } from '../../../components/ui';
 import { colors, spacing, touch, typography } from '../../../theme';
@@ -22,9 +27,13 @@ export function AttendanceLeaveSection({
   applyable,
   onApply,
   showApplyRow = true,
+  historyVisible = true,
 }: {
   applyable: boolean;
   onApply: () => void;
+  /** The owner's Leave history component. Off hides the past requests and
+   *  the section head; the apply row keeps its own rule. */
+  historyVisible?: boolean;
   /** The apply entry row's toggle (2026-10): the active posture's entry
    *  is now the tab's solid "Apply for leave" banner above — the row
    *  would be a second door to the same form. Upcoming/keep-default
@@ -43,12 +52,26 @@ export function AttendanceLeaveSection({
       </Pressable>
     ) : null;
 
+  if (!historyVisible) {
+    if (applyRow === null) return null;
+    return (
+      <View style={styles.historyless}>
+        <SectionHead title="Leave" />
+        {applyRow}
+      </View>
+    );
+  }
+
   return (
     <LeaveHistorySection head={<SectionHead title="Leave" />} applyRow={applyRow} />
   );
 }
 
 const styles = StyleSheet.create({
+  // The head plus the apply door, with no history under it.
+  historyless: {
+    gap: spacing.s2,
+  },
   applyRow: {
     flexDirection: 'row',
     alignItems: 'center',

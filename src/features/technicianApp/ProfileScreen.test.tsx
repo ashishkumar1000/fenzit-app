@@ -8,23 +8,35 @@
  * only to the admin's More tab and this surface shipped without them.
  */
 const mockReset = jest.fn();
+import {
+  resetAppModulesStoreForTests,
+  seedModulesFromProfile,
+} from '../appModules/visibilityStore';
 
 jest.mock('../auth', () => ({
   useAuth: () => ({ reset: mockReset }),
 }));
 
 let mockRole = 'employee';
+// The failed-first-load case (the offline boot): profile null + an error, so
+// the screen must explain and offer Retry instead of spinning forever.
+let mockProfile: Record<string, unknown> | null = {
+  name: 'QA Technician',
+  role: mockRole,
+  status: 'active',
+  countryCode: '+91',
+  phoneNumber: '9999900002',
+};
+let mockError: string | null = null;
+let mockLoading = false;
+const mockLoadMyProfile = jest.fn();
 jest.mock('../profile', () => ({
   useMyProfile: () => ({
-    profile: {
-      name: 'QA Technician',
-      role: mockRole,
-      status: 'active',
-      countryCode: '+91',
-      phoneNumber: '9999900002',
-    },
-    isLoading: false,
+    profile: mockProfile,
+    isLoading: mockLoading,
+    error: mockError,
   }),
+  loadMyProfile: (...args: unknown[]) => mockLoadMyProfile(...args),
   EditNameSheet: () => null,
   formatRole: () => 'Employee',
   formatPhone: () => '+91 99999 00002',
@@ -105,11 +117,51 @@ afterEach(() => {
       renderer.unmount();
     });
   }
+  resetAppModulesStoreForTests();
 });
 
 beforeEach(() => {
   jest.clearAllMocks();
   mockRole = 'employee';
+  mockProfile = {
+    name: 'QA Technician',
+    role: 'employee',
+    status: 'active',
+    countryCode: '+91',
+    phoneNumber: '9999900002',
+  };
+  mockError = null;
+  mockLoading = false;
+});
+
+describe('ProfileScreen — the owner\'s app-access switches', () => {
+  const labels = (root: ReactTestRenderer.ReactTestRenderer['root']) =>
+    root
+      .findAll((n) => typeof n.type === 'function')
+      .flatMap((n) => rowTexts(n));
+
+  it('shows the Payslips and Your team rows when their components are on', async () => {
+    mockProfile = { ...mockProfile, team: { headcount: 2 } };
+    seedModulesFromProfile({ appModules: { payslips: true, your_team: true } });
+    const root = await renderScreen();
+
+    expect(labels(root)).toContain('Payslips');
+    expect(labels(root)).toContain('Your team');
+  });
+
+  it('a component the owner turned off renders no row — no dead door', async () => {
+    mockProfile = { ...mockProfile, team: { headcount: 2 } };
+    seedModulesFromProfile({
+      appModules: { payslips: false, your_team: false },
+    });
+    const root = await renderScreen();
+
+    const visible = labels(root);
+    expect(visible).not.toContain('Payslips');
+    expect(visible).not.toContain('Your team');
+    // The rest of the screen is untouched.
+    expect(visible).toContain('Privacy policy');
+  });
 });
 
 describe('ProfileScreen — identity + the Play rows', () => {
@@ -167,5 +219,26 @@ describe('ProfileScreen — identity + the Play rows', () => {
     expect(accountDeletionApi.requestAccountDeletion).not.toHaveBeenCalled();
     expect(clearAuthToken).not.toHaveBeenCalled();
     expect(dialogsUp(root)).toHaveLength(0);
+  });
+
+  it('a failed first load shows the state, and Try again reloads the profile', async () => {
+    mockProfile = null;
+    mockError = 'Could not reach the server. Check your connection and try again.';
+    const root = await renderScreen();
+
+    const texts = root
+      .findAll(n => n.type === Text && typeof n.props.children === 'string')
+      .map(t => t.props.children as string);
+    expect(texts).toContain('We could not load your profile.');
+    expect(texts).toContain('Something went wrong. Please try again in a moment.');
+
+    const retry = root
+      .findAll(n => typeof n.type === 'function' && typeof n.props.onPress === 'function')
+      .find(n => rowTexts(n).includes('Try again'));
+    expect(retry).toBeDefined();
+    act(() => {
+      retry?.props.onPress();
+    });
+    expect(mockLoadMyProfile).toHaveBeenCalledWith({ force: true });
   });
 });

@@ -1,11 +1,12 @@
 /**
  * TechNewJobScreen — the employee's create-job form (Epic 22, CAP-2).
  *
- * Pushed from the Jobs tab's "Add job" button (fail-hidden: the button
- * renders only while the profile's `canCreateJobs` is true) — and `POST
- * /jobs` re-checks that flag server-side, so this screen is a form, not a
- * guard: a job arriving here with the flag off still sees the plain-English
- * blocked view (the API would refuse with its own reason).
+ * Pushed from the Jobs tab's "Add job" button, which renders only while the
+ * resolved `create_jobs` component is on (SPEC-employee-app-visibility). The
+ * route is wrapped in `ModuleGate`, and `POST /jobs` re-checks the same view
+ * server-side, so this screen is a form, not a guard — it must not re-read the
+ * profile's boot snapshot, or a setting changed while the app was open would
+ * show the button and then refuse the screen.
  *
  * Differences from the owner's NewJobScreen, by design:
  *   - No employee picker — the assignee is the creator themselves
@@ -347,15 +348,6 @@ export default function TechNewJobScreen({ navigation, route }: Props) {
         title="Could not load your details"
         message={profileError}
         onRetry={() => void refreshProfile()}
-        onBack={() => navigation.goBack()}
-      />
-    );
-  }
-  if (!profileLoading && profile && profile.canCreateJobs !== true) {
-    return (
-      <BlockedView
-        title="You don't create jobs yet"
-        message="Ask the business owner to allow it for you from their settings."
         onBack={() => navigation.goBack()}
       />
     );

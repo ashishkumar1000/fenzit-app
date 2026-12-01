@@ -53,12 +53,14 @@ import { LeaveApplyFields } from './LeaveApplyFields';
 import { LeaveBalancesCard } from './LeaveBalancesCard';
 import { LeaveTypePickerSheet } from './LeaveTypePickerSheet';
 import { useLeaveApply } from './useLeaveApply';
+import { useModuleVisible } from '../../appModules';
 
 type Props = NativeStackScreenProps<TechnicianRootStackParamList, 'LeaveApply'>;
 
 export default function LeaveApplyScreen({ navigation, route }: Props) {
   const leave = useLeaveApply({ navigation, route });
 
+  const policyVisible = useModuleVisible('shift_location_policy');
   // The policy sheet's one-shot fetch (lazy — the first ⓘ open pays the
   // GET; retries re-fetch; a failed refetch over loaded rows keeps them).
   const [policyOpen, setPolicyOpen] = useState(false);
@@ -81,7 +83,10 @@ export default function LeaveApplyScreen({ navigation, route }: Props) {
         setPolicyError(null);
       })
       .catch((err: { message?: string }) => {
-        setPolicyError(err?.message ?? 'Could not load your policy details. Check your connection and try again.');
+        setPolicyError(
+          err?.message ??
+            'We could not load the attendance rules. Check your connection and try again.',
+        );
       })
       .finally(() => {
         policyInFlight.current = false;
@@ -100,13 +105,17 @@ export default function LeaveApplyScreen({ navigation, route }: Props) {
         title="Apply for leave"
         onBack={() => navigation.goBack()}
         right={
-          <IconButton
-            variant="ghost"
-            size="md"
-            label="View attendance rules"
-            onPress={openPolicy}>
-            <Info size={20} color={colors.textBody} strokeWidth={2} />
-          </IconButton>
+          // SPEC-employee-app-visibility: Shift and location policy off hides
+          // the ⓘ with the card it repeats.
+          policyVisible ? (
+            <IconButton
+              variant="ghost"
+              size="md"
+              label="View attendance rules"
+              onPress={openPolicy}>
+              <Info size={20} color={colors.textBody} strokeWidth={2} />
+            </IconButton>
+          ) : undefined
         }
       />
       <KeyboardAvoidingView
