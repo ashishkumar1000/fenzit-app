@@ -17,6 +17,12 @@ on:
 permissions:
   contents: write
 
+env:
+  # GitHub runners default to UTC. This repo's wall-clock dates, build logs
+  # and test assertions are IST (jest.setup.js pins the zone in-band too), so
+  # the zone is pinned for every job rather than per step.
+  TZ: Asia/Kolkata
+
 concurrency:
   group: ios-release-${{ github.ref }}
   # Kept true for android-release.yml parity. Consequence: a new push to
@@ -70,10 +76,10 @@ jobs:
 
       # Same gates as the Android pipeline — PR merges and --no-verify
       # commits reach `release` without ever running the pre-commit hook.
+      # TZ comes from the workflow env (IST date assertions, pinned in
+      # jest.setup.js in-band as well).
       - name: Tests
         run: bun run test
-        env:
-          TZ: Asia/Kolkata
 
       - name: Verify version sync
         run: bun run verify:version
