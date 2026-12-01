@@ -21,19 +21,25 @@
  * Leave already carries the "Leave types" door, so the tab pane is the
  * request queue alone — no second door to the same editor.
  *
+ * The door itself is a soft pill, not a header text link (owner, 2026-12-01
+ * — the ghost label read as a floating link beside the title and sat under
+ * the 44dp touch floor at `size="sm"`): a tinted stadium at the touch floor,
+ * a 16dp glyph plus the words, so it reads as a control while staying quiet
+ * next to the page title. The same pill carries the way back ("Requests").
+ *
  * Post-write bookkeeping (found on device): every decided row also
  * refreshes the pills' /summary snapshot and bumps the detail-balances
  * version — the badge moved via the /users/me mirror, and stale pills or
  * a stale in-sheet figure beside it contradict it.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, StyleSheet, Text, View } from 'react-native';
-import { CalendarOff } from 'lucide-react-native';
+import { AccessibilityInfo, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ArrowLeft, CalendarOff, SlidersHorizontal } from 'lucide-react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Button, EmptyState } from '../../../components/ui';
+import { EmptyState } from '../../../components/ui';
 import { LeaveEmptyArt } from './LeaveEmptyArt';
-import { colors, spacing, typography } from '../../../theme';
+import { colors, radius, spacing, touch, typography } from '../../../theme';
 import { attendanceLeaveService } from '../../../services';
 import type { ApiError } from '../../../services/api/apiError';
 import type { LeaveRequestRow } from '../../../services/resources/attendanceLeave';
@@ -290,14 +296,31 @@ function OwnerLeaveContent({ navigation, route, embedded, initialFilter }: Props
           title="Leave"
           onBack={() => navigation.goBack()}
           // Queue-first (2026-11): the requests ARE the screen, so the leave
-          // types live behind one header action instead of a peer tab.
+          // types live behind one header door instead of a peer tab. A door,
+          // not a link (2026-12-01): the soft pill carries its own glyph and
+          // words at the 44dp touch floor.
           right={
-            <Button
-              variant="ghost"
-              size="sm"
-              onPress={() => setPane(pane === 'requests' ? 'types' : 'requests')}>
-              {pane === 'requests' ? 'Leave types' : 'Requests'}
-            </Button>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={pane === 'requests' ? 'Leave types' : 'Requests'}
+              onPress={() => setPane(pane === 'requests' ? 'types' : 'requests')}
+              hitSlop={4}
+              style={({ pressed }) => [
+                styles.paneDoor,
+                pressed && styles.paneDoorPressed,
+              ]}>
+              {pane === 'requests' ? (
+                <SlidersHorizontal size={16} color={colors.primary} strokeWidth={2} />
+              ) : (
+                <ArrowLeft size={16} color={colors.primary} strokeWidth={2} />
+              )}
+              <Text
+                style={styles.paneDoorLabel}
+                numberOfLines={1}
+                maxFontSizeMultiplier={1.3}>
+                {pane === 'requests' ? 'Leave types' : 'Requests'}
+              </Text>
+            </Pressable>
           }
         />
       )}
@@ -367,6 +390,24 @@ const styles = StyleSheet.create({
   paneSwitch: {
     paddingHorizontal: spacing.s4,
     paddingTop: spacing.s2,
+  },
+  paneDoor: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.s1,
+    minHeight: touch.min,
+    paddingHorizontal: spacing.s3,
+    borderRadius: radius.stadium,
+    borderWidth: 1,
+    borderColor: colors.borderPrimarySoft,
+    backgroundColor: colors.primarySoft,
+  },
+  paneDoorPressed: {
+    opacity: 0.8,
+  },
+  paneDoorLabel: {
+    ...typography.labelStrong,
+    color: colors.primary,
   },
   tagline: {
     ...typography.bodySm,

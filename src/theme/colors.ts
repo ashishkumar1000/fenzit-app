@@ -127,6 +127,10 @@ export const colors = {
   borderDefault: palette.gray300,
   borderStrong: palette.gray400,
   borderFocus: palette.blue600,
+  // A tinted control's soft edge: blue200 on `primarySoft` (the blue-on-blue
+  // pairing the leave header door wears) — distinct from the grey borders
+  // and from `borderFocus`'s full-strength brand blue.
+  borderPrimarySoft: palette.blue200,
 
   // Feedback
   success: palette.green500,

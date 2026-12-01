@@ -60,13 +60,14 @@ jest.mock('../../profile/useMyProfile', () => ({
 import type ReactTestRenderer from 'react-test-renderer';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { act, create } from 'react-test-renderer';
-import { AccessibilityInfo, AppState, FlatList, Text } from 'react-native';
+import { AccessibilityInfo, AppState, FlatList, StyleSheet, Text } from 'react-native';
 import { Button, Input, SegmentedControl, Sheet } from '../../../components/ui';
 import { InlineNotice } from '../../../components/ui';
-import { colors } from '../../../theme';
+import { colors, radius } from '../../../theme';
 import { attendanceLeaveService } from '../../../services';
 import { loadMyProfile } from '../../profile/useMyProfile';
 import type { LeaveActionPreview, LeaveRequestRow } from '../../../services/resources/attendanceLeave';
+import { ArrowLeft, SlidersHorizontal } from 'lucide-react-native';
 import { LeaveDetailSheet } from './LeaveDetailSheet';
 import { LeaveRequestCard } from './LeaveRequestCard';
 import OwnerLeaveScreen from './OwnerLeaveScreen';
@@ -1048,21 +1049,46 @@ describe('a viewer (read-only)', () => {
 });
 
 describe('queue-first pane switch (2026-11)', () => {
-  it('pushed: the leave types live behind one header action, not a second tab row', async () => {
+  it('pushed: the leave types live behind one header door, not a second tab row', async () => {
     listOwnerLeave.mockResolvedValue(page([], null));
     const { root } = await renderScreen();
 
     // No competing segmented control — the requests ARE the screen.
     expect(root.findAllByType(SegmentedControl)).toHaveLength(0);
-    const openTypes = findButtonByText(root, 'Leave types');
-    expect(openTypes).toBeDefined();
+    const openTypes = findButtons(root, 'Leave types');
+    expect(openTypes.length).toBeGreaterThan(0);
+    // The door names its destination and carries the config glyph.
+    expect(root.findAllByType(SlidersHorizontal)).toHaveLength(1);
 
     await act(async () => {
-      openTypes!.props.onPress();
+      openTypes[0].props.onPress();
     });
     // The same door now leads back, so the pane is never a trap.
-    expect(findButtonByText(root, 'Requests')).toBeDefined();
-    expect(findButtonByText(root, 'Leave types')).toBeUndefined();
+    expect(findButtons(root, 'Requests').length).toBeGreaterThan(0);
+    expect(findButtons(root, 'Leave types')).toHaveLength(0);
+    expect(root.findAllByType(ArrowLeft)).toHaveLength(1);
+  });
+
+  it('the door is a 44dp soft pill, not a 36dp ghost text link', async () => {
+    listOwnerLeave.mockResolvedValue(page([], null));
+    const { root } = await renderScreen();
+
+    // Owner finding, 2026-12-01: the header action was a ghost Button at
+    // size="sm" — a 36dp blue label sitting on the title's line, reading as
+    // a floating link. The door now clears the touch floor and wears the
+    // soft brand tint, so it reads as a control.
+    const door = findButtons(root, 'Leave types')[0];
+    const resolved =
+      typeof door.props.style === 'function'
+        ? door.props.style({ pressed: false })
+        : door.props.style;
+    const style = StyleSheet.flatten(resolved);
+    expect(style.minHeight).toBeGreaterThanOrEqual(44);
+    expect(style.backgroundColor).toBe(colors.primarySoft);
+    expect(style.borderColor).toBe(colors.borderPrimarySoft);
+    expect(style.borderRadius).toBe(radius.stadium);
+    // Icon + words: the label lives inside the same pressable as the glyph.
+    expect(door.findAllByType(Text).map(t => t.props.children)).toContain('Leave types');
   });
 
   it('embedded: the types editor has no door — Account → Leave already carries it', async () => {
@@ -1071,7 +1097,7 @@ describe('queue-first pane switch (2026-11)', () => {
 
     // The tab pane is the request queue alone: no header action, no quiet
     // link, and therefore no way into the types pane (nor its way back).
-    expect(findButtonByText(root, 'Leave types')).toBeUndefined();
+    expect(findButtons(root, 'Leave types')).toHaveLength(0);
     expect(textsInOrder(root).join(' ')).not.toContain('Back to requests');
   });
 });
@@ -1217,9 +1243,9 @@ describe('post-write bookkeeping (found on device, 2026-11-26)', () => {
     expect(textsInOrder(root)).not.toContain(
       "The leave your team can take, and the requests waiting on you — set each type's rules once, decide requests as they come.",
     );
-    // Queue-first (2026-11): the types editor lives behind the header action.
+    // Queue-first (2026-11): the types editor lives behind the header door.
     await act(async () => {
-      findButtonByText(root, 'Leave types')!.props.onPress();
+      findButtons(root, 'Leave types')[0].props.onPress();
     });
     expect(textsInOrder(root)).toContain(
       "The leave your team can take, and the requests waiting on you — set each type's rules once, decide requests as they come.",
