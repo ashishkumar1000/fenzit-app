@@ -33,11 +33,15 @@ concurrency:
 jobs:
   ios-release-build:
     name: Archive App Store IPA
-    # macos-26 ships Xcode 26 (Apple pairs one major Xcode per macOS release).
-    # ASC rejects uploads built with older SDKs: run 45175449322 archived fine
-    # on macos-15's Xcode 16.4 (iOS 18.5 SDK) and died at upload with
-    # "must be built with the iOS 26 SDK or later" (409 SDK version issue).
-    runs-on: macos-26
+    # GitHub pairs one major Xcode per macOS image, and the generic macos-26
+    # image tops out at Xcode 26.6 (iOS 26.5 SDK): build 10411 (1.4.11) came
+    # back with ITMS-90725 warning that from April 2027 ASC requires the iOS 27
+    # SDK. The `xcode-27` label is GitHub's Xcode 27 image (GA 2026-10-15,
+    # default Xcode 27.1 / iOS 27.1 SDK); macos-26 can never carry it.
+    # Older history: run 45175449322 archived fine on macos-15's Xcode 16.4
+    # (iOS 18.5 SDK) and died at upload with "must be built with the iOS 26
+    # SDK or later" (409 SDK version issue) — same trap, one release earlier.
+    runs-on: xcode-27
     timeout-minutes: 90
     steps:
       # fetch-depth: 0 — verify:store scans store-v* tags (same as Android).
@@ -282,9 +286,9 @@ jobs:
     # `dir_chdir ''` crash, run 45182377759), and altool is macOS-only
     # (should_use_altool? requires Helper.mac?). Same image as the build job
     # (proven there) so only one runner image matters; no fallback runner
-    # exists for uploads — bump the label if GitHub ever retires macos-26.
+    # exists for uploads — bump the label if GitHub ever retires xcode-27.
     # macOS minutes bill at 10x — accepted cost; the upload step itself is short.
-    runs-on: macos-26
+    runs-on: xcode-27
     # Not 60: a hung upload bills 10x. This job is gate assert + 2 artifact
     # downloads + upload (2 attempts) — comfortably inside 30 minutes.
     timeout-minutes: 30
