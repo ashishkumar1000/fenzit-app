@@ -1,0 +1,134 @@
+name: iOS 27 launch verify
+
+# Manual gate for the Xcode 27 / iOS 27 SDK move. Archiving proves the app
+# compiles; it does NOT prove it launches. Since the iOS 27 SDK, UIKit kills a
+# process at launch unless the app adopts the UIScene life cycle, and that kill
+# happens before any JS runs — so a green archive can still ship a build that
+# dies on open. This workflow builds the simulator app, launches it, and fails
+# if the process is gone or the UIScene runtime error appears.
+#
+# Dispatch it with runner=xcode-27 to verify the SDK switch, and with
+# runner=macos-26 as the regression check on the current toolchain.
+on:
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: Runner image label
+        required: true
+        default: xcode-27
+        type: choice
+        options:
+          - xcode-27
+          - macos-26
+
+permissions:
+  contents: read
+
+env:
+  TZ: Asia/Kolkata
+
+jobs:
+  launch-smoke:
+    name: Launch on iOS 27 simulator
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Report toolchain
+        run: |
+          xcodebuild -version
+          echo "iOS SDK: $(xcrun --sdk iphoneos --show-sdk-version)"
+          echo "Simulator SDK: $(xcrun --sdk iphonesimulator --show-sdk-version)"
+
+      - name: Install pods
+        working-directory: ios
+        run: pod install
+
+      # Release, not Debug: the JS bundle is baked in, so the launched app is
+      # the real one rather than a red screen waiting for Metro.
+      - name: Build simulator app
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: fenzit
+          SENTRY_PROJECT: fenzit-app
+        run: |
+          set -o pipefail
+          mkdir -p build
+          xcodebuild \
+            -workspace ios/FenzitApp.xcworkspace \
+            -scheme FenzitApp \
+            -configuration Release \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build/dd \
+            CODE_SIGNING_ALLOWED=NO \
+            build 2>&1 | tee build/build.log | tail -30
+
+      - name: Boot simulator and launch
+        run: |
+          set -uo pipefail
+          DEVICE="$(xcrun simctl list devices available -j \
+            | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')"
+          [ -n "$DEVICE" ] && [ "$DEVICE" != "null" ] || {
+            echo "::error::no iPhone simulator runtime on this image"; exit 1; }
+          echo "simulator: $DEVICE ($(xcrun simctl list devices | grep "$DEVICE"))"
+          xcrun simctl boot "$DEVICE" || true
+          xcrun simctl bootstatus "$DEVICE" -b
+
+          APP="build/dd/Build/Products/Release-iphonesimulator/FenzitApp.app"
+          [ -d "$APP" ] || { echo "::error::app not built at $APP"; exit 1; }
+          xcrun simctl install "$DEVICE" "$APP"
+
+          echo "=== launch ==="
+          xcrun simctl launch "$DEVICE" com.fenzit | tee build/launch.txt || {
+            echo "::error::simctl launch failed"; exit 1; }
+
+          # The scene check fires immediately; give the app time to boot JS and
+          # settle so a delayed crash is not missed.
+          sleep 30
+
+          echo "=== running processes ==="
+          xcrun simctl spawn "$DEVICE" launchctl list \
+            | grep -i "UIKitApplication:com.fenzit" | tee build/running.txt || true
+
+          xcrun simctl io "$DEVICE" screenshot build/launch.png || true
+          xcrun simctl spawn "$DEVICE" log show --style compact --last 3m \
+            --predicate 'process == "FenzitApp"' > build/simulator.log 2>&1 || true
+
+          FAIL=0
+          if ! grep -qi "UIKitApplication:com.fenzit" build/running.txt; then
+            echo "::error::com.fenzit is not running 30s after launch — it crashed or was terminated"
+            FAIL=1
+          fi
+          if grep -q "UIScene life cycle is required" build/simulator.log build/build.log; then
+            echo "::error::UIKit refused to launch the app: UIScene life cycle is required (build with a scene manifest + SceneDelegate)"
+            FAIL=1
+          fi
+          if ls "$HOME/Library/Logs/DiagnosticReports" 2>/dev/null | grep -qi fenzitapp; then
+            echo "::error::a FenzitApp crash report was written on the runner"
+            ls -la "$HOME/Library/Logs/DiagnosticReports" | grep -i fenzitapp || true
+            FAIL=1
+          fi
+          exit $FAIL
+
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ios27-launch-evidence-${{ inputs.runner }}
+          path: |
+            build/launch.png
+            build/simulator.log
+            build/launch.txt
+            build/build.log
+          if-no-files-found: warn
