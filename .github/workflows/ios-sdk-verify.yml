@@ -50,24 +50,6 @@ jobs:
           echo "iOS SDK: $(xcrun --sdk iphoneos --show-sdk-version)"
           echo "Simulator SDK: $(xcrun --sdk iphonesimulator --show-sdk-version)"
 
-      # Device compile proof. The App Store archive cannot be used for this:
-      # automatic signing on an ephemeral runner tries to mint a distribution
-      # certificate each time and the Apple account hits its certificate limit.
-      # Unsigned, this still compiles every target and pod against the
-      # iphoneos SDK, which is what the archive does before signing.
-      - name: Build device app (unsigned)
-        run: |
-          set -o pipefail
-          xcodebuild \
-            -workspace ios/FenzitApp.xcworkspace \
-            -scheme FenzitApp \
-            -configuration Release \
-            -sdk iphoneos \
-            -destination 'generic/platform=iOS' \
-            -derivedDataPath build/dd-device \
-            CODE_SIGNING_ALLOWED=NO \
-            build 2>&1 | tee build/build-device.log | tail -20
-
       - name: Install pods
         working-directory: ios
         run: pod install
@@ -96,6 +78,29 @@ jobs:
             ONLY_ACTIVE_ARCH=YES \
             CODE_SIGNING_ALLOWED=NO \
             build 2>&1 | tee build/build.log | tail -30
+
+      # Device compile proof. The App Store archive cannot be used for this:
+      # automatic signing on an ephemeral runner tries to mint a distribution
+      # certificate each time and the Apple account hits its certificate limit.
+      # Unsigned, this still compiles every target and pod against the
+      # iphoneos SDK, which is what the archive does before signing.
+      - name: Build device app (unsigned)
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: fenzit
+          SENTRY_PROJECT: fenzit-app
+        run: |
+          set -o pipefail
+          mkdir -p build
+          xcodebuild \
+            -workspace ios/FenzitApp.xcworkspace \
+            -scheme FenzitApp \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/dd-device \
+            CODE_SIGNING_ALLOWED=NO \
+            build 2>&1 | tee build/build-device.log | tail -20
 
       - name: Boot simulator and launch
         run: |
