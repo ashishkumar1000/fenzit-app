@@ -81,47 +81,56 @@ jobs:
 
       - name: Boot simulator and launch
         run: |
-          set -uo pipefail
+          set -euo pipefail
           DEVICE="$(xcrun simctl list devices available -j \
             | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')"
           [ -n "$DEVICE" ] && [ "$DEVICE" != "null" ] || {
             echo "::error::no iPhone simulator runtime on this image"; exit 1; }
           echo "simulator: $DEVICE ($(xcrun simctl list devices | grep "$DEVICE"))"
-          xcrun simctl boot "$DEVICE" || true
-          xcrun simctl bootstatus "$DEVICE" -b
+          xcrun simctl boot "$DEVICE" 2>/dev/null || true   # already-booted is fine
+          xcrun simctl bootstatus "$DEVICE" -b || {
+            echo "::error::simulator did not finish booting"; exit 1; }
 
           APP="build/dd/Build/Products/Release-iphonesimulator/FenzitApp.app"
           [ -d "$APP" ] || { echo "::error::app not built at $APP"; exit 1; }
-          xcrun simctl install "$DEVICE" "$APP"
+          xcrun simctl install "$DEVICE" "$APP" || {
+            echo "::error::simctl install failed"; exit 1; }
 
           echo "=== launch ==="
           xcrun simctl launch "$DEVICE" com.fenzit | tee build/launch.txt || {
             echo "::error::simctl launch failed"; exit 1; }
 
-          # The scene check fires immediately; give the app time to boot JS and
-          # settle so a delayed crash is not missed.
+          # The scene check fires immediately, but give the app time to boot JS
+          # and settle so a later crash (module init, splash hide) is caught.
           sleep 30
 
+          # launchctl list columns: PID  Status  Label. A "-" PID means it is
+          # registered but not running.
           echo "=== running processes ==="
           xcrun simctl spawn "$DEVICE" launchctl list \
-            | grep -i "UIKitApplication:com.fenzit" | tee build/running.txt || true
+            | grep -E "UIKitApplication:com\.fenzit\[" > build/running.txt || true
+          cat build/running.txt || true
 
           xcrun simctl io "$DEVICE" screenshot build/launch.png || true
+          # Match on the message, not the process: UIKit's scene check can be
+          # logged by the app or by a system daemon (SpringBoard/launchd_sim).
           xcrun simctl spawn "$DEVICE" log show --style compact --last 3m \
-            --predicate 'process == "FenzitApp"' > build/simulator.log 2>&1 || true
+            --predicate 'eventMessage CONTAINS[c] "scene" OR eventMessage CONTAINS[c] "UIScene"' \
+            > build/simulator.log 2>&1 || true
 
           FAIL=0
-          if ! grep -qi "UIKitApplication:com.fenzit" build/running.txt; then
-            echo "::error::com.fenzit is not running 30s after launch — it crashed or was terminated"
+          if ! awk '{print $1}' build/running.txt | grep -qE '^[0-9]+$'; then
+            echo "::error::com.fenzit has no running PID 30s after launch — it crashed or was terminated"
             FAIL=1
           fi
           if grep -q "UIScene life cycle is required" build/simulator.log build/build.log; then
             echo "::error::UIKit refused to launch the app: UIScene life cycle is required (build with a scene manifest + SceneDelegate)"
             FAIL=1
           fi
-          if ls "$HOME/Library/Logs/DiagnosticReports" 2>/dev/null | grep -qi fenzitapp; then
+          # Only reports written by this run — the runner's home is not per-job.
+          if find "$HOME/Library/Logs/DiagnosticReports" -maxdepth 1 -iname '*fenzitapp*' -newermt '-10 minutes' 2>/dev/null | grep -q .; then
             echo "::error::a FenzitApp crash report was written on the runner"
-            ls -la "$HOME/Library/Logs/DiagnosticReports" | grep -i fenzitapp || true
+            find "$HOME/Library/Logs/DiagnosticReports" -maxdepth 1 -iname '*fenzitapp*' -newermt '-10 minutes' -ls || true
             FAIL=1
           fi
           exit $FAIL
