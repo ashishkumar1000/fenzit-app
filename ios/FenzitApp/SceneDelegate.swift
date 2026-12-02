@@ -9,6 +9,9 @@ import RNBootSplash
 // and a scene delegate owns the window. The window and the React Native entry
 // point therefore live here, not in AppDelegate. Single scene only
 // (UIApplicationSupportsMultipleScenes = false), which is what RN 0.88 supports.
+//
+// Shape follows react-native-community/template 0.88-stable, template/ios/
+// HelloWorld/SceneDelegate.swift.
 class SceneDelegate: RCTDefaultReactNativeFactoryDelegate, UIWindowSceneDelegate {
   var window: UIWindow?
   var reactNativeFactory: RCTReactNativeFactory?
@@ -31,15 +34,18 @@ class SceneDelegate: RCTDefaultReactNativeFactoryDelegate, UIWindowSceneDelegate
       in: window,
       connectionOptions: connectionOptions
     )
+  }
 
-    // BootSplash needs the React root view itself: under the New Architecture
-    // it calls setLoadingView: on it, so a plain UIView (the window) would not
-    // do. startReactNative has created it by now, and the static launch
-    // storyboard (UILaunchStoryboardName = BootSplash) covers the gap until
-    // this runs, so there is no visible flash.
-    if let rootView = window?.rootViewController?.view {
-      RNBootSplash.initWithStoryboard("BootSplash", rootView: rootView)
-    }
+  // BootSplash's documented hook for RN >= 0.88. The ObjC selector is
+  // customizeRootView:, declared on RCTUIConfiguratorProtocol (inherited by
+  // RCTReactNativeFactoryDelegate); Swift strips the type name, so the
+  // override is customize(_:). RN calls this with the real React root view
+  // before mounting, which is exactly what the splash needs: under the New
+  // Architecture initWithStoryboard casts it to RCTSurfaceHostingProxyRootView
+  // and calls setLoadingView: on it.
+  override func customize(_ rootView: RCTRootView) {
+    super.customize(rootView)
+    RNBootSplash.initWithStoryboard("BootSplash", rootView: rootView)
   }
 
   // Links and user activities now arrive at the scene, not the app delegate.
