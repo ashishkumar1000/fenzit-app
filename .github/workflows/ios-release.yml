@@ -33,15 +33,20 @@ concurrency:
 jobs:
   ios-release-build:
     name: Archive App Store IPA
-    # GitHub pairs one major Xcode per macOS image, and the generic macos-26
-    # image tops out at Xcode 26.6 (iOS 26.5 SDK): build 10411 (1.4.11) came
-    # back with ITMS-90725 warning that from April 2027 ASC requires the iOS 27
-    # SDK. The `xcode-27` label is GitHub's Xcode 27 image (GA 2026-10-15,
-    # default Xcode 27.1 / iOS 27.1 SDK); macos-26 can never carry it.
+    # DELIBERATELY macos-26, not xcode-27. Apple needs the iOS 27 SDK from
+    # April 2027 (build 10411 came back with ITMS-90725), but the iOS 27 SDK
+    # requires the UIScene life cycle: an app built with it fails to launch
+    # unless Info.plist declares UIApplicationSceneManifest and a SceneDelegate
+    # owns the window. RN 0.87 has no scene support (0.88 is the first), and
+    # this app still starts React Native from AppDelegate. Archiving on
+    # xcode-27 without that migration compiles, uploads and then crashes on
+    # launch for iOS 27 users — the archive job cannot catch it. Flip this to
+    # xcode-27 in the same change as the RN 0.88 + SceneDelegate migration,
+    # well before April 2027.
     # Older history: run 45175449322 archived fine on macos-15's Xcode 16.4
     # (iOS 18.5 SDK) and died at upload with "must be built with the iOS 26
     # SDK or later" (409 SDK version issue) — same trap, one release earlier.
-    runs-on: xcode-27
+    runs-on: macos-26
     timeout-minutes: 90
     steps:
       # fetch-depth: 0 — verify:store scans store-v* tags (same as Android).
@@ -286,9 +291,10 @@ jobs:
     # `dir_chdir ''` crash, run 45182377759), and altool is macOS-only
     # (should_use_altool? requires Helper.mac?). Same image as the build job
     # (proven there) so only one runner image matters; no fallback runner
-    # exists for uploads — bump the label if GitHub ever retires xcode-27.
+    # exists for uploads — bump the label if GitHub ever retires macos-26.
+    # Do NOT hop to xcode-27 before the UIScene migration (see build job).
     # macOS minutes bill at 10x — accepted cost; the upload step itself is short.
-    runs-on: xcode-27
+    runs-on: macos-26
     # Not 60: a hung upload bills 10x. This job is gate assert + 2 artifact
     # downloads + upload (2 attempts) — comfortably inside 30 minutes.
     timeout-minutes: 30
