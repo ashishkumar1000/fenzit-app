@@ -116,6 +116,16 @@ jobs:
 
           APP="build/dd/Build/Products/Release-iphonesimulator/FenzitApp.app"
           [ -d "$APP" ] || { echo "::error::app not built at $APP"; exit 1; }
+
+          # What actually shipped into the bundle decides the launch, so record
+          # it: a scene manifest missing from the built Info.plist would pass
+          # the compile and die at launch.
+          echo "=== bundled Info.plist ==="
+          plutil -p "$APP/Info.plist" | grep -A14 UIApplicationSceneManifest || {
+            echo "::error::built Info.plist has no UIApplicationSceneManifest"; exit 1; }
+          echo "=== bundle contents ==="
+          ls "$APP" | tee build/bundle.txt
+
           xcrun simctl install "$DEVICE" "$APP" || {
             echo "::error::simctl install failed"; exit 1; }
 
@@ -135,10 +145,11 @@ jobs:
           cat build/running.txt || true
 
           xcrun simctl io "$DEVICE" screenshot build/launch.png || true
-          # Match on the message, not the process: UIKit's scene check can be
-          # logged by the app or by a system daemon (SpringBoard/launchd_sim).
-          xcrun simctl spawn "$DEVICE" log show --style compact --last 3m \
-            --predicate 'eventMessage CONTAINS[c] "scene" OR eventMessage CONTAINS[c] "UIScene"' \
+          # Everything the app and the system said about it — unfiltered, so the
+          # exception that killed it is in the evidence. The UIScene check is
+          # matched separately below because it can be logged by SpringBoard.
+          xcrun simctl spawn "$DEVICE" log show --style compact --last 5m \
+            --predicate 'process == "FenzitApp" OR eventMessage CONTAINS[c] "com.fenzit" OR eventMessage CONTAINS[c] "sceneID:com.fenzit"' \
             > build/simulator.log 2>&1 || true
 
           FAIL=0
@@ -151,10 +162,30 @@ jobs:
             FAIL=1
           fi
           # Only reports written by this run — the runner's home is not per-job.
-          if find "$HOME/Library/Logs/DiagnosticReports" -maxdepth 1 -iname '*fenzitapp*' -newermt '-10 minutes' 2>/dev/null | grep -q .; then
-            echo "::error::a FenzitApp crash report was written on the runner"
-            find "$HOME/Library/Logs/DiagnosticReports" -maxdepth 1 -iname '*fenzitapp*' -newermt '-10 minutes' -ls || true
+          # Simulator apps write to the device's own data dir, not the host one.
+          CRASH_DIR="$HOME/Library/Developer/CoreSimulator/Devices/$DEVICE/data/Library/Logs/CrashReporter"
+          {
+            find "$HOME/Library/Logs/DiagnosticReports" -maxdepth 1 -iname '*fenzitapp*' -newermt '-10 minutes' 2>/dev/null
+            find "$CRASH_DIR" -iname '*fenzitapp*' -newermt '-10 minutes' 2>/dev/null
+          } | tee build/crash-reports.txt
+          if [ -s build/crash-reports.txt ]; then
+            echo "::error::a FenzitApp crash report was written for this run"
+            while read -r report; do
+              echo "=== $report ==="
+              cat "$report"
+            done < build/crash-reports.txt
             FAIL=1
+          fi
+
+          # If it died, relaunch attached to the console: stdout/stderr carries
+          # the exception text (RCTFatal, missing module, splash cast) that the
+          # system log does not always surface. Runs last so it cannot mask the
+          # 30s liveness check above.
+          if [ "$FAIL" -ne 0 ]; then
+            echo "=== relaunching with console attached ==="
+            timeout 25 xcrun simctl launch --terminate-running-process \
+              --console-pty "$DEVICE" com.fenzit > build/console.txt 2>&1 || true
+            cat build/console.txt || true
           fi
           exit $FAIL
 
@@ -166,6 +197,9 @@ jobs:
           path: |
             build/launch.png
             build/simulator.log
+            build/console.txt
+            build/crash-reports.txt
+            build/bundle.txt
             build/launch.txt
             build/build.log
             build/build-device.log
