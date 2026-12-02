@@ -37,7 +37,8 @@ import type {
 class TechnicianService extends ApiService<Technician, NewTechnicianInput> {
   /**
    * POST `/auth/invite` — creates the invite and returns `invite_id` plus
-   * `sms_status` (`sent` | `failed` | `not_configured` | `refused_cap`). The
+   * `sms_status` (`sent` | `failed` | `not_configured` | `refused_cap` |
+   * `skipped_active` | `skipped_dev_client`). The
    * invite is saved even when the SMS is not sent: the caller reads
    * `smsStatus` to show whether the text went out. The backend does NOT echo
    * back name/phone/skills, so `useTechnicians.add` builds the local record

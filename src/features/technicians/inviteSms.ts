@@ -13,9 +13,14 @@ import type { InviteSmsStatus } from './types';
 export const INVITE_SMS_CAP_COPY =
   'This person has already received 5 invite SMS in the last hour. Try again later.';
 
-const STATUS_LINE_COPY: Record<'failed' | 'not_configured', string> = {
+const STATUS_LINE_COPY: Record<
+  'failed' | 'not_configured' | 'skipped_dev_client' | 'skipped_active',
+  string
+> = {
   failed: 'SMS not sent. Tap Resend to try again.',
   not_configured: 'SMS sending is not switched on yet.',
+  skipped_dev_client: 'SMS not sent. This is a development build.',
+  skipped_active: 'SMS not sent. This person has already joined.',
 };
 
 export const RESEND_FORBIDDEN_COPY = 'Only a company admin can resend this SMS.';
@@ -33,16 +38,39 @@ export function parseInviteSmsStatus(raw: unknown): InviteSmsStatus | null {
     case 'failed':
     case 'not_configured':
     case 'refused_cap':
+    case 'skipped_dev_client':
+    case 'skipped_active':
       return raw;
     default:
       return null;
   }
 }
 
+/**
+ * A Resend would produce the same answer for this outcome, so the button is
+ * hidden: `not_configured` (the template is a placeholder),
+ * `skipped_dev_client` (this build asked the API to skip the provider) and
+ * `skipped_active` (the person already joined — there is no invite left).
+ */
+export function isSmsSendingOff(status: InviteSmsStatus | null): boolean {
+  return (
+    status === 'not_configured' ||
+    status === 'skipped_dev_client' ||
+    status === 'skipped_active'
+  );
+}
+
 /** The line shown under the invite row, or `null` when nothing should show (for `sent`). */
 export function inviteSmsStatusLine(status: InviteSmsStatus | null): string | null {
   if (status === 'refused_cap') return INVITE_SMS_CAP_COPY;
-  if (status === 'failed' || status === 'not_configured') return STATUS_LINE_COPY[status];
+  if (
+    status === 'failed' ||
+    status === 'not_configured' ||
+    status === 'skipped_dev_client' ||
+    status === 'skipped_active'
+  ) {
+    return STATUS_LINE_COPY[status];
+  }
   return null;
 }
 

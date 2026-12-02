@@ -2,7 +2,7 @@
  * Invite SMS helpers — the pure rules behind the employee card's status line
  * and the Resend error copy (spec-invite-sms-download-link, story 21-4).
  *
- * Tested as the owner experiences them: only the four known statuses count,
+ * Tested as the owner experiences them: only the known statuses count,
  * anything else shows nothing; a failed Resend is explained by its error
  * code, never by the server's free-text message.
  */
@@ -14,6 +14,7 @@ import {
   RESEND_NOT_FOUND_COPY,
   RESEND_UNKNOWN_COPY,
   inviteSmsStatusLine,
+  isSmsSendingOff,
   membershipUserIdOf,
   parseInviteSmsStatus,
   resendErrorMessage,
@@ -24,7 +25,14 @@ function apiError(code: string, message = 'server text'): ApiError {
 }
 
 describe('parseInviteSmsStatus', () => {
-  it.each(['sent', 'failed', 'not_configured', 'refused_cap'])('accepts %s', value => {
+  it.each([
+    'sent',
+    'failed',
+    'not_configured',
+    'refused_cap',
+    'skipped_dev_client',
+    'skipped_active',
+  ])('accepts %s', value => {
     expect(parseInviteSmsStatus(value)).toBe(value);
   });
 
@@ -35,6 +43,8 @@ describe('parseInviteSmsStatus', () => {
     ['leading space', ' sent'],
     ['trailing space', 'failed '],
     ['near miss', 'refused'],
+    ['near miss', 'skipped_dev'],
+    ['wrong case', 'SKIPPED_DEV_CLIENT'],
     ['undefined', undefined],
     ['null', null],
     ['number', 42],
@@ -57,12 +67,39 @@ describe('inviteSmsStatusLine', () => {
     expect(inviteSmsStatusLine('not_configured')).toBe('SMS sending is not switched on yet.');
   });
 
+  it('says the SMS was skipped for a development build, with no Resend prompt', () => {
+    const line = inviteSmsStatusLine('skipped_dev_client');
+    expect(line).toMatch(/development build/);
+    // A Resend would be skipped the same way, so the copy must not invite one.
+    expect(line).not.toMatch(/Resend/);
+  });
+
+  it('says the person already joined, with no Resend prompt', () => {
+    const line = inviteSmsStatusLine('skipped_active');
+    expect(line).toMatch(/already joined/);
+    expect(line).not.toMatch(/Resend/);
+  });
+
   it('shows nothing for sent (the text went out)', () => {
     expect(inviteSmsStatusLine('sent')).toBeNull();
   });
 
   it('shows nothing when there is no status (a roster row)', () => {
     expect(inviteSmsStatusLine(null)).toBeNull();
+  });
+});
+
+describe('isSmsSendingOff', () => {
+  // The two outcomes a retry cannot change: sending is switched off, or this
+  // build asked the API to skip. Both hide Resend and use the neutral tone.
+  it.each(['not_configured', 'skipped_dev_client', 'skipped_active'])(
+    'is true for %s',
+    status => {
+    expect(isSmsSendingOff(status)).toBe(true);
+  });
+
+  it.each(['sent', 'failed', 'refused_cap', null])('is false for %s', status => {
+    expect(isSmsSendingOff(status)).toBe(false);
   });
 });
 

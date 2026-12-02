@@ -7,6 +7,8 @@
  *
  * Rules (spec-invite-sms-download-link, story 21-4):
  *   - failed → line + Resend; not_configured → line only;
+ *   - skipped_dev_client (a dev build asked, so the API skipped the provider)
+ *     → line only, no Resend: a retry would be skipped the same way;
  *   - refused_cap (from the invite) → cap line, no button;
  *   - 429 from Resend → cap line, button disabled;
  *   - Resend is for company admins only (the server checks again).
@@ -15,7 +17,7 @@ import { useEffect } from 'react';
 import { AccessibilityInfo, StyleSheet, Text, View } from 'react-native';
 import { Button, InlineNotice } from '../../../components/ui';
 import { colors, spacing, typography } from '../../../theme';
-import { INVITE_SMS_CAP_COPY, inviteSmsStatusLine } from '../inviteSms';
+import { INVITE_SMS_CAP_COPY, inviteSmsStatusLine, isSmsSendingOff } from '../inviteSms';
 import { useResendInviteSms } from '../useResendInviteSms';
 import type { InviteSmsStatus } from '../types';
 
@@ -43,6 +45,9 @@ export function InviteSmsNotice({
   const lineCopy = r.capReached ? INVITE_SMS_CAP_COPY : inviteSmsStatusLine(r.smsStatus);
   // refused_cap from the invite: the reason replaces the button.
   const capFromInvite = r.smsStatus === 'refused_cap' && !r.capReached;
+  // Sending is off for this outcome (template not configured, or a dev build
+  // that asked the API to skip) — a Resend would repeat the same answer.
+  const sendingOff = isSmsSendingOff(r.smsStatus);
   // Resend belongs to invited people only. Once the employee is active, it is hidden.
   const showResend =
     canResend &&
@@ -50,7 +55,7 @@ export function InviteSmsNotice({
     !r.forbidden &&
     !r.gone &&
     !capFromInvite &&
-    r.smsStatus !== 'not_configured';
+    !sendingOff;
 
   // The line appears after an async result, so it is announced directly.
   useEffect(() => {
@@ -64,7 +69,7 @@ export function InviteSmsNotice({
       {lineCopy ? (
         <InlineNotice
           message={lineCopy}
-          tone={r.smsStatus === 'not_configured' ? 'neutral' : 'warning'}
+          tone={sendingOff ? 'neutral' : 'warning'}
         />
       ) : null}
       {showResend ? (
