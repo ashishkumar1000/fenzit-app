@@ -29,6 +29,11 @@ class SceneDelegate: RCTDefaultReactNativeFactoryDelegate, UIWindowSceneDelegate
     reactNativeFactory = RCTReactNativeFactory(delegate: self)
     window = UIWindow(windowScene: windowScene)
 
+    // Mirror the window into the app delegate for libraries that still read
+    // UIApplication.shared.delegate.window (see the property comment in
+    // AppDelegate). The scene still owns the window; this is only a reference.
+    (UIApplication.shared.delegate as? AppDelegate)?.window = window
+
     reactNativeFactory?.startReactNative(
       withModuleName: "FenzitApp",
       in: window,

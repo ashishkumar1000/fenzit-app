@@ -4,6 +4,17 @@ import GoogleMaps
 
 @main
 class AppDelegate: UIResponder, UIApplicationDelegate {
+  // UIKit does not own a window here — the scene delegate does. This property
+  // exists only because libraries still read
+  // UIApplication.shared.delegate.window, and an app delegate that does not
+  // declare it raises "-[AppDelegate window]: unrecognized selector sent to
+  // instance". @react-native-firebase/messaging 26.4.1 does exactly that,
+  // unguarded, on UIApplicationDidFinishLaunchingNotification — which killed
+  // the app a few seconds into launch once the window moved to the scene.
+  // SceneDelegate mirrors its window here. Remove once RNFB guards the lookup
+  // (reanimated 4.8.0 already does: respondsToSelector + RCTKeyWindow()).
+  var window: UIWindow?
+
   func application(
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
