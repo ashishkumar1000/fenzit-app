@@ -56,6 +56,9 @@ jobs:
 
       # Release, not Debug: the JS bundle is baked in, so the launched app is
       # the real one rather than a red screen waiting for Metro.
+      # ARCHS=arm64: the Podfile pins every pod to arm64 (Apple-Silicon-only),
+      # so a "generic" simulator build that also asks for the x86_64 slice
+      # fails with "no such module" for pod frameworks. The runner is arm64.
       - name: Build simulator app
         env:
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
@@ -71,6 +74,8 @@ jobs:
             -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath build/dd \
+            ARCHS=arm64 \
+            ONLY_ACTIVE_ARCH=YES \
             CODE_SIGNING_ALLOWED=NO \
             build 2>&1 | tee build/build.log | tail -30
 
