@@ -131,4 +131,5 @@ jobs:
             build/simulator.log
             build/launch.txt
             build/build.log
+            ios/Podfile.lock
           if-no-files-found: warn
