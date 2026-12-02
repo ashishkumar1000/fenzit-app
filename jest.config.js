@@ -6,6 +6,12 @@ module.exports = {
   // Watchman can't be relied on in sandboxed environments (its state dir sits
   // outside the repo and mkdirs fail) — use jest's own crawler instead.
   watchman: false,
+  // GitHub's macOS runners are 3-core and run ~2.5x slower than a dev machine
+  // for this suite (245s vs 96s for 4932 tests), which pushed the double-render
+  // test in LeaveBalancesCard past Jest's 5s default (run 46900160544). Keep
+  // local runs strict and give CI headroom rather than encoding a slow render
+  // into every test.
+  testTimeout: process.env.CI ? 15000 : 5000,
   // Some deps (notably @react-navigation, react-native-reanimated) publish
   // only ESM builds under lib/module — jest must transform them, not skip
   // node_modules wholesale. react-native-image-picker publishes raw TS at
