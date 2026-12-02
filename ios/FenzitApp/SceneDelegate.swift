@@ -31,6 +31,15 @@ class SceneDelegate: RCTDefaultReactNativeFactoryDelegate, UIWindowSceneDelegate
       in: window,
       connectionOptions: connectionOptions
     )
+
+    // BootSplash needs the React root view itself: under the New Architecture
+    // it calls setLoadingView: on it, so a plain UIView (the window) would not
+    // do. startReactNative has created it by now, and the static launch
+    // storyboard (UILaunchStoryboardName = BootSplash) covers the gap until
+    // this runs, so there is no visible flash.
+    if let rootView = window?.rootViewController?.view {
+      RNBootSplash.initWithStoryboard("BootSplash", rootView: rootView)
+    }
   }
 
   // Links and user activities now arrive at the scene, not the app delegate.
@@ -43,11 +52,6 @@ class SceneDelegate: RCTDefaultReactNativeFactoryDelegate, UIWindowSceneDelegate
 
   func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {
     RCTLinkingManager.scene(scene, continue: userActivity)
-  }
-
-  override func customizeRootView(_ rootView: RCTRootView) {
-    super.customizeRootView(rootView)
-    RNBootSplash.initWithStoryboard("BootSplash", rootView: rootView) // initialize the splash screen
   }
 
   override func bundleURL() -> URL? {
