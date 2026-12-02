@@ -71,9 +71,24 @@ jest.mock('../../utils/linking', () => ({
   openWebPage: jest.fn(),
 }));
 
+// Device facts are static, so the pair is driven through these two readers.
+// This replaces jest.setup's device-info mock for the suite and must mirror
+// its shape exactly (all three readers), or an added reader defaults to
+// undefined here alone. The native version is deliberately NOT package.json's
+// version: the healthy-path assertion has to prove the native read wins.
+let mockDeviceVersion = () => '9.9.9';
+let mockDeviceBuild = () => '10000';
+jest.mock('react-native-device-info', () => ({
+  __esModule: true,
+  getVersion: () => mockDeviceVersion(),
+  getBuildNumber: () => mockDeviceBuild(),
+  getModel: () => 'Pixel 6',
+}));
+
 import type ReactTestRenderer from 'react-test-renderer';
 import React from 'react';
 import { act, create } from 'react-test-renderer';
+import { Text } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { Card, ConfirmDialog } from '../../components/ui';
 import { SettingsRow } from '../../components/SettingsRow';
@@ -83,6 +98,7 @@ import { loadUnreadCount, useNotifications } from '../notifications';
 import { accountDeletionApi, runAllResets } from '../../services';
 import { clearAuthToken } from '../../services/authToken';
 import { openWebPage } from '../../utils/linking';
+import pkg from '../../../package.json';
 import MoreScreen from './MoreScreen';
 
 /** The ConfirmDialogs currently PRESENTED in the tree — a Modal keeps its
@@ -135,6 +151,8 @@ beforeEach(() => {
   mockTeam = undefined;
   useNotificationsMock.mockReturnValue({ unreadCount: null });
   useCustomersMock.mockReturnValue({ count: 0, hasLoaded: true });
+  mockDeviceVersion = () => '9.9.9';
+  mockDeviceBuild = () => '10000';
 });
 
 describe('MoreScreen trailing state', () => {
@@ -176,6 +194,53 @@ describe('MoreScreen trailing state', () => {
 
     mockAttendance = { attendanceEnabled: true, pendingLeaveRequests: 0 };
     expect(row(renderScreen(), 'Leave')?.props.trailingBadge).toBeUndefined();
+  });
+});
+
+describe('MoreScreen — the install identity', () => {
+  /** Every caption on the Account floor that names the version. Exactly one
+   *  is allowed: a second would mean the fact was duplicated on the screen. */
+  function versionLines(root: ReactTestRenderer.ReactTestRenderer['root']) {
+    return root
+      .findAllByType(Text)
+      .filter(
+        t => typeof t.props.children === 'string' && t.props.children.startsWith('Version '),
+      );
+  }
+
+  it('shows the installed version and build on the account floor', () => {
+    const lines = versionLines(renderScreen());
+    expect(lines).toHaveLength(1);
+    expect(lines[0].props.children).toBe('Version 9.9.9 (10000)');
+    expect(lines[0].props.accessibilityLabel).toBe('App version 9.9.9, build 10000');
+  });
+
+  it('falls back to the bundled version when the native read fails', () => {
+    // The support question is "which app am I on" — a broken native module
+    // must never blank the answer.
+    mockDeviceVersion = () => {
+      throw new Error('native module missing');
+    };
+    expect(versionLines(renderScreen())[0].props.children).toBe(
+      `Version ${pkg.version} (10000)`,
+    );
+  });
+
+  it('drops the build parenthetical when the build is unknown', () => {
+    // installedAppBuild() reports '0' when it cannot answer; "(0)" reads as
+    // a real build number to a user, so the line shows the version alone.
+    mockDeviceBuild = () => {
+      throw new Error('no build number');
+    };
+    expect(versionLines(renderScreen())[0].props.children).toBe('Version 9.9.9');
+  });
+
+  it('treats the 0 sentinel and a blank build as unknown', () => {
+    mockDeviceBuild = () => '0';
+    expect(versionLines(renderScreen())[0].props.children).toBe('Version 9.9.9');
+
+    mockDeviceBuild = () => '  ';
+    expect(versionLines(renderScreen())[0].props.children).toBe('Version 9.9.9');
   });
 });
 
