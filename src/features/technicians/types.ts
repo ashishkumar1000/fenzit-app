@@ -50,8 +50,18 @@ export interface Technician {
 /**
  * Outcome of the invite SMS, from `sms_status`. `refused_cap` means the
  * per-phone limit (5 an hour) stopped the text; the invite is kept.
+ * `skipped_dev_client` means a development build asked for the request, so the
+ * API skipped the provider (spec-dev-client-sms-skip); the invite is kept and a
+ * resend would be skipped too. `skipped_active` means the person joined before
+ * the text went out, so there is nothing left to send.
  */
-export type InviteSmsStatus = 'sent' | 'failed' | 'not_configured' | 'refused_cap';
+export type InviteSmsStatus =
+  | 'sent'
+  | 'failed'
+  | 'not_configured'
+  | 'refused_cap'
+  | 'skipped_dev_client'
+  | 'skipped_active';
 
 /** Shape captured by the "Add employee" form. */
 export interface NewTechnicianInput {

@@ -13,7 +13,8 @@
  * the reset registry wipes every store, the token is cleared, and
  * `useAuth().reset()` sends the user back to login. Delete account stays the
  * Play-mandated in-app path, demoted to a text link but unchanged in
- * behaviour.
+ * behaviour. The floor ends on the installed version and build, so support
+ * can identify which release and build a person is running.
  *
  * Tile/row counts read the shared stores — `technicianCount` is server
  * truth on the profile; the customers row mirrors the Customers screen's own
@@ -57,6 +58,7 @@ import { PRIVACY_POLICY_URL, TERMS_URL } from '../../config';
 import { colors, radius, spacing, touch, typography } from '../../theme';
 import { runAllResets } from '../../services';
 import { clearAuthToken } from '../../services/authToken';
+import { installedAppBuild, installedAppVersion } from '../../services/clientMetadata';
 import { openWebPage } from '../../utils/linking';
 import { useAuth, useCanWrite } from '../auth';
 import { formatPhone, formatRole, useMyProfile } from '../profile';
@@ -87,6 +89,16 @@ export default function MoreScreen({ navigation }: Props) {
   const teamVisible = useModuleVisible('your_team');
   const { unreadCount } = useNotifications();
   const { count: customerCount, hasLoaded: customersHasLoaded } = useCustomers();
+  // The install identity for support: version name first, then the native
+  // build number, which separates two store uploads that share a version name
+  // (an iOS TestFlight iteration, a Play re-upload). `0` is
+  // installedAppBuild()'s "unknown" sentinel, so it is dropped rather than
+  // printed as "(0)"; the trim makes a whitespace-only answer unknown too.
+  // Read here rather than hoisted to module scope so tests can pin the pair.
+  const version = installedAppVersion();
+  const build = installedAppBuild().trim();
+  const hasBuild = build.length > 0 && build !== '0';
+  const versionLabel = hasBuild ? `Version ${version} (${build})` : `Version ${version}`;
   // Log out asks through the shared ConfirmDialog instead of a system Alert
   // (the 20-1 modal ask) — same wording, in-app styling.
   const [logOutOpen, setLogOutOpen] = useState(false);
@@ -337,6 +349,17 @@ export default function MoreScreen({ navigation }: Props) {
             style={styles.deleteLink}>
             <Text style={styles.deleteText}>Delete account</Text>
           </Pressable>
+
+          {/* The quiet floor: reference metadata, not a destination. No icon
+              and no card — a caption line is all an install identity earns.
+              Read aloud with a comma, so "10000" is heard as a build. */}
+          <Text
+            style={styles.versionText}
+            accessibilityLabel={
+              hasBuild ? `App version ${version}, build ${build}` : `App version ${version}`
+            }>
+            {versionLabel}
+          </Text>
         </View>
       </ScrollView>
 
@@ -455,5 +478,16 @@ const styles = StyleSheet.create({
   deleteText: {
     ...typography.bodySm,
     color: colors.danger,
+  },
+  // Installed build reference. `caption` is the smallest role, but the mute
+  // stays `textMuted` (not `textDisabled`): support reads this off a
+  // screenshot, so quiet must come from size and position, not contrast.
+  // The extra step over the footer's 8px gap is deliberate: the version is a
+  // separate reference block below the delete link, not another footer action.
+  versionText: {
+    ...typography.caption,
+    color: colors.textMuted,
+    textAlign: 'center',
+    marginTop: spacing.s2,
   },
 });

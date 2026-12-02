@@ -13,6 +13,12 @@ on:
 permissions:
   contents: write
 
+env:
+  # GitHub runners default to UTC. This repo's wall-clock dates, build logs
+  # and test assertions are IST (jest.setup.js pins the zone in-band too), so
+  # the zone is pinned for every job rather than per step.
+  TZ: Asia/Kolkata
+
 concurrency:
   group: android-release-${{ github.ref }}
   cancel-in-progress: true
@@ -97,13 +103,11 @@ jobs:
       # and carries a 133-error backlog. Re-enable after cleaning that up.
 
       # `bun run test`, not `bun test` — bare bun test breaks on RN Flow types.
-      # TZ from the environment: jest.setup.js's in-band pin cannot retrofit a
-      # started Node process (V8 caches the zone — UTC runners rendered IST
-      # wall clocks as UTC and failed the wall-clock assertions).
+      # TZ comes from the workflow env: jest.setup.js's in-band pin cannot
+      # retrofit a started Node process (V8 caches the zone — UTC runners
+      # rendered IST wall clocks as UTC and failed the wall-clock assertions).
       - name: Tests
         run: bun run test
-        env:
-          TZ: Asia/Kolkata
 
       # Mirrors the .githooks/pre-commit gates — PR merges and --no-verify
       # commits reach `release` without ever running the hook.

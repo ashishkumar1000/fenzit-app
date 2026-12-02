@@ -86,6 +86,22 @@ describe('employee card: who sees Resend', () => {
     expect(visibleText(renderer)).toContain('SMS sending is not switched on yet.');
   });
 
+  // A dev build's request was skipped on purpose (spec-dev-client-sms-skip):
+  // a Resend would be skipped the same way, so the button must be gone.
+  it('admin, invited, dev build skipped the SMS: no button, and the build is named', () => {
+    const renderer = render(withStatus('skipped_dev_client'), true);
+    expect(hasResendButton(renderer)).toBe(false);
+    expect(visibleText(renderer)).toContain('SMS not sent. This is a development build.');
+  });
+
+  // The person joined before the text went out: there is no invite left to
+  // resend, and the status is known (it used to fall through to "Could not send").
+  it('admin, invited, person joined before the send: no button, and the reason is shown', () => {
+    const renderer = render(withStatus('skipped_active'), true);
+    expect(hasResendButton(renderer)).toBe(false);
+    expect(visibleText(renderer)).toContain('SMS not sent. This person has already joined.');
+  });
+
   it('admin, active employee: no Resend, whatever the old SMS status', () => {
     expect(hasResendButton(render({ ...ACTIVE, smsStatus: 'failed' }, true))).toBe(false);
   });

@@ -1,6 +1,6 @@
 # Fenzit — project guide for AI agents
 
-This is **Fenzit**, a React Native (0.86, TypeScript) app. Read this before
+This is **Fenzit**, a React Native (0.88, TypeScript) app. Read this before
 writing any code.
 
 ## Package manager
