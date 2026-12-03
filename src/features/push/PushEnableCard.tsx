@@ -18,34 +18,41 @@
  *     already-denied) hands off to the app's Settings, then suppresses —
  *     the user made their choice either way.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Linking, StyleSheet, Text, View } from 'react-native';
-import { useFocusEffect } from '@react-navigation/native';
-import { BellRing } from 'lucide-react-native';
-import { Button } from '../../components/ui';
-import { colors, radius, shadow, spacing, typography, weight } from '../../theme';
-import { storage } from '../../services/storage';
-import PushCardBackdrop from './PushCardBackdrop';
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Linking, StyleSheet, Text, View } from "react-native";
+import { useFocusEffect } from "@react-navigation/native";
+import { BellRing } from "lucide-react-native";
+import { Button } from "../../components/ui";
+import {
+  colors,
+  radius,
+  shadow,
+  spacing,
+  typography,
+  weight,
+} from "../../theme";
+import { storage } from "../../services/storage";
+import PushCardBackdrop from "./PushCardBackdrop";
 import {
   notificationPermissionState,
   requestNotificationPermission,
-} from './notificationPermission';
+} from "./notificationPermission";
 
 // Copy constants (UX spec final copy): named, in one place.
 /** Bottom space screens reserve for the pinned card (card + its margin). */
 export const PUSH_CARD_CLEARANCE = 96;
 
-const CARD_TITLE = 'Enable Alerts';
-const CARD_BODY = 'Never miss shifts or check-ins';
-const ALLOW_LABEL = 'Allow';
-const DISMISS_LABEL = 'Later';
+const CARD_TITLE = "Enable Alerts";
+const CARD_BODY = "Never miss shifts or check-ins";
+const ALLOW_LABEL = "Allow";
+const DISMISS_LABEL = "Later";
 
 /** MMKV suppression flag — set on a denied Allow; survives app updates (per install). */
-const SUPPRESSED_KEY = 'fenzit.push.homeEnableCardSuppressed';
+const SUPPRESSED_KEY = "fenzit.push.homeEnableCardSuppressed";
 /** How many times "Not now" has been tapped; the card stops at MAX_DISMISSALS. */
-const DISMISS_COUNT_KEY = 'fenzit.push.homeEnableCardDismissals';
+const DISMISS_COUNT_KEY = "fenzit.push.homeEnableCardDismissals";
 /** The app session in which the last "Not now" was tapped. */
-const DISMISSED_SESSION_KEY = 'fenzit.push.homeEnableCardDismissedSession';
+const DISMISSED_SESSION_KEY = "fenzit.push.homeEnableCardDismissedSession";
 const MAX_DISMISSALS = 2;
 /** One id per app launch: a new launch is a new session. */
 // Kept on globalThis so a Fast Refresh does not start a new session.
@@ -62,12 +69,12 @@ export function PushEnableCard({
   onVisibleChange?: (visible: boolean) => void;
 } = {}) {
   // 'checking' renders nothing — no flash on a phone where it must not show.
-  const [state, setState] = useState<'checking' | 'off' | 'done'>('checking');
+  const [state, setState] = useState<"checking" | "off" | "done">("checking");
   const [asking, setAsking] = useState(false);
 
   const onVisibleRef = useRef(onVisibleChange);
   onVisibleRef.current = onVisibleChange;
-  const visible = state === 'off';
+  const visible = state === "off";
   useEffect(() => {
     onVisibleRef.current?.(visible);
   }, [visible]);
@@ -78,44 +85,47 @@ export function PushEnableCard({
   useFocusEffect(
     useCallback(() => {
       let active = true;
-      void notificationPermissionState().then(granted => {
+      void notificationPermissionState().then((granted) => {
         const hidden =
-          granted === 'granted' ||
+          granted === "granted" ||
           storage.getBoolean(SUPPRESSED_KEY) === true ||
           (storage.getNumber(DISMISS_COUNT_KEY) ?? 0) >= MAX_DISMISSALS ||
           storage.getString(DISMISSED_SESSION_KEY) === SESSION_ID;
-        if (active) setState(hidden ? 'done' : 'off');
+        if (active) setState(hidden ? "done" : "off");
       });
       return () => {
         active = false;
       };
-    }, []),
+    }, [])
   );
 
   const suppress = () => {
     storage.set(SUPPRESSED_KEY, true);
-    setState('done');
+    setState("done");
   };
 
   // "Not now": hide for this session only, and count it.
   const dismissForNow = () => {
-    storage.set(DISMISS_COUNT_KEY, (storage.getNumber(DISMISS_COUNT_KEY) ?? 0) + 1);
+    storage.set(
+      DISMISS_COUNT_KEY,
+      (storage.getNumber(DISMISS_COUNT_KEY) ?? 0) + 1
+    );
     storage.set(DISMISSED_SESSION_KEY, SESSION_ID);
-    setState('done');
+    setState("done");
   };
 
   const handleAllow = async () => {
     setAsking(true);
     try {
       const result = await requestNotificationPermission();
-      if (result === 'never_ask') {
+      if (result === "never_ask") {
         // The OS will not prompt again: Settings is the only way back.
         await Linking.openSettings();
       }
       const granted = await notificationPermissionState();
-      if (granted === 'granted') {
-        setState('done');
-      } else if (result === 'never_ask') {
+      if (granted === "granted") {
+        setState("done");
+      } else if (result === "never_ask") {
         // Blocked for good: the card never returns this install.
         suppress();
       } else {
@@ -128,7 +138,7 @@ export function PushEnableCard({
     }
   };
 
-  if (state !== 'off') return null;
+  if (state !== "off") return null;
 
   return (
     <View style={styles.card}>
@@ -139,15 +149,20 @@ export function PushEnableCard({
         <BellRing size={18} color={colors.primary} strokeWidth={2} />
       </View>
       <View style={styles.textWrap}>
-        <Text style={styles.title} numberOfLines={1} accessibilityRole="header">{CARD_TITLE}</Text>
-        <Text style={styles.body} numberOfLines={1}>{CARD_BODY}</Text>
+        <Text style={styles.title} numberOfLines={1} accessibilityRole="header">
+          {CARD_TITLE}
+        </Text>
+        <Text style={styles.body} numberOfLines={1}>
+          {CARD_BODY}
+        </Text>
       </View>
       <View style={styles.actions}>
         <Button
           variant="ghost"
           size="md"
           onPress={dismissForNow}
-          disabled={asking}>
+          disabled={asking}
+        >
           {DISMISS_LABEL}
         </Button>
         <Button
@@ -155,8 +170,9 @@ export function PushEnableCard({
           size="md"
           disabled={asking}
           accessibilityLabel="Allow Notifications"
-          onPress={() => void handleAllow()}>
-          {asking ? 'Please wait…' : ALLOW_LABEL}
+          onPress={() => void handleAllow()}
+        >
+          {asking ? "Please wait…" : ALLOW_LABEL}
         </Button>
       </View>
     </View>
@@ -167,17 +183,17 @@ const styles = StyleSheet.create({
   card: {
     // Attached to the top edge of the tab bar, full width, square corners;
     // screens reserve PUSH_CARD_CLEARANCE below their last row.
-    position: 'absolute',
+    position: "absolute",
     left: 0,
     right: 0,
     bottom: 0,
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s3,
     paddingVertical: spacing.s2,
     paddingHorizontal: spacing.s4,
     borderRadius: 0,
-    overflow: 'hidden',
+    overflow: "hidden",
     borderWidth: 1,
     borderColor: colors.borderDefault,
     backgroundColor: colors.surfaceCard,
@@ -187,8 +203,8 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: radius.md,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     backgroundColor: colors.primarySoft,
   },
   textWrap: {
@@ -205,8 +221,8 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
   },
   actions: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
   },
 });

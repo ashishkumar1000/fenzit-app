@@ -17,33 +17,41 @@
  * MonthlyEmployeeRow recipe transposed to a static group): the head
  * sentence, then the tiles ("Worked 0", …), then the residual chips.
  */
-import { StyleSheet, Text, View } from 'react-native';
-import { Badge, Card } from '../../../components/ui';
-import { colors, fontSize, radius, spacing, typography, weight, type StatusKey } from '../../../theme';
-import type { MonthlyEmployeeSummary } from '../../../services';
+import { StyleSheet, Text, View } from "react-native";
+import { Badge, Card } from "../../../components/ui";
+import {
+  colors,
+  fontSize,
+  radius,
+  spacing,
+  typography,
+  weight,
+  type StatusKey,
+} from "../../../theme";
+import type { MonthlyEmployeeSummary } from "../../../services";
 import {
   daysInMonth,
   formatCredit,
   monthTitle,
   summaryChips,
   type MonthlyChipSpec,
-} from '../monthly/monthlyModel';
+} from "../monthly/monthlyModel";
 
 /** Tile family colours — the SAME five-hue system, mapped per tile (the
  *  D4 colour-lives-with-the-component rule). */
 const TILE_FAMILIES: Record<TileKey, StatusKey> = {
-  worked: 'done',
-  absent: 'cancelled',
-  offs: 'leave',
-  holiday: 'scheduled',
+  worked: "done",
+  absent: "cancelled",
+  offs: "leave",
+  holiday: "scheduled",
 } as const;
 
-type TileKey = 'worked' | 'absent' | 'offs' | 'holiday';
+type TileKey = "worked" | "absent" | "offs" | "holiday";
 
 /** Residual chip colour — the SAME D4 map the owner row renders (the
  *  tiles above take over worked/absent; what remains is this shared map). */
 const CHIP_COLORS: Record<
-  Exclude<MonthlyChipSpec['key'], 'daysWorked' | 'absent'>,
+  Exclude<MonthlyChipSpec["key"], "daysWorked" | "absent">,
   string
 > = {
   halfDays: colors.status.scheduled.fg,
@@ -58,7 +66,7 @@ const CHIP_COLORS: Record<
 function summaryA11yLabel(
   summary: MonthlyEmployeeSummary,
   isCurrentMonth: boolean,
-  tileCount: (key: TileKey) => string,
+  tileCount: (key: TileKey) => string
 ): string {
   const parts: string[] = [];
   if (isCurrentMonth) {
@@ -66,17 +74,17 @@ function summaryA11yLabel(
   }
   for (const tile of Object.keys(TILE_FAMILIES) as TileKey[]) {
     parts.push(
-      `${tile === 'worked' ? 'Worked' : tile === 'absent' ? 'Absent' : tile === 'offs' ? 'Days off' : 'Holiday'} ${tileCount(tile)}`,
+      `${tile === "worked" ? "Worked" : tile === "absent" ? "Absent" : tile === "offs" ? "Days off" : "Holiday"} ${tileCount(tile)}`
     );
   }
   for (const chip of summaryChips(summary)) {
-    if (chip.key === 'daysWorked' || chip.key === 'absent') continue;
+    if (chip.key === "daysWorked" || chip.key === "absent") continue;
     parts.push(chip.label);
   }
   if (summary.workedOnHoliday > 0) {
     parts.push(`${formatCredit(summary.workedOnHoliday)} worked on holiday`);
   }
-  return parts.join(', ');
+  return parts.join(", ");
 }
 
 export function MyMonthSummary({
@@ -92,18 +100,18 @@ export function MyMonthSummary({
 }) {
   const tileCount = (key: TileKey): string => {
     const value =
-      key === 'worked'
+      key === "worked"
         ? summary.daysWorked
-        : key === 'absent'
+        : key === "absent"
           ? summary.absent
-          : key === 'offs'
+          : key === "offs"
             ? summary.weeklyOffs
             : summary.holidays;
     return formatCredit(value);
   };
 
   const residualChips = summaryChips(summary).filter(
-    chip => chip.key !== 'daysWorked' && chip.key !== 'absent',
+    (chip) => chip.key !== "daysWorked" && chip.key !== "absent"
   );
   const monthChip = daysInMonth(yearMonth);
   const title = isCurrentMonth
@@ -113,9 +121,14 @@ export function MyMonthSummary({
   return (
     <Card padding="md">
       <View
-        accessibilityLabel={summaryA11yLabel(summary, isCurrentMonth, tileCount)}
+        accessibilityLabel={summaryA11yLabel(
+          summary,
+          isCurrentMonth,
+          tileCount
+        )}
         accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants">
+        importantForAccessibility="no-hide-descendants"
+      >
         <View style={styles.head}>
           <View style={styles.headText}>
             <Text style={styles.title}>{title}</Text>
@@ -129,19 +142,20 @@ export function MyMonthSummary({
         </View>
         <View style={styles.divider} />
         <View style={styles.tiles}>
-          {((
+          {(
             [
-              ['worked', 'Worked'],
-              ['absent', 'Absent'],
-              ['offs', 'Offs'],
-              ['holiday', 'Holiday'],
+              ["worked", "Worked"],
+              ["absent", "Absent"],
+              ["offs", "Offs"],
+              ["holiday", "Holiday"],
             ] as [TileKey, string][]
           ).map(([key, label]) => {
             const family = colors.status[TILE_FAMILIES[key]];
             return (
               <View
                 key={key}
-                style={[styles.tile, { backgroundColor: family.bg }]}>
+                style={[styles.tile, { backgroundColor: family.bg }]}
+              >
                 <Text style={[styles.tileLabel, { color: family.fg }]}>
                   {label}
                 </Text>
@@ -150,7 +164,7 @@ export function MyMonthSummary({
                 </Text>
               </View>
             );
-          }))}
+          })}
         </View>
         {residualChips.length > 0 ? (
           <View style={styles.chips}>
@@ -163,12 +177,13 @@ export function MyMonthSummary({
                       color:
                         CHIP_COLORS[
                           chip.key as Exclude<
-                            MonthlyChipSpec['key'],
-                            'daysWorked' | 'absent'
+                            MonthlyChipSpec["key"],
+                            "daysWorked" | "absent"
                           >
                         ],
                     },
-                  ]}>
+                  ]}
+                >
                   {chip.label}
                 </Text>
                 {i < residualChips.length - 1 ? (
@@ -190,8 +205,8 @@ export function MyMonthSummary({
 
 const styles = StyleSheet.create({
   head: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
+    flexDirection: "row",
+    alignItems: "flex-start",
     gap: spacing.s2,
   },
   headText: {
@@ -212,14 +227,14 @@ const styles = StyleSheet.create({
     marginVertical: spacing.s3,
   },
   tiles: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: spacing.s2,
   },
   tile: {
     flex: 1,
     borderRadius: radius.md,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     paddingVertical: spacing.s3,
     gap: spacing.s1,
   },
@@ -232,14 +247,14 @@ const styles = StyleSheet.create({
     fontWeight: weight.bold,
   },
   chips: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+    flexDirection: "row",
+    flexWrap: "wrap",
     gap: spacing.s2,
     marginTop: spacing.s3,
   },
   chipRun: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
   },
   chip: {
     ...typography.captionStrong,

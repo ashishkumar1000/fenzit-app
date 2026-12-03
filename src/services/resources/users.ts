@@ -17,14 +17,14 @@
  * automatically by apiClient's request interceptor. Rejects with `ApiError`
  * on failure, same contract as every other resource.
  */
-import { apiClient } from '../api/apiClient';
-import type { LoginRole } from './authApi';
-import type { AttendanceAccessState } from './attendanceMe';
-import type { ApiJob } from './jobs';
-import type { BusinessType } from './company';
+import { apiClient } from "../api/apiClient";
+import type { LoginRole } from "./authApi";
+import type { AttendanceAccessState } from "./attendanceMe";
+import type { ApiJob } from "./jobs";
+import type { BusinessType } from "./company";
 
-export type { Paginated } from '../api/pagination';
-import type { Paginated } from '../api/pagination';
+export type { Paginated } from "../api/pagination";
+import type { Paginated } from "../api/pagination";
 
 /**
  * The tenant as embedded in `/users/me` — the company-level fields only.
@@ -48,7 +48,7 @@ export interface ProfileTenant {
   businessTypes?: BusinessType[];
 }
 
-export type UserStatus = 'active' | 'inactive';
+export type UserStatus = "active" | "inactive";
 
 /**
  * Dashboard job counts, for the Home header stat tiles. Mirrors the backend's
@@ -157,7 +157,7 @@ export interface ProfileCustomerSummary {
  * `ApiJob` over a `ProfileJob` is still a compile hazard; `JobDetail`'s
  * Omit-based type is what makes THAT a compile error.)
  */
-export type ProfileJob = Omit<ApiJob, 'technician' | 'customer'> & {
+export type ProfileJob = Omit<ApiJob, "technician" | "customer"> & {
   technician: ProfileTechnicianSummary;
   customer: ProfileCustomerSummary;
 };
@@ -307,7 +307,7 @@ export interface MyProfile {
    */
   subscription?: {
     validUntil: string | null;
-    access?: 'active' | 'expired';
+    access?: "active" | "expired";
     daysLeft?: number | null;
     renewalDue?: boolean;
     trial?: { endsAt: string; welcomeSeen: boolean } | null;
@@ -346,10 +346,13 @@ export interface MyProfile {
  * (fenzit-be 3-9 AC 2), so there's no behavioural difference — just no
  * caller currently exercises `'all'` explicitly.
  */
-async function getMe(signal?: AbortSignal, jobsScope?: 'today' | 'all'): Promise<MyProfile> {
+async function getMe(
+  signal?: AbortSignal,
+  jobsScope?: "today" | "all"
+): Promise<MyProfile> {
   const params: Record<string, unknown> = {};
   if (jobsScope) params.jobsScope = jobsScope;
-  const res = await apiClient.get<MyProfile>('/users/me', { signal, params });
+  const res = await apiClient.get<MyProfile>("/users/me", { signal, params });
   return res.data;
 }
 
@@ -366,7 +369,7 @@ export interface UserAccess {
 }
 
 async function getAccess(signal?: AbortSignal): Promise<UserAccess> {
-  const res = await apiClient.get<UserAccess>('/users/me/access', { signal });
+  const res = await apiClient.get<UserAccess>("/users/me/access", { signal });
   return res.data;
 }
 
@@ -377,7 +380,9 @@ async function getAccess(signal?: AbortSignal): Promise<UserAccess> {
  * as the card appears, not only on dismiss, so a force-quit cannot repeat it.
  */
 async function markTrialWelcomeSeen(): Promise<{ welcomeSeen: boolean }> {
-  const res = await apiClient.post<{ welcomeSeen: boolean }>('/users/me/trial-welcome-seen');
+  const res = await apiClient.post<{ welcomeSeen: boolean }>(
+    "/users/me/trial-welcome-seen"
+  );
   return res.data;
 }
 
@@ -389,7 +394,7 @@ async function markTrialWelcomeSeen(): Promise<{ welcomeSeen: boolean }> {
  * (see `setProfileFromServer`) instead of refetching.
  */
 async function updateMe(body: { name: string }): Promise<MyProfile> {
-  const res = await apiClient.patch<MyProfile>('/users/me', body);
+  const res = await apiClient.patch<MyProfile>("/users/me", body);
   return res.data;
 }
 
@@ -406,10 +411,13 @@ export interface AvatarUploadTicket {
  * checks the type and size claimed here; the real file is checked on confirm.
  */
 async function requestAvatarUpload(body: {
-  mimeType: 'image/jpeg' | 'image/png';
+  mimeType: "image/jpeg" | "image/png";
   sizeBytes: number;
 }): Promise<AvatarUploadTicket> {
-  const res = await apiClient.post<AvatarUploadTicket>('/users/me/avatar/upload-url', body);
+  const res = await apiClient.post<AvatarUploadTicket>(
+    "/users/me/avatar/upload-url",
+    body
+  );
   return res.data;
 }
 
@@ -418,7 +426,7 @@ async function requestAvatarUpload(body: {
  * the file itself and returns the fresh profile, which is stored wholesale.
  */
 async function confirmAvatar(body: { key: string }): Promise<MyProfile> {
-  const res = await apiClient.put<MyProfile>('/users/me/avatar', body);
+  const res = await apiClient.put<MyProfile>("/users/me/avatar", body);
   return res.data;
 }
 

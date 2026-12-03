@@ -61,7 +61,10 @@ export function istTodayDate(nowIso: string = defaultNowIso()): string {
  * 86_400_000 to step days.
  */
 export function istDayStartMs(nowIso: string = defaultNowIso()): number {
-  return (Math.floor((Date.parse(nowIso) + IST_OFFSET_MS) / MS_PER_DAY) * MS_PER_DAY) - IST_OFFSET_MS;
+  return (
+    Math.floor((Date.parse(nowIso) + IST_OFFSET_MS) / MS_PER_DAY) * MS_PER_DAY -
+    IST_OFFSET_MS
+  );
 }
 
 /**
@@ -85,16 +88,35 @@ export function addIstDays(date: string, days: number): string {
  * (→ "1 day overdue"), negative means future (also 0 here; the Overdue scope
  * never contains future jobs, so callers badge only what the server returns).
  */
-export function daysOverdue(iso: string, nowIso: string = defaultNowIso()): number {
+export function daysOverdue(
+  iso: string,
+  nowIso: string = defaultNowIso()
+): number {
   return Math.max(0, istDayIndex(nowIso) - istDayIndex(iso));
 }
 
 /** True when both timestamps fall on the same IST day. */
-export function isSameIstDay(iso: string, nowIso: string = defaultNowIso()): boolean {
+export function isSameIstDay(
+  iso: string,
+  nowIso: string = defaultNowIso()
+): boolean {
   return istDayIndex(iso) === istDayIndex(nowIso);
 }
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONTHS = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+];
 
 /**
  * The scheduled date as a short IST label for the Upcoming/Overdue meta rows,
@@ -102,7 +124,10 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
  * from the UTC fields of the +5:30-shifted timestamp, so the label is the
  * IST wall-clock date regardless of the device's timezone.
  */
-export function formatIstDateLabel(iso: string, nowIso: string = defaultNowIso()): string {
+export function formatIstDateLabel(
+  iso: string,
+  nowIso: string = defaultNowIso()
+): string {
   const shifted = new Date(Date.parse(iso) + IST_OFFSET_MS);
   const day = shifted.getUTCDate();
   const month = MONTHS[shifted.getUTCMonth()];
@@ -132,8 +157,8 @@ export function formatIstDateTimeLabel(iso: string): string | null {
   const day = shifted.getUTCDate();
   const month = MONTHS[shifted.getUTCMonth()];
   const h24 = shifted.getUTCHours();
-  const minute = String(shifted.getUTCMinutes()).padStart(2, '0');
+  const minute = String(shifted.getUTCMinutes()).padStart(2, "0");
   const hour12 = h24 % 12 === 0 ? 12 : h24 % 12;
-  const meridiem = h24 < 12 ? 'AM' : 'PM';
+  const meridiem = h24 < 12 ? "AM" : "PM";
   return `${day} ${month}, ${hour12}:${minute} ${meridiem}`;
 }

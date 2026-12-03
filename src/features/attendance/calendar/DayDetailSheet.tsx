@@ -54,9 +54,14 @@
  * and keeps every entry; a server failure renders its message verbatim; a
  * transport failure the connection line — mode, fields and note survive.
  */
-import { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, StyleSheet, Text, View } from 'react-native';
-import { Building2, CalendarDays, CalendarX2, CheckCircle2 } from 'lucide-react-native';
+import { useEffect, useRef, useState } from "react";
+import { AccessibilityInfo, StyleSheet, Text, View } from "react-native";
+import {
+  Building2,
+  CalendarDays,
+  CalendarX2,
+  CheckCircle2,
+} from "lucide-react-native";
 import {
   Badge,
   Button,
@@ -64,12 +69,12 @@ import {
   InlineNotice,
   Sheet,
   Skeleton,
-} from '../../../components/ui';
-import { colors, radius, spacing, typography } from '../../../theme';
-import type { DayStatusRow } from '../../../services/resources/attendanceDayStatus';
-import type { CorrectionWriteBody } from '../../../services/resources/attendanceCorrections';
-import type { LeaveRequestRow } from '../../../services/resources/attendanceLeave';
-import type { MonthStatusesScope } from './useMonthStatuses';
+} from "../../../components/ui";
+import { colors, radius, spacing, typography } from "../../../theme";
+import type { DayStatusRow } from "../../../services/resources/attendanceDayStatus";
+import type { CorrectionWriteBody } from "../../../services/resources/attendanceCorrections";
+import type { LeaveRequestRow } from "../../../services/resources/attendanceLeave";
+import type { MonthStatusesScope } from "./useMonthStatuses";
 import {
   canCancelLeaveDay,
   canConvertHalfDay,
@@ -81,29 +86,30 @@ import {
   instantValue,
   isLeaveDay,
   workedValue,
-} from './dayDetailModel';
-import { dayFlagVisuals, softBadgeIcon, DAY_STATUS_VISUALS } from './dayStatusVisual';
-import { CorrectionHistory } from './CorrectionHistory';
-import { CorrectionStage } from './CorrectionStage';
-import { DayDetailLeaveStages } from './DayDetailLeaveStages';
+} from "./dayDetailModel";
 import {
-  formatLeaveRange,
-  workingDaysCopy,
-} from '../leave/leaveStatusModel';
+  dayFlagVisuals,
+  softBadgeIcon,
+  DAY_STATUS_VISUALS,
+} from "./dayStatusVisual";
+import { CorrectionHistory } from "./CorrectionHistory";
+import { CorrectionStage } from "./CorrectionStage";
+import { DayDetailLeaveStages } from "./DayDetailLeaveStages";
+import { formatLeaveRange, workingDaysCopy } from "../leave/leaveStatusModel";
 import {
   OFFLINE_SAVE_MESSAGE,
   isOfflineNow,
   saveErrorMessage,
-} from './correctionSavePosture';
-import type { LeaveSheetActionState } from '../leave/ownerLeaveModel';
+} from "./correctionSavePosture";
+import type { LeaveSheetActionState } from "../leave/ownerLeaveModel";
 
 /** The stage morph (D2 + 20-1): detail → correct | leaveCancel | convert
  *  → detail. The leave stages mount the leave/ feature's reused stages. */
-type DetailStage = 'detail' | 'correct' | 'leaveCancel' | 'convert';
+type DetailStage = "detail" | "correct" | "leaveCancel" | "convert";
 
 /** The owner sheets' default — one stable identity so the leave effects
  *  never churn on a defaulted prop. */
-const IDLE_LEAVE_STATE: LeaveSheetActionState = { kind: 'idle' };
+const IDLE_LEAVE_STATE: LeaveSheetActionState = { kind: "idle" };
 
 export type DayDetailSheetProps = {
   visible: boolean;
@@ -160,14 +166,16 @@ function ValueRow({
   dot?: string;
   icon?: typeof Building2;
 }) {
-  if (value == null || value === '') return null;
+  if (value == null || value === "") return null;
   return (
     <View style={styles.kvRow}>
       <View style={styles.kvHead}>
         {Icon != null ? (
           <Icon size={15} color={colors.textMuted} strokeWidth={2} />
         ) : null}
-        {dot != null ? <View style={[styles.dot, { backgroundColor: dot }]} /> : null}
+        {dot != null ? (
+          <View style={[styles.dot, { backgroundColor: dot }]} />
+        ) : null}
         <Text style={styles.kvLabel}>{label}</Text>
       </View>
       <Text style={styles.kvValue}>{value}</Text>
@@ -193,12 +201,14 @@ export function DayDetailSheet({
   onLeaveWriteHandled,
   leaveResolving = false,
 }: DayDetailSheetProps) {
-  const [stage, setStage] = useState<DetailStage>('detail');
+  const [stage, setStage] = useState<DetailStage>("detail");
   // 20-1 (user ask): the leave CTAs pop the reusable ConfirmDialog FIRST,
   // and the dialog's confirm IS the one-more-time press — it fires the
   // write (see enterLeaveStage below); the stage it morphs to is the
   // in-flight/retry posture.
-  const [leaveConfirm, setLeaveConfirm] = useState<'cancel' | 'convert' | null>(null);
+  const [leaveConfirm, setLeaveConfirm] = useState<"cancel" | "convert" | null>(
+    null
+  );
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
   // The submit latch (D4): `saving` is async state — a same-tick
@@ -209,7 +219,7 @@ export function DayDetailSheet({
   useEffect(() => {
     if (visible && workDate != null) {
       AccessibilityInfo.announceForAccessibility(
-        `Day detail, ${daySheetTitle(workDate).split(', ')[1]}`,
+        `Day detail, ${daySheetTitle(workDate).split(", ")[1]}`
       );
     }
   }, [visible, workDate]);
@@ -223,7 +233,7 @@ export function DayDetailSheet({
   // leave day and its confirm would fire THAT day's write.
   useEffect(() => {
     if (visible) {
-      setStage('detail');
+      setStage("detail");
       setLeaveConfirm(null);
     }
   }, [visible, workDate]);
@@ -232,18 +242,18 @@ export function DayDetailSheet({
   // invisible to a screen reader without it. 20-1 extends it to the leave
   // stages (the same floor).
   useEffect(() => {
-    if (visible && workDate != null && stage !== 'detail') {
+    if (visible && workDate != null && stage !== "detail") {
       const cue =
-        stage === 'correct'
+        stage === "correct"
           ? `Correct attendance, ${dayMonthLabel(workDate)}`
-          : stage === 'leaveCancel'
+          : stage === "leaveCancel"
             ? `Cancel leave request, ${dayMonthLabel(workDate)}`
             : `Convert to full day, ${dayMonthLabel(workDate)}`;
       AccessibilityInfo.announceForAccessibility(cue);
     }
   }, [visible, stage, workDate]);
 
-  const status = day?.status ?? 'not_tracked';
+  const status = day?.status ?? "not_tracked";
   const visual = DAY_STATUS_VISUALS[status];
   const flags = day ? dayFlagVisuals(day) : [];
   const latest = day?.latestCorrection;
@@ -251,8 +261,8 @@ export function DayDetailSheet({
   // 20-1 leave posture: the day's request id is the authority (AC 16 —
   // populated exactly when the day carries a pending/approved leave).
   const leaveActive = isLeaveDay(day);
-  const leaveSubmitting = leaveActionState.kind === 'submitting';
-  const leaveHandled = leaveActionState.kind === 'handled';
+  const leaveSubmitting = leaveActionState.kind === "submitting";
+  const leaveHandled = leaveActionState.kind === "handled";
   // "Cancel request" — today + future, pending or approved (AC 1, 5, 7),
   // only once the covering request resolved (AC 11) and the host owns
   // the write. The CONVERT gate rides the row (AC 2): approved half-day,
@@ -293,11 +303,11 @@ export function DayDetailSheet({
       await onCorrect(body);
       // D5: the stage morphs back to detail; the HOST refreshes — the row
       // (and the calendar cell) swap in place when the refetch lands.
-      setStage('detail');
+      setStage("detail");
       // The morph-back swaps content under the same heading — invisible to
       // a screen reader without an explicit saved cue (the stage-announce
       // floor; triage patch 18-4-review).
-      AccessibilityInfo.announceForAccessibility('Correction saved');
+      AccessibilityInfo.announceForAccessibility("Correction saved");
       onCorrected?.();
     } catch (err) {
       setSaveError(saveErrorMessage(err));
@@ -309,7 +319,7 @@ export function DayDetailSheet({
 
   const enterStage = () => {
     setSaveError(null);
-    setStage('correct');
+    setStage("correct");
   };
 
   // 20-1 write-settle morph (the 17-7 D3/D4 shape — a submitting→idle
@@ -319,21 +329,19 @@ export function DayDetailSheet({
   useEffect(() => {
     const prev = prevLeaveStateRef.current;
     prevLeaveStateRef.current = leaveActionState;
-    if (prev.kind === 'submitting' && leaveActionState.kind === 'idle') {
-      setStage('detail');
+    if (prev.kind === "submitting" && leaveActionState.kind === "idle") {
+      setStage("detail");
       // The morph-back swaps content under the same heading — the same
       // stage-announce floor as the correction save.
       AccessibilityInfo.announceForAccessibility(
-        prev.action === 'convert'
-          ? 'Full-day request sent'
-          : 'Leave cancelled',
+        prev.action === "convert" ? "Full-day request sent" : "Leave cancelled"
       );
     }
   }, [leaveActionState]);
 
   // The leave stages' exits: Back morphs to detail; the handled cue's OK
   // closes the WHOLE sheet after the host refetches truth (AC 9).
-  const backToDetail = () => setStage('detail');
+  const backToDetail = () => setStage("detail");
   const leaveDone = () => {
     onLeaveWriteHandled?.();
     onClose();
@@ -344,10 +352,10 @@ export function DayDetailSheet({
   // reads as the in-flight posture, its confirm staying only for the
   // error-retry path. The write itself is host-latched (17-7), so a
   // double press cannot split the cancel.
-  const enterLeaveStage = (which: 'cancel' | 'convert') => {
+  const enterLeaveStage = (which: "cancel" | "convert") => {
     setLeaveConfirm(null);
-    setStage(which === 'cancel' ? 'leaveCancel' : 'convert');
-    if (which === 'cancel') {
+    setStage(which === "cancel" ? "leaveCancel" : "convert");
+    if (which === "cancel") {
       onCancelLeave?.();
     } else {
       onConvertFullDay?.();
@@ -364,208 +372,263 @@ export function DayDetailSheet({
   return (
     <>
       <Sheet
-      visible={visible}
-      onClose={onClose}
-      title={workDate != null ? daySheetTitle(workDate) : 'Day detail'}
-      subtitle={
-        stage === 'correct'
-          ? dayTimesLine(day) ?? undefined
-          : stage === 'leaveCancel'
-            ? cancelSubtitle
-            : undefined
-      }
-      detents={['auto']}
-      dismissible={!saving && !leaveSubmitting}
-      // Inside a stage, back steps back to the day's detail — the same move
-      // its own Back makes — and only a back on the detail stage closes the
-      // sheet. Mid-write it is omitted, so the press is swallowed (the write
-      // must settle); the press never reaches the calendar behind.
-      onBackStep={
-        stage === 'detail' || saving || leaveSubmitting || leaveHandled
-          ? undefined
-          : backToDetail
-      }>
-      {leaveHandled ? (
-        <>
-          <InlineNotice message="This request was already handled" tone="neutral" />
-          <Button variant="secondary" size="lg" fullWidth onPress={leaveDone}>
-            OK
-          </Button>
-        </>
-      ) : stage === 'correct' && canEnter && workDate != null ? (
-        <CorrectionStage
-          workDate={workDate}
-          day={day}
-          submitting={saving}
-          errorMessage={saveError}
-          onBack={() => setStage('detail')}
-          onSave={handleSave}
-        />
-      ) : (stage === 'leaveCancel' || stage === 'convert') &&
-        workDate != null &&
-        leaveRequest != null ? (
-        // leaveRequest != null is the mount guard the stage layer's
-        // docblock promises: if the request vanished mid-sheet (a raced
-        // resolution), falling through to the detail body beats a blank
-        // body with no Back.
-        <DayDetailLeaveStages
-          stage={stage}
-          workDate={workDate}
-          leaveRequest={leaveRequest}
-          submitting={
-            leaveActionState.kind === 'submitting' &&
-            leaveActionState.action ===
-              (stage === 'leaveCancel' ? 'cancel' : 'convert')
-          }
-          errorMessage={
-            leaveActionState.kind === 'error' ? leaveActionState.message : null
-          }
-          onBack={backToDetail}
-          onConfirm={
-            stage === 'leaveCancel'
-              ? onCancelLeave ?? (() => undefined)
-              : onConvertFullDay ?? (() => undefined)
-          }
-          onHandled={leaveDone}
-        />
-      ) : (
-        <>
-          <Badge
-            status={visual.badgeStatus}
-            icon={softBadgeIcon(visual.icon, visual.badgeStatus)}>
-            {dayLabel(day)}
-          </Badge>
+        visible={visible}
+        onClose={onClose}
+        title={workDate != null ? daySheetTitle(workDate) : "Day detail"}
+        subtitle={
+          stage === "correct"
+            ? (dayTimesLine(day) ?? undefined)
+            : stage === "leaveCancel"
+              ? cancelSubtitle
+              : undefined
+        }
+        detents={["auto"]}
+        dismissible={!saving && !leaveSubmitting}
+        // Inside a stage, back steps back to the day's detail — the same move
+        // its own Back makes — and only a back on the detail stage closes the
+        // sheet. Mid-write it is omitted, so the press is swallowed (the write
+        // must settle); the press never reaches the calendar behind.
+        onBackStep={
+          stage === "detail" || saving || leaveSubmitting || leaveHandled
+            ? undefined
+            : backToDetail
+        }
+      >
+        {leaveHandled ? (
+          <>
+            <InlineNotice
+              message="This request was already handled"
+              tone="neutral"
+            />
+            <Button variant="secondary" size="lg" fullWidth onPress={leaveDone}>
+              OK
+            </Button>
+          </>
+        ) : stage === "correct" && canEnter && workDate != null ? (
+          <CorrectionStage
+            workDate={workDate}
+            day={day}
+            submitting={saving}
+            errorMessage={saveError}
+            onBack={() => setStage("detail")}
+            onSave={handleSave}
+          />
+        ) : (stage === "leaveCancel" || stage === "convert") &&
+          workDate != null &&
+          leaveRequest != null ? (
+          // leaveRequest != null is the mount guard the stage layer's
+          // docblock promises: if the request vanished mid-sheet (a raced
+          // resolution), falling through to the detail body beats a blank
+          // body with no Back.
+          <DayDetailLeaveStages
+            stage={stage}
+            workDate={workDate}
+            leaveRequest={leaveRequest}
+            submitting={
+              leaveActionState.kind === "submitting" &&
+              leaveActionState.action ===
+                (stage === "leaveCancel" ? "cancel" : "convert")
+            }
+            errorMessage={
+              leaveActionState.kind === "error"
+                ? leaveActionState.message
+                : null
+            }
+            onBack={backToDetail}
+            onConfirm={
+              stage === "leaveCancel"
+                ? (onCancelLeave ?? (() => undefined))
+                : (onConvertFullDay ?? (() => undefined))
+            }
+            onHandled={leaveDone}
+          />
+        ) : (
+          <>
+            <Badge
+              status={visual.badgeStatus}
+              icon={softBadgeIcon(visual.icon, visual.badgeStatus)}
+            >
+              {dayLabel(day)}
+            </Badge>
 
-          {day != null && flags.length > 0 ? (
-            // WRAPPING row: a clipped trust flag is a trust failure.
-            <View style={styles.flagRow}>
-              {flags.map(flag => (
-                <Badge
-                  key={flag.key}
-                  status={flag.badgeStatus}
-                  size="sm"
-                  icon={softBadgeIcon(flag.icon, flag.badgeStatus)}>
-                  {flag.label}
-                </Badge>
-              ))}
-            </View>
-          ) : null}
-
-          {day != null ? (() => {
-            // The grouped detail card (2026-10 mock): one bordered
-            // container, hairline-divided rows, instant dots + the office
-            // glyph. The omission rule filters the RAW set first (a hidden
-            // row never leaves a divider or a gap behind), THEN adds the
-            // dividers between what survived.
-            const entries = ([
-              ['Check-in', instantValue(day.checkinAt, day.checkinDistanceM, day.officeName, day.workDate), colors.status.done.solid, undefined],
-              ['Check-out', instantValue(day.checkoutAt, day.checkoutDistanceM, day.officeName, day.workDate), colors.status.progress.solid, undefined],
-              ['Worked', workedValue(day), undefined, undefined],
-              ['Office', day.officeName, undefined, Building2],
-            ] as const).filter(([, value]) => value != null && value !== '');
-            if (entries.length === 0) return null;
-            return (
-              <View style={styles.detailCard}>
-                {entries.map(([label, value, dot, icon], rowIdx) => (
-                  <View key={label} style={[styles.itemRow, rowIdx > 0 ? styles.rowDivided : null]}>
-                    <ValueRow label={label} value={value} dot={dot} icon={icon} />
-                  </View>
+            {day != null && flags.length > 0 ? (
+              // WRAPPING row: a clipped trust flag is a trust failure.
+              <View style={styles.flagRow}>
+                {flags.map((flag) => (
+                  <Badge
+                    key={flag.key}
+                    status={flag.badgeStatus}
+                    size="sm"
+                    icon={softBadgeIcon(flag.icon, flag.badgeStatus)}
+                  >
+                    {flag.label}
+                  </Badge>
                 ))}
               </View>
-            );
-          })() : null}
+            ) : null}
 
-          {latest != null && latest.note.trim() !== '' ? (
-            // The correction note card: the quote plus the wire's actor
-            // attribution ("Fixed by System Admin" in the mock).
-            <View
-              style={styles.noteCard}
-              accessibilityLabel={
-                latest.actorName
-                  ? `Correction note: ${latest.note}. Fixed by ${latest.actorName}`
-                  : `Correction note: ${latest.note}`
-              }>
-              <Text style={styles.noteQuote}>{`“${latest.note}”`}</Text>
-              {latest.actorName ? (
-                <Text style={styles.noteAttribution}>
-                  {`Fixed by ${latest.actorName}`}
-                </Text>
-              ) : null}
-            </View>
-          ) : null}
+            {day != null
+              ? (() => {
+                  // The grouped detail card (2026-10 mock): one bordered
+                  // container, hairline-divided rows, instant dots + the office
+                  // glyph. The omission rule filters the RAW set first (a hidden
+                  // row never leaves a divider or a gap behind), THEN adds the
+                  // dividers between what survived.
+                  const entries = (
+                    [
+                      [
+                        "Check-in",
+                        instantValue(
+                          day.checkinAt,
+                          day.checkinDistanceM,
+                          day.officeName,
+                          day.workDate
+                        ),
+                        colors.status.done.solid,
+                        undefined,
+                      ],
+                      [
+                        "Check-out",
+                        instantValue(
+                          day.checkoutAt,
+                          day.checkoutDistanceM,
+                          day.officeName,
+                          day.workDate
+                        ),
+                        colors.status.progress.solid,
+                        undefined,
+                      ],
+                      ["Worked", workedValue(day), undefined, undefined],
+                      ["Office", day.officeName, undefined, Building2],
+                    ] as const
+                  ).filter(([, value]) => value != null && value !== "");
+                  if (entries.length === 0) return null;
+                  return (
+                    <View style={styles.detailCard}>
+                      {entries.map(([label, value, dot, icon], rowIdx) => (
+                        <View
+                          key={label}
+                          style={[
+                            styles.itemRow,
+                            rowIdx > 0 ? styles.rowDivided : null,
+                          ]}
+                        >
+                          <ValueRow
+                            label={label}
+                            value={value}
+                            dot={dot}
+                            icon={icon}
+                          />
+                        </View>
+                      ))}
+                    </View>
+                  );
+                })()
+              : null}
 
-          {workDate != null ? (
-            <CorrectionHistory
-              visible={visible}
-              workDate={workDate}
-              hasCorrection={latest != null}
-              scope={scope}
-            />
-          ) : null}
+            {latest != null && latest.note.trim() !== "" ? (
+              // The correction note card: the quote plus the wire's actor
+              // attribution ("Fixed by System Admin" in the mock).
+              <View
+                style={styles.noteCard}
+                accessibilityLabel={
+                  latest.actorName
+                    ? `Correction note: ${latest.note}. Fixed by ${latest.actorName}`
+                    : `Correction note: ${latest.note}`
+                }
+              >
+                <Text style={styles.noteQuote}>{`“${latest.note}”`}</Text>
+                {latest.actorName ? (
+                  <Text style={styles.noteAttribution}>
+                    {`Fixed by ${latest.actorName}`}
+                  </Text>
+                ) : null}
+              </View>
+            ) : null}
 
-          {canEnter ? (
-            <Button
-              variant="secondary"
-              size="lg"
-              fullWidth
-              onPress={enterStage}>
-              Correct day
-            </Button>
-          ) : null}
+            {workDate != null ? (
+              <CorrectionHistory
+                visible={visible}
+                workDate={workDate}
+                hasCorrection={latest != null}
+                scope={scope}
+              />
+            ) : null}
 
-          {leaveResolving && leaveActive && leaveRequest == null ? (
-            // 20-1 (user ask): the sheet opened while the covering-request
-            // walk (AC 11) is still in flight — a small labelled shimmer
-            // in the slot the Cancel/Convert entries will occupy.
-            <View accessibilityLabel="Loading request" style={styles.leaveResolvingSlot}>
-              <Skeleton rows={1} height={44} />
-            </View>
-          ) : null}
+            {canEnter ? (
+              <Button
+                variant="secondary"
+                size="lg"
+                fullWidth
+                onPress={enterStage}
+              >
+                Correct day
+              </Button>
+            ) : null}
 
-          {canConvertActive ? (
-            // AC 2 — the approved-future-half-day's primary move: reads
-            // "the next move" like the Apply CTA it replaces.
-            <Button
-              variant="primary"
-              size="lg"
-              fullWidth
-              onPress={() => setLeaveConfirm('convert')}>
-              Convert to full day
-            </Button>
-          ) : null}
+            {leaveResolving && leaveActive && leaveRequest == null ? (
+              // 20-1 (user ask): the sheet opened while the covering-request
+              // walk (AC 11) is still in flight — a small labelled shimmer
+              // in the slot the Cancel/Convert entries will occupy.
+              <View
+                accessibilityLabel="Loading request"
+                style={styles.leaveResolvingSlot}
+              >
+                <Skeleton rows={1} height={44} />
+              </View>
+            ) : null}
 
-          {canCancelActive ? (
-            // ACs 1/5/7 — pending or approved, today included; the stage's
-            // CancelSheet (preview + split + cutoff truth) governs the
-            // wire-fine boundary.
-            <Button
-              variant="secondary"
-              size="lg"
-              fullWidth
-              onPress={() => setLeaveConfirm('cancel')}>
-              Cancel request
-            </Button>
-          ) : null}
+            {canConvertActive ? (
+              // AC 2 — the approved-future-half-day's primary move: reads
+              // "the next move" like the Apply CTA it replaces.
+              <Button
+                variant="primary"
+                size="lg"
+                fullWidth
+                onPress={() => setLeaveConfirm("convert")}
+              >
+                Convert to full day
+              </Button>
+            ) : null}
 
-          {onApplyLeave != null && workDate != null && !leaveActive ? (
-            // The 2026-10 me-scope CTA — employees never correct, but this
-            // is their own leave form with the day prefilled. The primary
-            // variant reads "the next move" like the mock's filled button.
-            // 20-1 (AC 1/5): hidden on ANY active-leave day — a day already
-            // covered by pending/approved leave never offers a second apply.
-            <Button
-              variant="primary"
-              size="lg"
-              fullWidth
-              leadingIcon={
-                <CalendarDays size={18} color={colors.onPrimary} strokeWidth={2} />
-              }
-              onPress={() => onApplyLeave(workDate)}>
-              Apply leave
-            </Button>
-          ) : null}
-        </>
-      )}
+            {canCancelActive ? (
+              // ACs 1/5/7 — pending or approved, today included; the stage's
+              // CancelSheet (preview + split + cutoff truth) governs the
+              // wire-fine boundary.
+              <Button
+                variant="secondary"
+                size="lg"
+                fullWidth
+                onPress={() => setLeaveConfirm("cancel")}
+              >
+                Cancel request
+              </Button>
+            ) : null}
+
+            {onApplyLeave != null && workDate != null && !leaveActive ? (
+              // The 2026-10 me-scope CTA — employees never correct, but this
+              // is their own leave form with the day prefilled. The primary
+              // variant reads "the next move" like the mock's filled button.
+              // 20-1 (AC 1/5): hidden on ANY active-leave day — a day already
+              // covered by pending/approved leave never offers a second apply.
+              <Button
+                variant="primary"
+                size="lg"
+                fullWidth
+                leadingIcon={
+                  <CalendarDays
+                    size={18}
+                    color={colors.onPrimary}
+                    strokeWidth={2}
+                  />
+                }
+                onPress={() => onApplyLeave(workDate)}
+              >
+                Apply leave
+              </Button>
+            ) : null}
+          </>
+        )}
       </Sheet>
 
       {/* 20-1 (user ask) — the leave CTAs' one-more-time modal, the
@@ -578,85 +641,106 @@ export function DayDetailSheet({
       today != null &&
       leaveRequest != null &&
       !leaveSubmitting ? (
-        leaveConfirm === 'cancel' ? (
+        leaveConfirm === "cancel" ? (
           <ConfirmDialog
             visible
             confirmVariant="danger"
             title="Cancel leave request?"
-            icon={<CalendarX2 size={20} color={colors.textBody} strokeWidth={2} />}
+            icon={
+              <CalendarX2 size={20} color={colors.textBody} strokeWidth={2} />
+            }
             confirmLabel="Cancel request"
             cancelLabel="Keep request"
             message={
               <Text>
-                Are you sure you want to cancel this leave request for{' '}
-                <Text style={styles.messageStrong}>{daySheetTitle(workDate)}</Text>?
-                You can apply again any time.
+                Are you sure you want to cancel this leave request for{" "}
+                <Text style={styles.messageStrong}>
+                  {daySheetTitle(workDate)}
+                </Text>
+                ? You can apply again any time.
               </Text>
             }
             rows={[
-              { label: 'Period', value: <Text>{formatLeaveRange(leaveRequest.startDate, leaveRequest.endDate)}</Text> },
               {
-                label: 'Type',
+                label: "Period",
                 value: (
                   <Text>
-                    {leaveRequest.part === 'full_day'
-                      ? 'Full day'
-                      : leaveRequest.part === 'first_half'
-                        ? 'First half'
-                        : 'Second half'}
+                    {formatLeaveRange(
+                      leaveRequest.startDate,
+                      leaveRequest.endDate
+                    )}
                   </Text>
                 ),
               },
               {
-              label: 'Status',
-              value: (
-                <Text>
-                  {leaveRequest.status === 'pending'
-                    ? 'Waiting for approval'
-                    : leaveRequest.status === 'approved'
-                      ? 'Approved'
-                      // A raced resolution (cancelled/rejected while the ask
-                      // was open) must never read as "Approved".
-                      : 'No longer active'}
-                </Text>
-              ),
-            },
+                label: "Type",
+                value: (
+                  <Text>
+                    {leaveRequest.part === "full_day"
+                      ? "Full day"
+                      : leaveRequest.part === "first_half"
+                        ? "First half"
+                        : "Second half"}
+                  </Text>
+                ),
+              },
+              {
+                label: "Status",
+                value: (
+                  <Text>
+                    {leaveRequest.status === "pending"
+                      ? "Waiting for approval"
+                      : leaveRequest.status === "approved"
+                        ? "Approved"
+                        : // A raced resolution (cancelled/rejected while the ask
+                          // was open) must never read as "Approved".
+                          "No longer active"}
+                  </Text>
+                ),
+              },
             ]}
-            onConfirm={() => enterLeaveStage('cancel')}
+            onConfirm={() => enterLeaveStage("cancel")}
             onCancel={() => setLeaveConfirm(null)}
           />
         ) : (
           <ConfirmDialog
             visible
             title="Convert to full day?"
-            icon={<CheckCircle2 size={20} color={colors.textBody} strokeWidth={2} />}
+            icon={
+              <CheckCircle2 size={20} color={colors.textBody} strokeWidth={2} />
+            }
             confirmLabel="Cancel and send new request"
             cancelLabel="Keep half day"
             message={
               <Text>
-                Your half-day request for{' '}
-                <Text style={styles.messageStrong}>{daySheetTitle(workDate)}</Text>{' '}
+                Your half-day request for{" "}
+                <Text style={styles.messageStrong}>
+                  {daySheetTitle(workDate)}
+                </Text>{" "}
                 will be cancelled, and a new full-day request will be sent. Your
                 owner needs to approve it again. Your reason stays the same.
               </Text>
             }
             rows={[
               {
-                label: 'Now',
+                label: "Now",
                 value: (
                   <Text>
-                    Half day ·{' '}
-                    {leaveRequest.status === 'approved'
-                      ? 'Approved'
-                      : leaveRequest.status === 'pending'
-                        ? 'Waiting for approval'
-                        : 'No longer active'}
+                    Half day ·{" "}
+                    {leaveRequest.status === "approved"
+                      ? "Approved"
+                      : leaveRequest.status === "pending"
+                        ? "Waiting for approval"
+                        : "No longer active"}
                   </Text>
                 ),
               },
-              { label: 'After this', value: <Text>Full day · Waiting for approval</Text> },
+              {
+                label: "After this",
+                value: <Text>Full day · Waiting for approval</Text>,
+              },
             ]}
-            onConfirm={() => enterLeaveStage('convert')}
+            onConfirm={() => enterLeaveStage("convert")}
             onCancel={() => setLeaveConfirm(null)}
           />
         )
@@ -667,8 +751,8 @@ export function DayDetailSheet({
 
 const styles = StyleSheet.create({
   flagRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+    flexDirection: "row",
+    flexWrap: "wrap",
     gap: spacing.s2,
   },
   detailCard: {
@@ -686,15 +770,15 @@ const styles = StyleSheet.create({
     borderTopColor: colors.borderSubtle,
   },
   kvRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     gap: spacing.s3,
     minHeight: 28,
   },
   kvHead: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
     flexShrink: 1,
   },
@@ -710,7 +794,7 @@ const styles = StyleSheet.create({
   kvValue: {
     ...typography.body,
     color: colors.textStrong,
-    textAlign: 'right',
+    textAlign: "right",
     flexShrink: 1,
   },
   messageStrong: {

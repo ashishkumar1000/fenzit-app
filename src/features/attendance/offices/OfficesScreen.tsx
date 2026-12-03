@@ -11,7 +11,7 @@
  * archived offices never unarchive — the sample's Restore button has no
  * backend), and first-run owners land on the empty state.
  */
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from "react";
 import {
   AccessibilityInfo,
   FlatList,
@@ -20,61 +20,71 @@ import {
   StyleSheet,
   Text,
   View,
-} from 'react-native';
-import { ChevronDown, ChevronUp, Search } from 'lucide-react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import type { RootStackParamList } from '../../../navigation/types';
+} from "react-native";
+import { ChevronDown, ChevronUp, Search } from "lucide-react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import type { NativeStackScreenProps } from "@react-navigation/native-stack";
+import type { RootStackParamList } from "../../../navigation/types";
 import {
   Button,
   IconButton,
   InlineError,
   Input,
   Skeleton,
-} from '../../../components/ui';
-import { colors, radius, spacing, typography } from '../../../theme';
-import { useOffices } from './useOffices';
-import AddOfficeBanner from './AddOfficeBanner';
-import OfficeListRow from './OfficeListRow';
-import OfficesEmptyState from './OfficesEmptyState';
-import ScreenHeader from './ScreenHeader';
+} from "../../../components/ui";
+import { colors, radius, spacing, typography } from "../../../theme";
+import { useOffices } from "./useOffices";
+import AddOfficeBanner from "./AddOfficeBanner";
+import OfficeListRow from "./OfficeListRow";
+import OfficesEmptyState from "./OfficesEmptyState";
+import ScreenHeader from "./ScreenHeader";
 
 /** The name filter appears only past this many ACTIVE rows. */
 const SEARCH_THRESHOLD = 8;
 
-import { OfficeSegmentTabs, type OfficeSegment } from './OfficeSegmentTabs';
+import { OfficeSegmentTabs, type OfficeSegment } from "./OfficeSegmentTabs";
 
-type Props = NativeStackScreenProps<RootStackParamList, 'AttendanceOffices'>;
+type Props = NativeStackScreenProps<RootStackParamList, "AttendanceOffices">;
 
 export default function OfficesScreen({ navigation }: Props) {
-  const { activeOffices, archivedOffices, isLoading, hasLoaded, error, refresh } =
-    useOffices();
-  const [segment, setSegment] = useState<OfficeSegment>('all');
-  const [query, setQuery] = useState('');
+  const {
+    activeOffices,
+    archivedOffices,
+    isLoading,
+    hasLoaded,
+    error,
+    refresh,
+  } = useOffices();
+  const [segment, setSegment] = useState<OfficeSegment>("all");
+  const [query, setQuery] = useState("");
   const [showArchived, setShowArchived] = useState(false);
 
   const showSearch = activeOffices.length > SEARCH_THRESHOLD;
   // The needle only filters while the search box is on screen — if the
   // active rows drop back under the threshold, the input unmounts and a
   // still-applied needle would silently hide rows with no way to clear it.
-  const needle = showSearch ? query.trim().toLowerCase() : '';
+  const needle = showSearch ? query.trim().toLowerCase() : "";
   const filteredActive = useMemo(
     () =>
       needle
-        ? activeOffices.filter((office) => office.name.toLowerCase().includes(needle))
+        ? activeOffices.filter((office) =>
+            office.name.toLowerCase().includes(needle)
+          )
         : activeOffices,
-    [activeOffices, needle],
+    [activeOffices, needle]
   );
   const filteredArchived = useMemo(
     () =>
       needle
-        ? archivedOffices.filter((office) => office.name.toLowerCase().includes(needle))
+        ? archivedOffices.filter((office) =>
+            office.name.toLowerCase().includes(needle)
+          )
         : archivedOffices,
-    [archivedOffices, needle],
+    [archivedOffices, needle]
   );
 
   const openForm = (officeId?: string) =>
-    navigation.navigate('OfficeForm', { officeId });
+    navigation.navigate("OfficeForm", { officeId });
 
   // Pull-to-refresh (the 15-6 idiom) — announced to screen readers.
   const [refreshing, setRefreshing] = useState(false);
@@ -83,14 +93,14 @@ export default function OfficesScreen({ navigation }: Props) {
     setRefreshing(true);
     try {
       await refresh();
-      AccessibilityInfo.announceForAccessibility('Offices updated');
+      AccessibilityInfo.announceForAccessibility("Offices updated");
     } finally {
       setRefreshing(false);
     }
   }, [refresh, refreshing]);
 
   return (
-    <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
+    <SafeAreaView style={styles.root} edges={["top", "bottom"]}>
       <ScreenHeader title="Offices" onBack={() => navigation.goBack()} />
 
       {/* A background refetch failure must not read as success — the last
@@ -122,24 +132,22 @@ export default function OfficesScreen({ navigation }: Props) {
           // Virtualized rows: the ACTIVE list is the growth axis (branches
           // accumulate over time); the archived block stays behind its
           // disclosure in the footer, where hand-scale rendering is fine.
-          data={segment === 'archived' ? filteredArchived : filteredActive}
+          data={segment === "archived" ? filteredArchived : filteredActive}
           keyExtractor={(office) => office.id}
           renderItem={({ item }) =>
-            segment === 'archived' ? (
+            segment === "archived" ? (
               <OfficeListRow office={item} />
             ) : (
-              <OfficeListRow
-                office={item}
-                onPress={() => openForm(item.id)}
-              />
+              <OfficeListRow office={item} onPress={() => openForm(item.id)} />
             )
           }
           ListEmptyComponent={
             needle ? (
               <Text style={styles.emptyFilter}>
-                No {segment === 'archived' ? 'archived ' : ''}offices match "{query.trim()}"
+                No {segment === "archived" ? "archived " : ""}offices match "
+                {query.trim()}"
               </Text>
-            ) : segment === 'archived' ? (
+            ) : segment === "archived" ? (
               <Text style={styles.emptyFilter}>No archived offices</Text>
             ) : (
               // Only archived offices exist (the full empty state needs none
@@ -166,14 +174,20 @@ export default function OfficesScreen({ navigation }: Props) {
                   placeholder="Search offices..."
                   autoCapitalize="none"
                   autoCorrect={false}
-                  leadingIcon={<Search size={18} color={colors.textMuted} strokeWidth={2} />}
+                  leadingIcon={
+                    <Search
+                      size={18}
+                      color={colors.textMuted}
+                      strokeWidth={2}
+                    />
+                  }
                 />
               ) : null}
             </View>
           }
           ListFooterComponent={
             <View style={styles.listFooter}>
-              {segment === 'all' && archivedOffices.length > 0 ? (
+              {segment === "all" && archivedOffices.length > 0 ? (
                 <>
                   <View style={styles.archivedBlock}>
                     <Text style={styles.sectionLabel}>
@@ -182,12 +196,25 @@ export default function OfficesScreen({ navigation }: Props) {
                     <IconButton
                       variant="ghost"
                       size="sm"
-                      label={showArchived ? 'Hide archived offices' : 'Show archived offices'}
-                      onPress={() => setShowArchived((shown) => !shown)}>
+                      label={
+                        showArchived
+                          ? "Hide archived offices"
+                          : "Show archived offices"
+                      }
+                      onPress={() => setShowArchived((shown) => !shown)}
+                    >
                       {showArchived ? (
-                        <ChevronUp size={16} color={colors.textMuted} strokeWidth={2} />
+                        <ChevronUp
+                          size={16}
+                          color={colors.textMuted}
+                          strokeWidth={2}
+                        />
                       ) : (
-                        <ChevronDown size={16} color={colors.textMuted} strokeWidth={2} />
+                        <ChevronDown
+                          size={16}
+                          color={colors.textMuted}
+                          strokeWidth={2}
+                        />
                       )}
                     </IconButton>
                   </View>
@@ -198,7 +225,6 @@ export default function OfficesScreen({ navigation }: Props) {
                     : null}
                 </>
               ) : null}
-
             </View>
           }
           refreshControl={
@@ -232,17 +258,17 @@ const styles = StyleSheet.create({
   emptyFilter: {
     ...typography.bodySm,
     color: colors.textMuted,
-    textAlign: 'center',
+    textAlign: "center",
     paddingVertical: spacing.s4,
   },
   archivedBlock: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     marginTop: spacing.s2,
   },
   sectionLabel: {
     ...typography.bodySm,
-    fontWeight: '600',
+    fontWeight: "600",
     color: colors.textMuted,
     flex: 1,
   },

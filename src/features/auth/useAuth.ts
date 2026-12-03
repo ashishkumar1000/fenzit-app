@@ -20,12 +20,12 @@
  *
  * NOTE: the token itself lives in `services/authToken.ts`, not here.
  */
-import { useCallback, useSyncExternalStore } from 'react';
-import { storage } from '../../services/storage';
-import type { UserRole } from '../../services';
-import { isUserRole } from './roles';
+import { useCallback, useSyncExternalStore } from "react";
+import { storage } from "../../services/storage";
+import type { UserRole } from "../../services";
+import { isUserRole } from "./roles";
 
-const KEY = 'fenzit.session';
+const KEY = "fenzit.session";
 
 /**
  * Whether THIS device has ever completed a login. Persisted (MMKV) and kept
@@ -35,7 +35,7 @@ const KEY = 'fenzit.session';
  * device-local question ("have I been here before?"), and a fresh install
  * of a real account saying "Login/Signup" is fine.
  */
-const RETURNING_KEY = 'fenzit.auth.returning';
+const RETURNING_KEY = "fenzit.auth.returning";
 
 export function markReturningUser(): void {
   storage.set(RETURNING_KEY, true);
@@ -45,7 +45,7 @@ export function isReturningUser(): boolean {
   return storage.getBoolean(RETURNING_KEY) ?? false;
 }
 
-export type AuthStatus = 'pending' | 'done';
+export type AuthStatus = "pending" | "done";
 
 /** The gating bits — set once, by `AuthFlow`, on `complete()`. Nothing here is rendered. */
 export interface Session {
@@ -63,11 +63,11 @@ export interface Session {
  * simply sends the person back to log in once.
  */
 export function parseSession(value: unknown): Session | null {
-  if (typeof value !== 'object' || value === null) return null;
+  if (typeof value !== "object" || value === null) return null;
   const v = value as Record<string, unknown>;
   const roleOk = v.role === null || isUserRole(v.role);
-  const tenantOk = v.tenantId === null || typeof v.tenantId === 'string';
-  if (!roleOk || !tenantOk || typeof v.platformAdmin !== 'boolean') return null;
+  const tenantOk = v.tenantId === null || typeof v.tenantId === "string";
+  if (!roleOk || !tenantOk || typeof v.platformAdmin !== "boolean") return null;
   return {
     role: v.role as UserRole | null,
     tenantId: v.tenantId as string | null,
@@ -97,7 +97,7 @@ function setSession(next: Session | null) {
   } else {
     storage.remove(KEY);
   }
-  subscribers.forEach(notify => notify());
+  subscribers.forEach((notify) => notify());
 }
 
 function subscribe(callback: () => void) {
@@ -141,7 +141,11 @@ export function expireSession(): void {
 export function revokeCompanyAccess(): void {
   const current = getSnapshot();
   if (!current) return;
-  setSession({ role: null, tenantId: null, platformAdmin: current.platformAdmin });
+  setSession({
+    role: null,
+    tenantId: null,
+    platformAdmin: current.platformAdmin,
+  });
 }
 
 /** Current session, or `null` when signed out. Read outside React (session sync). */
@@ -176,7 +180,7 @@ export function updateSessionIfChanged(next: Session): boolean {
 export function clearSessionExpired(): void {
   if (!sessionExpired) return;
   sessionExpired = false;
-  subscribers.forEach(notify => notify());
+  subscribers.forEach((notify) => notify());
 }
 
 /** Reads the expiry flag — the login screen's banner is the only consumer. */
@@ -186,7 +190,7 @@ export function useSessionExpired(): boolean {
 
 export function useAuth() {
   const currentSession = useSyncExternalStore(subscribe, getSnapshot);
-  const status: AuthStatus = currentSession ? 'done' : 'pending';
+  const status: AuthStatus = currentSession ? "done" : "pending";
 
   const complete = useCallback((next: Session) => {
     // A fresh login also closes out any lingering expiry notice — even a

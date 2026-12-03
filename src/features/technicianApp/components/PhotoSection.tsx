@@ -16,33 +16,37 @@
  * 409 is the backstop), and a 409 flips the add tile to "Limit reached (5)"
  * via the hook's `limitReached` flag (AC 5).
  */
-import { useEffect, useState } from 'react';
-import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from 'react-native';
-import { ImageOff, Plus, RefreshCw } from 'lucide-react-native';
-import { InlineError } from '../../../components/ui';
-import { colors, radius, spacing, touch, typography } from '../../../theme';
-import type { JobAttachment } from '../../../services';
+import { useEffect, useState } from "react";
+import {
+  ActivityIndicator,
+  Image,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import { ImageOff, Plus, RefreshCw } from "lucide-react-native";
+import { InlineError } from "../../../components/ui";
+import { colors, radius, spacing, touch, typography } from "../../../theme";
+import type { JobAttachment } from "../../../services";
 import {
   MAX_PHOTOS,
   showPhotoSourceAlert,
   validateAsset,
   VALIDATION_MESSAGE,
   type PickOutcome,
-} from '../photoPicker';
-import {
-  useAttachmentUpload,
-  type PickedFile,
-} from '../useAttachmentUpload';
-import type { UploadEntry } from '../attachmentUploadModel';
+} from "../photoPicker";
+import { useAttachmentUpload, type PickedFile } from "../useAttachmentUpload";
+import type { UploadEntry } from "../attachmentUploadModel";
 
 /** A tile-relevant phase — the hook drops 'done' entries before render. */
-type InFlightPhase = Exclude<UploadEntry['phase'], 'done' | 'failed'>;
+type InFlightPhase = Exclude<UploadEntry["phase"], "done" | "failed">;
 
 /** The caption words per in-flight phase (spec §15 vocabulary). */
 const PHASE_WORD: Record<InFlightPhase, string> = {
-  presigning: 'Preparing',
-  uploading: 'Uploading',
-  confirming: 'Saving',
+  presigning: "Preparing",
+  uploading: "Uploading",
+  confirming: "Saving",
 };
 
 /** The add-tile copy when the photo cap is hit. */
@@ -83,13 +87,13 @@ export function PhotoSection({
 }: Props) {
   const { entries, limitReached, start, retry } = useAttachmentUpload({
     jobId,
-    attachmentType: 'photo',
+    attachmentType: "photo",
     onConfirmed,
   });
   const [validationError, setValidationError] = useState<string | null>(null);
 
   // Failed tiles don't block new photos — only active uploads count.
-  const inFlightActive = entries.filter(e => e.phase !== 'failed').length;
+  const inFlightActive = entries.filter((e) => e.phase !== "failed").length;
   const atLimit = limitReached || photos.length + inFlightActive >= MAX_PHOTOS;
   const remaining = Math.max(0, MAX_PHOTOS - photos.length - inFlightActive);
 
@@ -117,11 +121,11 @@ export function PhotoSection({
   };
 
   /** 9-1 — photos with a live URL, in display order; the photo pages. */
-  const viewable = photos.filter(p => p.url);
+  const viewable = photos.filter((p) => p.url);
 
   /** Grid tiles, in display order: confirmed, in-flight, then the add tile. */
   const tiles = [
-    ...photos.map(photo => (
+    ...photos.map((photo) => (
       <ConfirmedTile
         key={`c:${photo.id}`}
         attachment={photo}
@@ -132,12 +136,17 @@ export function PhotoSection({
         onView={onViewPhoto}
       />
     )),
-    ...entries.map(entry =>
-      entry.phase === 'failed' ? (
-        <FailedTile key={entry.localId} entry={entry} onRetry={() => retry(entry.localId)} />
-      ) : isInFlight(entry) ? (
-        <InFlightTile key={entry.localId} entry={entry} />
-      ) : null, // 'done' is transient — the hook drops it before render
+    ...entries.map(
+      (entry) =>
+        entry.phase === "failed" ? (
+          <FailedTile
+            key={entry.localId}
+            entry={entry}
+            onRetry={() => retry(entry.localId)}
+          />
+        ) : isInFlight(entry) ? (
+          <InFlightTile key={entry.localId} entry={entry} />
+        ) : null // 'done' is transient — the hook drops it before render
     ),
     // Read-only means NO add tile (a terminal job's history) — not a disabled
     // one, whose limit caption would be factually wrong on a 2-of-5 job.
@@ -156,13 +165,20 @@ export function PhotoSection({
           {row}
           {row.length < 3
             ? Array.from({ length: 3 - row.length }, (_, fillerIndex) => (
-                <View key={`filler-${fillerIndex}`} style={[styles.tile, styles.filler]} pointerEvents="none" />
+                <View
+                  key={`filler-${fillerIndex}`}
+                  style={[styles.tile, styles.filler]}
+                  pointerEvents="none"
+                />
               ))
             : null}
         </View>
       ))}
       {validationError ? (
-        <InlineError message={validationError} onDismiss={() => setValidationError(null)} />
+        <InlineError
+          message={validationError}
+          onDismiss={() => setValidationError(null)}
+        />
       ) : null}
       <Text style={styles.gridCaption}>{GRID_CAPTION}</Text>
     </View>
@@ -176,15 +192,18 @@ export function PhotoSection({
  * row-mates to half/whole width instead of thirds.
  */
 function chunkRows(tiles: React.ReactNode[]): React.ReactNode[][] {
-  const visible = tiles.filter(tile => tile !== null);
+  const visible = tiles.filter((tile) => tile !== null);
   const rows: React.ReactNode[][] = [];
-  for (let i = 0; i < visible.length; i += 3) rows.push(visible.slice(i, i + 3));
+  for (let i = 0; i < visible.length; i += 3)
+    rows.push(visible.slice(i, i + 3));
   return rows;
 }
 
 /** Type guard narrowing an entry to the phases InFlightTile renders. */
-function isInFlight(entry: UploadEntry): entry is UploadEntry & { phase: InFlightPhase } {
-  return entry.phase !== 'done' && entry.phase !== 'failed';
+function isInFlight(
+  entry: UploadEntry
+): entry is UploadEntry & { phase: InFlightPhase } {
+  return entry.phase !== "done" && entry.phase !== "failed";
 }
 
 /** Confirmed photo — the server's presigned read URL, cover-fit.
@@ -223,17 +242,29 @@ function ConfirmedTile({
   // not advertise itself as tappable (SignatureTile's pattern).
   return (
     <Pressable
-      accessibilityRole={onView ? 'imagebutton' : undefined}
-      accessibilityLabel={onView ? `View photo ${viewIndex + 1} of ${total}` : undefined}
+      accessibilityRole={onView ? "imagebutton" : undefined}
+      accessibilityLabel={
+        onView ? `View photo ${viewIndex + 1} of ${total}` : undefined
+      }
       onPress={onView ? () => onView(viewIndex) : undefined}
-      style={({ pressed }) => [styles.tile, pressed && styles.tilePressed]}>
-      <Image source={{ uri: attachment.url }} style={styles.image} resizeMode="cover" onError={() => setFailed(true)} />
+      style={({ pressed }) => [styles.tile, pressed && styles.tilePressed]}
+    >
+      <Image
+        source={{ uri: attachment.url }}
+        style={styles.image}
+        resizeMode="cover"
+        onError={() => setFailed(true)}
+      />
     </Pressable>
   );
 }
 
 /** In-flight — the local preview under a scrim with the phase word. */
-function InFlightTile({ entry }: { entry: UploadEntry & { phase: InFlightPhase } }) {
+function InFlightTile({
+  entry,
+}: {
+  entry: UploadEntry & { phase: InFlightPhase };
+}) {
   // A local preview that won't load (file moved, transient decode error)
   // falls back to the sunken placeholder — the scrim carries the state.
   const [previewFailed, setPreviewFailed] = useState(false);
@@ -260,35 +291,59 @@ function InFlightTile({ entry }: { entry: UploadEntry & { phase: InFlightPhase }
 }
 
 /** Failed — dimmed preview, bottom strip with the retry affordance. */
-function FailedTile({ entry, onRetry }: { entry: UploadEntry; onRetry: () => void }) {
+function FailedTile({
+  entry,
+  onRetry,
+}: {
+  entry: UploadEntry;
+  onRetry: () => void;
+}) {
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel="Retry upload"
       onPress={onRetry}
-      style={styles.tile}>
-      <Image source={{ uri: entry.fileUri }} style={[styles.image, styles.failedImage]} resizeMode="cover" />
+      style={styles.tile}
+    >
+      <Image
+        source={{ uri: entry.fileUri }}
+        style={[styles.image, styles.failedImage]}
+        resizeMode="cover"
+      />
       <View style={styles.failedStrip} pointerEvents="none">
         <Text style={styles.failedText}>Failed</Text>
-        <RefreshCw size={14} color={colors.status.cancelled.fg} strokeWidth={2} />
+        <RefreshCw
+          size={14}
+          color={colors.status.cancelled.fg}
+          strokeWidth={2}
+        />
       </View>
     </Pressable>
   );
 }
 
 /** The dashed add tile; disabled (limit) shows the cap copy instead. */
-function AddTile({ onPress, disabled = false }: { onPress: () => void; disabled?: boolean }) {
+function AddTile({
+  onPress,
+  disabled = false,
+}: {
+  onPress: () => void;
+  disabled?: boolean;
+}) {
   const plus = disabled ? colors.textDisabled : colors.primary;
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={disabled ? LIMIT_CAPTION : 'Add photo'}
+      accessibilityLabel={disabled ? LIMIT_CAPTION : "Add photo"}
       accessibilityState={{ disabled }}
       onPress={disabled ? undefined : onPress}
-      style={[styles.tile, styles.addTile, disabled && styles.addTileDisabled]}>
+      style={[styles.tile, styles.addTile, disabled && styles.addTileDisabled]}
+    >
       <Plus size={22} color={plus} strokeWidth={2} />
-      <Text style={[styles.addText, disabled && { color: colors.textDisabled }]}>
-        {disabled ? LIMIT_CAPTION : 'Add photo'}
+      <Text
+        style={[styles.addText, disabled && { color: colors.textDisabled }]}
+      >
+        {disabled ? LIMIT_CAPTION : "Add photo"}
       </Text>
     </Pressable>
   );
@@ -296,7 +351,7 @@ function AddTile({ onPress, disabled = false }: { onPress: () => void; disabled?
 
 const styles = StyleSheet.create({
   gridRow: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: spacing.s2,
     marginBottom: spacing.s2,
   },
@@ -304,12 +359,12 @@ const styles = StyleSheet.create({
     flex: 1,
     aspectRatio: 1,
     borderRadius: radius.md,
-    overflow: 'hidden',
+    overflow: "hidden",
     backgroundColor: colors.surfaceSunken,
   },
   image: {
-    width: '100%',
-    height: '100%',
+    width: "100%",
+    height: "100%",
   },
   // 9-1 press feedback: opacity dim (AC 6 allows scale or opacity).
   tilePressed: {
@@ -317,25 +372,25 @@ const styles = StyleSheet.create({
   },
   placeholder: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     backgroundColor: colors.surfaceSunken,
   },
   // Row filler for a trailing short row: same footprint, fully invisible.
   filler: {
-    backgroundColor: 'transparent',
+    backgroundColor: "transparent",
   },
   // The in-flight overlay (spec §10): full-tile dark scrim.
   scrim: {
-    position: 'absolute',
+    position: "absolute",
     top: 0,
     left: 0,
     right: 0,
     bottom: 0,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     gap: spacing.s1,
-    backgroundColor: 'rgba(17,24,39,0.45)',
+    backgroundColor: "rgba(17,24,39,0.45)",
   },
   phaseWord: {
     ...typography.caption,
@@ -343,13 +398,13 @@ const styles = StyleSheet.create({
   },
   // The failed strip hugs the tile's bottom edge.
   failedStrip: {
-    position: 'absolute',
+    position: "absolute",
     left: 0,
     right: 0,
     bottom: 0,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
     gap: spacing.s1,
     paddingVertical: spacing.s1,
     backgroundColor: colors.status.cancelled.bg,
@@ -364,13 +419,13 @@ const styles = StyleSheet.create({
   },
   // The add tile: dashed border, centered glyph + caption.
   addTile: {
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     gap: spacing.s1,
     borderWidth: 1.5,
-    borderStyle: 'dashed',
+    borderStyle: "dashed",
     borderColor: colors.borderDefault,
-    backgroundColor: 'transparent',
+    backgroundColor: "transparent",
     minHeight: touch.min,
   },
   addTileDisabled: {

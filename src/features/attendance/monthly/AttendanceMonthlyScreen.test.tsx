@@ -29,33 +29,33 @@
  *    and reloads the VIEWED month/office; AppState-active refetches only
  *    while focused.
  */
-jest.mock('@react-navigation/native', () => ({
+jest.mock("@react-navigation/native", () => ({
   useFocusEffect: jest.fn(),
 }));
 
-jest.mock('../../../services', () => ({
+jest.mock("../../../services", () => ({
   fetchMonthly: jest.fn(),
   officesService: {
     list: jest.fn(),
   },
 }));
 
-import type ReactTestRenderer from 'react-test-renderer';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { act, create } from 'react-test-renderer';
-import { AppState, Text } from 'react-native';
-import { useFocusEffect } from '@react-navigation/native';
-import { fetchMonthly, officesService } from '../../../services';
-import { monthRange } from '../../../services/resources/attendanceDayStatus';
-import type { AttendanceMonthlyData } from '../../../services';
-import { colors } from '../../../theme';
-import AttendanceMonthlyScreen from './AttendanceMonthlyScreen';
-import ScreenHeader from '../offices/ScreenHeader';
-import { monthAbbr, shiftYearMonth } from './monthlyModel';
-import { MONTHLY_ERROR_COPY } from './useMonthlyData';
-import { LoadErrorRetry } from '../dashboard/LoadErrorRetry';
-import { OfficeFilterSheet } from '../dashboard/OfficeFilterSheet';
-import { Skeleton } from '../../../components/ui';
+import type ReactTestRenderer from "react-test-renderer";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { act, create } from "react-test-renderer";
+import { AppState, Text } from "react-native";
+import { useFocusEffect } from "@react-navigation/native";
+import { fetchMonthly, officesService } from "../../../services";
+import { monthRange } from "../../../services/resources/attendanceDayStatus";
+import type { AttendanceMonthlyData } from "../../../services";
+import { colors } from "../../../theme";
+import AttendanceMonthlyScreen from "./AttendanceMonthlyScreen";
+import ScreenHeader from "../offices/ScreenHeader";
+import { monthAbbr, shiftYearMonth } from "./monthlyModel";
+import { MONTHLY_ERROR_COPY } from "./useMonthlyData";
+import { LoadErrorRetry } from "../dashboard/LoadErrorRetry";
+import { OfficeFilterSheet } from "../dashboard/OfficeFilterSheet";
+import { Skeleton } from "../../../components/ui";
 
 const fetchMock = fetchMonthly as jest.Mock;
 const officesListMock = officesService.list as jest.Mock;
@@ -65,11 +65,11 @@ const officesListMock = officesService.list as jest.Mock;
  *  THE CURRENT MONTH. The tests derive the SAME seed from the clock. */
 function deviceThisMonth(): string {
   const now = new Date();
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
 }
 function deviceToday(): string {
   const now = new Date();
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 }
 const SEED = deviceThisMonth();
 const PREV_MONTH = shiftYearMonth(SEED, -1);
@@ -88,12 +88,12 @@ function chipLabel(ym: string): string {
  *  host View carrying the same label; the Pressable owns the onPress. */
 function chip(
   renderer: ReactTestRenderer.ReactTestRenderer,
-  ym: string,
+  ym: string
 ): ReactTestRenderer.ReactTestInstance {
   const matches = renderer.root.findAll(
-    node =>
+    (node) =>
       node.props.accessibilityLabel === chipLabel(ym) &&
-      typeof node.props.onPress === 'function',
+      typeof node.props.onPress === "function"
   );
   expect(matches).toHaveLength(1);
   return matches[0];
@@ -102,25 +102,25 @@ function chip(
 /** Every strip chip Pressable (the strip is static chrome — it renders
  *  in every posture). */
 function chips(
-  renderer: ReactTestRenderer.ReactTestRenderer,
+  renderer: ReactTestRenderer.ReactTestRenderer
 ): ReactTestRenderer.ReactTestInstance[] {
   return renderer.root.findAll(
-    node =>
-      typeof node.props.accessibilityLabel === 'string' &&
+    (node) =>
+      typeof node.props.accessibilityLabel === "string" &&
       /^\w{3} \d{4}$/.test(node.props.accessibilityLabel) &&
-      typeof node.props.onPress === 'function',
+      typeof node.props.onPress === "function"
   );
 }
 
 /** A wire-valid employee row. */
 function employee(
-  overrides: Record<string, unknown> = {},
+  overrides: Record<string, unknown> = {}
 ): Record<string, unknown> {
   return {
-    employeeId: 'e1',
-    employeeName: 'Asha',
-    officeId: 'o1',
-    officeName: 'Andheri West',
+    employeeId: "e1",
+    employeeName: "Asha",
+    officeId: "o1",
+    officeName: "Andheri West",
     summary: {
       daysWorked: 18,
       halfDays: 2,
@@ -138,12 +138,17 @@ function employee(
 
 /** A fully valid envelope for the seed month (echo = this month's 15th —
  *  canonical default = the seed, so no correction). */
-function envelope(overrides: Record<string, unknown> = {}): AttendanceMonthlyData {
+function envelope(
+  overrides: Record<string, unknown> = {}
+): AttendanceMonthlyData {
   return {
     from: `${SEED}-01`,
     to: monthRange(SEED).to,
     today: ECHO_TODAY,
-    employees: [employee(), employee({ employeeId: 'e2', employeeName: 'Ben' })],
+    employees: [
+      employee(),
+      employee({ employeeId: "e2", employeeName: "Ben" }),
+    ],
     ...overrides,
   } as unknown as AttendanceMonthlyData;
 }
@@ -151,11 +156,13 @@ function envelope(overrides: Record<string, unknown> = {}): AttendanceMonthlyDat
 let consumedFocusCalls = 0;
 
 async function fireFocus() {
-  const calls = (useFocusEffect as jest.Mock).mock.calls.slice(consumedFocusCalls);
+  const calls = (useFocusEffect as jest.Mock).mock.calls.slice(
+    consumedFocusCalls
+  );
   consumedFocusCalls = (useFocusEffect as jest.Mock).mock.calls.length;
   expect(calls.length).toBeGreaterThan(0);
   await act(async () => {
-    calls.forEach(call => call[0]());
+    calls.forEach((call) => call[0]());
   });
 }
 
@@ -173,12 +180,12 @@ async function flush(times = 5) {
  *  require the onPress (the house idiom). */
 function findButton(
   renderer: ReactTestRenderer.ReactTestRenderer,
-  label: string,
+  label: string
 ) {
   const matches = renderer.root.findAll(
-    node =>
+    (node) =>
       node.props.accessibilityLabel === label &&
-      typeof node.props.onPress === 'function',
+      typeof node.props.onPress === "function"
   );
   expect(matches).toHaveLength(1);
   return matches[0];
@@ -188,30 +195,32 @@ function findButton(
 function texts(renderer: ReactTestRenderer.ReactTestRenderer): string[] {
   return renderer.root
     .findAllByType(Text)
-    .map(t =>
+    .map((t) =>
       Array.isArray(t.props.children)
-        ? t.props.children.join('')
-        : String(t.props.children ?? ''),
+        ? t.props.children.join("")
+        : String(t.props.children ?? "")
     );
 }
 
 /** The screen's refetch-error banner — its onRetry callables. */
-function retries(renderer: ReactTestRenderer.ReactTestRenderer): Array<() => void> {
+function retries(
+  renderer: ReactTestRenderer.ReactTestRenderer
+): Array<() => void> {
   return renderer.root
     .findAllByType(LoadErrorRetry as never)
-    .map(block => block.props.onRetry as () => void);
+    .map((block) => block.props.onRetry as () => void);
 }
 
 /** The EmptyState's Retry CTA (the first-load failure's retry): the
  *  'Retry' Text walked up to its onPress-carrying ancestor. */
 function retryPress(
-  renderer: ReactTestRenderer.ReactTestRenderer,
+  renderer: ReactTestRenderer.ReactTestRenderer
 ): ReactTestRenderer.ReactTestInstance {
   const text = renderer.root.find(
-    node => node.type === Text && node.props.children === 'Retry',
+    (node) => node.type === Text && node.props.children === "Retry"
   );
   let node = text.parent;
-  while (node != null && typeof node.props.onPress !== 'function') {
+  while (node != null && typeof node.props.onPress !== "function") {
     node = node.parent;
   }
   expect(node).not.toBeNull();
@@ -221,19 +230,19 @@ function retryPress(
 /** A chip Text's applied colour (the atomic chip's family fg). */
 function chipColor(
   renderer: ReactTestRenderer.ReactTestRenderer,
-  prefix: string,
+  prefix: string
 ): string | undefined {
   const chip = renderer.root
     .findAllByType(Text)
-    .find(t =>
+    .find((t) =>
       (Array.isArray(t.props.children)
-        ? t.props.children.join('')
-        : String(t.props.children ?? '')
-      ).startsWith(prefix),
+        ? t.props.children.join("")
+        : String(t.props.children ?? "")
+      ).startsWith(prefix)
     );
   expect(chip).toBeDefined();
   const style = Array.isArray(chip!.props.style)
-    ? chip!.props.style.find((s: Record<string, unknown>) => s && 'color' in s)
+    ? chip!.props.style.find((s: Record<string, unknown>) => s && "color" in s)
     : chip!.props.style;
   return style?.color as string | undefined;
 }
@@ -252,18 +261,18 @@ function renderScreen(opts: { embedded?: boolean } = {}) {
         navigation={navigation as never}
         route={{} as never}
         embedded={opts.embedded}
-      />,
+      />
     );
   });
   return { renderer, navigation };
 }
 
-describe('AttendanceMonthlyScreen — embedded pane chrome (the tab host)', () => {
+describe("AttendanceMonthlyScreen — embedded pane chrome (the tab host)", () => {
   beforeEach(() => {
     jest.resetAllMocks();
   });
 
-  it('embedded: the pushed back header and the top SafeArea edge stay behind', () => {
+  it("embedded: the pushed back header and the top SafeArea edge stay behind", () => {
     const { renderer } = renderScreen({ embedded: true });
 
     expect(renderer.root.findAllByType(ScreenHeader as never)).toHaveLength(0);
@@ -275,14 +284,14 @@ describe('AttendanceMonthlyScreen — embedded pane chrome (the tab host)', () =
   });
 });
 
-describe('AttendanceMonthlyScreen — bootstrap + loading postures', () => {
+describe("AttendanceMonthlyScreen — bootstrap + loading postures", () => {
   beforeEach(() => {
     jest.resetAllMocks();
     consumedFocusCalls = 0;
     officesListMock.mockResolvedValue([]);
   });
 
-  it('does NOT fetch on mount — the first focus is the initial load', async () => {
+  it("does NOT fetch on mount — the first focus is the initial load", async () => {
     fetchMock.mockResolvedValue(envelope());
     renderScreen();
     expect(fetchMock).not.toHaveBeenCalled();
@@ -290,7 +299,7 @@ describe('AttendanceMonthlyScreen — bootstrap + loading postures', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
-  it('fetches the device-seeded CURRENT month, its end clamped to the device date pre-echo', async () => {
+  it("fetches the device-seeded CURRENT month, its end clamped to the device date pre-echo", async () => {
     fetchMock.mockResolvedValue(envelope());
     const { renderer } = renderScreen();
     await fireFocus();
@@ -309,26 +318,26 @@ describe('AttendanceMonthlyScreen — bootstrap + loading postures', () => {
     });
   });
 
-  it('shows the labelled Skeleton BEFORE the fetch settles, then the rows', async () => {
+  it("shows the labelled Skeleton BEFORE the fetch settles, then the rows", async () => {
     let resolve!: (v: AttendanceMonthlyData) => void;
     fetchMock.mockReturnValue(
-      new Promise<AttendanceMonthlyData>(r => {
+      new Promise<AttendanceMonthlyData>((r) => {
         resolve = r;
-      }),
+      })
     );
     const { renderer } = renderScreen();
     await fireFocus();
 
     // In flight: the chrome is up, the labelled skeleton stands in.
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(texts(renderer)).toContain('All offices');
+    expect(texts(renderer)).toContain("All offices");
     expect(
       renderer.root.findAll(
-        node => node.props.accessibilityLabel === 'Loading attendance',
-      ).length,
+        (node) => node.props.accessibilityLabel === "Loading attendance"
+      ).length
     ).toBeGreaterThan(0);
     expect(
-      renderer.root.findAllByType(Skeleton as never).length,
+      renderer.root.findAllByType(Skeleton as never).length
     ).toBeGreaterThanOrEqual(1);
 
     await act(async () => {
@@ -336,27 +345,27 @@ describe('AttendanceMonthlyScreen — bootstrap + loading postures', () => {
       await flush();
     });
     const shown = texts(renderer);
-    expect(shown).toContain('Asha');
-    expect(shown).toContain('Ben');
-    expect(shown).toContain('17 full');
-    expect(shown).toContain('Andheri West · 2 weekly offs');
+    expect(shown).toContain("Asha");
+    expect(shown).toContain("Ben");
+    expect(shown).toContain("17 full");
+    expect(shown).toContain("Andheri West · 2 weekly offs");
     expect(
       renderer.root.findAll(
-        node => node.props.accessibilityLabel === 'Loading attendance',
-      ).length,
+        (node) => node.props.accessibilityLabel === "Loading attendance"
+      ).length
     ).toBe(0);
   });
 
-  it('exactly ONE fetch on first appearance', async () => {
+  it("exactly ONE fetch on first appearance", async () => {
     fetchMock.mockResolvedValue(envelope());
     const { renderer } = renderScreen();
     await fireFocus();
     await flush();
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(texts(renderer)).toContain('Asha');
+    expect(texts(renderer)).toContain("Asha");
   });
 
-  it('the echo-correction fires ONCE when the echo current-month differs (device vs server drift)', async () => {
+  it("the echo-correction fires ONCE when the echo current-month differs (device vs server drift)", async () => {
     // The echo says NEXT month is "today" (a server clock ahead across a
     // month boundary) → the canonical default NEXT month differs from the
     // device-seeded current month.
@@ -365,7 +374,9 @@ describe('AttendanceMonthlyScreen — bootstrap + loading postures', () => {
     // envelope carries the NEXT-month echo (that IS the drift).
     fetchMock
       .mockResolvedValueOnce(envelope({ today: laterEcho }))
-      .mockResolvedValue(envelope({ today: laterEcho, from: `${NEXT_MONTH}-01` }));
+      .mockResolvedValue(
+        envelope({ today: laterEcho, from: `${NEXT_MONTH}-01` })
+      );
     const { renderer } = renderScreen();
     await fireFocus();
     await flush();
@@ -391,10 +402,10 @@ describe('AttendanceMonthlyScreen — bootstrap + loading postures', () => {
     ]);
   });
 
-  it('a USER navigation stands the echo-correction down', async () => {
+  it("a USER navigation stands the echo-correction down", async () => {
     const laterEcho = `${NEXT_MONTH}-10`;
     fetchMock
-      .mockRejectedValueOnce(new Error('network down'))
+      .mockRejectedValueOnce(new Error("network down"))
       // The navigation's load answers for the NAVIGATED month with a
       // differing echo — the correction must stand down.
       .mockResolvedValue(envelope({ today: laterEcho }));
@@ -420,15 +431,15 @@ describe('AttendanceMonthlyScreen — bootstrap + loading postures', () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
-  it('a first-load failure renders the centered EmptyState with the MONTHLY copy and its Retry CTA', async () => {
-    fetchMock.mockRejectedValueOnce(new Error('boom: developer-shaped'));
+  it("a first-load failure renders the centered EmptyState with the MONTHLY copy and its Retry CTA", async () => {
+    fetchMock.mockRejectedValueOnce(new Error("boom: developer-shaped"));
     const { renderer } = renderScreen();
     await fireFocus();
     const shown = texts(renderer);
     // The 2026-10-23 owner pattern: art + copy + Retry in one centered
     // block — title and description are separate Texts of the same copy.
     expect(shown).toContain("Couldn't load the monthly view");
-    expect(shown).toContain('Check your connection and try again.');
+    expect(shown).toContain("Check your connection and try again.");
     expect(shown).not.toContain("Couldn't load the dashboard");
     // No LoadErrorRetry banner — the EmptyState's CTA is the retry.
     expect(retries(renderer)).toHaveLength(0);
@@ -439,7 +450,7 @@ describe('AttendanceMonthlyScreen — bootstrap + loading postures', () => {
       retryPress(renderer).props.onPress();
       await flush();
     });
-    expect(texts(renderer)).toContain('Asha');
+    expect(texts(renderer)).toContain("Asha");
     expect(texts(renderer)).not.toContain("Couldn't load the monthly view");
   });
 
@@ -448,22 +459,22 @@ describe('AttendanceMonthlyScreen — bootstrap + loading postures', () => {
     const { renderer } = renderScreen();
     await fireFocus();
     const shown = texts(renderer);
-    expect(shown).toContain('No attendance to review');
+    expect(shown).toContain("No attendance to review");
     expect(shown).toContain(
-      'No one has tracked days in this month. Try another month or office.',
+      "No one has tracked days in this month. Try another month or office."
     );
-    expect(shown.some(t => t.includes('yet'))).toBe(false);
+    expect(shown.some((t) => t.includes("yet"))).toBe(false);
   });
 });
 
-describe('AttendanceMonthlyScreen — rows', () => {
+describe("AttendanceMonthlyScreen — rows", () => {
   beforeEach(() => {
     jest.resetAllMocks();
     consumedFocusCalls = 0;
     officesListMock.mockResolvedValue([]);
   });
 
-  it('renders chips with their family colours (all six families pinned)', async () => {
+  it("renders chips with their family colours (all six families pinned)", async () => {
     // A summary where every chip renders (late/leave/checkoutMissing are
     // zero-suppressed in the default fixture) — a wrong token on ANY of
     // the six must fail CI.
@@ -484,21 +495,21 @@ describe('AttendanceMonthlyScreen — rows', () => {
             },
           }),
         ],
-      }),
+      })
     );
     const { renderer } = renderScreen();
     await fireFocus();
-    expect(chipColor(renderer, '17 full')).toBe(colors.status.done.fg);
-    expect(chipColor(renderer, '2 half days')).toBe(colors.status.scheduled.fg);
-    expect(chipColor(renderer, '1 late')).toBe(colors.status.scheduled.fg);
-    expect(chipColor(renderer, '2.5 leave')).toBe(colors.status.leave.fg);
-    expect(chipColor(renderer, '1 absent')).toBe(colors.status.cancelled.fg);
-    expect(chipColor(renderer, '1 missing check-out')).toBe(
-      colors.status.checkoutMissing.fg,
+    expect(chipColor(renderer, "17 full")).toBe(colors.status.done.fg);
+    expect(chipColor(renderer, "2 half days")).toBe(colors.status.scheduled.fg);
+    expect(chipColor(renderer, "1 late")).toBe(colors.status.scheduled.fg);
+    expect(chipColor(renderer, "2.5 leave")).toBe(colors.status.leave.fg);
+    expect(chipColor(renderer, "1 absent")).toBe(colors.status.cancelled.fg);
+    expect(chipColor(renderer, "1 missing check-out")).toBe(
+      colors.status.checkoutMissing.fg
     );
   });
 
-  it('a ZERO worked chip renders the neutral grey (success needs count > 0)', async () => {
+  it("a ZERO worked chip renders the neutral grey (success needs count > 0)", async () => {
     fetchMock.mockResolvedValue(
       envelope({
         employees: [
@@ -516,47 +527,50 @@ describe('AttendanceMonthlyScreen — rows', () => {
             },
           }),
         ],
-      }),
+      })
     );
     const { renderer } = renderScreen();
     await fireFocus();
-    expect(chipColor(renderer, '0 worked')).toBe(colors.status.neutral.fg);
+    expect(chipColor(renderer, "0 worked")).toBe(colors.status.neutral.fg);
   });
 
-  it('a row tap navigates to the drill-down with the viewed month', async () => {
+  it("a row tap navigates to the drill-down with the viewed month", async () => {
     fetchMock.mockResolvedValue(envelope());
     const { renderer, navigation } = renderScreen();
     await fireFocus();
     const ashaRow = renderer.root.findAll(
-      node =>
-        typeof node.props.onPress === 'function' &&
-        typeof node.props.accessibilityLabel === 'string' &&
-        node.props.accessibilityLabel.startsWith('Asha. '),
+      (node) =>
+        typeof node.props.onPress === "function" &&
+        typeof node.props.accessibilityLabel === "string" &&
+        node.props.accessibilityLabel.startsWith("Asha. ")
     );
     expect(ashaRow).toHaveLength(1);
     // The EXACT assembled label (model-pinned shape, comma-joined).
     expect(ashaRow[0].props.accessibilityLabel).toBe(
-      'Asha. 17 full, 2 half days, 1 absent. Andheri West, 2 weekly offs',
+      "Asha. 17 full, 2 half days, 1 absent. Andheri West, 2 weekly offs"
     );
     act(() => {
       ashaRow[0].props.onPress();
     });
-    expect(navigation.navigate).toHaveBeenCalledWith('AttendanceEmployeeMonth', {
-      employeeId: 'e1',
-      employeeName: 'Asha',
-      yearMonth: SEED,
-    });
+    expect(navigation.navigate).toHaveBeenCalledWith(
+      "AttendanceEmployeeMonth",
+      {
+        employeeId: "e1",
+        employeeName: "Asha",
+        yearMonth: SEED,
+      }
+    );
   });
 });
 
-describe('AttendanceMonthlyScreen — the month chip strip (the 2026-10 owner redesign)', () => {
+describe("AttendanceMonthlyScreen — the month chip strip (the 2026-10 owner redesign)", () => {
   beforeEach(() => {
     jest.resetAllMocks();
     consumedFocusCalls = 0;
     officesListMock.mockResolvedValue([]);
   });
 
-  it('renders the sticky year tag, month-name-only chips, the selected chip highlighted and future chips disabled', async () => {
+  it("renders the sticky year tag, month-name-only chips, the selected chip highlighted and future chips disabled", async () => {
     fetchMock.mockResolvedValue(envelope());
     const { renderer } = renderScreen();
     await fireFocus();
@@ -567,12 +581,14 @@ describe('AttendanceMonthlyScreen — the month chip strip (the 2026-10 owner re
     // lives in the tag and the accessible names).
     const chipTexts = renderer.root
       .findAllByType(Text)
-      .map(t =>
+      .map((t) =>
         Array.isArray(t.props.children)
-          ? t.props.children.join('')
-          : String(t.props.children ?? ''),
+          ? t.props.children.join("")
+          : String(t.props.children ?? "")
       )
-      .filter(t => /^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)$/.test(t));
+      .filter((t) =>
+        /^(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)$/.test(t)
+      );
     expect(chipTexts.length).toBeGreaterThanOrEqual(3);
 
     const seedChip = chip(renderer, SEED);
@@ -592,7 +608,7 @@ describe('AttendanceMonthlyScreen — the month chip strip (the 2026-10 owner re
     });
   });
 
-  it('a chip tap is a PARAMETER load: the fetch is the CLAMPED window, the whole strip locks, the skeleton stands', async () => {
+  it("a chip tap is a PARAMETER load: the fetch is the CLAMPED window, the whole strip locks, the skeleton stands", async () => {
     fetchMock.mockResolvedValue(envelope());
     const { renderer } = renderScreen();
     await fireFocus();
@@ -601,9 +617,9 @@ describe('AttendanceMonthlyScreen — the month chip strip (the 2026-10 owner re
     // goes through the parameter load (the strip's only entry point).
     let resolveRefetch!: (v: AttendanceMonthlyData) => void;
     fetchMock.mockReturnValue(
-      new Promise<AttendanceMonthlyData>(r => {
+      new Promise<AttendanceMonthlyData>((r) => {
         resolveRefetch = r;
-      }),
+      })
     );
     await act(async () => {
       chip(renderer, SEED).props.onPress();
@@ -622,8 +638,8 @@ describe('AttendanceMonthlyScreen — the month chip strip (the 2026-10 owner re
     }
     expect(
       renderer.root.findAll(
-        node => node.props.accessibilityLabel === 'Loading attendance',
-      ).length,
+        (node) => node.props.accessibilityLabel === "Loading attendance"
+      ).length
     ).toBeGreaterThanOrEqual(1);
 
     // ...and the strip unlocks when the load lands.
@@ -640,31 +656,34 @@ describe('AttendanceMonthlyScreen — the month chip strip (the 2026-10 owner re
     });
     expect(
       renderer.root.findAll(
-        node => node.props.accessibilityLabel === 'Loading attendance',
-      ).length,
+        (node) => node.props.accessibilityLabel === "Loading attendance"
+      ).length
     ).toBe(0);
   });
 
-  it('a failed month switch reverts the PAIR (month AND office) and shows the fixed copy', async () => {
+  it("a failed month switch reverts the PAIR (month AND office) and shows the fixed copy", async () => {
     fetchMock.mockResolvedValue(envelope());
     const { renderer } = renderScreen();
     await fireFocus();
 
     // Apply an office first — the pair to revert FROM is {seed, o1}.
     await act(async () => {
-      findButton(renderer, 'Filter by office, currently All offices').props.onPress();
+      findButton(
+        renderer,
+        "Filter by office, currently All offices"
+      ).props.onPress();
     });
     await act(async () => {
       renderer.root.findAllByType(OfficeFilterSheet as never)[0].props.onPick({
-        id: 'o1',
-        name: 'Hero wala',
+        id: "o1",
+        name: "Hero wala",
       });
       await flush();
     });
     expect(fetchMock).toHaveBeenCalledTimes(2);
 
     // The month switch FAILS → both axes revert to the last-good pair.
-    fetchMock.mockRejectedValueOnce(new Error('network down'));
+    fetchMock.mockRejectedValueOnce(new Error("network down"));
     await act(async () => {
       chip(renderer, PREV_MONTH).props.onPress();
       await flush();
@@ -673,14 +692,14 @@ describe('AttendanceMonthlyScreen — the month chip strip (the 2026-10 owner re
     expect(chip(renderer, SEED).props.accessibilityState).toMatchObject({
       selected: true,
     });
-    expect(texts(renderer)).toContain('Hero wala');
+    expect(texts(renderer)).toContain("Hero wala");
     expect(texts(renderer)).toContain(MONTHLY_ERROR_COPY);
     expect(retries(renderer)).toHaveLength(1);
     // The revert restores the rows' pair — it does not refetch.
     expect(fetchMock).toHaveBeenCalledTimes(3);
   });
 
-  it('the seq-guard: an older-resolves-late load never commits and never reverts', async () => {
+  it("the seq-guard: an older-resolves-late load never commits and never reverts", async () => {
     fetchMock.mockResolvedValue(envelope());
     const { renderer } = renderScreen();
     await fireFocus();
@@ -692,15 +711,15 @@ describe('AttendanceMonthlyScreen — the month chip strip (the 2026-10 owner re
     fetchMock
       .mockImplementationOnce(
         () =>
-          new Promise<AttendanceMonthlyData>(r => {
+          new Promise<AttendanceMonthlyData>((r) => {
             resolvers.push(r);
-          }),
+          })
       )
       .mockImplementationOnce(
         () =>
-          new Promise<AttendanceMonthlyData>(r => {
+          new Promise<AttendanceMonthlyData>((r) => {
             resolvers.push(r);
-          }),
+          })
       );
     await act(async () => {
       chip(renderer, PREV_MONTH).props.onPress();
@@ -713,24 +732,24 @@ describe('AttendanceMonthlyScreen — the month chip strip (the 2026-10 owner re
       resolvers[1](envelope());
       await flush();
     });
-    expect(texts(renderer)).toContain('Asha');
+    expect(texts(renderer)).toContain("Asha");
 
     // The OLDER request resolves late with different rows → dropped: no
     // commit, no error, no revert.
     await act(async () => {
       resolvers[0](
         envelope({
-          employees: [employee({ employeeId: 'e9', employeeName: 'STALE' })],
-        }),
+          employees: [employee({ employeeId: "e9", employeeName: "STALE" })],
+        })
       );
       await flush();
     });
-    expect(texts(renderer)).toContain('Asha');
-    expect(texts(renderer)).not.toContain('STALE');
+    expect(texts(renderer)).toContain("Asha");
+    expect(texts(renderer)).not.toContain("STALE");
     expect(texts(renderer)).not.toContain(MONTHLY_ERROR_COPY);
   });
 
-  it('a focus refetch reloads the VIEWED month (never the defaults) and keeps last-good', async () => {
+  it("a focus refetch reloads the VIEWED month (never the defaults) and keeps last-good", async () => {
     fetchMock.mockResolvedValue(envelope());
     const { renderer } = renderScreen();
     await fireFocus();
@@ -740,8 +759,8 @@ describe('AttendanceMonthlyScreen — the month chip strip (the 2026-10 owner re
     // month AND office, never the defaults).
     await act(async () => {
       renderer.root.findAllByType(OfficeFilterSheet as never)[0].props.onPick({
-        id: 'o1',
-        name: 'Hero wala',
+        id: "o1",
+        name: "Hero wala",
       });
       await flush();
     });
@@ -758,9 +777,9 @@ describe('AttendanceMonthlyScreen — the month chip strip (the 2026-10 owner re
     // A focus refetch with a SLOW response: the last-good rows stay up.
     let resolveFocus!: (v: AttendanceMonthlyData) => void;
     fetchMock.mockReturnValue(
-      new Promise<AttendanceMonthlyData>(r => {
+      new Promise<AttendanceMonthlyData>((r) => {
         resolveFocus = r;
-      }),
+      })
     );
     await fireFocus();
     // EVERY focus refetch reloads the VIEWED month AND office — the refs,
@@ -773,40 +792,41 @@ describe('AttendanceMonthlyScreen — the month chip strip (the 2026-10 owner re
         `${PREV_MONTH}-01`,
         monthRange(PREV_MONTH).to,
       ]);
-      expect(call[2]).toBe('o1');
+      expect(call[2]).toBe("o1");
     }
-    expect(texts(renderer)).toContain('Asha'); // last-good, not cleared
+    expect(texts(renderer)).toContain("Asha"); // last-good, not cleared
     // The silent refetch shows NO skeleton — only parameter loads do
     // (the loader is the month/office switch's answer, not every fetch).
     expect(
       renderer.root.findAll(
-        node => node.props.accessibilityLabel === 'Loading attendance',
-      ).length,
+        (node) => node.props.accessibilityLabel === "Loading attendance"
+      ).length
     ).toBe(0);
     await act(async () => {
       resolveFocus(envelope());
       await flush();
     });
-    expect(texts(renderer)).toContain('Asha');
+    expect(texts(renderer)).toContain("Asha");
   });
 });
 
-describe('AttendanceMonthlyScreen — office filter', () => {
+describe("AttendanceMonthlyScreen — office filter", () => {
   beforeEach(() => {
     jest.resetAllMocks();
     consumedFocusCalls = 0;
     officesListMock.mockResolvedValue([]);
   });
 
-  it('the sheet runs its name-only fallback (stats null); Apply refetches with the officeId', async () => {
-    fetchMock
-      .mockResolvedValueOnce(envelope())
-      .mockResolvedValue(envelope());
+  it("the sheet runs its name-only fallback (stats null); Apply refetches with the officeId", async () => {
+    fetchMock.mockResolvedValueOnce(envelope()).mockResolvedValue(envelope());
     const { renderer } = renderScreen();
     await fireFocus();
 
     act(() => {
-      findButton(renderer, 'Filter by office, currently All offices').props.onPress();
+      findButton(
+        renderer,
+        "Filter by office, currently All offices"
+      ).props.onPress();
     });
     const sheet = renderer.root.findAllByType(OfficeFilterSheet as never)[0];
     expect(sheet.props.visible).toBe(true);
@@ -814,96 +834,104 @@ describe('AttendanceMonthlyScreen — office filter', () => {
     expect(sheet.props.stats).toBeNull();
 
     await act(async () => {
-      sheet.props.onPick({ id: 'o1', name: 'Hero wala' });
+      sheet.props.onPick({ id: "o1", name: "Hero wala" });
       await flush();
     });
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(fetchMock.mock.calls[1].slice(0, 3)).toEqual([
       `${SEED}-01`,
       ECHO_TODAY,
-      'o1',
+      "o1",
     ]);
-    expect(texts(renderer)).toContain('Hero wala');
+    expect(texts(renderer)).toContain("Hero wala");
     expect(
-      renderer.root.findAllByType(OfficeFilterSheet as never)[0].props.visible,
+      renderer.root.findAllByType(OfficeFilterSheet as never)[0].props.visible
     ).toBe(false);
   });
 
-  it('a failed office pick reverts the office AND keeps the month (the pair seam)', async () => {
+  it("a failed office pick reverts the office AND keeps the month (the pair seam)", async () => {
     fetchMock
       .mockResolvedValueOnce(envelope())
       .mockResolvedValueOnce(envelope())
-      .mockRejectedValueOnce(new Error('network down'));
+      .mockRejectedValueOnce(new Error("network down"));
     const { renderer } = renderScreen();
     await fireFocus();
 
     // First pick commits: {seed, Hero wala}.
     act(() => {
-      findButton(renderer, 'Filter by office, currently All offices').props.onPress();
+      findButton(
+        renderer,
+        "Filter by office, currently All offices"
+      ).props.onPress();
     });
     await act(async () => {
       renderer.root.findAllByType(OfficeFilterSheet as never)[0].props.onPick({
-        id: 'o1',
-        name: 'Hero wala',
+        id: "o1",
+        name: "Hero wala",
       });
       await flush();
     });
 
     // A second pick fails → the selector reverts to Hero wala, rows stay.
     act(() => {
-      findButton(renderer, 'Filter by office, currently Hero wala').props.onPress();
+      findButton(
+        renderer,
+        "Filter by office, currently Hero wala"
+      ).props.onPress();
     });
     await act(async () => {
       renderer.root.findAllByType(OfficeFilterSheet as never)[0].props.onPick({
-        id: 'o2',
-        name: 'Yuka',
+        id: "o2",
+        name: "Yuka",
       });
       await flush();
     });
-    expect(texts(renderer)).toContain('Hero wala');
-    expect(texts(renderer)).toContain('Asha'); // last-good rows stay
+    expect(texts(renderer)).toContain("Hero wala");
+    expect(texts(renderer)).toContain("Asha"); // last-good rows stay
     expect(texts(renderer)).toContain(MONTHLY_ERROR_COPY);
   });
 });
 
-describe('AttendanceMonthlyScreen — AppState-active refetch (19-5)', () => {
+describe("AttendanceMonthlyScreen — AppState-active refetch (19-5)", () => {
   let appStateListener: ((state: string) => void) | null = null;
 
   beforeEach(() => {
     jest.resetAllMocks();
     consumedFocusCalls = 0;
     officesListMock.mockResolvedValue([]);
-    jest.spyOn(AppState, 'addEventListener').mockImplementation((
-      (_type: string, listener: never) => {
-        appStateListener = listener;
-        return { remove: jest.fn() };
-      }) as never);
+    jest.spyOn(AppState, "addEventListener").mockImplementation(((
+      _type: string,
+      listener: never
+    ) => {
+      appStateListener = listener;
+      return { remove: jest.fn() };
+    }) as never);
   });
 
   afterEach(() => {
     jest.restoreAllMocks();
   });
 
-  it('foregrounding while focused refetches EXACTLY once; not while unfocused', async () => {
+  it("foregrounding while focused refetches EXACTLY once; not while unfocused", async () => {
     fetchMock.mockResolvedValue(envelope());
     const { navigation } = renderScreen();
     await fireFocus();
     expect(fetchMock).toHaveBeenCalledTimes(1);
     await act(async () => {
-      appStateListener?.('active');
+      appStateListener?.("active");
       await flush();
     });
     expect(fetchMock).toHaveBeenCalledTimes(2);
 
     (navigation.isFocused as jest.Mock).mockReturnValue(false);
     await act(async () => {
-      appStateListener?.('active');
+      appStateListener?.("active");
       await flush();
     });
     expect(fetchMock).toHaveBeenCalledTimes(2);
 
     await act(async () => {
-      appStateListener?.('background');
+      appStateListener?.("background");
       await flush();
     });
     expect(fetchMock).toHaveBeenCalledTimes(2);

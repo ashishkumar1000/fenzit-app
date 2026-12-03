@@ -19,12 +19,18 @@
  * real fix pending an upstream resolution beats a fancier list that
  * silently renders nothing.
  */
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
-import { MapPin } from 'lucide-react-native';
-import { EmptyState, InlineError } from '../../components/ui';
-import { colors, radius, spacing, touch, typography } from '../../theme';
-import type { AddressPickerPhase } from './useAddressAutosuggest';
-import type { PlaceSuggestion } from '../../services';
+import {
+  ActivityIndicator,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import { MapPin } from "lucide-react-native";
+import { EmptyState, InlineError } from "../../components/ui";
+import { colors, radius, spacing, touch, typography } from "../../theme";
+import type { AddressPickerPhase } from "./useAddressAutosuggest";
+import type { PlaceSuggestion } from "../../services";
 
 type Props = {
   phase: AddressPickerPhase;
@@ -56,7 +62,7 @@ export function SearchPhaseBody({
   onEnterManual,
 }: Props) {
   switch (phase) {
-    case 'idle':
+    case "idle":
       return (
         <Prompt
           title="Find a verified address"
@@ -64,15 +70,21 @@ export function SearchPhaseBody({
         />
       );
 
-    case 'below-threshold':
+    case "below-threshold":
       return (
-        <Prompt title="Keep typing" description="A couple more characters to search." />
+        <Prompt
+          title="Keep typing"
+          description="A couple more characters to search."
+        />
       );
 
-    case 'loading':
+    case "loading":
       return (
         <>
-          <ActivityIndicator style={styles.loadingIndicator} color={colors.primary} />
+          <ActivityIndicator
+            style={styles.loadingIndicator}
+            color={colors.primary}
+          />
           <SuggestionRows
             suggestions={suggestions}
             disabled
@@ -82,7 +94,7 @@ export function SearchPhaseBody({
         </>
       );
 
-    case 'results':
+    case "results":
       return (
         <SuggestionRows
           suggestions={suggestions}
@@ -92,19 +104,23 @@ export function SearchPhaseBody({
         />
       );
 
-    case 'no-results':
+    case "no-results":
       return (
         <EmptyState
           icon={<MapPin size={36} color={colors.primary} strokeWidth={1.5} />}
           title="No matching address"
           description={`We couldn't find a match for "${query.trim()}".`}
           {...(onEnterManual
-            ? { ctaLabel: 'Enter manually', ctaVariant: 'secondary' as const, onPressCta: onEnterManual }
+            ? {
+                ctaLabel: "Enter manually",
+                ctaVariant: "secondary" as const,
+                onPressCta: onEnterManual,
+              }
             : {})}
         />
       );
 
-    case 'error':
+    case "error":
       return (
         <EmptyState
           icon={<MapPin size={36} color={colors.primary} strokeWidth={1.5} />}
@@ -115,7 +131,7 @@ export function SearchPhaseBody({
         />
       );
 
-    case 'resolving':
+    case "resolving":
       return (
         <SuggestionRows
           suggestions={suggestions}
@@ -125,10 +141,10 @@ export function SearchPhaseBody({
         />
       );
 
-    case 'resolve-failed':
+    case "resolve-failed":
       return (
         <>
-          <InlineError message={errorMessage ?? 'Something went wrong'} />
+          <InlineError message={errorMessage ?? "Something went wrong"} />
           <SuggestionRows
             suggestions={suggestions}
             disabled={false}
@@ -156,7 +172,7 @@ function SuggestionRows({
 }) {
   return (
     <>
-      {suggestions.map(suggestion => {
+      {suggestions.map((suggestion) => {
         const isResolving = suggestion.placeId === resolvingPlaceId;
         return (
           <Pressable
@@ -167,14 +183,17 @@ function SuggestionRows({
             accessibilityState={{ disabled, busy: isResolving }}
             disabled={disabled}
             onPress={() => onSelect(suggestion.placeId)}
-            style={[styles.row, disabled && !isResolving && styles.rowDisabled]}>
+            style={[styles.row, disabled && !isResolving && styles.rowDisabled]}
+          >
             <View style={styles.rowIcon}>
               <MapPin size={20} color={colors.primary} strokeWidth={2} />
             </View>
             <Text numberOfLines={2} style={styles.rowText}>
               {suggestion.text}
             </Text>
-            {isResolving ? <ActivityIndicator size="small" color={colors.primary} /> : null}
+            {isResolving ? (
+              <ActivityIndicator size="small" color={colors.primary} />
+            ) : null}
           </Pressable>
         );
       })}
@@ -190,7 +209,13 @@ function SuggestionRows({
  *  of separate Texts mis-measures on device (title fine, description
  *  0-height), while one TextView measures exactly like the proven
  *  suggestion-row text. */
-function Prompt({ title, description }: { title: string; description: string }) {
+function Prompt({
+  title,
+  description,
+}: {
+  title: string;
+  description: string;
+}) {
   return (
     <View style={styles.prompt}>
       <View style={styles.promptIcon}>
@@ -199,7 +224,7 @@ function Prompt({ title, description }: { title: string; description: string }) 
       <Text style={styles.promptText}>
         <Text style={styles.promptTitle}>
           {title}
-          {'\n'}
+          {"\n"}
         </Text>
         {/* No style needed — text props inherit from the parent Text. */}
         <Text>{description}</Text>
@@ -210,8 +235,8 @@ function Prompt({ title, description }: { title: string; description: string }) 
 
 const styles = StyleSheet.create({
   prompt: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
+    flexDirection: "row",
+    alignItems: "flex-start",
     // Same floor as the banners: inside this sheet's content, a text row
     // without a definite height mis-measures on device and drops its text
     // entirely (the icon-only prompt). minHeight makes the height definite.
@@ -224,8 +249,8 @@ const styles = StyleSheet.create({
     height: 44,
     borderRadius: radius.pill,
     backgroundColor: colors.primarySoft,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   promptText: {
     ...typography.bodySm,
@@ -239,11 +264,11 @@ const styles = StyleSheet.create({
   // No margin needed — the sheet body's `gap` already spaces every direct
   // child (this indicator, an `InlineError`, each row) evenly.
   loadingIndicator: {
-    alignSelf: 'center',
+    alignSelf: "center",
   },
   row: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s3,
     minHeight: touch.min,
     paddingHorizontal: spacing.s3,
@@ -259,8 +284,8 @@ const styles = StyleSheet.create({
   rowIcon: {
     width: 36,
     height: 36,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     borderRadius: radius.pill,
     backgroundColor: colors.primarySoft,
   },

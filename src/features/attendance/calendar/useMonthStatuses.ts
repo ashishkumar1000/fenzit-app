@@ -23,18 +23,17 @@
  * flip, seq-guarded against a concurrent month fetch, rows swap in place
  * when the fetch lands. `retry()` keeps its error-recovery semantics.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   fetchDayStatuses,
   fetchMyDayStatuses,
   monthRange,
   type DayStatusRow,
-} from '../../../services/resources/attendanceDayStatus';
+} from "../../../services/resources/attendanceDayStatus";
 
 /** Owner scope: one employee. `me` scope: the JWT identity. */
 export type MonthStatusesScope =
-  | { kind: 'owner'; employeeId: string }
-  | { kind: 'me' };
+  { kind: "owner"; employeeId: string } | { kind: "me" };
 
 export interface MonthStatuses {
   /** Rows keyed by workDate — empty while loading or after a change. */
@@ -56,11 +55,14 @@ export interface MonthStatuses {
   refresh: () => Promise<void>;
 }
 
-const FALLBACK_ERROR = "Couldn't load the month. Check your connection and try again.";
+const FALLBACK_ERROR =
+  "Couldn't load the month. Check your connection and try again.";
 
 function errorMessage(err: unknown): string {
   const message = (err as { message?: unknown } | null)?.message;
-  return typeof message === 'string' && message !== '' ? message : FALLBACK_ERROR;
+  return typeof message === "string" && message !== ""
+    ? message
+    : FALLBACK_ERROR;
 }
 
 export function useMonthStatuses(input: {
@@ -69,7 +71,7 @@ export function useMonthStatuses(input: {
 }): MonthStatuses {
   const { scope, yearMonth } = input;
   const [data, setData] = useState<ReadonlyMap<string, DayStatusRow>>(
-    () => new Map(),
+    () => new Map()
   );
   const [today, setToday] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
@@ -78,7 +80,7 @@ export function useMonthStatuses(input: {
 
   // Scope identity as a string: callers pass a fresh object literal every
   // render, so an object dep would refetch on each one.
-  const scopeKey = scope.kind === 'owner' ? `owner:${scope.employeeId}` : 'me';
+  const scopeKey = scope.kind === "owner" ? `owner:${scope.employeeId}` : "me";
 
   const mounted = useRef(true);
   useEffect(() => {
@@ -103,7 +105,7 @@ export function useMonthStatuses(input: {
           ? fetchDayStatuses(employeeId, from, to)
           : fetchMyDayStatuses(from, to);
       request
-        .then(res => {
+        .then((res) => {
           if (!mounted.current || seq !== seqRef.current) return;
           const map = new Map<string, DayStatusRow>();
           for (const row of res.days) map.set(row.workDate, row);
@@ -111,32 +113,32 @@ export function useMonthStatuses(input: {
           setToday(res.today);
           setLoading(false);
         })
-        .catch(err => {
+        .catch((err) => {
           if (!mounted.current || seq !== seqRef.current) return;
           setError(errorMessage(err));
           setLoading(false);
         });
     },
-    [],
+    []
   );
 
   useEffect(() => {
     const { from, to } = monthRangeSafe(yearMonth);
-    runFetch(scope.kind === 'owner' ? scope.employeeId : null, from, to);
+    runFetch(scope.kind === "owner" ? scope.employeeId : null, from, to);
     // scopeKey collapses the scope object; retryTick drives retry.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scopeKey, yearMonth, retryTick, runFetch]);
 
-  const retry = useCallback(() => setRetryTick(t => t + 1), []);
+  const retry = useCallback(() => setRetryTick((t) => t + 1), []);
 
   // The refresh path reads the CURRENT scope/month through refs (the
   // todayRef idiom) so its identity stays stable for host effects.
   const yearMonthRef = useRef(yearMonth);
   yearMonthRef.current = yearMonth;
   const employeeIdRef = useRef<string | null>(
-    scope.kind === 'owner' ? scope.employeeId : null,
+    scope.kind === "owner" ? scope.employeeId : null
   );
-  employeeIdRef.current = scope.kind === 'owner' ? scope.employeeId : null;
+  employeeIdRef.current = scope.kind === "owner" ? scope.employeeId : null;
 
   /** 18-4 D5 — the non-clearing stale-while-revalidate fetch: NO
    * `setData(new Map())` (existing rows are kept — the old glyphs stay
@@ -156,7 +158,7 @@ export function useMonthStatuses(input: {
     // check-in bridge, the leave-return focus refresh) ignores it — the
     // void-typed surface is unchanged.
     return request
-      .then(res => {
+      .then((res) => {
         if (!mounted.current || seq !== seqRef.current) return;
         const map = new Map<string, DayStatusRow>();
         for (const row of res.days) map.set(row.workDate, row);
@@ -164,7 +166,7 @@ export function useMonthStatuses(input: {
         setToday(res.today);
         setLoading(false);
       })
-      .catch(err => {
+      .catch((err) => {
         if (!mounted.current || seq !== seqRef.current) return;
         setError(errorMessage(err));
         setLoading(false);

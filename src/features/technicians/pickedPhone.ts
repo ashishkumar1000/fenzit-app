@@ -5,13 +5,13 @@
  * first. A country code of 91 (12 digits) or a trunk 0 (11 digits) is then
  * removed. Anything that is not exactly PHONE_LENGTH digits is rejected.
  */
-import { PHONE_LENGTH } from './constants';
+import { PHONE_LENGTH } from "./constants";
 
 export function toLocalMobile(raw: string): string | null {
-  let digits = raw.replace(/\D/g, '');
-  if (digits.length === PHONE_LENGTH + 2 && digits.startsWith('91')) {
+  let digits = raw.replace(/\D/g, "");
+  if (digits.length === PHONE_LENGTH + 2 && digits.startsWith("91")) {
     digits = digits.slice(2);
-  } else if (digits.length === PHONE_LENGTH + 1 && digits.startsWith('0')) {
+  } else if (digits.length === PHONE_LENGTH + 1 && digits.startsWith("0")) {
     digits = digits.slice(1);
   }
   return digits.length === PHONE_LENGTH ? digits : null;

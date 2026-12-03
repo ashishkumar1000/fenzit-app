@@ -5,16 +5,16 @@
  * branches and wires `flushPendingPushTap` to the NavigationContainer's
  * `onReady`; useLogOut and the 401 handler call `unregisterPush`.
  */
-export { FirebaseBridge } from './FirebaseBridge';
-export { flushPendingPushTap } from './pushTap';
-export { unregisterPush } from './pushToken';
-export { PushPermissionCard } from './PushPermissionCard';
-export { PushEnableCard } from './PushEnableCard';
+export { FirebaseBridge } from "./FirebaseBridge";
+export { flushPendingPushTap } from "./pushTap";
+export { unregisterPush } from "./pushToken";
+export { PushPermissionCard } from "./PushPermissionCard";
+export { PushEnableCard } from "./PushEnableCard";
 export {
   notificationPermissionState,
   requestNotificationPermission,
-} from './notificationPermission';
+} from "./notificationPermission";
 export type {
   NotificationPermissionRequestResult,
   NotificationPermissionState,
-} from './notificationPermission';
+} from "./notificationPermission";

@@ -8,20 +8,20 @@
  * call site.
  */
 
-import type { JobScope, WorkflowTemplateStep } from '../services';
-import type { JobFilter } from '../features/jobs/types';
-import type { PickedOfficeLocation } from '../types/office';
+import type { JobScope, WorkflowTemplateStep } from "../services";
+import type { JobFilter } from "../features/jobs/types";
+import type { PickedOfficeLocation } from "../types/office";
 import type {
   NewCustomerDraft,
   PickedAddress,
-} from '../features/customers/types';
+} from "../features/customers/types";
 
 /**
  * The shared map pin picker's flows (`MapPinPicker` route). The mode
  * decides the header, whether the geofence radius UI renders, and which
  * route Confirm pops back to.
  */
-export type MapPinPickerMode = 'office' | 'customer';
+export type MapPinPickerMode = "office" | "customer";
 
 export type MainTabParamList = {
   Home: undefined;
@@ -34,7 +34,7 @@ export type MainTabParamList = {
    * Epic 22 adds `'pending'` — the approval-queue segment, which is NOT a
    * `GET /jobs` scope; only the owner JobsScreen understands it.
    */
-  Jobs: { scope?: JobScope | 'pending' } | undefined;
+  Jobs: { scope?: JobScope | "pending" } | undefined;
   /**
    * The owner's Attendance tab page (2026-10: Attendance took the Customers
    * footer slot; CAP-1 turned the tiles into a Today | Monthly | Leave
@@ -51,7 +51,7 @@ export type MainTabParamList = {
    * taps. Optional union so plain `navigate('Attendance')` call sites keep
    * typechecking.
    */
-  Attendance: { tab?: 'today' | 'monthly' | 'leave' } | undefined;
+  Attendance: { tab?: "today" | "monthly" | "leave" } | undefined;
   More: undefined;
 };
 
@@ -66,7 +66,7 @@ export type TechnicianTabParamList = {
    * (`scope`) and, for History, a status chip (`filter`); the screen
    * consumes and clears them so a later tab-bar focus doesn't re-apply.
    */
-  History: { scope?: JobScope | 'pending'; filter?: JobFilter } | undefined;
+  History: { scope?: JobScope | "pending"; filter?: JobFilter } | undefined;
   /**
    * Story 15-10 — the technician's own attendance surfaces. The tab is
    * REGISTERED conditionally: `TechnicianTabs` mounts it only while the
@@ -94,29 +94,33 @@ export type RootStackParamList = {
    * param — its list reads from the shared `useCustomers` store, which
    * `AddCustomerScreen` already updates directly via `upsertCustomer`.
    */
-  NewJob: {
-    createdCustomerId?: string;
-    selectedSkillId?: string | null;
-    selectedCustomerId?: string | null;
-    selectedTechnicianId?: string | null;
-  } | undefined;
+  NewJob:
+    | {
+        createdCustomerId?: string;
+        selectedSkillId?: string | null;
+        selectedCustomerId?: string | null;
+        selectedTechnicianId?: string | null;
+      }
+    | undefined;
   /**
    * Full-screen skill browser behind New Job's "Browse all" link. Opens with
    * the currently picked skill (if any); Apply navigates back to `NewJob`
    * with `selectedSkillId` — a string to pick it, `null` after "Clear", and
    * `undefined` (param absent) when the caller should change nothing.
    */
-  SelectSkills: {
-    selectedSkillId?: string | null;
-    /**
-     * Epic 22 — the route to `popTo` on Apply/Clear, defaulting to `'NewJob'`
-     * (the owner flow, unchanged). The technician stack dual-registers this
-     * screen (the Notifications precedent) and its TechNewJob form passes
-     * `'TechNewJob'`. Must be a route already in the stack — the caller
-     * pushes the browser on top of itself.
-     */
-    returnTo?: 'NewJob' | 'TechNewJob';
-  } | undefined;
+  SelectSkills:
+    | {
+        selectedSkillId?: string | null;
+        /**
+         * Epic 22 — the route to `popTo` on Apply/Clear, defaulting to `'NewJob'`
+         * (the owner flow, unchanged). The technician stack dual-registers this
+         * screen (the Notifications precedent) and its TechNewJob form passes
+         * `'TechNewJob'`. Must be a route already in the stack — the caller
+         * pushes the browser on top of itself.
+         */
+        returnTo?: "NewJob" | "TechNewJob";
+      }
+    | undefined;
   /**
    * Full-screen customer browser behind New Job's "Browse all" link — the
    * skill picker's twin. Opens with the currently picked customer (if any);
@@ -125,10 +129,12 @@ export type RootStackParamList = {
    * caller should change nothing. `returnTo` behaves exactly as on
    * `SelectSkills` (Epic 22's technician-stack dual registration).
    */
-  SelectCustomers: {
-    selectedCustomerId?: string | null;
-    returnTo?: 'NewJob' | 'TechNewJob';
-  } | undefined;
+  SelectCustomers:
+    | {
+        selectedCustomerId?: string | null;
+        returnTo?: "NewJob" | "TechNewJob";
+      }
+    | undefined;
   /**
    * Full-screen technician browser behind New Job's "Browse all" link —
    * also reused as the employee picker in the weekly-off override sheet
@@ -139,28 +145,30 @@ export type RootStackParamList = {
    * it, `null` after "Clear", and `undefined` (param absent) when the
    * caller should change nothing.
    */
-  SelectTechnicians: {
-    selectedTechnicianId?: string | null;
-    skillId?: string;
-    /**
-     * Route to `popTo` on Apply/Clear — narrowed to the two screens that
-     * actually push this picker (15-6 review iteration 1: a
-     * `keyof RootStackParamList` admitted ~20 routes while the runtime
-     * allowlist takes 2). Defaults to `'NewJob'` for the new-job flow; the
-     * weekly-off override sheet passes `'AttendanceWeeklyOff'`. Must be a
-     * route already in the stack (the caller pushes the picker on top of
-     * itself).
-     */
-    returnTo?: 'NewJob' | 'AttendanceWeeklyOff';
-    /**
-     * Offer only ACTIVE employees (15-6 review iteration 1): the override
-     * flow sets `activeOnly: true` so an invited (never-activated)
-     * employee cannot be picked and then silently dropped when the
-     * capture effect cannot resolve the id. The new-job flow omits it and
-     * sees the full roster, exactly as today.
-     */
-    activeOnly?: boolean;
-  } | undefined;
+  SelectTechnicians:
+    | {
+        selectedTechnicianId?: string | null;
+        skillId?: string;
+        /**
+         * Route to `popTo` on Apply/Clear — narrowed to the two screens that
+         * actually push this picker (15-6 review iteration 1: a
+         * `keyof RootStackParamList` admitted ~20 routes while the runtime
+         * allowlist takes 2). Defaults to `'NewJob'` for the new-job flow; the
+         * weekly-off override sheet passes `'AttendanceWeeklyOff'`. Must be a
+         * route already in the stack (the caller pushes the picker on top of
+         * itself).
+         */
+        returnTo?: "NewJob" | "AttendanceWeeklyOff";
+        /**
+         * Offer only ACTIVE employees (15-6 review iteration 1): the override
+         * flow sets `activeOnly: true` so an invited (never-activated)
+         * employee cannot be picked and then silently dropped when the
+         * capture effect cannot resolve the id. The new-job flow omits it and
+         * sees the full roster, exactly as today.
+         */
+        activeOnly?: boolean;
+      }
+    | undefined;
   /** Owner/technician job detail — opened with the job's uuid. */
   JobDetail: { jobId: string };
   /**
@@ -199,18 +207,20 @@ export type RootStackParamList = {
    * ONLY the returned param; the screen treats `returnRouteName` as
    * defaulting to `'Customers'`.
    */
-  AddCustomer: {
-    returnRouteName?: AddCustomerReturnRouteName;
-    pickedAddress?: PickedAddress;
-    /**
-     * Present = edit mode: the screen load-and-seeds via `getById` and
-     * PATCHes the diff instead of POSTing. Only ever set by the
-     * CustomerDetail entry — the NewJob merge-returns never carry it (edit
-     * is not part of the job-creation flow), which is why it stays optional
-     * like every param on this route.
-     */
-    customerId?: string;
-  } | undefined;
+  AddCustomer:
+    | {
+        returnRouteName?: AddCustomerReturnRouteName;
+        pickedAddress?: PickedAddress;
+        /**
+         * Present = edit mode: the screen load-and-seeds via `getById` and
+         * PATCHes the diff instead of POSTing. Only ever set by the
+         * CustomerDetail entry — the NewJob merge-returns never carry it (edit
+         * is not part of the job-creation flow), which is why it stays optional
+         * like every param on this route.
+         */
+        customerId?: string;
+      }
+    | undefined;
   /**
    * Owner's attendance offices (Story 15-4, FR-5) — opened from the More
    * tab's "Offices" row. No params.
@@ -222,10 +232,12 @@ export type RootStackParamList = {
    * (`pickedLocation`, the SelectSkills pattern) — a search result only
    * moves the map; the final pin position is what the save carries.
    */
-  OfficeForm: {
-    officeId?: string;
-    pickedLocation?: PickedOfficeLocation;
-  } | undefined;
+  OfficeForm:
+    | {
+        officeId?: string;
+        pickedLocation?: PickedOfficeLocation;
+      }
+    | undefined;
   /**
    * Full-screen map pin placement (born as Story 15-4's office picker;
    * shared with the customer flow since SPEC-customer-map-pin-picker).
@@ -236,12 +248,14 @@ export type RootStackParamList = {
    * Opens with the current pin (if any); `radiusM` only matters in office
    * mode — the picker falls back to 100 m when it is ever absent.
    */
-  MapPinPicker: {
-    mode: MapPinPickerMode;
-    initialLatitude?: number;
-    initialLongitude?: number;
-    radiusM?: number;
-  } | undefined;
+  MapPinPicker:
+    | {
+        mode: MapPinPickerMode;
+        initialLatitude?: number;
+        initialLongitude?: number;
+        radiusM?: number;
+      }
+    | undefined;
   /**
    * Story 15-6 — Attendance Home shim (the owner entry into all
    * attendance settings). Offices, Settings and Team attendance entry tiles; future stories
@@ -284,10 +298,12 @@ export type RootStackParamList = {
    *  `pickedDate`/`context` arrive merged from the full-screen DatePicker
    *  (navigate-back-with-params, the SelectTechniciansScreen pattern);
    *  read once and clear. */
-  AttendanceEnrolments: {
-    pickedDate?: string | null;
-    context?: string | null;
-  } | undefined;
+  AttendanceEnrolments:
+    | {
+        pickedDate?: string | null;
+        context?: string | null;
+      }
+    | undefined;
   /** Story 15-9 — full-screen date selection (user-directed: a calendar
    *  PAGE, not an inline modal — inline calendars collide with pinned
    *  sheet footers). Day tap pops back to `returnTo` merging
@@ -328,8 +344,7 @@ export type RootStackParamList = {
    * cleared on merge.
    */
   OwnerLeave:
-    | { tab?: 'requests' | 'types'; filter?: 'pending' | 'all' }
-    | undefined;
+    { tab?: "requests" | "types"; filter?: "pending" | "all" } | undefined;
   /**
    * Story 17-6 — apply on behalf (FR-16). The identity trio is absent when
    * the CTA opens the screen cold (the EmployeePickerSheet fills it);
@@ -343,7 +358,7 @@ export type RootStackParamList = {
    * notification taps. Same screen as the technician stack's registration.
    * `segment` deep-links a pane and is consumed read-once-then-cleared.
    */
-  YourTeam: { segment?: 'leave' | 'jobs' | 'people' } | undefined;
+  YourTeam: { segment?: "leave" | "jobs" | "people" } | undefined;
 };
 
 /**
@@ -351,7 +366,7 @@ export type RootStackParamList = {
  * quick-action entry — its post-save behaviour is the same plain `goBack()`
  * as `Customers` (the shared store already has the new row).
  */
-export type AddCustomerReturnRouteName = 'Customers' | 'NewJob' | 'Home';
+export type AddCustomerReturnRouteName = "Customers" | "NewJob" | "Home";
 
 /**
  * The full-screen date picker's params (Story 15-9). One shared shape for
@@ -369,7 +384,7 @@ export type DatePickerParams = {
   minDate?: string;
   maxDate?: string;
   /** `'ApplyOnBehalf'` joins in 17-6 (wire-truth F4). */
-  returnTo: 'AttendanceEnrolments' | 'LeaveApply' | 'ApplyOnBehalf';
+  returnTo: "AttendanceEnrolments" | "LeaveApply" | "ApplyOnBehalf";
   context: string;
 };
 
@@ -387,7 +402,7 @@ export type DatePickerParams = {
 export type LeaveApplyParams = {
   today: string | null;
   pickedDate?: string | null;
-  context?: 'from' | 'to' | null;
+  context?: "from" | "to" | null;
   prefillDate?: string | null;
 };
 
@@ -404,7 +419,7 @@ export type ApplyOnBehalfParams = {
   employeeName?: string;
   officeName?: string | null;
   pickedDate?: string | null;
-  context?: 'from' | 'to' | null;
+  context?: "from" | "to" | null;
 };
 
 /**
@@ -429,10 +444,12 @@ export type TechnicianRootStackParamList = {
    * from the root stack, and a plain `navigate('History')` here is not
    * handled).
    */
-  TechnicianTabs: {
-    screen: keyof TechnicianTabParamList;
-    params?: TechnicianTabParamList[keyof TechnicianTabParamList];
-  } | undefined;
+  TechnicianTabs:
+    | {
+        screen: keyof TechnicianTabParamList;
+        params?: TechnicianTabParamList[keyof TechnicianTabParamList];
+      }
+    | undefined;
   TechJobDetail: { jobId: string };
   /**
    * Epic 22 — the employee's "My jobs" record (created/approved/pending/
@@ -453,18 +470,20 @@ export type TechnicianRootStackParamList = {
    * screens branch their popTo by `returnTo` because `popTo` overloads
    * distribute per route — a union screen name cannot typecheck).
    */
-  TechNewJob: {
-    selectedSkillId?: string | null;
-    selectedCustomerId?: string | null;
-    /**
-     * The AddCustomer return channel (Epic 22): the full add-customer form
-     * pops back here with the collected details WITHOUT saving them (an
-     * employee JWT lacks `customer.write`; the fields ride `POST /jobs`'s
-     * `newCustomer` instead). Read once, then cleared — same rule as the
-     * picker ids above. `undefined` (param absent) means nothing to apply.
-     */
-    newCustomerDraft?: NewCustomerDraft;
-  } | undefined;
+  TechNewJob:
+    | {
+        selectedSkillId?: string | null;
+        selectedCustomerId?: string | null;
+        /**
+         * The AddCustomer return channel (Epic 22): the full add-customer form
+         * pops back here with the collected details WITHOUT saving them (an
+         * employee JWT lacks `customer.write`; the fields ride `POST /jobs`'s
+         * `newCustomer` instead). Read once, then cleared — same rule as the
+         * picker ids above. `undefined` (param absent) means nothing to apply.
+         */
+        newCustomerDraft?: NewCustomerDraft;
+      }
+    | undefined;
   /** Registered in Story 3.5 — the type is declared now so nav params are stable. */
   Signature: { jobId: string; stepKey: string; steps: WorkflowTemplateStep[] };
   /** Registered in Story 7.7 — location capture flow. */
@@ -523,14 +542,18 @@ export type TechnicianRootStackParamList = {
    * and stays on `'NewJob'`. Same param shapes as the owner registrations
    * above.
    */
-  SelectSkills: {
-    selectedSkillId?: string | null;
-    returnTo?: 'NewJob' | 'TechNewJob';
-  } | undefined;
-  SelectCustomers: {
-    selectedCustomerId?: string | null;
-    returnTo?: 'NewJob' | 'TechNewJob';
-  } | undefined;
+  SelectSkills:
+    | {
+        selectedSkillId?: string | null;
+        returnTo?: "NewJob" | "TechNewJob";
+      }
+    | undefined;
+  SelectCustomers:
+    | {
+        selectedCustomerId?: string | null;
+        returnTo?: "NewJob" | "TechNewJob";
+      }
+    | undefined;
   /**
    * Epic 22 — the owner's full add-customer form, dual-registered (the
    * pickers' precedent) so TechNewJob's "New customer" mode opens the same
@@ -544,30 +567,34 @@ export type TechnicianRootStackParamList = {
    * form). `pickedAddress` is MapPinPicker's return channel, same as the
    * owner registration above.
    */
-  AddCustomer: {
-    returnTo?: 'TechNewJob';
-    pickedAddress?: PickedAddress;
-    draft?: NewCustomerDraft;
-  } | undefined;
+  AddCustomer:
+    | {
+        returnTo?: "TechNewJob";
+        pickedAddress?: PickedAddress;
+        draft?: NewCustomerDraft;
+      }
+    | undefined;
   /**
    * Epic 22 — the shared map pin picker, dual-registered so the
    * technician-stack AddCustomer's location box can open it (customer mode
    * only; the office mode's `popTo('OfficeForm')` target never exists on
    * this stack). Same param shape as the owner registration above.
    */
-  MapPinPicker: {
-    mode: MapPinPickerMode;
-    initialLatitude?: number;
-    initialLongitude?: number;
-    radiusM?: number;
-  } | undefined;
+  MapPinPicker:
+    | {
+        mode: MapPinPickerMode;
+        initialLatitude?: number;
+        initialLongitude?: number;
+        radiusM?: number;
+      }
+    | undefined;
   /**
    * Epic 24 (24-5/CAP-5) — the employee manager's team surface (Leave / Jobs
    * / People), pushed from the Profile tab's "Your team" row and from
    * approval notification taps. Same screen as the owner stack's
    * registration; `segment` is consumed read-once-then-cleared.
    */
-  YourTeam: { segment?: 'leave' | 'jobs' | 'people' } | undefined;
+  YourTeam: { segment?: "leave" | "jobs" | "people" } | undefined;
   /**
    * Epic 24 — the shipped apply-on-behalf flow's second registration: an
    * employee manager lacks `attendance.read` (so no enrolment roster) but

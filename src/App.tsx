@@ -5,26 +5,26 @@
  * @format
  */
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState } from "react";
 import {
   AppState,
   StatusBar,
   StyleSheet,
   View,
   useColorScheme,
-} from 'react-native';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { NavigationContainer } from '@react-navigation/native';
-import { AnimatedBootSplash } from './features/splash';
-import RootNavigator from './navigation/RootNavigator';
-import TechnicianRootNavigator from './navigation/TechnicianRootNavigator';
-import { navigationRef } from './navigation/navigationRef';
+} from "react-native";
+import { SafeAreaProvider } from "react-native-safe-area-context";
+import { NavigationContainer } from "@react-navigation/native";
+import { AnimatedBootSplash } from "./features/splash";
+import RootNavigator from "./navigation/RootNavigator";
+import TechnicianRootNavigator from "./navigation/TechnicianRootNavigator";
+import { navigationRef } from "./navigation/navigationRef";
 import {
   WelcomeFlow,
   FirstRunFlow,
   mismatchNotice,
   useOnboarding,
-} from './features/onboarding';
+} from "./features/onboarding";
 import {
   AuthFlow,
   NoAccessScreen,
@@ -34,8 +34,8 @@ import {
   useAuth,
   expireSession,
   revokeCompanyAccess,
-} from './features/auth';
-import { getSession } from './features/auth/useAuth';
+} from "./features/auth";
+import { getSession } from "./features/auth/useAuth";
 import {
   ForcedUpdateScreen,
   MaintenanceBanner,
@@ -43,10 +43,13 @@ import {
   isSubscriptionExpired,
   isVersionUnsupported,
   useRemoteConfig,
-} from './features/remoteConfig';
-import { loadMyProfile, useMyProfileSnapshot } from './features/profile/useMyProfile';
-import { TrialSurfaces } from './features/trial';
-import { RealtimeBridge } from './features/notifications/RealtimeBridge';
+} from "./features/remoteConfig";
+import {
+  loadMyProfile,
+  useMyProfileSnapshot,
+} from "./features/profile/useMyProfile";
+import { TrialSurfaces } from "./features/trial";
+import { RealtimeBridge } from "./features/notifications/RealtimeBridge";
 // Firebase (spec CAP-1/3/4/5): the push bridge mounts beside RealtimeBridge
 // in BOTH role branches; the 401 handler drops the token locally; the
 // container's onReady flushes a cold-start push tap held before navigation
@@ -55,7 +58,7 @@ import {
   FirebaseBridge,
   flushPendingPushTap,
   unregisterPush,
-} from './features/push';
+} from "./features/push";
 import {
   getForceUpdateRule,
   refreshRemoteConfig,
@@ -64,21 +67,26 @@ import {
   setOnSubscriptionExpired,
   setOnUnauthorized,
   storage,
-} from './services';
-import { logEvent } from './services/telemetry';
-import { AppErrorBoundary } from './components/AppErrorBoundary';
-import { checkMembershipAfterForbidden } from './features/auth/membershipCheck';
-import { syncSessionFromServer } from './features/auth/sessionSync';
-import { claimLaunchTap } from './features/push/pendingTapTarget';
-import * as Sentry from '@sentry/react-native';
+} from "./services";
+import { logEvent } from "./services/telemetry";
+import { AppErrorBoundary } from "./components/AppErrorBoundary";
+import { checkMembershipAfterForbidden } from "./features/auth/membershipCheck";
+import { syncSessionFromServer } from "./features/auth/sessionSync";
+import { claimLaunchTap } from "./features/push/pendingTapTarget";
+import * as Sentry from "@sentry/react-native";
 
-const LEGACY_PENDING_DELETION_KEY = 'fenzit.push.pendingTokenDeletion';
+const LEGACY_PENDING_DELETION_KEY = "fenzit.push.pendingTokenDeletion";
 
 function App() {
-  const isDarkMode = useColorScheme() === 'dark';
+  const isDarkMode = useColorScheme() === "dark";
   const [splashVisible, setSplashVisible] = useState(true);
-  const { welcomeDone, intent, firstRunDone, completeWelcome, completeFirstRun } =
-    useOnboarding();
+  const {
+    welcomeDone,
+    intent,
+    firstRunDone,
+    completeWelcome,
+    completeFirstRun,
+  } = useOnboarding();
   const { status: authStatus, session, complete: completeAuth } = useAuth();
   const config = useRemoteConfig();
   // Per-platform rule (CAP-6): the minimum version and copy come from the helper.
@@ -97,7 +105,7 @@ function App() {
   const subscriptionExpired =
     !isStaff &&
     isAdminRole(session?.role) &&
-    (companySubscription?.access === 'expired' ||
+    (companySubscription?.access === "expired" ||
       (companySubscription?.access === undefined &&
         isSubscriptionExpired(validUntil, Date.now())));
   // Owner-only trial surfaces, resolved on the server. Both wait behind the
@@ -105,7 +113,9 @@ function App() {
   const trial = companySubscription?.trial ?? null;
   const daysLeft = companySubscription?.daysLeft ?? null;
   const reminderReady =
-    companySubscription?.renewalDue === true && daysLeft !== null && validUntil !== null;
+    companySubscription?.renewalDue === true &&
+    daysLeft !== null &&
+    validUntil !== null;
   const trialSurfacesReady =
     !isStaff &&
     isAdminRole(session?.role) &&
@@ -134,9 +144,9 @@ function App() {
     refreshRemoteConfig();
     // Firebase analytics (CAP-5): `app_open` once per cold start — this
     // effect runs exactly once per JS context.
-    logEvent('app_open');
-    const subscription = AppState.addEventListener('change', state => {
-      if (state === 'active') {
+    logEvent("app_open");
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state === "active") {
         refreshRemoteConfig();
       }
     });
@@ -150,8 +160,8 @@ function App() {
   useEffect(() => {
     // Cold start: an admin's roadblock needs the profile before any screen loads it.
     if (isAdminRole(getSession()?.role)) void loadMyProfile();
-    const subscription = AppState.addEventListener('change', state => {
-      if (state === 'active' && isAdminRole(getSession()?.role)) {
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state === "active" && isAdminRole(getSession()?.role)) {
         void loadMyProfile();
       }
     });
@@ -200,10 +210,10 @@ function App() {
   // re-added, role changed). Re-read it on sign-in, on launch and on every
   // return to the foreground, so the screens follow the server.
   useEffect(() => {
-    if (authStatus !== 'done') return;
+    if (authStatus !== "done") return;
     void syncSessionFromServer();
-    const subscription = AppState.addEventListener('change', state => {
-      if (state === 'active') {
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state === "active") {
         void syncSessionFromServer();
       }
     });
@@ -218,14 +228,14 @@ function App() {
   // Gate order: (a) force update, (b) owner's subscription roadblock, (c) app.
   if (!welcomeDone) {
     content = <WelcomeFlow onDone={completeWelcome} />;
-  } else if (authStatus !== 'done') {
+  } else if (authStatus !== "done") {
     content = (
       <AuthFlow
         intent={intent}
-        onComplete={result => {
+        onComplete={(result) => {
           // Firebase analytics (CAP-5): the catalog `login` event — one per
           // successful sign-in completion.
-          logEvent('login');
+          logEvent("login");
           // Gating fields only — name/phone/company come from `GET /users/me`
           // via `useMyProfile`, so there's one authoritative copy of them.
           completeAuth({
@@ -242,7 +252,9 @@ function App() {
     // stores, no Realtime bridge. (A brand-new person with no company never
     // gets here: AuthFlow sends them to company setup — or, with a staff
     // intent, to the "get invited" help screen — instead.)
-    content = <NoAccessScreen platformAdmin={session?.platformAdmin ?? false} />;
+    content = (
+      <NoAccessScreen platformAdmin={session?.platformAdmin ?? false} />
+    );
   } else if (!firstRunDone) {
     // Role tour + permissions primer, once per install. The slide set and
     // primer copy follow the session's REAL role; `notice` is the one-line
@@ -287,20 +299,26 @@ function App() {
   return (
     <AppErrorBoundary>
       <SafeAreaProvider>
-        <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
+        <StatusBar barStyle={isDarkMode ? "light-content" : "dark-content"} />
 
-        {!updateRequired && <MaintenanceBanner text={config.maintenance_banner} />}
+        {!updateRequired && (
+          <MaintenanceBanner text={config.maintenance_banner} />
+        )}
 
         {/* The owner's expired card sits over the app, and the app is blurred
             behind it so the lock reads as glass over the console. */}
         <View
-          style={[styles.appContent, subscriptionExpired ? styles.appBlurred : null]}
-          pointerEvents={subscriptionExpired ? 'none' : 'auto'}
+          style={[
+            styles.appContent,
+            subscriptionExpired ? styles.appBlurred : null,
+          ]}
+          pointerEvents={subscriptionExpired ? "none" : "auto"}
           // Screen readers must not walk the locked console behind the card.
           importantForAccessibility={
-            subscriptionExpired ? 'no-hide-descendants' : 'auto'
+            subscriptionExpired ? "no-hide-descendants" : "auto"
           }
-          accessibilityElementsHidden={subscriptionExpired}>
+          accessibilityElementsHidden={subscriptionExpired}
+        >
           {content}
         </View>
 
@@ -321,7 +339,7 @@ function App() {
         ) : null}
         {trialSurfacesReady ? (
           <TrialSurfaces
-            key={profile?.id ?? 'trial'}
+            key={profile?.id ?? "trial"}
             trial={trial}
             renewalDue={companySubscription?.renewalDue === true}
             daysLeft={daysLeft}

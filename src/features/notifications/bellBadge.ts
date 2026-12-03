@@ -10,5 +10,5 @@
 const BELL_BADGE_CAP = 99;
 
 export function bellBadgeLabel(count: number): string {
-  return count > BELL_BADGE_CAP ? '99+' : String(count);
+  return count > BELL_BADGE_CAP ? "99+" : String(count);
 }

@@ -14,24 +14,21 @@
  * for denied users too — reading accuracy before permission misclassifies
  * a denied user as precise-off and reaches a doomed capture).
  */
-import { PermissionsAndroid, Platform } from 'react-native';
-import { Linking } from 'react-native';
+import { PermissionsAndroid, Platform } from "react-native";
+import { Linking } from "react-native";
 import {
   checkPermission,
   getAccuracyAuthorization,
   getProviderStatus,
   hasServicesEnabled,
   requestPermission,
-} from 'react-native-nitro-geolocation';
+} from "react-native-nitro-geolocation";
 
 /** The four states the Today button branches on. */
 export type AttendanceLocationState =
-  | 'granted'
-  | 'denied'
-  | 'preciseOff'
-  | 'serviceOff';
+  "granted" | "denied" | "preciseOff" | "serviceOff";
 
-type PermissionStatus = 'granted' | 'denied' | 'restricted' | 'undetermined';
+type PermissionStatus = "granted" | "denied" | "restricted" | "undetermined";
 
 async function androidState(): Promise<AttendanceLocationState> {
   // Services first: with the master switch off, permission checks still
@@ -39,22 +36,22 @@ async function androidState(): Promise<AttendanceLocationState> {
   try {
     const providerStatus = await getProviderStatus();
     if (providerStatus.locationServicesEnabled === false) {
-      return 'serviceOff';
+      return "serviceOff";
     }
   } catch (err) {
     // A provider-status failure must not block the permission answer.
-    console.error('[attendanceLocationPermission] providerStatus failed:', err);
+    console.error("[attendanceLocationPermission] providerStatus failed:", err);
   }
   const fine = await PermissionsAndroid.check(
-    PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
+    PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION
   );
-  if (fine) return 'granted';
+  if (fine) return "granted";
   const coarse = await PermissionsAndroid.check(
-    PermissionsAndroid.PERMISSIONS.ACCESS_COARSE_LOCATION,
+    PermissionsAndroid.PERMISSIONS.ACCESS_COARSE_LOCATION
   );
   // Approximate-only: the OS granted coarse but withheld fine — the user
   // must flip "precise" on; re-prompting cannot fix it.
-  return coarse ? 'preciseOff' : 'denied';
+  return coarse ? "preciseOff" : "denied";
 }
 
 async function iosState(): Promise<AttendanceLocationState> {
@@ -66,23 +63,23 @@ async function iosState(): Promise<AttendanceLocationState> {
   // off; the same fail-open rule as the Android provider-status check.
   try {
     if ((await hasServicesEnabled()) === false) {
-      return 'serviceOff';
+      return "serviceOff";
     }
   } catch (err) {
     // A services-probe failure must not block the permission answer.
-    console.error('[attendanceLocationPermission] services probe failed:', err);
+    console.error("[attendanceLocationPermission] services probe failed:", err);
   }
   const status = (await checkPermission()) as PermissionStatus;
-  if (status === 'denied' || status === 'restricted') return 'denied';
-  if (status === 'undetermined') return 'denied';
+  if (status === "denied" || status === "restricted") return "denied";
+  if (status === "undetermined") return "denied";
   // granted: granularity decides. 'unknown' (pre-iOS-14) cannot be
   // classified — treat as granted and let a failing capture surface the
   // truth (never block a user the OS gives no signal about).
   try {
     const accuracy = await getAccuracyAuthorization();
-    return accuracy === 'reduced' ? 'preciseOff' : 'granted';
+    return accuracy === "reduced" ? "preciseOff" : "granted";
   } catch {
-    return 'granted';
+    return "granted";
   }
 }
 
@@ -95,12 +92,12 @@ async function iosState(): Promise<AttendanceLocationState> {
  */
 export async function resolveAttendanceLocationState(): Promise<AttendanceLocationState> {
   try {
-    return Platform.OS === 'android' ? await androidState() : await iosState();
+    return Platform.OS === "android" ? await androidState() : await iosState();
   } catch (err) {
-    console.error('[attendanceLocationPermission] probe failed:', err);
+    console.error("[attendanceLocationPermission] probe failed:", err);
     // Fail open to the safest interactive state: 'denied' renders the
     // remediation label, and tapping it re-runs the real request.
-    return 'denied';
+    return "denied";
   }
 }
 
@@ -119,35 +116,35 @@ export async function resolveAttendanceLocationState(): Promise<AttendanceLocati
  * already asked and explained by the time this runs.
  */
 export async function remediateAttendanceLocation(
-  state: AttendanceLocationState,
+  state: AttendanceLocationState
 ): Promise<AttendanceLocationState> {
-  if (Platform.OS === 'android' && state === 'denied') {
+  if (Platform.OS === "android" && state === "denied") {
     try {
       // No rationale — it would render RN's plain-styled dialog (the one
       // this flow retired) ahead of the OS sheet.
       const result = await PermissionsAndroid.request(
-        PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
+        PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION
       );
       if (result === PermissionsAndroid.RESULTS.GRANTED) {
         return resolveAttendanceLocationState();
       }
       // DENIED / NEVER_ASK_AGAIN → the OS may never prompt again; Settings.
       await Linking.openSettings();
-      return 'denied';
+      return "denied";
     } catch (err) {
-      console.error('[attendanceLocationPermission] request failed:', err);
-      return 'denied';
+      console.error("[attendanceLocationPermission] request failed:", err);
+      return "denied";
     }
   }
-  if (Platform.OS === 'ios' && state === 'denied') {
+  if (Platform.OS === "ios" && state === "denied") {
     // One in-app attempt covers the never-asked case (the prompt SHOWS for
     // 'undetermined'); an already-denied user gets no dialog and falls
     // through to Settings in the same tap — never a dead tap.
     try {
       const status = (await requestPermission()) as PermissionStatus;
-      if (status === 'granted') return resolveAttendanceLocationState();
+      if (status === "granted") return resolveAttendanceLocationState();
     } catch (err) {
-      console.error('[attendanceLocationPermission] request failed:', err);
+      console.error("[attendanceLocationPermission] request failed:", err);
     }
   }
   // Android re-prompt already exhausted; iOS still-denied; every

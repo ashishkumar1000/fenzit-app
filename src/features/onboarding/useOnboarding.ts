@@ -10,29 +10,29 @@
  * (The old pre-login 3-slide tour flag `fenzit.onboardingComplete` is no
  * longer read; pre-launch, everyone sees the new flow.)
  */
-import { useCallback, useState } from 'react';
-import { storage } from '../../services/storage';
-import type { OnboardingIntent } from './intent';
+import { useCallback, useState } from "react";
+import { storage } from "../../services/storage";
+import type { OnboardingIntent } from "./intent";
 
-const WELCOME_KEY = 'fenzit.onboarding.welcomeDone';
-const INTENT_KEY = 'fenzit.onboarding.intent';
+const WELCOME_KEY = "fenzit.onboarding.welcomeDone";
+const INTENT_KEY = "fenzit.onboarding.intent";
 // Versioned key: bump it when the post-login flow changes materially, so
 // internal test devices that already completed the older flow see the new
 // one exactly once. (Pre-launch — no public devices exist yet.)
-const FIRST_RUN_KEY = 'fenzit.onboarding.firstRun.v2';
+const FIRST_RUN_KEY = "fenzit.onboarding.firstRun.v2";
 
 function readIntent(): OnboardingIntent | null {
   const raw = storage.getString(INTENT_KEY);
-  return raw === 'owner' || raw === 'staff' ? raw : null;
+  return raw === "owner" || raw === "staff" ? raw : null;
 }
 
 export function useOnboarding() {
-  const [welcomeDone, setWelcomeDone] = useState(() =>
-    storage.getBoolean(WELCOME_KEY) ?? false,
+  const [welcomeDone, setWelcomeDone] = useState(
+    () => storage.getBoolean(WELCOME_KEY) ?? false
   );
   const [intent, setIntent] = useState<OnboardingIntent | null>(readIntent);
-  const [firstRunDone, setFirstRunDone] = useState(() =>
-    storage.getBoolean(FIRST_RUN_KEY) ?? false,
+  const [firstRunDone, setFirstRunDone] = useState(
+    () => storage.getBoolean(FIRST_RUN_KEY) ?? false
   );
 
   const completeWelcome = useCallback((chosen: OnboardingIntent | null) => {
@@ -49,5 +49,11 @@ export function useOnboarding() {
     setFirstRunDone(true);
   }, []);
 
-  return { welcomeDone, intent, firstRunDone, completeWelcome, completeFirstRun };
+  return {
+    welcomeDone,
+    intent,
+    firstRunDone,
+    completeWelcome,
+    completeFirstRun,
+  };
 }

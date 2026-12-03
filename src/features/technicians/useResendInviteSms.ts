@@ -8,19 +8,25 @@
  * `inFlightRef` is the same-frame double-tap guard: `inFlight` state only
  * commits after the render, so two taps in one frame would both pass it.
  */
-import { useCallback, useRef, useState } from 'react';
-import { technicianService } from '../../services';
-import type { ApiError } from '../../services';
-import { parseInviteSmsStatus, resendErrorMessage, RESEND_UNKNOWN_COPY } from './inviteSms';
-import type { InviteSmsStatus } from './types';
+import { useCallback, useRef, useState } from "react";
+import { technicianService } from "../../services";
+import type { ApiError } from "../../services";
+import {
+  parseInviteSmsStatus,
+  resendErrorMessage,
+  RESEND_UNKNOWN_COPY,
+} from "./inviteSms";
+import type { InviteSmsStatus } from "./types";
 
 export function useResendInviteSms(
   membershipUserId: string,
   initialStatus: InviteSmsStatus | null,
   /** Called with the new status after a successful resend, so the caller can persist it. */
-  onStatus?: (status: InviteSmsStatus) => void,
+  onStatus?: (status: InviteSmsStatus) => void
 ) {
-  const [smsStatus, setSmsStatus] = useState<InviteSmsStatus | null>(initialStatus);
+  const [smsStatus, setSmsStatus] = useState<InviteSmsStatus | null>(
+    initialStatus
+  );
   const [inFlight, setInFlight] = useState(false);
   /** A 429 this session: the button stays visible but disabled, with the reason beside it. */
   const [capReached, setCapReached] = useState(false);
@@ -29,17 +35,17 @@ export function useResendInviteSms(
   /** A 404 (no invite) or 409 (the person already joined): nothing to resend,
    *  so the button is hidden and the copy says which. */
   const [gone, setGone] = useState(false);
-  const [errorCopy, setErrorCopy] = useState('');
+  const [errorCopy, setErrorCopy] = useState("");
   const inFlightRef = useRef(false);
 
   const resend = useCallback(async () => {
     if (inFlightRef.current || capReached) return;
     inFlightRef.current = true;
     setInFlight(true);
-    setErrorCopy('');
+    setErrorCopy("");
     try {
       const next = parseInviteSmsStatus(
-        await technicianService.resendInviteSms(membershipUserId),
+        await technicianService.resendInviteSms(membershipUserId)
       );
       if (next === null) {
         setErrorCopy(RESEND_UNKNOWN_COPY);
@@ -49,17 +55,17 @@ export function useResendInviteSms(
       onStatus?.(next);
     } catch (err) {
       const apiErr = err as ApiError;
-      if (apiErr.code === 'INVITE_SMS_LIMIT_REACHED') {
+      if (apiErr.code === "INVITE_SMS_LIMIT_REACHED") {
         // The reason is shown by the status line (INVITE_SMS_CAP_COPY), not here.
         setCapReached(true);
         return;
       }
-      if (apiErr.code === 'NOT_COMPANY_ADMIN' || apiErr.code === 'FORBIDDEN') {
+      if (apiErr.code === "NOT_COMPANY_ADMIN" || apiErr.code === "FORBIDDEN") {
         setForbidden(true);
       } else if (
-        apiErr.code === 'INVITE_NOT_FOUND' ||
-        apiErr.code === 'NOT_FOUND' ||
-        apiErr.code === 'INVITE_NOT_PENDING'
+        apiErr.code === "INVITE_NOT_FOUND" ||
+        apiErr.code === "NOT_FOUND" ||
+        apiErr.code === "INVITE_NOT_PENDING"
       ) {
         setGone(true);
       }
@@ -70,5 +76,13 @@ export function useResendInviteSms(
     }
   }, [membershipUserId, capReached, onStatus]);
 
-  return { smsStatus, inFlight, capReached, forbidden, gone, errorCopy, resend };
+  return {
+    smsStatus,
+    inFlight,
+    capReached,
+    forbidden,
+    gone,
+    errorCopy,
+    resend,
+  };
 }

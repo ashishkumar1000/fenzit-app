@@ -11,11 +11,11 @@
  * Presentational only. Split out to keep the section file under the ~300
  * line limit.
  */
-import { StyleSheet, Text, View } from 'react-native';
-import { Button, Card } from '../../../components/ui';
-import { colors, radius, spacing, typography } from '../../../theme';
-import type { WeeklyOffOverrideResponse } from '../../../services';
-import { describeDaysOff, formatLongDate, viewDays } from './weeklyOffModel';
+import { StyleSheet, Text, View } from "react-native";
+import { Button, Card } from "../../../components/ui";
+import { colors, radius, spacing, typography } from "../../../theme";
+import type { WeeklyOffOverrideResponse } from "../../../services";
+import { describeDaysOff, formatLongDate, viewDays } from "./weeklyOffModel";
 
 export type WeeklyOffOverrideRowProps = {
   override: WeeklyOffOverrideResponse;
@@ -34,16 +34,20 @@ export function WeeklyOffOverrideRow({
       <View style={styles.row}>
         <View style={styles.avatar}>
           <Text style={styles.avatarInitial}>
-            {(override.employeeName || '?').slice(0, 1).toUpperCase()}
+            {(override.employeeName || "?").slice(0, 1).toUpperCase()}
           </Text>
         </View>
         <View style={styles.texts}>
-          <Text style={styles.name} numberOfLines={2}>{override.employeeName}</Text>
+          <Text style={styles.name} numberOfLines={2}>
+            {override.employeeName}
+          </Text>
           <View style={styles.metaLine}>
             <View style={styles.dayTag}>
               <Text style={styles.dayTagText}>{describeDaysOff(offDays)}</Text>
             </View>
-            <Text style={styles.meta}>{`${workingDays} working ${workingDays === 1 ? 'day' : 'days'}`}</Text>
+            <Text
+              style={styles.meta}
+            >{`${workingDays} working ${workingDays === 1 ? "day" : "days"}`}</Text>
           </View>
           {next ? (
             <Text style={styles.next}>
@@ -61,8 +65,8 @@ export function WeeklyOffOverrideRow({
 
 const styles = StyleSheet.create({
   row: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s3,
     padding: spacing.s4,
   },
@@ -71,8 +75,8 @@ const styles = StyleSheet.create({
     height: 44,
     borderRadius: radius.md,
     backgroundColor: colors.primarySoft,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   avatarInitial: {
     ...typography.heading,
@@ -87,9 +91,9 @@ const styles = StyleSheet.create({
     color: colors.textStrong,
   },
   metaLine: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flexWrap: 'wrap',
+    flexDirection: "row",
+    alignItems: "center",
+    flexWrap: "wrap",
     gap: spacing.s2,
   },
   dayTag: {

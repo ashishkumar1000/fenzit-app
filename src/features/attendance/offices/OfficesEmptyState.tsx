@@ -5,12 +5,12 @@
  * a map pin placed by address search or by moving the map, and a radius
  * between RADIUS_MIN_M and RADIUS_MAX_M.
  */
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Plus } from 'lucide-react-native';
-import { Button } from '../../../components/ui';
-import { colors, radius, shadow, spacing, typography } from '../../../theme';
-import GeofenceHero from './GeofenceHero';
-import { RADIUS_MAX_M, RADIUS_MIN_M } from './RadiusStepper';
+import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { Plus } from "lucide-react-native";
+import { Button } from "../../../components/ui";
+import { colors, radius, shadow, spacing, typography } from "../../../theme";
+import GeofenceHero from "./GeofenceHero";
+import { RADIUS_MAX_M, RADIUS_MIN_M } from "./RadiusStepper";
 
 type Props = {
   onAddOffice: () => void;
@@ -18,11 +18,11 @@ type Props = {
 
 const STEPS = [
   {
-    title: 'Pinpoint your workplace',
-    body: 'Search by address or move the map to your exact building entrance.',
+    title: "Pinpoint your workplace",
+    body: "Search by address or move the map to your exact building entrance.",
   },
   {
-    title: 'Set the check-in radius',
+    title: "Set the check-in radius",
     body: `Choose ${RADIUS_MIN_M} m to ${RADIUS_MAX_M} m so staff can only check in when they are on site.`,
   },
 ];
@@ -32,18 +32,23 @@ export default function OfficesEmptyState({ onAddOffice }: Props) {
     // ScrollView so the guide stays reachable on short screens or large text.
     <ScrollView
       contentContainerStyle={styles.content}
-      showsVerticalScrollIndicator={false}>
+      showsVerticalScrollIndicator={false}
+    >
       <View style={styles.hero}>
         <GeofenceHero />
         <Text style={styles.title}>No offices yet</Text>
         <Text style={styles.description}>
-          Add your first office to set where staff can check in and their shift timings.
+          Add your first office to set where staff can check in and their shift
+          timings.
         </Text>
         <Button
           size="lg"
           onPress={onAddOffice}
-          leadingIcon={<Plus size={16} color={colors.onPrimary} strokeWidth={2} />}
-          style={styles.cta}>
+          leadingIcon={
+            <Plus size={16} color={colors.onPrimary} strokeWidth={2} />
+          }
+          style={styles.cta}
+        >
           Add office
         </Button>
       </View>
@@ -74,25 +79,25 @@ const styles = StyleSheet.create({
   },
   hero: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   title: {
     ...typography.title,
     fontSize: 22,
     color: colors.textStrong,
-    textAlign: 'center',
+    textAlign: "center",
     marginTop: spacing.s2,
   },
   description: {
     ...typography.body,
     color: colors.textMuted,
-    textAlign: 'center',
+    textAlign: "center",
     marginTop: spacing.s2,
     maxWidth: 320,
   },
   cta: {
-    alignSelf: 'stretch',
+    alignSelf: "stretch",
     marginTop: spacing.s6,
   },
   guide: {
@@ -109,7 +114,7 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
   },
   step: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: spacing.s3,
   },
   stepNumber: {
@@ -117,8 +122,8 @@ const styles = StyleSheet.create({
     height: 28,
     borderRadius: radius.md,
     backgroundColor: colors.primarySoft,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   stepNumberText: {
     ...typography.captionStrong,

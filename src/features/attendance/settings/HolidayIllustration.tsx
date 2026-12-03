@@ -13,8 +13,8 @@ import Svg, {
   RadialGradient,
   Rect,
   Stop,
-} from 'react-native-svg';
-import { colors, palette } from '../../../theme';
+} from "react-native-svg";
+import { colors, palette } from "../../../theme";
 
 const W = 220;
 const H = 190;
@@ -26,7 +26,8 @@ export default function HolidayIllustration() {
       height={H}
       viewBox={`0 0 ${W} ${H}`}
       accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants">
+      importantForAccessibility="no-hide-descendants"
+    >
       <Defs>
         <RadialGradient id="holidayGlow" cx="50%" cy="50%" r="50%">
           <Stop offset="0" stopColor={colors.primary} stopOpacity={0.18} />
@@ -53,12 +54,29 @@ export default function HolidayIllustration() {
 
       {/* Calendar tile */}
       <G rotation={4} origin={`${W / 2}, ${H / 2}`}>
-        <Rect x={50} y={44} width={120} height={108} rx={18} fill={colors.surfaceCard} stroke={palette.blue200} strokeWidth={1.5} />
-        <Path d="M50 62 a18 18 0 0 1 18 -18 H152 a18 18 0 0 1 18 18 V76 H50 Z" fill={colors.primary} />
+        <Rect
+          x={50}
+          y={44}
+          width={120}
+          height={108}
+          rx={18}
+          fill={colors.surfaceCard}
+          stroke={palette.blue200}
+          strokeWidth={1.5}
+        />
+        <Path
+          d="M50 62 a18 18 0 0 1 18 -18 H152 a18 18 0 0 1 18 18 V76 H50 Z"
+          fill={colors.primary}
+        />
         <Circle cx={72} cy={60} r={3.5} fill={colors.onPrimaryFaint} />
         <Circle cx={148} cy={60} r={3.5} fill={colors.onPrimaryFaint} />
         <Circle cx={110} cy={114} r={20} fill={colors.primarySoft} />
-        <Path d="M110 104 V124 M100 114 H120" stroke={colors.primary} strokeWidth={3} strokeLinecap="round" />
+        <Path
+          d="M110 104 V124 M100 114 H120"
+          stroke={colors.primary}
+          strokeWidth={3}
+          strokeLinecap="round"
+        />
       </G>
 
       {/* Sparkle badge — top right */}

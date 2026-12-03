@@ -21,22 +21,30 @@
  * renders NOTHING here — the zero-state's whitespace rule (DESIGN.md)
  * beats an empty card.
  */
-import { StyleSheet, Text, View } from 'react-native';
-import { ArrowRight, Check } from 'lucide-react-native';
-import { Card } from '../../../components/ui';
-import { colors, fontSize, radius, shadow, spacing, typography, weight } from '../../../theme';
+import { StyleSheet, Text, View } from "react-native";
+import { ArrowRight, Check } from "lucide-react-native";
+import { Card } from "../../../components/ui";
+import {
+  colors,
+  fontSize,
+  radius,
+  shadow,
+  spacing,
+  typography,
+  weight,
+} from "../../../theme";
 import type {
   TodayTileVerdict,
   TodayTilesModel,
   WorkedTileChip,
-} from './attendanceTodayModel';
-import { tileVerdictText } from './attendanceTodayModel';
-import { PunchCardBackdrop, WorkedChipBackdrop } from './PunchCardBackdrop';
+} from "./attendanceTodayModel";
+import { tileVerdictText } from "./attendanceTodayModel";
+import { PunchCardBackdrop, WorkedChipBackdrop } from "./PunchCardBackdrop";
 
 /** Meridiem split: "4:06 AM" → ["4:06", "AM"] (the mockup's big-time +
  *  small-AM tile). Non-splitting input renders as one unit. */
 function splitMeridiem(timeText: string): [string, string | null] {
-  const space = timeText.lastIndexOf(' ');
+  const space = timeText.lastIndexOf(" ");
   if (space <= 0) return [timeText, null];
   return [timeText.slice(0, space), timeText.slice(space + 1)];
 }
@@ -53,13 +61,19 @@ function PunchTile({
   verdict: TodayTileVerdict;
   /** Shift-end meridiem ("PM") shown beside the empty placeholder. */
   meridiemHint?: string | null;
-  align: 'start' | 'end';
+  align: "start" | "end";
 }) {
-  const [big, meridiem] = timeText !== null ? splitMeridiem(timeText) : [null, null];
-  const landed = verdict.kind !== 'pending';
+  const [big, meridiem] =
+    timeText !== null ? splitMeridiem(timeText) : [null, null];
+  const landed = verdict.kind !== "pending";
   const verdictText = tileVerdictText(verdict);
   return (
-    <View style={[styles.tile, align === 'start' ? styles.tileStart : styles.tileEnd]}>
+    <View
+      style={[
+        styles.tile,
+        align === "start" ? styles.tileStart : styles.tileEnd,
+      ]}
+    >
       <View style={styles.tileLabelRow}>
         <View style={[styles.tileDot, landed ? styles.tileDotDone : null]} />
         <Text style={styles.tileLabel}>{label}</Text>
@@ -72,7 +86,8 @@ function PunchTile({
       ) : (
         <Text
           style={[styles.tileTime, styles.tileTimeEmpty]}
-          maxFontSizeMultiplier={1.4}>
+          maxFontSizeMultiplier={1.4}
+        >
           - - : - -
           {meridiemHint ? (
             <Text style={styles.tileMeridiem}> {meridiemHint}</Text>
@@ -83,16 +98,17 @@ function PunchTile({
         <Text
           style={[
             styles.tileVerdict,
-            verdict.kind === 'onTime'
+            verdict.kind === "onTime"
               ? styles.tileVerdictGood
-              : verdict.kind === 'early' && verdict.major
+              : verdict.kind === "early" && verdict.major
                 ? // Left at/before the shift midpoint — half the shift or
                   // less worked. The verdict red (the too-far family), not
                   // the punctuality amber.
                   styles.tileVerdictMajor
                 : styles.tileVerdictFlag,
           ]}
-          maxFontSizeMultiplier={1.6}>
+          maxFontSizeMultiplier={1.6}
+        >
           {verdictText}
         </Text>
       ) : (
@@ -121,9 +137,17 @@ function WorkedChip({ chip }: { chip: WorkedTileChip }) {
       ? colors.status.checkoutMissing
       : colors.status.neutral;
   return (
-    <View style={[styles.chipWide, { backgroundColor: tone.bg, borderColor: tone.border }]}>
+    <View
+      style={[
+        styles.chipWide,
+        { backgroundColor: tone.bg, borderColor: tone.border },
+      ]}
+    >
       <WorkedChipBackdrop ink={tone.solid} />
-      <Text style={[styles.chipLabel, { color: tone.fg }]} maxFontSizeMultiplier={1.6}>
+      <Text
+        style={[styles.chipLabel, { color: tone.fg }]}
+        maxFontSizeMultiplier={1.6}
+      >
         WORKED
       </Text>
       <View style={styles.wideValueRow}>
@@ -131,13 +155,21 @@ function WorkedChip({ chip }: { chip: WorkedTileChip }) {
           {chip.value}
         </Text>
         {chip.full ? (
-          <View style={[styles.checkBadge, { backgroundColor: tone.bg, borderColor: tone.border }]}>
+          <View
+            style={[
+              styles.checkBadge,
+              { backgroundColor: tone.bg, borderColor: tone.border },
+            ]}
+          >
             <Check size={16} color={tone.fg} strokeWidth={2.6} />
           </View>
         ) : null}
       </View>
       {chip.caption !== null ? (
-        <Text style={[styles.chipCaption, { color: tone.fg }]} maxFontSizeMultiplier={1.6}>
+        <Text
+          style={[styles.chipCaption, { color: tone.fg }]}
+          maxFontSizeMultiplier={1.6}
+        >
           {chip.caption}
         </Text>
       ) : null}
@@ -180,13 +212,13 @@ export function PunchCard({ tiles }: { tiles: TodayTilesModel }) {
 const styles = StyleSheet.create({
   card: {
     // overflow hidden clips the decorative backdrop to the card's corners.
-    overflow: 'hidden',
+    overflow: "hidden",
     padding: spacing.s5,
     gap: spacing.s3,
   },
   tiles: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
   },
   // The approved mockup keeps the tiles FLAT — labels and times sit
@@ -197,14 +229,14 @@ const styles = StyleSheet.create({
     gap: spacing.s2,
   },
   tileStart: {
-    alignItems: 'flex-start',
+    alignItems: "flex-start",
   },
   tileEnd: {
-    alignItems: 'flex-end',
+    alignItems: "flex-end",
   },
   tileLabelRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
   },
   // The status dot: grey while the punch is pending, green once landed —
@@ -223,12 +255,12 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
   },
   tileTime: {
-    fontSize: fontSize['2xl'],
+    fontSize: fontSize["2xl"],
     fontWeight: weight.bold,
     color: colors.textStrong,
     // Tabular digits: the two tiles' colons line up, and the time never
     // reflows when a digit changes width (Sally 2026-11-13).
-    fontVariant: ['tabular-nums'],
+    fontVariant: ["tabular-nums"],
   },
   tileTimeEmpty: {
     color: colors.textDisabled,
@@ -271,15 +303,15 @@ const styles = StyleSheet.create({
     color: colors.status.neutral.fg,
   },
   arrow: {
-    alignSelf: 'center',
+    alignSelf: "center",
     width: 40,
     height: 40,
     borderRadius: radius.lg,
     backgroundColor: colors.surfaceCard,
     borderWidth: 1,
     borderColor: colors.borderSubtle,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     ...shadow.xs,
   },
   divider: {
@@ -288,7 +320,7 @@ const styles = StyleSheet.create({
   },
   chipWide: {
     // Clips the chip's decorative backdrop to its rounded corners.
-    overflow: 'hidden',
+    overflow: "hidden",
     borderWidth: 1,
     borderRadius: radius.lg,
     paddingHorizontal: spacing.s3,
@@ -299,20 +331,20 @@ const styles = StyleSheet.create({
   // on the SAME line — bottoms aligned, so the caption reads as the
   // value's baseline note, not a floating middle line.
   wideValueRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "flex-end",
+    justifyContent: "space-between",
     gap: spacing.s3,
   },
   chipLabel: {
     ...typography.eyebrow,
   },
   chipValueBig: {
-    fontSize: fontSize['2xl'],
+    fontSize: fontSize["2xl"],
     fontWeight: weight.bold,
     color: colors.textStrong,
     // Durations ("6h 31m") read best with fixed-width digits too.
-    fontVariant: ['tabular-nums'],
+    fontVariant: ["tabular-nums"],
   },
   checkBadge: {
     // 36 = the smallest comfortable ✓ target beside a 28pt value; no size
@@ -324,8 +356,8 @@ const styles = StyleSheet.create({
     height: 36,
     borderRadius: 18,
     borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   chipCaption: {
     fontSize: fontSize.xs,

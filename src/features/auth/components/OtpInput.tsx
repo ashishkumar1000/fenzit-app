@@ -8,7 +8,7 @@
  * The boxes are plain Views that render the digits; tapping anywhere focuses
  * the hidden field. (Built from core RN — no extra dependency.)
  */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from "react";
 import {
   Keyboard,
   Platform,
@@ -18,8 +18,8 @@ import {
   TextInput,
   View,
   type TextInputInstance,
-} from 'react-native';
-import {colors, palette, radius, shadow, typography} from '../../../theme';
+} from "react-native";
+import { colors, palette, radius, shadow, typography } from "../../../theme";
 
 type Props = {
   value: string;
@@ -56,8 +56,8 @@ export function OtpInput({
   // When the keyboard hides, drop the active state (blur only if THIS input
   // still holds focus, never stealing it from another field).
   useEffect(() => {
-    if (Platform.OS !== 'android') return;
-    const sub = Keyboard.addListener('keyboardDidHide', () => {
+    if (Platform.OS !== "android") return;
+    const sub = Keyboard.addListener("keyboardDidHide", () => {
       if (inputRef.current?.isFocused()) {
         inputRef.current.blur();
         setFocused(false);
@@ -94,7 +94,7 @@ export function OtpInput({
   }, [value, length, onFilled]);
 
   const handleChange = (text: string) => {
-    const digits = text.replace(/[^0-9]/g, '').slice(0, length);
+    const digits = text.replace(/[^0-9]/g, "").slice(0, length);
     onChange(digits);
   };
 
@@ -103,8 +103,8 @@ export function OtpInput({
 
   return (
     <Pressable onPress={focus} style={styles.wrap}>
-      {cells.map(i => {
-        const char = value[i] ?? '';
+      {cells.map((i) => {
+        const char = value[i] ?? "";
         const isActive = focused && i === activeIndex;
         // The design's box states: a filled box shows its digit over a
         // primary underline; the active box is white (lifted) with a dark
@@ -116,7 +116,8 @@ export function OtpInput({
               styles.box,
               isActive ? styles.boxActive : null,
               error ? styles.boxError : null,
-            ]}>
+            ]}
+          >
             {char ? (
               <Text style={[styles.digit, error ? styles.digitError : null]}>
                 {char}
@@ -150,7 +151,7 @@ export function OtpInput({
         keyboardType="number-pad"
         maxLength={length}
         textContentType="oneTimeCode"
-        autoComplete={Platform.OS === 'android' ? 'sms-otp' : 'one-time-code'}
+        autoComplete={Platform.OS === "android" ? "sms-otp" : "one-time-code"}
         importantForAutofill="yes"
         caretHidden
         style={styles.hiddenInput}
@@ -162,17 +163,17 @@ export function OtpInput({
 
 const styles = StyleSheet.create({
   wrap: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    width: '100%',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    width: "100%",
   },
   box: {
     width: BOX,
     height: BOX,
     borderRadius: radius.lg,
     backgroundColor: palette.blue50,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   boxActive: {
     backgroundColor: colors.surfaceCard,
@@ -205,7 +206,7 @@ const styles = StyleSheet.create({
     backgroundColor: palette.gray300,
   },
   underline: {
-    position: 'absolute',
+    position: "absolute",
     bottom: 10,
     width: 26,
     height: 3,
@@ -223,8 +224,8 @@ const styles = StyleSheet.create({
   },
   // Invisible but present in the layout so the keyboard targets it.
   hiddenInput: {
-    position: 'absolute',
-    width: '100%',
+    position: "absolute",
+    width: "100%",
     height: BOX,
     opacity: 0,
   },

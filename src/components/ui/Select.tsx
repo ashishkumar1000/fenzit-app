@@ -6,7 +6,7 @@
  * options (built from core RN only — no extra dependencies).
  * options: array of { value, label } or plain strings.
  */
-import { useState } from 'react';
+import { useState } from "react";
 import {
   FlatList,
   Modal,
@@ -16,9 +16,16 @@ import {
   View,
   type StyleProp,
   type ViewStyle,
-} from 'react-native';
-import { FloatingLabel } from './FloatingLabel';
-import { colors, radius, shadow, spacing, touch, typography } from '../../theme';
+} from "react-native";
+import { FloatingLabel } from "./FloatingLabel";
+import {
+  colors,
+  radius,
+  shadow,
+  spacing,
+  touch,
+  typography,
+} from "../../theme";
 
 type Option = { value: string; label: string };
 type RawOption = string | Option;
@@ -45,7 +52,7 @@ export type SelectProps = {
 };
 
 const normalize = (o: RawOption): Option =>
-  typeof o === 'string' ? { value: o, label: o } : o;
+  typeof o === "string" ? { value: o, label: o } : o;
 
 function Chevron() {
   // Simple chevron drawn with two rotated bars (no icon dependency).
@@ -63,8 +70,8 @@ export function Select({
   value,
   onChange,
   options,
-  placeholder = 'Select…',
-  helper = '',
+  placeholder = "Select…",
+  helper = "",
   disabled = false,
   floatingLabel = true,
   style,
@@ -78,7 +85,9 @@ export function Select({
 
   return (
     <View style={[styles.wrap, style]}>
-      {label && !floatingLabel ? <Text style={styles.label}>{label}</Text> : null}
+      {label && !floatingLabel ? (
+        <Text style={styles.label}>{label}</Text>
+      ) : null}
 
       <Pressable
         accessibilityRole="button"
@@ -88,11 +97,17 @@ export function Select({
         style={[
           styles.field,
           floatingLabel && label ? styles.fieldLarge : null,
-          { backgroundColor: disabled ? colors.surfaceSunken : colors.surfaceCard },
-        ]}>
+          {
+            backgroundColor: disabled
+              ? colors.surfaceSunken
+              : colors.surfaceCard,
+          },
+        ]}
+      >
         <Text
           numberOfLines={1}
-          style={[styles.valueText, !selected && styles.placeholderText]}>
+          style={[styles.valueText, !selected && styles.placeholderText]}
+        >
           {selected ? selected.label : placeholder}
         </Text>
         <Chevron />
@@ -111,7 +126,8 @@ export function Select({
         visible={open}
         transparent
         animationType="fade"
-        onRequestClose={() => setOpen(false)}>
+        onRequestClose={() => setOpen(false)}
+      >
         <Pressable style={styles.backdrop} onPress={() => setOpen(false)}>
           <Pressable style={styles.sheet} onPress={(e) => e.stopPropagation()}>
             {title ? <Text style={styles.sheetTitle}>{title}</Text> : null}
@@ -126,12 +142,14 @@ export function Select({
                       onChange(item.value);
                       setOpen(false);
                     }}
-                    style={styles.optionRow}>
+                    style={styles.optionRow}
+                  >
                     <Text
                       style={[
                         styles.optionText,
                         isSelected && styles.optionTextSelected,
-                      ]}>
+                      ]}
+                    >
                       {item.label}
                     </Text>
                   </Pressable>
@@ -146,12 +164,12 @@ export function Select({
 }
 
 const styles = StyleSheet.create({
-  wrap: { gap: 6, width: '100%' },
+  wrap: { gap: 6, width: "100%" },
   label: { ...typography.label, color: colors.textStrong },
   field: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     height: touch.comfort,
     paddingHorizontal: 14,
     borderWidth: 1,
@@ -166,29 +184,34 @@ const styles = StyleSheet.create({
   helper: { ...typography.caption, color: colors.textMuted },
 
   // Chevron
-  chevron: { width: 14, height: 14, alignItems: 'center', justifyContent: 'center' },
+  chevron: {
+    width: 14,
+    height: 14,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   chevronBarLeft: {
-    position: 'absolute',
+    position: "absolute",
     width: 9,
     height: 2,
     borderRadius: 1,
     backgroundColor: colors.textMuted,
-    transform: [{ translateX: -3 }, { rotate: '45deg' }],
+    transform: [{ translateX: -3 }, { rotate: "45deg" }],
   },
   chevronBarRight: {
-    position: 'absolute',
+    position: "absolute",
     width: 9,
     height: 2,
     borderRadius: 1,
     backgroundColor: colors.textMuted,
-    transform: [{ translateX: 3 }, { rotate: '-45deg' }],
+    transform: [{ translateX: 3 }, { rotate: "-45deg" }],
   },
 
   // Sheet
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(17,24,39,0.4)',
-    justifyContent: 'flex-end',
+    backgroundColor: "rgba(17,24,39,0.4)",
+    justifyContent: "flex-end",
   },
   sheet: {
     backgroundColor: colors.surfaceCard,
@@ -197,7 +220,7 @@ const styles = StyleSheet.create({
     paddingTop: spacing.s4,
     paddingBottom: spacing.s8,
     paddingHorizontal: spacing.s4,
-    maxHeight: '60%',
+    maxHeight: "60%",
     ...shadow.sheet,
   },
   sheetTitle: {
@@ -207,10 +230,10 @@ const styles = StyleSheet.create({
   },
   optionRow: {
     minHeight: touch.comfort,
-    justifyContent: 'center',
+    justifyContent: "center",
     borderBottomWidth: 1,
     borderBottomColor: colors.borderSubtle,
   },
   optionText: { ...typography.body, color: colors.textBody },
-  optionTextSelected: { color: colors.primary, fontWeight: '600' },
+  optionTextSelected: { color: colors.primary, fontWeight: "600" },
 });

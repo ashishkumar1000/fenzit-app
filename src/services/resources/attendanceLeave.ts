@@ -23,12 +23,12 @@
  *
  * Dates stay `YYYY-MM-DD` strings end to end (AD-7 — never `new Date()`).
  */
-import { apiClient } from '../api/apiClient';
-import type { Paginated } from '../api/pagination';
-import type { DecisionView } from './decision';
+import { apiClient } from "../api/apiClient";
+import type { Paginated } from "../api/pagination";
+import type { DecisionView } from "./decision";
 
 /** Full day | first half | second half — halves are single-date only. */
-export type LeavePart = 'full_day' | 'first_half' | 'second_half';
+export type LeavePart = "full_day" | "first_half" | "second_half";
 
 /** `ok: true` — the range passes validation; counts are server integers. */
 export interface LeavePreviewOk {
@@ -48,18 +48,18 @@ export interface LeavePreviewOk {
  * validation ladder so the forms catch a refusal at pick time.
  */
 export type LeavePreviewErrorCode =
-  | 'ATTENDANCE_NOT_TRACKED'
-  | 'LEAVE_INVALID_RANGE'
-  | 'LEAVE_BEFORE_START_DATE'
-  | 'LEAVE_TOO_OLD'
-  | 'LEAVE_CHECKED_IN_CONFLICT'
-  | 'LEAVE_ALREADY_OFF'
-  | 'LEAVE_OVERLAP'
-  | 'LEAVE_TYPE_DISABLED'
-  | 'RESOURCE_NOT_FOUND'
-  | 'PAYROLL_MONTH_LOCKED'
-  | 'LEAVE_INSUFFICIENT_BALANCE'
-  | 'VALIDATION_ERROR';
+  | "ATTENDANCE_NOT_TRACKED"
+  | "LEAVE_INVALID_RANGE"
+  | "LEAVE_BEFORE_START_DATE"
+  | "LEAVE_TOO_OLD"
+  | "LEAVE_CHECKED_IN_CONFLICT"
+  | "LEAVE_ALREADY_OFF"
+  | "LEAVE_OVERLAP"
+  | "LEAVE_TYPE_DISABLED"
+  | "RESOURCE_NOT_FOUND"
+  | "PAYROLL_MONTH_LOCKED"
+  | "LEAVE_INSUFFICIENT_BALANCE"
+  | "VALIDATION_ERROR";
 
 export interface LeavePreviewRejection {
   ok: false;
@@ -107,7 +107,7 @@ export interface LeaveTypeView {
   id: string;
   code: string | null;
   name: string;
-  accrualMode: 'monthly' | 'annual' | 'none' | null;
+  accrualMode: "monthly" | "annual" | "none" | null;
   accrualDays: number;
   carryForward: boolean;
   allowOverBalance: boolean;
@@ -130,7 +130,7 @@ export interface LeaveBalanceView {
   typeId: string;
   code: string;
   name: string;
-  accrualMode: 'monthly' | 'annual';
+  accrualMode: "monthly" | "annual";
   accrualDays: number;
   paid: boolean;
   enabled: boolean;
@@ -175,7 +175,7 @@ export interface LeaveSummary {
 export interface LeaveKeepDay {
   date: string;
   state: string;
-  reason: 'past' | 'cutoff_passed';
+  reason: "past" | "cutoff_passed";
 }
 
 /**
@@ -185,7 +185,7 @@ export interface LeaveKeepDay {
  * the FE renders, not an error. `request` is the live request view.
  */
 export interface LeaveActionPreview {
-  action: 'revoke' | 'cancel';
+  action: "revoke" | "cancel";
   actionDates: string[];
   keepDates: LeaveKeepDay[];
   request: LeaveRequestView;
@@ -258,8 +258,8 @@ export const attendanceLeaveService = {
     leaveTypeId?: string;
   }): Promise<LeavePreview> {
     return apiClient
-      .get<LeavePreview>('/attendance/me/leave/preview', { params })
-      .then(res => res.data);
+      .get<LeavePreview>("/attendance/me/leave/preview", { params })
+      .then((res) => res.data);
   },
 
   /**
@@ -279,16 +279,19 @@ export const attendanceLeaveService = {
     leaveTypeId?: string;
   }): Promise<LeavePreview> {
     return apiClient
-      .get<LeavePreview>('/attendance/leave/on-behalf/preview', { params })
-      .then(res => res.data);
+      .get<LeavePreview>("/attendance/leave/on-behalf/preview", { params })
+      .then((res) => res.data);
   },
 
-  applyLeave(body: ApplyLeaveBody, idempotencyKey: string): Promise<LeaveRequestView> {
+  applyLeave(
+    body: ApplyLeaveBody,
+    idempotencyKey: string
+  ): Promise<LeaveRequestView> {
     return apiClient
-      .post<LeaveRequestView>('/attendance/me/leave', body, {
-        headers: { 'X-Idempotency-Key': idempotencyKey },
+      .post<LeaveRequestView>("/attendance/me/leave", body, {
+        headers: { "X-Idempotency-Key": idempotencyKey },
       })
-      .then(res => res.data);
+      .then((res) => res.data);
   },
 
   // --- Story 17-6 (spec D7) — history, owner queue + decisions, on-behalf.
@@ -298,12 +301,12 @@ export const attendanceLeaveService = {
    * (cursor scope `leave-me-list`). `employeeName` is list-only wire truth
    * and is meaningless on this endpoint (the caller's own name).
    */
-  listMyLeave(params: { cursor?: string; limit?: number } = {}): Promise<
-    Paginated<LeaveRequestRow>
-  > {
+  listMyLeave(
+    params: { cursor?: string; limit?: number } = {}
+  ): Promise<Paginated<LeaveRequestRow>> {
     return apiClient
-      .get<Paginated<LeaveRequestRow>>('/attendance/me/leave', { params })
-      .then(res => res.data);
+      .get<Paginated<LeaveRequestRow>>("/attendance/me/leave", { params })
+      .then((res) => res.data);
   },
 
   /**
@@ -327,11 +330,11 @@ export const attendanceLeaveService = {
       to?: string;
       cursor?: string;
       limit?: number;
-    } = {},
+    } = {}
   ): Promise<Paginated<LeaveRequestRow>> {
     return apiClient
-      .get<Paginated<LeaveRequestRow>>('/attendance/leave', { params })
-      .then(res => res.data);
+      .get<Paginated<LeaveRequestRow>>("/attendance/leave", { params })
+      .then((res) => res.data);
   },
 
   /**
@@ -343,8 +346,10 @@ export const attendanceLeaveService = {
    */
   approveLeave(id: string): Promise<LeaveRequestRow> {
     return apiClient
-      .post<LeaveRequestRow>(`/attendance/leave/${encodeURIComponent(id)}/approve`)
-      .then(res => res.data);
+      .post<LeaveRequestRow>(
+        `/attendance/leave/${encodeURIComponent(id)}/approve`
+      )
+      .then((res) => res.data);
   },
 
   /** `POST /attendance/leave/:id/reject` — empty reason is valid (FR-13):
@@ -353,9 +358,9 @@ export const attendanceLeaveService = {
     return apiClient
       .post<LeaveRequestRow>(
         `/attendance/leave/${encodeURIComponent(id)}/reject`,
-        reason ? { reason } : {},
+        reason ? { reason } : {}
       )
-      .then(res => res.data);
+      .then((res) => res.data);
   },
 
   /**
@@ -365,13 +370,13 @@ export const attendanceLeaveService = {
    */
   applyOnBehalf(
     body: ApplyOnBehalfBody,
-    idempotencyKey: string,
+    idempotencyKey: string
   ): Promise<LeaveRequestRow> {
     return apiClient
-      .post<LeaveRequestRow>('/attendance/leave/on-behalf', body, {
-        headers: { 'X-Idempotency-Key': idempotencyKey },
+      .post<LeaveRequestRow>("/attendance/leave/on-behalf", body, {
+        headers: { "X-Idempotency-Key": idempotencyKey },
       })
-      .then(res => res.data);
+      .then((res) => res.data);
   },
 
   // --- Story 17-7 (spec D6) — the revoke/cancel previews + writes.
@@ -385,9 +390,9 @@ export const attendanceLeaveService = {
   previewRevoke(id: string): Promise<LeaveActionPreview> {
     return apiClient
       .get<LeaveActionPreview>(
-        `/attendance/leave/${encodeURIComponent(id)}/preview`,
+        `/attendance/leave/${encodeURIComponent(id)}/preview`
       )
-      .then(res => res.data);
+      .then((res) => res.data);
   },
 
   /**
@@ -397,9 +402,9 @@ export const attendanceLeaveService = {
   previewCancel(id: string): Promise<LeaveActionPreview> {
     return apiClient
       .get<LeaveActionPreview>(
-        `/attendance/me/leave/${encodeURIComponent(id)}/preview`,
+        `/attendance/me/leave/${encodeURIComponent(id)}/preview`
       )
-      .then(res => res.data);
+      .then((res) => res.data);
   },
 
   /**
@@ -414,9 +419,9 @@ export const attendanceLeaveService = {
     return apiClient
       .post<LeaveActionView>(
         `/attendance/leave/${encodeURIComponent(id)}/revoke`,
-        { reason },
+        { reason }
       )
-      .then(res => res.data);
+      .then((res) => res.data);
   },
 
   /**
@@ -428,9 +433,9 @@ export const attendanceLeaveService = {
   cancelLeave(id: string): Promise<LeaveActionView> {
     return apiClient
       .post<LeaveActionView>(
-        `/attendance/me/leave/${encodeURIComponent(id)}/cancel`,
+        `/attendance/me/leave/${encodeURIComponent(id)}/cancel`
       )
-      .then(res => res.data);
+      .then((res) => res.data);
   },
 
   // --- Story 23-14 — the catalog types + per-type balances. ----------------
@@ -443,8 +448,8 @@ export const attendanceLeaveService = {
    */
   listMyLeaveTypes(): Promise<LeaveTypeView[]> {
     return apiClient
-      .get<LeaveTypeView[]>('/attendance/me/leave/types')
-      .then(res => res.data);
+      .get<LeaveTypeView[]>("/attendance/me/leave/types")
+      .then((res) => res.data);
   },
 
   /**
@@ -456,8 +461,8 @@ export const attendanceLeaveService = {
    */
   listCompanyLeaveTypes(): Promise<LeaveTypeView[]> {
     return apiClient
-      .get<LeaveTypeView[]>('/attendance/leave/types')
-      .then(res => res.data);
+      .get<LeaveTypeView[]>("/attendance/leave/types")
+      .then((res) => res.data);
   },
 
   /**
@@ -468,8 +473,8 @@ export const attendanceLeaveService = {
    */
   getMyLeaveBalances(): Promise<LeaveBalanceView[]> {
     return apiClient
-      .get<LeaveBalanceView[]>('/attendance/me/leave/balances')
-      .then(res => res.data);
+      .get<LeaveBalanceView[]>("/attendance/me/leave/balances")
+      .then((res) => res.data);
   },
 
   /**
@@ -482,9 +487,9 @@ export const attendanceLeaveService = {
   getEmployeeBalances(employeeId: string): Promise<LeaveBalanceView[]> {
     return apiClient
       .get<LeaveBalanceView[]>(
-        `/attendance/leave/${encodeURIComponent(employeeId)}/balances`,
+        `/attendance/leave/${encodeURIComponent(employeeId)}/balances`
       )
-      .then(res => res.data);
+      .then((res) => res.data);
   },
 
   // --- The owner Types surface (27-x catalog config; web parity). ----------
@@ -498,16 +503,13 @@ export const attendanceLeaveService = {
    * for bad values (accrualDays bounds/decimals, a rate on comp_off,
    * carryForward/allowOverBalance on a non-monthly type), 404 cross-tenant.
    */
-  patchLeaveType(
-    id: string,
-    values: LeaveTypePatch,
-  ): Promise<LeaveTypeView> {
+  patchLeaveType(id: string, values: LeaveTypePatch): Promise<LeaveTypeView> {
     return apiClient
       .patch<LeaveTypeView>(
         `/attendance/leave/types/${encodeURIComponent(id)}`,
-        values,
+        values
       )
-      .then(res => res.data);
+      .then((res) => res.data);
   },
 
   /**
@@ -519,7 +521,7 @@ export const attendanceLeaveService = {
    */
   leaveSummary(): Promise<LeaveSummary> {
     return apiClient
-      .get<LeaveSummary>('/attendance/leave/summary')
-      .then(res => res.data);
+      .get<LeaveSummary>("/attendance/leave/summary")
+      .then((res) => res.data);
   },
 };

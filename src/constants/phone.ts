@@ -10,7 +10,7 @@
  */
 
 /** Default dial code (India). Single-country for the pilot. */
-export const DIAL_CODE = '+91';
+export const DIAL_CODE = "+91";
 
 /** Local mobile number length (without dial code). */
 export const PHONE_LENGTH = 10;

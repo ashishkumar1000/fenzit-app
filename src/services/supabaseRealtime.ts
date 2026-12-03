@@ -36,28 +36,28 @@
  * engine's own (and often faster) implementation. Same side-effect-order
  * rule: import BEFORE supabase-js.
  */
-import 'react-native-url-polyfill/auto';
+import "react-native-url-polyfill/auto";
 // Install only where the global is missing (Hermes) — jest/node keep the
 // engine's own implementation. RN's tsconfig declares no TextDecoder global,
 // hence the typed cast rather than a bare `globalThis.TextDecoder` read.
 if (
-  typeof (globalThis as { TextDecoder?: unknown }).TextDecoder === 'undefined'
+  typeof (globalThis as { TextDecoder?: unknown }).TextDecoder === "undefined"
 ) {
   // eslint-disable-next-line global-require, import/order -- polyfills must load before supabase-js
-  require('text-encoding-polyfill');
+  require("text-encoding-polyfill");
 }
-import { createClient, type RealtimeChannel } from '@supabase/supabase-js';
-import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from '../config';
-import { getRealtimeToken } from './realtimeToken';
+import { createClient, type RealtimeChannel } from "@supabase/supabase-js";
+import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "../config";
+import { getRealtimeToken } from "./realtimeToken";
 
 export const supabaseRealtime = createClient(
   SUPABASE_URL,
   SUPABASE_PUBLISHABLE_KEY,
   {
     // The exchanged short-lived token — NEVER the login JWT (see header).
-    accessToken: async () => (await getRealtimeToken()) ?? '',
+    accessToken: async () => (await getRealtimeToken()) ?? "",
     auth: { persistSession: false, autoRefreshToken: false },
-  },
+  }
 );
 
 /**
@@ -94,6 +94,6 @@ export function teardownChannel(channel: RealtimeChannel): void {
   supabaseRealtime
     .removeChannel(channel)
     .catch((error: unknown) =>
-      console.warn('[supabaseRealtime] removeChannel failed →', error),
+      console.warn("[supabaseRealtime] removeChannel failed →", error)
     );
 }

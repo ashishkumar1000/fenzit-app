@@ -11,51 +11,54 @@
  *
  * Run automatically by `bun run android:build:release` after the build.
  */
-const { execFileSync } = require('child_process');
-const fs = require('fs');
-const path = require('path');
+const { execFileSync } = require("child_process");
+const fs = require("fs");
+const path = require("path");
 
-const RELEASE_CERT_CN = 'CN=Fenzit Technology';
+const RELEASE_CERT_CN = "CN=Fenzit Technology";
 const APK_DIR = path.join(
   __dirname,
-  '..',
-  'android',
-  'app',
-  'build',
-  'outputs',
-  'apk',
-  'release',
+  "..",
+  "android",
+  "app",
+  "build",
+  "outputs",
+  "apk",
+  "release"
 );
 
 function findApksigner() {
   const sdk =
     process.env.ANDROID_HOME ||
     process.env.ANDROID_SDK_ROOT ||
-    path.join(process.env.HOME || '', 'Library', 'Android', 'sdk');
-  const buildToolsDir = path.join(sdk, 'build-tools');
+    path.join(process.env.HOME || "", "Library", "Android", "sdk");
+  const buildToolsDir = path.join(sdk, "build-tools");
   if (!fs.existsSync(buildToolsDir)) {
     throw new Error(
-      `build-tools not found under ${sdk} — set ANDROID_HOME to your SDK`,
+      `build-tools not found under ${sdk} — set ANDROID_HOME to your SDK`
     );
   }
   const versions = fs
     .readdirSync(buildToolsDir)
-    .filter((v) => fs.existsSync(path.join(buildToolsDir, v, 'apksigner')))
+    .filter((v) => fs.existsSync(path.join(buildToolsDir, v, "apksigner")))
     .sort()
     .reverse();
   if (versions.length === 0) {
-    throw new Error('apksigner not found in any build-tools version');
+    throw new Error("apksigner not found in any build-tools version");
   }
-  return path.join(buildToolsDir, versions[0], 'apksigner');
+  return path.join(buildToolsDir, versions[0], "apksigner");
 }
 
 const apks = fs.existsSync(APK_DIR)
-  ? fs.readdirSync(APK_DIR).filter((f) => f.endsWith('.apk')).sort()
+  ? fs
+      .readdirSync(APK_DIR)
+      .filter((f) => f.endsWith(".apk"))
+      .sort()
   : [];
 if (apks.length === 0) {
   console.error(
     `verify-release-signing: no APKs found in ${APK_DIR}\n` +
-      'Run the release build first (bun run android:build:release).',
+      "Run the release build first (bun run android:build:release)."
   );
   process.exit(1);
 }
@@ -73,18 +76,18 @@ for (const apk of apks) {
   try {
     const out = execFileSync(
       apksigner,
-      ['verify', '--print-certs', path.join(APK_DIR, apk)],
-      { encoding: 'utf8' },
+      ["verify", "--print-certs", path.join(APK_DIR, apk)],
+      { encoding: "utf8" }
     );
     if (out.includes(RELEASE_CERT_CN)) {
       console.log(
-        `verify-release-signing: OK — ${apk} signed with ${RELEASE_CERT_CN}`,
+        `verify-release-signing: OK — ${apk} signed with ${RELEASE_CERT_CN}`
       );
     } else {
       console.error(
         `verify-release-signing: FAILED — ${apk} is NOT signed with ` +
           `${RELEASE_CERT_CN}. It is likely debug-signed (fallback path). ` +
-          'DO NOT distribute.',
+          "DO NOT distribute."
       );
       failed = true;
     }

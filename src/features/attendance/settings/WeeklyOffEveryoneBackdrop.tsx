@@ -16,9 +16,9 @@
  * Purely decorative, so it takes no touches and is hidden from screen
  * readers. A fixed-size drawing pinned to the corner, so no measuring needed.
  */
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
-import Svg, { Circle, G, Path } from 'react-native-svg';
-import { colors, spacing } from '../../../theme';
+import { StyleSheet, useWindowDimensions, View } from "react-native";
+import Svg, { Circle, G, Path } from "react-native-svg";
+import { colors, spacing } from "../../../theme";
 
 const W = 170;
 const H = 46;
@@ -30,12 +30,12 @@ const SCENE_X = 50;
 
 /** Shared look for every line: thin, round-ended, brand blue, faint. */
 const line = {
-  fill: 'none',
+  fill: "none",
   stroke: colors.primary,
   strokeOpacity: 0.18,
   strokeWidth: STROKE,
-  strokeLinecap: 'round',
-  strokeLinejoin: 'round',
+  strokeLinecap: "round",
+  strokeLinejoin: "round",
 } as const;
 
 /** Soft tint for the umbrella's alternate stripes, the car body and drink. */
@@ -68,11 +68,13 @@ export default function WeeklyOffEveryoneBackdrop() {
       pointerEvents="none"
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      style={styles.corner}>
+      style={styles.corner}
+    >
       <Svg
         width={renderWidth}
         height={(renderWidth * H) / W}
-        viewBox={`0 0 ${W} ${H}`}>
+        viewBox={`0 0 ${W} ${H}`}
+      >
         {/* Car — side view with two windows, a door line, lights, a roof
             rack with a suitcase on it, and two wheels (filled with the
             card colour so the body lines stop at the tyres) */}
@@ -82,7 +84,10 @@ export default function WeeklyOffEveryoneBackdrop() {
           {...tint}
         />
         <Path d="M18.5 25 L21.8 20 H25.5 V25 Z" {...line} />
-        <Path d="M28 25 V20 H31 C31.8 20 32.3 20.3 32.8 20.9 L36 25 Z" {...line} />
+        <Path
+          d="M28 25 V20 H31 C31.8 20 32.3 20.3 32.8 20.9 L36 25 Z"
+          {...line}
+        />
         <Path d="M26.7 20 V35 M4.5 30.5 H6.5 M43.5 29.5 H45.5" {...line} />
         <Path d="M20.5 17.5 V15.8 M31 17.5 V15.8 M19.5 15.8 H32" {...line} />
         <Path d="M22.5 15.8 V11 H29 V15.8 M24.5 11 V9.6 H27 V11" {...line} />
@@ -143,7 +148,7 @@ export default function WeeklyOffEveryoneBackdrop() {
 const styles = StyleSheet.create({
   // Pinned to the card's top-right; ~46px tall, so it ends above the helper.
   corner: {
-    position: 'absolute',
+    position: "absolute",
     top: spacing.s1,
     right: spacing.s4,
   },

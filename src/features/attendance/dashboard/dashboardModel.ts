@@ -12,15 +12,31 @@ import type {
   AttendanceDashboardCounts,
   CheckoutMissingRow,
   FakeLocationRow,
-} from '../../../services/resources/attendanceDashboard';
+} from "../../../services/resources/attendanceDashboard";
 
 const WEEKDAY_NAMES = [
-  'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday',
+  "Sunday",
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
 ];
 
 const MONTH_NAMES = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December',
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
 ];
 
 /** One KPI tile — the FR-24 questions in the spec's order (story 20-2
@@ -28,12 +44,7 @@ const MONTH_NAMES = [
  *  make a proper day", but a Short day DID punch in). */
 export interface KpiTileSpec {
   key:
-    | 'tracked'
-    | 'checkedIn'
-    | 'notCheckedIn'
-    | 'shortDay'
-    | 'late'
-    | 'onLeave';
+    "tracked" | "checkedIn" | "notCheckedIn" | "shortDay" | "late" | "onLeave";
   label: string;
   value: number;
   /** `"«Label»: «n»"` — the screen reads the tile as this string. */
@@ -47,13 +58,13 @@ export interface KpiTileSpec {
  *  variant map keyed by `key`; counts are answers, not states — the hue
  *  highlights the family, never judges. */
 export function kpiTiles(counts: AttendanceDashboardCounts): KpiTileSpec[] {
-  const entries: Array<[KpiTileSpec['key'], string]> = [
-    ['tracked', 'On attendance'],
-    ['checkedIn', 'Checked in'],
-    ['notCheckedIn', 'Not checked in'],
-    ['shortDay', 'Short hours'],
-    ['late', 'Late'],
-    ['onLeave', 'On leave'],
+  const entries: Array<[KpiTileSpec["key"], string]> = [
+    ["tracked", "On attendance"],
+    ["checkedIn", "Checked in"],
+    ["notCheckedIn", "Not checked in"],
+    ["shortDay", "Short hours"],
+    ["late", "Late"],
+    ["onLeave", "On leave"],
   ];
   const pct = checkedInPct(counts);
   return entries.map(([key, label]) => {
@@ -63,7 +74,7 @@ export function kpiTiles(counts: AttendanceDashboardCounts): KpiTileSpec[] {
       label,
       value,
       a11yLabel: `${label}: ${value}`,
-      pct: key === 'checkedIn' ? pct : null,
+      pct: key === "checkedIn" ? pct : null,
     };
   });
 }
@@ -71,18 +82,15 @@ export function kpiTiles(counts: AttendanceDashboardCounts): KpiTileSpec[] {
 /** The checked-in share of tracked, rounded to a whole percent. null when
  *  nobody is tracked (the share has no denominator then — the empty
  *  posture renders instead of the tiles anyway). */
-export function checkedInPct(
-  counts: AttendanceDashboardCounts,
-): number | null {
+export function checkedInPct(counts: AttendanceDashboardCounts): number | null {
   if (counts.tracked === 0) return null;
   return Math.round((counts.checkedIn / counts.tracked) * 100);
 }
 
-
 /** Which strip(s) render — each only when its count is > 0 (the
  *  TodaysJobsSection caller idiom; OverdueStrip's anatomy). */
 export interface FlagStripSpec {
-  kind: 'checkoutMissing' | 'fakeLocationAttempt';
+  kind: "checkoutMissing" | "fakeLocationAttempt";
   label: string;
   count: number;
   /** `"«Label», «n» «day|days»"` — the OverdueStrip noun-tail idiom. */
@@ -101,28 +109,31 @@ type DashboardFlags = {
 export function flagStrips(flags: DashboardFlags): FlagStripSpec[] {
   const strips: FlagStripSpec[] = [];
   const a11y = (label: string, count: number) =>
-    `${label}, ${count} ${count === 1 ? 'day' : 'days'}`;
+    `${label}, ${count} ${count === 1 ? "day" : "days"}`;
   if (flags.checkoutMissing.length > 0) {
     strips.push({
-      kind: 'checkoutMissing',
-      label: 'Check-out missing',
+      kind: "checkoutMissing",
+      label: "Check-out missing",
       count: flags.checkoutMissing.length,
-      a11yLabel: a11y('Check-out missing', flags.checkoutMissing.length),
+      a11yLabel: a11y("Check-out missing", flags.checkoutMissing.length),
       detail:
         flags.checkoutMissing.length === 1
-          ? 'No check-out recorded for 1 past day.'
+          ? "No check-out recorded for 1 past day."
           : `No check-out recorded for ${flags.checkoutMissing.length} past days.`,
     });
   }
   if (flags.fakeLocationAttempt.length > 0) {
     strips.push({
-      kind: 'fakeLocationAttempt',
-      label: 'Fake location attempt',
+      kind: "fakeLocationAttempt",
+      label: "Fake location attempt",
       count: flags.fakeLocationAttempt.length,
-      a11yLabel: a11y('Fake location attempt', flags.fakeLocationAttempt.length),
+      a11yLabel: a11y(
+        "Fake location attempt",
+        flags.fakeLocationAttempt.length
+      ),
       detail:
         flags.fakeLocationAttempt.length === 1
-          ? 'A fake-location app was used on 1 day.'
+          ? "A fake-location app was used on 1 day."
           : `A fake-location app was used on ${flags.fakeLocationAttempt.length} days.`,
     });
   }
@@ -130,16 +141,14 @@ export function flagStrips(flags: DashboardFlags): FlagStripSpec[] {
 }
 
 /** Flag-sheet titles — plural on the list's contents, not its kind. */
-export function flagSheetTitle(
-  kind: FlagStripSpec['kind'] | null,
-): string {
+export function flagSheetTitle(kind: FlagStripSpec["kind"] | null): string {
   switch (kind) {
-    case 'checkoutMissing':
-      return 'Check-out missing';
-    case 'fakeLocationAttempt':
-      return 'Fake location attempts';
+    case "checkoutMissing":
+      return "Check-out missing";
+    case "fakeLocationAttempt":
+      return "Fake location attempts";
     case null:
-      return '';
+      return "";
   }
 }
 
@@ -159,21 +168,21 @@ export function flagRowDate(workDate: string): string {
   // Reject calendar-legal formats whose day rolls into the next month
   // (Feb 30, Apr 31) — a rendered weekday would then be a fiction.
   if (utc.getUTCDate() !== day) return workDate;
-  return `${WEEKDAY_NAMES[utc.getUTCDay()]}, ${day} ${MONTH_NAMES[month - 1] ?? ''} ${year}`.trim();
+  return `${WEEKDAY_NAMES[utc.getUTCDay()]}, ${day} ${MONTH_NAMES[month - 1] ?? ""} ${year}`.trim();
 }
 
 /** One sheet row's secondary line — the date, plus the office caption
  *  (only when the wire carried one — the field is nullable) and the
  *  per-day attempt count on fake-location rows. */
 export function flagRowDetail(
-  row: CheckoutMissingRow & Partial<Pick<FakeLocationRow, 'attemptCount'>>,
+  row: CheckoutMissingRow & Partial<Pick<FakeLocationRow, "attemptCount">>
 ): string {
   const date = flagRowDate(row.workDate);
-  const office = row.officeName !== null ? ` · ${row.officeName}` : '';
+  const office = row.officeName !== null ? ` · ${row.officeName}` : "";
   const attempts =
-    typeof row.attemptCount === 'number'
-      ? ` · ${row.attemptCount === 1 ? '1 attempt' : `${row.attemptCount} attempts`}`
-      : '';
+    typeof row.attemptCount === "number"
+      ? ` · ${row.attemptCount === 1 ? "1 attempt" : `${row.attemptCount} attempts`}`
+      : "";
   return `${date}${office}${attempts}`;
 }
 

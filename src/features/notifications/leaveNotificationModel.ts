@@ -16,30 +16,30 @@
  * `revokedDates[]` (not the span), and every field degrades to null —
  * never a crash, never `undefined` on screen.
  */
-import type { ApiNotification, UserRole } from '../../services';
-import { isAdminRole, isViewerRole } from '../auth/roles';
+import type { ApiNotification, UserRole } from "../../services";
+import { isAdminRole, isViewerRole } from "../auth/roles";
 import {
   formatLeaveDate,
   formatLeaveRange,
   workingDaysCopy,
-} from '../attendance/leave/leaveStatusModel';
+} from "../attendance/leave/leaveStatusModel";
 
 /** The owner-facing events (recipient = tenants.owner_id, BE D14).
  *  Story 19-4 adds `leave.pending_reminder` (the FE half of 19-1's D3). */
 export const LEAVE_OWNER_EVENTS = [
-  'leave.applied',
-  'leave.employee_cancelled',
-  'leave.checkin_auto_cancel',
-  'leave.pending_reminder',
+  "leave.applied",
+  "leave.employee_cancelled",
+  "leave.checkin_auto_cancel",
+  "leave.pending_reminder",
 ] as const;
 
 /** The employee-facing events. */
 export const LEAVE_EMPLOYEE_EVENTS = [
-  'leave.applied_on_behalf',
-  'leave.approved',
-  'leave.rejected',
-  'leave.owner_revoked',
-  'leave.cancelled_by_disable',
+  "leave.applied_on_behalf",
+  "leave.approved",
+  "leave.rejected",
+  "leave.owner_revoked",
+  "leave.cancelled_by_disable",
 ] as const;
 
 /**
@@ -48,8 +48,8 @@ export const LEAVE_EMPLOYEE_EVENTS = [
  * so these cards are built for every role and land on the team queue.
  */
 export const LEAVE_APPROVER_EVENTS = [
-  'leave.approver_added',
-  'leave.approver_removed',
+  "leave.approver_added",
+  "leave.approver_removed",
 ] as const;
 
 export function isLeaveApproverEvent(eventType: string): boolean {
@@ -67,23 +67,18 @@ export function isLeaveEmployeeEvent(eventType: string): boolean {
 /** Lucide glyph names for the card — the screen maps them to components.
  *  19-4 adds Clock for the pending-reminder card. */
 export type LeaveCardIconName =
-  | 'CalendarOff'
-  | 'CalendarX'
-  | 'CheckCircle2'
-  | 'XCircle'
-  | 'Undo2'
-  | 'Clock';
+  "CalendarOff" | "CalendarX" | "CheckCircle2" | "XCircle" | "Undo2" | "Clock";
 
 /** The card's tap target (the screen owns the actual navigation). */
 export type LeaveCardTap =
-  | 'owner-pending'
-  | 'owner-all'
-  | 'attendance-guarded'
+  | "owner-pending"
+  | "owner-all"
+  | "attendance-guarded"
   /** Epic 24 — the manager's team queue (Your team · Leave). */
-  | 'team-pending';
+  | "team-pending";
 
 export interface LeaveNotificationCardData {
-  kind: 'leave';
+  kind: "leave";
   /** The notification row's id — the FlatList key. */
   key: string;
   title: string;
@@ -96,13 +91,13 @@ export interface LeaveNotificationCardData {
 }
 
 const isText = (v: unknown): v is string =>
-  typeof v === 'string' && v.trim().length > 0;
+  typeof v === "string" && v.trim().length > 0;
 
 const isIsoDate = (v: unknown): v is string =>
-  typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
+  typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
 
 const isCount = (v: unknown): v is number =>
-  typeof v === 'number' && Number.isFinite(v);
+  typeof v === "number" && Number.isFinite(v);
 
 /** "{dates}" — a single-day span collapses to one date everywhere. */
 function datesOf(payload: Record<string, unknown>): string | null {
@@ -119,7 +114,7 @@ function revokedDatesOf(payload: Record<string, unknown>): string | null {
   const list = payload.revokedDates;
   if (!Array.isArray(list)) return null;
   const dates = list.filter(isIsoDate).map(formatLeaveDate);
-  return dates.length > 0 ? dates.join(', ') : null;
+  return dates.length > 0 ? dates.join(", ") : null;
 }
 
 /** The EXACT cancelled dates (`cancelledDates[]`) for the split-aware
@@ -129,19 +124,21 @@ function cancelledDatesOf(payload: Record<string, unknown>): string | null {
   const list = payload.cancelledDates;
   if (!Array.isArray(list)) return null;
   const dates = list.filter(isIsoDate).map(formatLeaveDate);
-  return dates.length > 0 ? dates.join(', ') : null;
+  return dates.length > 0 ? dates.join(", ") : null;
 }
 
 function countOf(payload: Record<string, unknown>): string | null {
-  return isCount(payload.workingDays) ? workingDaysCopy(payload.workingDays) : null;
+  return isCount(payload.workingDays)
+    ? workingDaysCopy(payload.workingDays)
+    : null;
 }
 
 /** "{dates} · {n} working days" — either half alone when the other drifts. */
 function spanMessage(payload: Record<string, unknown>): string | null {
   const parts = [datesOf(payload), countOf(payload)].filter(
-    (v): v is string => v !== null,
+    (v): v is string => v !== null
   );
-  return parts.length > 0 ? parts.join(' · ') : null;
+  return parts.length > 0 ? parts.join(" · ") : null;
 }
 
 /**
@@ -149,7 +146,9 @@ function spanMessage(payload: Record<string, unknown>): string | null {
  * `reason` (nullable — branch on `reason != null`, never on key presence).
  */
 function reasonOf(payload: Record<string, unknown>): string | null {
-  return payload.reason != null && isText(payload.reason) ? payload.reason : null;
+  return payload.reason != null && isText(payload.reason)
+    ? payload.reason
+    : null;
 }
 
 interface LeaveEventCopy {
@@ -160,19 +159,22 @@ interface LeaveEventCopy {
 }
 
 /** The D5 table, one branch per enumerated event. */
-function copyFor(eventType: string, payload: Record<string, unknown>): LeaveEventCopy | null {
+function copyFor(
+  eventType: string,
+  payload: Record<string, unknown>
+): LeaveEventCopy | null {
   switch (eventType) {
-    case 'leave.applied': {
+    case "leave.applied": {
       const who = isText(payload.employeeName) ? payload.employeeName : null;
       if (who === null) return null;
       return {
         title: `${who} applied for leave`,
         message: spanMessage(payload),
-        icon: 'CalendarOff',
-        tap: 'owner-pending',
+        icon: "CalendarOff",
+        tap: "owner-pending",
       };
     }
-    case 'leave.employee_cancelled': {
+    case "leave.employee_cancelled": {
       const who = isText(payload.employeeName) ? payload.employeeName : null;
       if (who === null) return null;
       // No "partly cancelled" branch: the payload carries `cancelledDates[]`
@@ -183,46 +185,46 @@ function copyFor(eventType: string, payload: Record<string, unknown>): LeaveEven
       return {
         title: `${who} cancelled leave`,
         message: cancelledDatesOf(payload) ?? datesOf(payload),
-        icon: 'CalendarX',
-        tap: 'owner-all',
+        icon: "CalendarX",
+        tap: "owner-all",
       };
     }
-    case 'leave.checkin_auto_cancel': {
+    case "leave.checkin_auto_cancel": {
       const who = isText(payload.employeeName) ? payload.employeeName : null;
       if (who === null || !isIsoDate(payload.leaveDate)) return null;
       return {
         title: `${who} checked in on leave`,
         message: `Their leave on ${formatLeaveDate(payload.leaveDate)} was cancelled.`,
-        icon: 'CalendarX',
-        tap: 'owner-all',
+        icon: "CalendarX",
+        tap: "owner-all",
       };
     }
-    case 'leave.applied_on_behalf':
+    case "leave.applied_on_behalf":
       return {
-        title: 'Leave applied for you',
+        title: "Leave applied for you",
         message: spanMessage(payload),
-        icon: 'CalendarOff',
-        tap: 'attendance-guarded',
+        icon: "CalendarOff",
+        tap: "attendance-guarded",
       };
-    case 'leave.approved':
+    case "leave.approved":
       return {
-        title: 'Leave approved',
+        title: "Leave approved",
         message: spanMessage(payload),
-        icon: 'CheckCircle2',
-        tap: 'attendance-guarded',
+        icon: "CheckCircle2",
+        tap: "attendance-guarded",
       };
-    case 'leave.rejected': {
+    case "leave.rejected": {
       const dates = datesOf(payload);
       if (dates === null) return null;
       const reason = reasonOf(payload);
       return {
-        title: 'Leave rejected',
+        title: "Leave rejected",
         message: reason !== null ? `${dates} — "${reason}"` : dates,
-        icon: 'XCircle',
-        tap: 'attendance-guarded',
+        icon: "XCircle",
+        tap: "attendance-guarded",
       };
     }
-    case 'leave.owner_revoked': {
+    case "leave.owner_revoked": {
       const revoked = revokedDatesOf(payload);
       if (revoked === null) return null;
       const reason = reasonOf(payload);
@@ -230,55 +232,56 @@ function copyFor(eventType: string, payload: Record<string, unknown>): LeaveEven
       const revokedCount = Array.isArray(payload.revokedDates)
         ? (payload.revokedDates as unknown[]).filter(isIsoDate).length
         : 0;
-      const verb = revokedCount === 1 ? 'counts' : 'count';
+      const verb = revokedCount === 1 ? "counts" : "count";
       return {
-        title: 'Leave revoked',
+        title: "Leave revoked",
         message:
           reason !== null
             ? `${revoked} no longer ${verb} as leave — ${reason}`
             : `${revoked} no longer ${verb} as leave`,
-        icon: 'Undo2',
-        tap: 'attendance-guarded',
+        icon: "Undo2",
+        tap: "attendance-guarded",
       };
     }
-    case 'leave.cancelled_by_disable':
+    case "leave.cancelled_by_disable":
       return {
-        title: 'Leave cancelled',
+        title: "Leave cancelled",
         message: cancelledDatesOf(payload) ?? datesOf(payload),
-        icon: 'CalendarX',
-        tap: 'attendance-guarded',
+        icon: "CalendarX",
+        tap: "attendance-guarded",
       };
-    case 'leave.pending_reminder': {
+    case "leave.pending_reminder": {
       // 19-4 — the daily "n leave requests waiting" nudge lands on the
       // actionable queue (Pending), like leave.applied. Epic 24: a manager
       // recipient lands on the team queue instead (the tap model splits).
       const count = payload.pendingCount;
-      if (typeof count !== 'number' || !Number.isInteger(count) || count < 0) {
+      if (typeof count !== "number" || !Number.isInteger(count) || count < 0) {
         return null;
       }
       return {
-        title: 'Pending leave',
-        message: `${count} leave request${count === 1 ? '' : 's'} waiting for approval.`,
-        icon: 'Clock',
-        tap: 'owner-pending',
+        title: "Pending leave",
+        message: `${count} leave request${count === 1 ? "" : "s"} waiting for approval.`,
+        icon: "Clock",
+        tap: "owner-pending",
       };
     }
     // Epic 24 — the tree changed under a pending request. Informational for
     // the manager who gained or lost it; both land on the team queue where
     // the row either appears (or reads read-only) or is gone.
-    case 'leave.approver_added':
-    case 'leave.approver_removed': {
+    case "leave.approver_added":
+    case "leave.approver_removed": {
       const who = isText(payload.employeeName) ? payload.employeeName : null;
       const dates = datesOf(payload);
-      const message = [who, dates].filter((v): v is string => v !== null).join(' · ') || null;
+      const message =
+        [who, dates].filter((v): v is string => v !== null).join(" · ") || null;
       return {
         title:
-          eventType === 'leave.approver_added'
-            ? 'Now waiting for your approval'
-            : 'No longer yours to approve',
+          eventType === "leave.approver_added"
+            ? "Now waiting for your approval"
+            : "No longer yours to approve",
         message,
-        icon: eventType === 'leave.approver_added' ? 'Clock' : 'Undo2',
-        tap: 'team-pending',
+        icon: eventType === "leave.approver_added" ? "Clock" : "Undo2",
+        tap: "team-pending",
       };
     }
     default:
@@ -296,7 +299,7 @@ function copyFor(eventType: string, payload: Record<string, unknown>): LeaveEven
  */
 export function buildLeaveCards(
   items: ApiNotification[],
-  role: UserRole,
+  role: UserRole
 ): LeaveNotificationCardData[] {
   // Epic 24 — the recipient sets are tree-derived, so a manager can be an
   // admin, an employee OR a viewer. The registry already classified these
@@ -309,26 +312,26 @@ export function buildLeaveCards(
     isLeaveEmployeeEvent(eventType) ||
     isLeaveApproverEvent(eventType);
   return items
-    .filter(n => matches(n.eventType))
-    .map(n => {
+    .filter((n) => matches(n.eventType))
+    .map((n) => {
       const payload = (n.payload ?? {}) as Record<string, unknown>;
       const copy = copyFor(n.eventType, payload);
-      const title = copy?.title ?? 'Leave updated';
+      const title = copy?.title ?? "Leave updated";
       return {
-        kind: 'leave' as const,
+        kind: "leave" as const,
         key: n.id,
         title,
         message: copy?.message ?? null,
-        icon: copy?.icon ?? 'CalendarX',
+        icon: copy?.icon ?? "CalendarX",
         tap:
           copy?.tap ??
           // A drifted payload keeps the role's home: the owner's queue, a
           // viewer manager's team queue, the employee's guarded tab.
           (isAdminRole(role)
-            ? 'owner-all'
+            ? "owner-all"
             : isViewerRole(role)
-              ? 'team-pending'
-              : 'attendance-guarded'),
+              ? "team-pending"
+              : "attendance-guarded"),
         latestCreatedAt: n.createdAt,
         isUnread: n.readAt === null,
         unreadIds: n.readAt === null ? [n.id] : [],

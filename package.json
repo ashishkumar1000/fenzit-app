@@ -14,6 +14,8 @@
     "android:build:aab": "react-native build-android --tasks bundleRelease",
     "ios": "react-native run-ios",
     "lint": "bun lint --no-script",
+    "format": "bun fmt",
+    "format:check": "bun fmt --check",
     "start": "react-native start",
     "test": "jest",
     "verify:version": "bun scripts/verify-version-sync.js",

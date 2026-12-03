@@ -2,14 +2,14 @@
  * Breathing radial glow behind the logo card. Fades in with the card and
  * gently pulses (scale + opacity) on the looping `pulse` value.
  */
-import { StyleSheet, View } from 'react-native';
-import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
+import { StyleSheet, View } from "react-native";
+import Svg, { Defs, RadialGradient, Rect, Stop } from "react-native-svg";
 import Animated, {
   useAnimatedStyle,
   type SharedValue,
-} from 'react-native-reanimated';
-import { palette } from '../../../theme';
-import { HALO } from '../constants';
+} from "react-native-reanimated";
+import { palette } from "../../../theme";
+import { HALO } from "../constants";
 
 type Props = {
   pulse: SharedValue<number>;
@@ -29,7 +29,11 @@ export function GlowHalo({ pulse, cardOpacity }: Props) {
           <Defs>
             <RadialGradient id="halo" cx="50%" cy="50%" r="50%">
               <Stop offset="0" stopColor={palette.blue600} stopOpacity="0.5" />
-              <Stop offset="0.55" stopColor={palette.blue600} stopOpacity="0.14" />
+              <Stop
+                offset="0.55"
+                stopColor={palette.blue600}
+                stopOpacity="0.14"
+              />
               <Stop offset="1" stopColor={palette.blue600} stopOpacity="0" />
             </RadialGradient>
           </Defs>
@@ -42,7 +46,7 @@ export function GlowHalo({ pulse, cardOpacity }: Props) {
 
 const styles = StyleSheet.create({
   center: {
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
 });

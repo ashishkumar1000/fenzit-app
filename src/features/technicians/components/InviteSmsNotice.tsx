@@ -13,13 +13,17 @@
  *   - 429 from Resend → cap line, button disabled;
  *   - Resend is for company admins only (the server checks again).
  */
-import { useEffect } from 'react';
-import { AccessibilityInfo, StyleSheet, Text, View } from 'react-native';
-import { Button, InlineNotice } from '../../../components/ui';
-import { colors, spacing, typography } from '../../../theme';
-import { INVITE_SMS_CAP_COPY, inviteSmsStatusLine, isSmsSendingOff } from '../inviteSms';
-import { useResendInviteSms } from '../useResendInviteSms';
-import type { InviteSmsStatus } from '../types';
+import { useEffect } from "react";
+import { AccessibilityInfo, StyleSheet, Text, View } from "react-native";
+import { Button, InlineNotice } from "../../../components/ui";
+import { colors, spacing, typography } from "../../../theme";
+import {
+  INVITE_SMS_CAP_COPY,
+  inviteSmsStatusLine,
+  isSmsSendingOff,
+} from "../inviteSms";
+import { useResendInviteSms } from "../useResendInviteSms";
+import type { InviteSmsStatus } from "../types";
 
 type Props = {
   /** The invited membership's user id (the resend endpoint's path id). */
@@ -42,9 +46,11 @@ export function InviteSmsNotice({
 }: Props) {
   const r = useResendInviteSms(membershipUserId, smsStatus, onStatus);
 
-  const lineCopy = r.capReached ? INVITE_SMS_CAP_COPY : inviteSmsStatusLine(r.smsStatus);
+  const lineCopy = r.capReached
+    ? INVITE_SMS_CAP_COPY
+    : inviteSmsStatusLine(r.smsStatus);
   // refused_cap from the invite: the reason replaces the button.
-  const capFromInvite = r.smsStatus === 'refused_cap' && !r.capReached;
+  const capFromInvite = r.smsStatus === "refused_cap" && !r.capReached;
   // Sending is off for this outcome (template not configured, or a dev build
   // that asked the API to skip) — a Resend would repeat the same answer.
   const sendingOff = isSmsSendingOff(r.smsStatus);
@@ -69,7 +75,7 @@ export function InviteSmsNotice({
       {lineCopy ? (
         <InlineNotice
           message={lineCopy}
-          tone={sendingOff ? 'neutral' : 'warning'}
+          tone={sendingOff ? "neutral" : "warning"}
         />
       ) : null}
       {showResend ? (
@@ -81,7 +87,8 @@ export function InviteSmsNotice({
           disabled={r.capReached}
           onPress={r.resend}
           accessibilityRole="button"
-          accessibilityLabel="Resend SMS">
+          accessibilityLabel="Resend SMS"
+        >
           Resend SMS
         </Button>
       ) : null}

@@ -7,8 +7,8 @@
  * `SectionHead` (divider + eyebrow) is the form-section application of this;
  * use `Eyebrow` bare where a divider is not wanted (list section headers).
  */
-import { StyleSheet, Text, type StyleProp, type TextStyle } from 'react-native';
-import { colors, typography } from '../../theme';
+import { StyleSheet, Text, type StyleProp, type TextStyle } from "react-native";
+import { colors, typography } from "../../theme";
 
 export type EyebrowProps = {
   children: string;
@@ -27,6 +27,6 @@ const styles = StyleSheet.create({
   eyebrow: {
     ...typography.eyebrow,
     color: colors.textMuted,
-    textTransform: 'uppercase',
+    textTransform: "uppercase",
   },
 });

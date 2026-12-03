@@ -9,16 +9,16 @@
  * on a data anomaly (mid-page deletion) — the roster lookup is that
  * fallback, never the primary source.
  */
-import { StyleSheet, Text, View } from 'react-native';
-import { Calendar } from 'lucide-react-native';
-import { Card } from '../../../components/ui';
-import { colors, radius, spacing, typography } from '../../../theme';
-import { useNow } from '../../../hooks';
-import { JobCard } from '../../jobs/components/JobCard';
-import type { ProfileJob, ProfileTechnician } from '../../../services';
-import { selectTodayJobs } from '../selectTodayJobs';
-import { OverdueStrip } from './OverdueStrip';
-import { LeaveReviewBanner } from './LeaveReviewBanner';
+import { StyleSheet, Text, View } from "react-native";
+import { Calendar } from "lucide-react-native";
+import { Card } from "../../../components/ui";
+import { colors, radius, spacing, typography } from "../../../theme";
+import { useNow } from "../../../hooks";
+import { JobCard } from "../../jobs/components/JobCard";
+import type { ProfileJob, ProfileTechnician } from "../../../services";
+import { selectTodayJobs } from "../selectTodayJobs";
+import { OverdueStrip } from "./OverdueStrip";
+import { LeaveReviewBanner } from "./LeaveReviewBanner";
 
 export type TodaysJobsSectionProps = {
   jobs: ProfileJob[];
@@ -45,7 +45,7 @@ export function TodaysJobsSection({
   onPressStrip,
 }: TodaysJobsSectionProps) {
   const todayJobs = selectTodayJobs(jobs);
-  const technicianNames = new Map(technicians.map(t => [t.id, t.name]));
+  const technicianNames = new Map(technicians.map((t) => [t.id, t.name]));
   const leaveBanner =
     pendingLeaveRequests != null &&
     pendingLeaveRequests > 0 &&
@@ -72,9 +72,11 @@ export function TodaysJobsSection({
 
       <Text style={styles.sectionTitle}>Today & needs attention</Text>
 
-      {overdueCount > 0 ? <OverdueStrip count={overdueCount} onPress={onPressStrip} /> : null}
+      {overdueCount > 0 ? (
+        <OverdueStrip count={overdueCount} onPress={onPressStrip} />
+      ) : null}
 
-      {todayJobs.map(job => (
+      {todayJobs.map((job) => (
         <JobCard
           key={job.id}
           job={job}
@@ -83,7 +85,11 @@ export function TodaysJobsSection({
           // `null` (fenzit-be Story 3-9 review notes) — either must fall
           // through to the next source, not render blank.
           customerName={job.customer.name || job.skill?.name}
-          technicianName={job.technician.name || technicianNames.get(job.technicianId) || undefined}
+          technicianName={
+            job.technician.name ||
+            technicianNames.get(job.technicianId) ||
+            undefined
+          }
           technicianAvatarUrl={job.technician.avatarUrl ?? null}
           onPress={() => onPressJob(job.id)}
         />
@@ -117,7 +123,7 @@ const styles = StyleSheet.create({
     fontSize: 20,
   },
   emptyCard: {
-    alignItems: 'center',
+    alignItems: "center",
     gap: spacing.s1,
   },
   emptyIconBadge: {
@@ -125,8 +131,8 @@ const styles = StyleSheet.create({
     height: 56,
     borderRadius: radius.pill,
     backgroundColor: colors.primarySoft,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     marginBottom: spacing.s1,
   },
   emptyTitle: {
@@ -137,6 +143,6 @@ const styles = StyleSheet.create({
   emptyBody: {
     ...typography.bodySm,
     color: colors.textMuted,
-    textAlign: 'center',
+    textAlign: "center",
   },
 });

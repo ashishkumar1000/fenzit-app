@@ -70,8 +70,8 @@ const flat = (c: unknown): string =>
   Array.isArray(c)
     ? c.map(flat).join("")
     : typeof c === "string" || typeof c === "number"
-    ? String(c)
-    : "";
+      ? String(c)
+      : "";
 const allTexts = (root: Root) =>
   root.findAllByType(Text).map((t) => flat(t.props.children));
 const names = (root: Root, list: string[]) =>

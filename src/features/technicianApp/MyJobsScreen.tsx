@@ -10,17 +10,24 @@
  * from the Profile tab's card. The data lives in `MyJobsDetails`, which
  * calls `useMyJobReport` itself.
  */
-import { ScrollView, StatusBar, StyleSheet, Text, View, RefreshControl } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { IconButton } from '../../components/ui';
-import { ChevronLeft } from 'lucide-react-native';
-import { colors, spacing, typography } from '../../theme';
-import type { TechnicianRootStackParamList } from '../../navigation/types';
-import MyJobsDetails from './components/MyJobsDetails';
-import { useMyJobReport } from './useMyJobReport';
+import {
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  View,
+  RefreshControl,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import type { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { IconButton } from "../../components/ui";
+import { ChevronLeft } from "lucide-react-native";
+import { colors, spacing, typography } from "../../theme";
+import type { TechnicianRootStackParamList } from "../../navigation/types";
+import MyJobsDetails from "./components/MyJobsDetails";
+import { useMyJobReport } from "./useMyJobReport";
 
-type Props = NativeStackScreenProps<TechnicianRootStackParamList, 'TechMyJobs'>;
+type Props = NativeStackScreenProps<TechnicianRootStackParamList, "TechMyJobs">;
 
 export default function MyJobsScreen({ navigation }: Props) {
   // The report hook lives here so the pull-to-refresh can drive it; the
@@ -28,7 +35,7 @@ export default function MyJobsScreen({ navigation }: Props) {
   // manual refresh at all — only the window switch or the error Retry).
   const myJobs = useMyJobReport(true);
   return (
-    <SafeAreaView style={styles.root} edges={['top']}>
+    <SafeAreaView style={styles.root} edges={["top"]}>
       {/* Sibling root-stack screens set this (NotificationsScreen, the
           app's back-header pattern). */}
       <StatusBar barStyle="dark-content" />
@@ -37,7 +44,8 @@ export default function MyJobsScreen({ navigation }: Props) {
           label="Go back"
           size="md"
           variant="ghost"
-          onPress={() => navigation.goBack()}>
+          onPress={() => navigation.goBack()}
+        >
           <ChevronLeft size={22} color={colors.textStrong} strokeWidth={2} />
         </IconButton>
         {/* Left-aligned next to the back button — the app's back-header
@@ -57,7 +65,8 @@ export default function MyJobsScreen({ navigation }: Props) {
             colors={[colors.primary]}
             tintColor={colors.primary}
           />
-        }>
+        }
+      >
         <MyJobsDetails state={myJobs} />
       </ScrollView>
     </SafeAreaView>
@@ -70,8 +79,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surfacePage,
   },
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s3,
     paddingHorizontal: spacing.s4,
     paddingVertical: spacing.s2,

@@ -39,7 +39,7 @@
  *   - DELETE is idempotent (a never-enrolled or already-disabled employee
  *     is an unchanged 200).
  */
-import { apiClient } from '../api/apiClient';
+import { apiClient } from "../api/apiClient";
 
 /**
  * One roster row — `GET /attendance/enrolments`. One row PER tenant
@@ -84,20 +84,22 @@ export interface EnrolmentOverview {
    * `invited` until the person signs in for the first time. Only `active`
    * people can be tracked (the database refuses an invited employee).
    */
-  memberStatus: 'invited' | 'active';
+  memberStatus: "invited" | "active";
 }
 
 /** Defensive unwrap of one roster row — a contract break degrades to an
  *  inert row instead of leaking `undefined` into the gate logic. */
-function normalizeRow(row: Partial<EnrolmentOverview> | null | undefined): EnrolmentOverview {
+function normalizeRow(
+  row: Partial<EnrolmentOverview> | null | undefined
+): EnrolmentOverview {
   return {
-    employeeId: row?.employeeId ?? '',
-    employeeName: row?.employeeName ?? '',
+    employeeId: row?.employeeId ?? "",
+    employeeName: row?.employeeName ?? "",
     avatarUrl: row?.avatarUrl ?? null,
     employeeCode: row?.employeeCode ?? null,
-    phone: row?.phone ?? '',
+    phone: row?.phone ?? "",
     attendanceEnabled: row?.attendanceEnabled === true,
-    attendanceAccess: row?.attendanceAccess ?? 'none',
+    attendanceAccess: row?.attendanceAccess ?? "none",
     attendanceStartDate: row?.attendanceStartDate ?? null,
     enabledAt: row?.enabledAt ?? null,
     onboardedAt: row?.onboardedAt ?? null,
@@ -105,7 +107,7 @@ function normalizeRow(row: Partial<EnrolmentOverview> | null | undefined): Enrol
     officeName: row?.officeName ?? null,
     // Anything other than `active` is held back: a missing value must never
     // let an invited person be switched on.
-    memberStatus: row?.memberStatus === 'active' ? 'active' : 'invited',
+    memberStatus: row?.memberStatus === "active" ? "active" : "invited",
   };
 }
 
@@ -137,10 +139,12 @@ export interface EnrolmentWriteState {
 }
 
 /** Defensive unwrap of a write response (same degradation rules). */
-function normalizeWriteState(row: Partial<EnrolmentWriteState> | null | undefined): EnrolmentWriteState {
+function normalizeWriteState(
+  row: Partial<EnrolmentWriteState> | null | undefined
+): EnrolmentWriteState {
   return {
     attendanceEnabled: row?.attendanceEnabled === true,
-    attendanceAccess: row?.attendanceAccess ?? 'none',
+    attendanceAccess: row?.attendanceAccess ?? "none",
     attendanceStartDate: row?.attendanceStartDate ?? null,
     enabledAt: row?.enabledAt ?? null,
     onboardedAt: row?.onboardedAt ?? null,
@@ -152,7 +156,9 @@ function normalizeWriteState(row: Partial<EnrolmentWriteState> | null | undefine
 /** `GET /attendance/enrolments` — the full roster. Defensive: malformed
  *  body → []. */
 async function list(): Promise<EnrolmentOverview[]> {
-  const res = await apiClient.get<EnrolmentOverview[]>('/attendance/enrolments');
+  const res = await apiClient.get<EnrolmentOverview[]>(
+    "/attendance/enrolments"
+  );
   return Array.isArray(res.data) ? res.data.map(normalizeRow) : [];
 }
 
@@ -171,11 +177,11 @@ async function list(): Promise<EnrolmentOverview[]> {
 async function enable(
   employeeId: string,
   officeId: string,
-  startDate?: string,
+  startDate?: string
 ): Promise<EnrolmentWriteState> {
   const res = await apiClient.put<EnrolmentWriteState>(
     `/attendance/enrolments/${encodeURIComponent(employeeId)}`,
-    startDate ? { officeId, startDate } : { officeId },
+    startDate ? { officeId, startDate } : { officeId }
   );
   return normalizeWriteState(res.data);
 }
@@ -195,11 +201,11 @@ async function enable(
 async function reassign(
   employeeId: string,
   officeId: string,
-  effectiveFrom: string,
+  effectiveFrom: string
 ): Promise<EnrolmentWriteState> {
   const res = await apiClient.put<EnrolmentWriteState>(
     `/attendance/enrolments/${encodeURIComponent(employeeId)}/office`,
-    { officeId, effectiveFrom },
+    { officeId, effectiveFrom }
   );
   return normalizeWriteState(res.data);
 }
@@ -212,7 +218,7 @@ async function reassign(
  */
 async function disable(employeeId: string): Promise<EnrolmentWriteState> {
   const res = await apiClient.delete<EnrolmentWriteState>(
-    `/attendance/enrolments/${encodeURIComponent(employeeId)}`,
+    `/attendance/enrolments/${encodeURIComponent(employeeId)}`
   );
   return normalizeWriteState(res.data);
 }

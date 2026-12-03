@@ -27,23 +27,23 @@
  * No React, no network. The only side effect is the `notification_tap`
  * analytics event fired by `openTapTarget` when a target actually lands.
  */
-import { isCompanyWideRole, isEmployeeRole, isAdminRole } from '../auth/roles';
+import { isCompanyWideRole, isEmployeeRole, isAdminRole } from "../auth/roles";
 import {
   isAttendanceEventType,
   isAttendanceReachable,
-} from '../../services/attendanceAccessEvents';
-import { logEvent } from '../../services/telemetry';
-import type { UserRole } from '../../services';
-import { ATTENDANCE_NOTIFICATION_EVENT } from '../attendance/notifications/notificationEvents';
+} from "../../services/attendanceAccessEvents";
+import { logEvent } from "../../services/telemetry";
+import type { UserRole } from "../../services";
+import { ATTENDANCE_NOTIFICATION_EVENT } from "../attendance/notifications/notificationEvents";
 import {
   REPORT_FAILED_EVENT,
   REPORT_READY_EVENT,
-} from './reportNotificationModel';
+} from "./reportNotificationModel";
 import {
   LEAVE_APPROVER_EVENTS,
   LEAVE_EMPLOYEE_EVENTS,
   LEAVE_OWNER_EVENTS,
-} from './leaveNotificationModel';
+} from "./leaveNotificationModel";
 
 /**
  * Where a notification tap lands. `TechnicianTabsAttendance` is the
@@ -53,26 +53,38 @@ import {
  * not handled").
  */
 export type NotificationTapTarget =
-  | { readonly route: 'JobDetail'; readonly params: { readonly jobId: string } }
-  | { readonly route: 'TechJobDetail'; readonly params: { readonly jobId: string } }
-  | { readonly route: 'Reports' }
-  | { readonly route: 'AttendanceDashboard' }
-  | { readonly route: 'TechnicianTabsAttendance' }
+  | { readonly route: "JobDetail"; readonly params: { readonly jobId: string } }
   | {
-      readonly route: 'YourTeam';
-      readonly params: { readonly segment: 'leave' };
+      readonly route: "TechJobDetail";
+      readonly params: { readonly jobId: string };
     }
-  | { readonly route: 'OwnerLeave'; readonly params: { readonly tab: 'requests'; readonly filter?: 'pending' | 'all' } };
+  | { readonly route: "Reports" }
+  | { readonly route: "AttendanceDashboard" }
+  | { readonly route: "TechnicianTabsAttendance" }
+  | {
+      readonly route: "YourTeam";
+      readonly params: { readonly segment: "leave" };
+    }
+  | {
+      readonly route: "OwnerLeave";
+      readonly params: {
+        readonly tab: "requests";
+        readonly filter?: "pending" | "all";
+      };
+    };
 
 /**
  * The navigation call the executor needs — structural, so both the screen's
  * `navigation` prop and `navigationRef` adapt with a one-line arrow (the
  * route names cross both stacks' param lists, which no single type covers).
  */
-export type TapNavigate = (name: string, params?: Record<string, unknown>) => void;
+export type TapNavigate = (
+  name: string,
+  params?: Record<string, unknown>
+) => void;
 
 /** The registry's card-kind vocabulary — also the analytics `type` value. */
-export type NotificationTapKind = 'job' | 'report' | 'attendance' | 'leave';
+export type NotificationTapKind = "job" | "report" | "attendance" | "leave";
 
 /**
  * The JOB cards' decision (the screen's `handleCardPress`, job branch):
@@ -81,12 +93,12 @@ export type NotificationTapKind = 'job' | 'report' | 'attendance' | 'leave';
  */
 export function tapTargetForJobCard(
   role: UserRole | null,
-  jobId: string,
+  jobId: string
 ): NotificationTapTarget {
   if (isEmployeeRole(role)) {
-    return { route: 'TechJobDetail', params: { jobId } };
+    return { route: "TechJobDetail", params: { jobId } };
   }
-  return { route: 'JobDetail', params: { jobId } };
+  return { route: "JobDetail", params: { jobId } };
 }
 
 /**
@@ -96,9 +108,11 @@ export function tapTargetForJobCard(
  * role's report rows render generic (the card kind is unreachable for
  * them), so the null here mirrors the screen's old early return.
  */
-export function tapTargetForReportCard(role: UserRole | null): NotificationTapTarget | null {
+export function tapTargetForReportCard(
+  role: UserRole | null
+): NotificationTapTarget | null {
   if (!isCompanyWideRole(role)) return null;
-  return { route: 'Reports' };
+  return { route: "Reports" };
 }
 
 /**
@@ -113,12 +127,12 @@ export function tapTargetForReportCard(role: UserRole | null): NotificationTapTa
  * matrix).
  */
 export function tapTargetForAttendance(
-  tap: 'attendance-guarded' | 'dashboard',
-  attendanceReachable: () => boolean,
+  tap: "attendance-guarded" | "dashboard",
+  attendanceReachable: () => boolean
 ): NotificationTapTarget | null {
-  if (tap === 'dashboard') return { route: 'AttendanceDashboard' };
+  if (tap === "dashboard") return { route: "AttendanceDashboard" };
   if (!attendanceReachable()) return null;
-  return { route: 'TechnicianTabsAttendance' };
+  return { route: "TechnicianTabsAttendance" };
 }
 
 /**
@@ -134,29 +148,32 @@ export function tapTargetForAttendance(
  * owner's Leave screen.
  */
 export function tapTargetForLeave(
-  tap: 'owner-pending' | 'owner-all' | 'attendance-guarded' | 'team-pending',
+  tap: "owner-pending" | "owner-all" | "attendance-guarded" | "team-pending",
   role: UserRole | null,
-  attendanceReachable: () => boolean,
+  attendanceReachable: () => boolean
 ): NotificationTapTarget | null {
-  if (tap === 'team-pending') {
+  if (tap === "team-pending") {
     // An admin has no team surface (the gate is non-admin + headcount);
     // the owner's pending queue is where their decisions live.
     return isAdminRole(role)
-      ? { route: 'OwnerLeave', params: { tab: 'requests', filter: 'pending' } }
-      : { route: 'YourTeam', params: { segment: 'leave' } };
+      ? { route: "OwnerLeave", params: { tab: "requests", filter: "pending" } }
+      : { route: "YourTeam", params: { segment: "leave" } };
   }
-  if (tap === 'attendance-guarded') {
+  if (tap === "attendance-guarded") {
     if (!attendanceReachable()) return null;
-    return { route: 'TechnicianTabsAttendance' };
+    return { route: "TechnicianTabsAttendance" };
   }
   if (!isAdminRole(role)) {
     // A viewer or employee manager receiving an owner-style event decides it
     // from their team queue, never from the owner console.
-    return { route: 'YourTeam', params: { segment: 'leave' } };
+    return { route: "YourTeam", params: { segment: "leave" } };
   }
   return {
-    route: 'OwnerLeave',
-    params: { tab: 'requests', filter: tap === 'owner-pending' ? 'pending' : 'all' },
+    route: "OwnerLeave",
+    params: {
+      tab: "requests",
+      filter: tap === "owner-pending" ? "pending" : "all",
+    },
   };
 }
 
@@ -180,8 +197,8 @@ function isAttendanceReminderEvent(eventType: string): boolean {
  */
 function isNonJobEventType(eventType: string): boolean {
   return (
-    eventType.startsWith('leave.') ||
-    eventType.startsWith('attendance.') ||
+    eventType.startsWith("leave.") ||
+    eventType.startsWith("attendance.") ||
     isReportEventType(eventType) ||
     isAttendanceReminderEvent(eventType)
   );
@@ -201,28 +218,28 @@ function isNonJobEventType(eventType: string): boolean {
 export function pushTapTargetForEvent(
   eventType: string | null,
   id: string | null,
-  role: UserRole | null,
+  role: UserRole | null
 ): NotificationTapTarget | null {
   if (eventType === null) return null;
 
   // Reports — company-wide roles (owner surface; a viewer cannot read them
   // beyond requesting, an employee's rows are generic, both no-ops).
   if (isReportEventType(eventType)) {
-    return isCompanyWideRole(role) ? { route: 'Reports' } : null;
+    return isCompanyWideRole(role) ? { route: "Reports" } : null;
   }
   // The 19-4 reminder literals — role-agnostic (the owner's office summary
   // lands on the dashboard; the employee's personal nudges ride the tab).
   if (isAttendanceReminderEvent(eventType)) {
     return tapTargetForAttendance(
       eventType === ATTENDANCE_NOTIFICATION_EVENT.REMINDER_NOT_CHECKED_IN
-        ? 'dashboard'
-        : 'attendance-guarded',
-      isAttendanceReachable,
+        ? "dashboard"
+        : "attendance-guarded",
+      isAttendanceReachable
     );
   }
   // attendance.* rows — a technician surface (15-10): the guarded tab.
   if (isEmployeeRole(role) && isAttendanceEventType(eventType)) {
-    return tapTargetForAttendance('attendance-guarded', isAttendanceReachable);
+    return tapTargetForAttendance("attendance-guarded", isAttendanceReachable);
   }
   // Leave — Epic 24 widens the recipients to any manager (admin, employee or
   // viewer). The two review events land on the owner's queue for an admin
@@ -233,19 +250,25 @@ export function pushTapTargetForEvent(
     // The owner can be the resolved approver; they keep the owner's queue
     // (Your team deliberately never renders for an admin).
     return isAdminRole(role)
-      ? tapTargetForLeave('owner-pending', role, isAttendanceReachable)
-      : { route: 'YourTeam', params: { segment: 'leave' } };
+      ? tapTargetForLeave("owner-pending", role, isAttendanceReachable)
+      : { route: "YourTeam", params: { segment: "leave" } };
   }
-  if (eventType === 'leave.applied' || eventType === 'leave.pending_reminder') {
+  if (eventType === "leave.applied" || eventType === "leave.pending_reminder") {
     return isAdminRole(role)
-      ? tapTargetForLeave('owner-pending', role, isAttendanceReachable)
-      : { route: 'YourTeam', params: { segment: 'leave' } };
+      ? tapTargetForLeave("owner-pending", role, isAttendanceReachable)
+      : { route: "YourTeam", params: { segment: "leave" } };
   }
-  if (isAdminRole(role) && (LEAVE_OWNER_EVENTS as readonly string[]).includes(eventType)) {
-    return tapTargetForLeave('owner-all', role, isAttendanceReachable);
+  if (
+    isAdminRole(role) &&
+    (LEAVE_OWNER_EVENTS as readonly string[]).includes(eventType)
+  ) {
+    return tapTargetForLeave("owner-all", role, isAttendanceReachable);
   }
-  if (isEmployeeRole(role) && (LEAVE_EMPLOYEE_EVENTS as readonly string[]).includes(eventType)) {
-    return tapTargetForAttendance('attendance-guarded', isAttendanceReachable);
+  if (
+    isEmployeeRole(role) &&
+    (LEAVE_EMPLOYEE_EVENTS as readonly string[]).includes(eventType)
+  ) {
+    return tapTargetForAttendance("attendance-guarded", isAttendanceReachable);
   }
   // Job events — the registry's fallback: a row with a job id is a job
   // card (any workflow step key), routed to the role's viewer. A null id
@@ -261,7 +284,7 @@ export function pushTapTargetForEvent(
   // The inbox card for this event is deliberately inert (a re-parent may
   // have moved the job out of the reader's branch); the push must match,
   // or the shade tap opens the job and 404s.
-  if (eventType === 'job.approver_removed') {
+  if (eventType === "job.approver_removed") {
     return null;
   }
   if (id !== null && role !== null) {
@@ -277,17 +300,17 @@ export function pushTapTargetForEvent(
  */
 function kindOfTarget(target: NotificationTapTarget): NotificationTapKind {
   switch (target.route) {
-    case 'Reports':
-      return 'report';
-    case 'AttendanceDashboard':
-    case 'TechnicianTabsAttendance':
-      return 'attendance';
-    case 'OwnerLeave':
-      return 'leave';
-    case 'YourTeam':
-      return 'leave';
+    case "Reports":
+      return "report";
+    case "AttendanceDashboard":
+    case "TechnicianTabsAttendance":
+      return "attendance";
+    case "OwnerLeave":
+      return "leave";
+    case "YourTeam":
+      return "leave";
     default:
-      return 'job';
+      return "job";
   }
 }
 
@@ -301,31 +324,34 @@ function kindOfTarget(target: NotificationTapTarget): NotificationTapKind {
 export function openTapTarget(
   navigate: TapNavigate,
   target: NotificationTapTarget | null,
-  source: 'inbox' | 'push',
+  source: "inbox" | "push"
 ): void {
   if (target === null) return;
-  logEvent('notification_tap', { source, type: kindOfTarget(target) });
+  logEvent("notification_tap", { source, type: kindOfTarget(target) });
   switch (target.route) {
-    case 'JobDetail':
-      navigate('JobDetail', { jobId: target.params.jobId });
+    case "JobDetail":
+      navigate("JobDetail", { jobId: target.params.jobId });
       return;
-    case 'TechJobDetail':
-      navigate('TechJobDetail', { jobId: target.params.jobId });
+    case "TechJobDetail":
+      navigate("TechJobDetail", { jobId: target.params.jobId });
       return;
-    case 'Reports':
-      navigate('Reports');
+    case "Reports":
+      navigate("Reports");
       return;
-    case 'AttendanceDashboard':
-      navigate('AttendanceDashboard');
+    case "AttendanceDashboard":
+      navigate("AttendanceDashboard");
       return;
-    case 'TechnicianTabsAttendance':
-      navigate('TechnicianTabs', { screen: 'Attendance' });
+    case "TechnicianTabsAttendance":
+      navigate("TechnicianTabs", { screen: "Attendance" });
       return;
-    case 'OwnerLeave':
-      navigate('OwnerLeave', { tab: target.params.tab, filter: target.params.filter });
+    case "OwnerLeave":
+      navigate("OwnerLeave", {
+        tab: target.params.tab,
+        filter: target.params.filter,
+      });
       return;
-    case 'YourTeam':
-      navigate('YourTeam', { segment: target.params.segment });
+    case "YourTeam":
+      navigate("YourTeam", { segment: target.params.segment });
       return;
   }
 }

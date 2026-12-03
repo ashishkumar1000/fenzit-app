@@ -17,45 +17,47 @@
  * The entry is required inside beforeAll — AFTER the registerComponent spy
  * is installed (a top-level import would hoist above it and record nothing).
  */
-jest.mock('../src/services/sentry', () => ({}));
-jest.mock('@react-native-firebase/messaging', () => ({
+jest.mock("../src/services/sentry", () => ({}));
+jest.mock("@react-native-firebase/messaging", () => ({
   __esModule: true,
   getMessaging: jest.fn(() => ({})),
   setBackgroundMessageHandler: jest.fn(),
 }));
-jest.mock('react-native-nitro-geolocation', () => ({
+jest.mock("react-native-nitro-geolocation", () => ({
   __esModule: true,
   setConfiguration: jest.fn(),
 }));
-jest.mock('../src/App', () => ({ __esModule: true, default: () => null }));
+jest.mock("../src/App", () => ({ __esModule: true, default: () => null }));
 
-import { AppRegistry } from 'react-native';
-import { setBackgroundMessageHandler } from '@react-native-firebase/messaging';
-import { setConfiguration } from 'react-native-nitro-geolocation';
+import { AppRegistry } from "react-native";
+import { setBackgroundMessageHandler } from "@react-native-firebase/messaging";
+import { setConfiguration } from "react-native-nitro-geolocation";
 
-describe('index.js startup contracts', () => {
+describe("index.js startup contracts", () => {
   let registerSpy;
 
   beforeAll(() => {
     registerSpy = jest
-      .spyOn(AppRegistry, 'registerComponent')
+      .spyOn(AppRegistry, "registerComponent")
       .mockImplementation(() => undefined);
     // Runs the entry's startup statements against the mocks above, once.
-    require('../index');
+    require("../index");
   });
 
-  it('pins the geolocation level to whenInUse before the app registers', () => {
+  it("pins the geolocation level to whenInUse before the app registers", () => {
     expect(setConfiguration).toHaveBeenCalledTimes(1);
-    expect(setConfiguration).toHaveBeenCalledWith({ authorizationLevel: 'whenInUse' });
+    expect(setConfiguration).toHaveBeenCalledWith({
+      authorizationLevel: "whenInUse",
+    });
     expect(setConfiguration.mock.invocationCallOrder[0]).toBeLessThan(
-      registerSpy.mock.invocationCallOrder[0],
+      registerSpy.mock.invocationCallOrder[0]
     );
   });
 
-  it('registers the Firebase background message handler before the app registers', () => {
+  it("registers the Firebase background message handler before the app registers", () => {
     expect(setBackgroundMessageHandler).toHaveBeenCalledTimes(1);
-    expect(setBackgroundMessageHandler.mock.invocationCallOrder[0]).toBeLessThan(
-      registerSpy.mock.invocationCallOrder[0],
-    );
+    expect(
+      setBackgroundMessageHandler.mock.invocationCallOrder[0]
+    ).toBeLessThan(registerSpy.mock.invocationCallOrder[0]);
   });
 });

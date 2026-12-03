@@ -9,7 +9,7 @@
  * type options come from `GET /business-types`, and `PATCH /company` (owner
  * only) rejects a bad GSTIN or an unknown type with 422.
  */
-import { apiClient } from '../api/apiClient';
+import { apiClient } from "../api/apiClient";
 
 /** One business type: a stable `code` to send back, and a plain `label` to show. */
 export interface BusinessType {
@@ -35,16 +35,21 @@ export interface UpdateCompanyBody {
 }
 
 /** `GET /business-types` — the picker options, in display order. */
-async function listBusinessTypes(signal?: AbortSignal): Promise<BusinessType[]> {
-  const res = await apiClient.get<{ businessTypes: BusinessType[] }>('/business-types', {
-    signal,
-  });
+async function listBusinessTypes(
+  signal?: AbortSignal
+): Promise<BusinessType[]> {
+  const res = await apiClient.get<{ businessTypes: BusinessType[] }>(
+    "/business-types",
+    {
+      signal,
+    }
+  );
   return res.data.businessTypes;
 }
 
 /** `PATCH /company` — owner only. Returns the updated company details. */
 async function updateCompany(body: UpdateCompanyBody): Promise<CompanyDetails> {
-  const res = await apiClient.patch<CompanyDetails>('/company', body);
+  const res = await apiClient.patch<CompanyDetails>("/company", body);
   return res.data;
 }
 

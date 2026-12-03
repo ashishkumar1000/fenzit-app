@@ -20,16 +20,18 @@
  * unmounted otherwise, and `renderer.root` throws
  * "Can't access .root on unmounted test renderer".
  */
-import type ReactTestRenderer from 'react-test-renderer';
-import { act, create } from 'react-test-renderer';
-import { StyleSheet, ViewStyle, StyleProp } from 'react-native';
-import RNCDateTimePicker from 'react-native-ui-datepicker';
-import { Calendar } from './Calendar';
-import { colors } from '../../theme';
+import type ReactTestRenderer from "react-test-renderer";
+import { act, create } from "react-test-renderer";
+import { StyleSheet, ViewStyle, StyleProp } from "react-native";
+import RNCDateTimePicker from "react-native-ui-datepicker";
+import { Calendar } from "./Calendar";
+import { colors } from "../../theme";
 
 type CalendarProps = React.ComponentProps<typeof Calendar>;
 
-function renderCalendar(props: CalendarProps): ReactTestRenderer.ReactTestRenderer {
+function renderCalendar(
+  props: CalendarProps
+): ReactTestRenderer.ReactTestRenderer {
   let renderer!: ReactTestRenderer.ReactTestRenderer;
   act(() => {
     renderer = create(<Calendar {...props} />);
@@ -51,26 +53,26 @@ function libraryProps(renderer: ReactTestRenderer.ReactTestRenderer) {
 
 /** The wrapper View directly above the library — owns the `framed` card. */
 function framedWrapperStyle(
-  renderer: ReactTestRenderer.ReactTestRenderer,
+  renderer: ReactTestRenderer.ReactTestRenderer
 ): Record<string, unknown> {
   const wrapper = renderer.root.findByType(RNCDateTimePicker).parent;
   expect(wrapper).not.toBeNull();
   return (StyleSheet.flatten(
-    (wrapper as { props: { style?: StyleProp<ViewStyle> } }).props.style,
+    (wrapper as { props: { style?: StyleProp<ViewStyle> } }).props.style
   ) ?? {}) as Record<string, unknown>;
 }
 
-describe('Calendar', () => {
-  const TODAY = '2026-09-27';
+describe("Calendar", () => {
+  const TODAY = "2026-09-27";
 
   it('renders the underlying library with mode="single"', () => {
     const renderer = renderCalendar({ today: TODAY, onChange: jest.fn() });
-    expect(libraryProps(renderer).mode).toBe('single');
+    expect(libraryProps(renderer).mode).toBe("single");
   });
 
-  it('anchors the month on the value when set and well-formed', () => {
+  it("anchors the month on the value when set and well-formed", () => {
     const renderer = renderCalendar({
-      value: '2026-12-15',
+      value: "2026-12-15",
       today: TODAY,
       onChange: jest.fn(),
     });
@@ -80,7 +82,7 @@ describe('Calendar', () => {
     expect(d.getDate()).toBe(15);
   });
 
-  it('falls back to the today anchor when no value is set', () => {
+  it("falls back to the today anchor when no value is set", () => {
     const renderer = renderCalendar({ today: TODAY, onChange: jest.fn() });
     const d = libraryProps(renderer).date;
     expect(d.getFullYear()).toBe(2026);
@@ -88,12 +90,12 @@ describe('Calendar', () => {
     expect(d.getDate()).toBe(27);
   });
 
-  it('forwards minDate / maxDate as local-noon Date objects (string preserved)', () => {
+  it("forwards minDate / maxDate as local-noon Date objects (string preserved)", () => {
     const renderer = renderCalendar({
       today: TODAY,
       onChange: jest.fn(),
-      minDate: '2026-09-27',
-      maxDate: '2026-12-31',
+      minDate: "2026-09-27",
+      maxDate: "2026-12-31",
     });
     const lp = libraryProps(renderer);
     expect(lp.minDate?.getFullYear()).toBe(2026);
@@ -109,14 +111,14 @@ describe('Calendar', () => {
     expect(lp.maxDate?.getHours()).toBe(12);
   });
 
-  it('omits minDate/maxDate when not passed', () => {
+  it("omits minDate/maxDate when not passed", () => {
     const renderer = renderCalendar({ today: TODAY, onChange: jest.fn() });
     const lp = libraryProps(renderer);
     expect(lp.minDate).toBeUndefined();
     expect(lp.maxDate).toBeUndefined();
   });
 
-  it('a library onChange emits a YYYY-MM-DD string in local time', () => {
+  it("a library onChange emits a YYYY-MM-DD string in local time", () => {
     const onChange = jest.fn();
     const renderer = renderCalendar({ today: TODAY, onChange });
     const lp = libraryProps(renderer);
@@ -124,10 +126,10 @@ describe('Calendar', () => {
       lp.onChange({ date: new Date(2026, 8, 28, 15, 0, 0) }); // Sep 28 local
     });
     expect(onChange).toHaveBeenCalledTimes(1);
-    expect(onChange).toHaveBeenCalledWith('2026-09-28');
+    expect(onChange).toHaveBeenCalledWith("2026-09-28");
   });
 
-  it('a library onChange with a no-op date does NOT call back', () => {
+  it("a library onChange with a no-op date does NOT call back", () => {
     const onChange = jest.fn();
     const renderer = renderCalendar({ today: TODAY, onChange });
     const lp = libraryProps(renderer);
@@ -137,9 +139,9 @@ describe('Calendar', () => {
     expect(onChange).not.toHaveBeenCalled();
   });
 
-  it('renders without throwing when framed=false (sheet-embedded)', () => {
+  it("renders without throwing when framed=false (sheet-embedded)", () => {
     expect(() =>
-      renderCalendar({ today: TODAY, onChange: jest.fn(), framed: false }),
+      renderCalendar({ today: TODAY, onChange: jest.fn(), framed: false })
     ).not.toThrow();
   });
 });

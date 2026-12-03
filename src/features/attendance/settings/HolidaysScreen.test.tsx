@@ -17,8 +17,8 @@
  * inside a *nested* act sees a not-yet-flushed tree (React 19 RTR reports
  * that as "unmounted test renderer").
  */
-jest.mock('@react-navigation/native', () => {
-  const React = jest.requireActual('react');
+jest.mock("@react-navigation/native", () => {
+  const React = jest.requireActual("react");
   return {
     // The real hook needs a NavigationContainer; run the focus callback on
     // mount instead, which is what a focused screen does in the app.
@@ -28,7 +28,7 @@ jest.mock('@react-navigation/native', () => {
   };
 });
 
-jest.mock('../../../services', () => ({
+jest.mock("../../../services", () => ({
   holidaysService: {
     list: jest.fn(),
     create: jest.fn(),
@@ -38,14 +38,14 @@ jest.mock('../../../services', () => ({
   },
 }));
 
-import type ReactTestRenderer from 'react-test-renderer';
-import { act, create } from 'react-test-renderer';
-import { RefreshControl, Text } from 'react-native';
-import { ConfirmDialog } from '../../../components/ui';
-import { formatLongDate } from './holidayDates';
-import HolidaysScreen from './HolidaysScreen';
-import { holidaysService } from '../../../services';
-import { colors } from '../../../theme';
+import type ReactTestRenderer from "react-test-renderer";
+import { act, create } from "react-test-renderer";
+import { RefreshControl, Text } from "react-native";
+import { ConfirmDialog } from "../../../components/ui";
+import { formatLongDate } from "./holidayDates";
+import HolidaysScreen from "./HolidaysScreen";
+import { holidaysService } from "../../../services";
+import { colors } from "../../../theme";
 
 const listMock = holidaysService.list as unknown as jest.Mock;
 const createMock = holidaysService.create as unknown as jest.Mock;
@@ -64,16 +64,16 @@ type Screen = {
 function isoShift(days: number): string {
   const d = new Date();
   d.setDate(d.getDate() + days);
-  const mm = String(d.getMonth() + 1).padStart(2, '0');
-  const dd = String(d.getDate()).padStart(2, '0');
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  const dd = String(d.getDate()).padStart(2, "0");
   return `${d.getFullYear()}-${mm}-${dd}`;
 }
 
 const UPCOMING_DATE = isoShift(7);
 const PAST_DATE = isoShift(-7);
 
-const DIWALI = { id: 'h1', date: UPCOMING_DATE, name: 'Diwali' };
-const HOLI = { id: 'h2', date: PAST_DATE, name: 'Holi' };
+const DIWALI = { id: "h1", date: UPCOMING_DATE, name: "Diwali" };
+const HOLI = { id: "h2", date: PAST_DATE, name: "Holi" };
 
 function renderScreen(canGoBack = true): Screen {
   const navigation = {
@@ -88,7 +88,7 @@ function renderScreen(canGoBack = true): Screen {
       <HolidaysScreen
         navigation={navigation as never}
         route={{ params: {} } as never}
-      />,
+      />
     );
   });
   return {
@@ -122,7 +122,7 @@ function flat(node: { props: { style?: unknown } }): Record<string, unknown> {
       s.forEach(walk);
       return;
     }
-    if (typeof s === 'object') Object.assign(out, s);
+    if (typeof s === "object") Object.assign(out, s);
   };
   walk(node.props.style);
   return out;
@@ -139,7 +139,7 @@ function hasText(root: ReactTestRenderer.ReactTestInstance, value: string) {
 /** Every string Text in tree order — used for the Upcoming-before-Past check. */
 function textOrder(root: ReactTestRenderer.ReactTestInstance): string[] {
   return root
-    .findAll((n) => n.type === Text && typeof n.props.children === 'string')
+    .findAll((n) => n.type === Text && typeof n.props.children === "string")
     .map((n) => n.props.children as string);
 }
 
@@ -155,9 +155,9 @@ function visibleConfirmDialogs(root: ReactTestRenderer.ReactTestInstance) {
 function findRow(root: ReactTestRenderer.ReactTestInstance, name: string) {
   const rows = root.findAll(
     (n) =>
-      typeof n.props.accessibilityLabel === 'string' &&
+      typeof n.props.accessibilityLabel === "string" &&
       n.props.accessibilityLabel.startsWith(`Holiday ${name},`) &&
-      typeof n.props.onPress === 'function',
+      typeof n.props.onPress === "function"
   );
   expect(rows.length).toBeGreaterThan(0);
   return rows[0];
@@ -166,12 +166,12 @@ function findRow(root: ReactTestRenderer.ReactTestInstance, name: string) {
 /** The Pressable behind the Button whose visible label is `label`. */
 function findButton(
   root: ReactTestRenderer.ReactTestInstance,
-  label: string,
+  label: string
 ): ReactTestRenderer.ReactTestInstance {
   for (const text of textNodes(root, label)) {
     let cur: ReactTestRenderer.ReactTestInstance | null = text.parent;
     while (cur) {
-      if (typeof cur.props.onPress === 'function') return cur;
+      if (typeof cur.props.onPress === "function") return cur;
       cur = cur.parent;
     }
   }
@@ -182,8 +182,8 @@ function findButton(
 function findFab(root: ReactTestRenderer.ReactTestInstance) {
   return root.findAll(
     (n) =>
-      n.props.accessibilityLabel === 'Add holiday' &&
-      typeof n.props.onPress === 'function',
+      n.props.accessibilityLabel === "Add holiday" &&
+      typeof n.props.onPress === "function"
   );
 }
 
@@ -191,8 +191,8 @@ function findFab(root: ReactTestRenderer.ReactTestInstance) {
 function findNameInput(root: ReactTestRenderer.ReactTestInstance) {
   return root.findAll(
     (n) =>
-      n.props.placeholder === 'e.g. Diwali' &&
-      typeof n.props.onChangeText === 'function',
+      n.props.placeholder === "e.g. Diwali" &&
+      typeof n.props.onChangeText === "function"
   );
 }
 
@@ -207,104 +207,124 @@ afterEach(() => {
   jest.useRealTimers();
 });
 
-describe('HolidaysScreen grouping', () => {
-  it('splits rows into Upcoming and Past, Upcoming first', async () => {
+describe("HolidaysScreen grouping", () => {
+  it("splits rows into Upcoming and Past, Upcoming first", async () => {
     listMock.mockResolvedValue([DIWALI, HOLI]);
     const screen = await renderLoaded();
     const root = screen.root;
 
-    expect(hasText(root, 'Upcoming holidays')).toBe(true);
-    expect(hasText(root, 'Past holidays')).toBe(true);
-    expect(hasText(root, 'Diwali')).toBe(true);
-    expect(hasText(root, 'Holi')).toBe(true);
+    expect(hasText(root, "Upcoming holidays")).toBe(true);
+    expect(hasText(root, "Past holidays")).toBe(true);
+    expect(hasText(root, "Diwali")).toBe(true);
+    expect(hasText(root, "Holi")).toBe(true);
 
     const order = textOrder(root);
     // 'Diwali' shows twice: in the "Next upcoming holiday" card on top, then
     // as the list row under the section label.
-    expect(order.indexOf('Upcoming holidays')).toBeGreaterThanOrEqual(0);
-    expect(order.indexOf('Upcoming holidays')).toBeLessThan(order.lastIndexOf('Diwali'));
-    expect(order.lastIndexOf('Diwali')).toBeLessThan(order.indexOf('Past holidays'));
-    expect(order.indexOf('Past holidays')).toBeLessThan(order.indexOf('Holi'));
+    expect(order.indexOf("Upcoming holidays")).toBeGreaterThanOrEqual(0);
+    expect(order.indexOf("Upcoming holidays")).toBeLessThan(
+      order.lastIndexOf("Diwali")
+    );
+    expect(order.lastIndexOf("Diwali")).toBeLessThan(
+      order.indexOf("Past holidays")
+    );
+    expect(order.indexOf("Past holidays")).toBeLessThan(order.indexOf("Holi"));
   });
 
-  it('the section labels are a11y headers, so a screen reader can jump sections', async () => {
+  it("the section labels are a11y headers, so a screen reader can jump sections", async () => {
     listMock.mockResolvedValue([DIWALI, HOLI]);
     const root = (await renderLoaded()).root;
 
     // These are the DS `Eyebrow` (the design system's one allowed caps use).
     // Hand-rolled label Texts carried no role — this pins the reason for
     // using the component rather than a local style.
-    for (const label of ['Upcoming holidays', 'Past holidays']) {
+    for (const label of ["Upcoming holidays", "Past holidays"]) {
       const nodes = textNodes(root, label);
       expect(nodes.length).toBeGreaterThan(0);
-      expect(nodes[0].props.accessibilityRole).toBe('header');
+      expect(nodes[0].props.accessibilityRole).toBe("header");
     }
   });
 
-  it('a holiday dated today counts as Upcoming, not Past', async () => {
-    listMock.mockResolvedValue([{ id: 'h3', date: isoShift(0), name: 'Today' }]);
+  it("a holiday dated today counts as Upcoming, not Past", async () => {
+    listMock.mockResolvedValue([
+      { id: "h3", date: isoShift(0), name: "Today" },
+    ]);
     const screen = await renderLoaded();
     const root = screen.root;
 
-    expect(hasText(root, 'Upcoming holidays')).toBe(true);
-    expect(hasText(root, 'Past holidays')).toBe(false);
-    expect(findRow(root, 'Today').props.accessibilityLabel).not.toMatch(/, past$/);
+    expect(hasText(root, "Upcoming holidays")).toBe(true);
+    expect(hasText(root, "Past holidays")).toBe(false);
+    expect(findRow(root, "Today").props.accessibilityLabel).not.toMatch(
+      /, past$/
+    );
   });
 
-  it('renders only the sections that have rows', async () => {
+  it("renders only the sections that have rows", async () => {
     listMock.mockResolvedValue([DIWALI]);
     const screen = await renderLoaded();
     const root = screen.root;
 
-    expect(hasText(root, 'Upcoming holidays')).toBe(true);
-    expect(hasText(root, 'Past holidays')).toBe(false);
+    expect(hasText(root, "Upcoming holidays")).toBe(true);
+    expect(hasText(root, "Past holidays")).toBe(false);
   });
 
-  it('a past row is muted but still tappable — the tap opens the edit sheet', async () => {
+  it("a past row is muted but still tappable — the tap opens the edit sheet", async () => {
     listMock.mockResolvedValue([HOLI]);
     const screen = await renderLoaded();
 
     // Muted: the name uses the muted text colour and the row announces
     // itself as past for screen readers.
-    expect(flat(textNodes(screen.root, 'Holi')[0]).color).toBe(colors.textMuted);
-    expect(textNodes(screen.root, `${formatLongDate(PAST_DATE)} (past)`).length).toBeGreaterThan(0);
+    expect(flat(textNodes(screen.root, "Holi")[0]).color).toBe(
+      colors.textMuted
+    );
+    expect(
+      textNodes(screen.root, `${formatLongDate(PAST_DATE)} (past)`).length
+    ).toBeGreaterThan(0);
 
-    const row = findRow(screen.root, 'Holi');
+    const row = findRow(screen.root, "Holi");
     expect(row.props.accessibilityLabel).toBe(
-      `Holiday Holi, ${formatLongDate(PAST_DATE)}, past`,
+      `Holiday Holi, ${formatLongDate(PAST_DATE)}, past`
     );
 
     // Tappable — the edit sheet opens for a past holiday (FR-20).
-    expect(hasText(screen.root, 'Edit holiday')).toBe(false);
+    expect(hasText(screen.root, "Edit holiday")).toBe(false);
     await act(async () => {
       row.props.onPress();
       await flush();
     });
-    expect(hasText(screen.root, 'Edit holiday')).toBe(true);
+    expect(hasText(screen.root, "Edit holiday")).toBe(true);
     // The date is read-only in edit mode (immutable since 15-5).
-    expect(hasText(screen.root, "The date can't be changed. To use another date, delete this holiday and add a new one.")).toBe(true);
+    expect(
+      hasText(
+        screen.root,
+        "The date can't be changed. To use another date, delete this holiday and add a new one."
+      )
+    ).toBe(true);
   });
 
-  it('an upcoming row is not muted', async () => {
+  it("an upcoming row is not muted", async () => {
     listMock.mockResolvedValue([DIWALI]);
     const screen = await renderLoaded();
 
     // The last 'Diwali' text is the list row (the first is the hero card).
-    const names = textNodes(screen.root, 'Diwali');
+    const names = textNodes(screen.root, "Diwali");
     expect(flat(names[names.length - 1]).color).toBe(colors.textStrong);
     expect(
-      textNodes(screen.root, `${formatLongDate(UPCOMING_DATE)} (past)`),
+      textNodes(screen.root, `${formatLongDate(UPCOMING_DATE)} (past)`)
     ).toHaveLength(0);
-    expect(findRow(screen.root, 'Diwali').props.accessibilityLabel).toBe(
-      `Holiday Diwali, ${formatLongDate(UPCOMING_DATE)}`,
+    expect(findRow(screen.root, "Diwali").props.accessibilityLabel).toBe(
+      `Holiday Diwali, ${formatLongDate(UPCOMING_DATE)}`
     );
   });
 });
 
-describe('HolidaysScreen add affordances', () => {
-  it('the + FAB opens the add sheet', async () => {
+describe("HolidaysScreen add affordances", () => {
+  it("the + FAB opens the add sheet", async () => {
     listMock.mockResolvedValue([DIWALI, HOLI]);
-    impactMock.mockResolvedValue({ date: UPCOMING_DATE, affectedEmployees: [] });
+    impactMock.mockResolvedValue({
+      date: UPCOMING_DATE,
+      affectedEmployees: [],
+    });
     const screen = await renderLoaded();
 
     const fab = findFab(screen.root);
@@ -317,41 +337,48 @@ describe('HolidaysScreen add affordances', () => {
     });
 
     // The add sheet is up (title + both fields) and edit mode is not.
-    expect(hasText(screen.root, 'Add holiday')).toBe(true);
+    expect(hasText(screen.root, "Add holiday")).toBe(true);
     expect(findNameInput(screen.root).length).toBeGreaterThan(0);
-    expect(hasText(screen.root, "The date can't be changed. To use another date, delete this holiday and add a new one.")).toBe(false);
+    expect(
+      hasText(
+        screen.root,
+        "The date can't be changed. To use another date, delete this holiday and add a new one."
+      )
+    ).toBe(false);
   });
 
-  it('shows the empty state (and no FAB) when there are no holidays', async () => {
+  it("shows the empty state (and no FAB) when there are no holidays", async () => {
     listMock.mockResolvedValue([]);
     const screen = await renderLoaded();
 
-    expect(hasText(screen.root, 'No holidays scheduled yet')).toBe(true);
+    expect(hasText(screen.root, "No holidays scheduled yet")).toBe(true);
     // The notice must not promise anything the app doesn't do (no streaks).
-    expect(hasText(screen.root, 'Holidays are marked off automatically')).toBe(true);
-    expect(hasText(screen.root, 'Upcoming holidays')).toBe(false);
+    expect(hasText(screen.root, "Holidays are marked off automatically")).toBe(
+      true
+    );
+    expect(hasText(screen.root, "Upcoming holidays")).toBe(false);
     expect(findFab(screen.root)).toHaveLength(0);
   });
 
-  it('an edit-mode rename saves, closes the sheet and flashes the banner', async () => {
+  it("an edit-mode rename saves, closes the sheet and flashes the banner", async () => {
     listMock.mockResolvedValue([DIWALI]);
-    updateMock.mockResolvedValue({ ...DIWALI, name: 'Diwali (new)' });
+    updateMock.mockResolvedValue({ ...DIWALI, name: "Diwali (new)" });
     const screen = await renderLoaded();
 
     await act(async () => {
-      findRow(screen.root, 'Diwali').props.onPress();
+      findRow(screen.root, "Diwali").props.onPress();
       await flush();
     });
-    expect(hasText(screen.root, 'Edit holiday')).toBe(true);
+    expect(hasText(screen.root, "Edit holiday")).toBe(true);
 
     // The name is the only editable field (the date is immutable on PATCH).
     const name = findNameInput(screen.root);
     expect(name.length).toBeGreaterThan(0);
     act(() => {
-      name[0].props.onChangeText('Diwali (new)');
+      name[0].props.onChangeText("Diwali (new)");
     });
 
-    const saveButton = findButton(screen.root, 'Save');
+    const saveButton = findButton(screen.root, "Save");
     expect(saveButton.props.disabled).toBe(false);
 
     await act(async () => {
@@ -359,56 +386,56 @@ describe('HolidaysScreen add affordances', () => {
       await flush();
     });
 
-    expect(updateMock).toHaveBeenCalledWith('h1', { name: 'Diwali (new)' });
-    expect(hasText(screen.root, 'Edit holiday')).toBe(false);
-    expect(hasText(screen.root, 'Holiday updated')).toBe(true);
+    expect(updateMock).toHaveBeenCalledWith("h1", { name: "Diwali (new)" });
+    expect(hasText(screen.root, "Edit holiday")).toBe(false);
+    expect(hasText(screen.root, "Holiday updated")).toBe(true);
   });
 
-  it('closing the sheet without saving flashes nothing (Close is not a save)', async () => {
+  it("closing the sheet without saving flashes nothing (Close is not a save)", async () => {
     listMock.mockResolvedValue([DIWALI]);
     const screen = await renderLoaded();
 
     await act(async () => {
-      findRow(screen.root, 'Diwali').props.onPress();
+      findRow(screen.root, "Diwali").props.onPress();
       await flush();
     });
-    expect(hasText(screen.root, 'Edit holiday')).toBe(true);
+    expect(hasText(screen.root, "Edit holiday")).toBe(true);
 
     const close = screen.root.findAll(
       (n) =>
-        n.props.accessibilityLabel === 'Close' &&
-        typeof n.props.onPress === 'function',
+        n.props.accessibilityLabel === "Close" &&
+        typeof n.props.onPress === "function"
     );
     expect(close.length).toBeGreaterThan(0);
     await act(async () => {
       close[0].props.onPress();
       await flush();
     });
-    expect(hasText(screen.root, 'Edit holiday')).toBe(false);
+    expect(hasText(screen.root, "Edit holiday")).toBe(false);
     // Regression guard: a dismissal must never claim the holiday was updated.
-    expect(hasText(screen.root, 'Holiday updated')).toBe(false);
-    expect(hasText(screen.root, 'Holiday removed')).toBe(false);
+    expect(hasText(screen.root, "Holiday updated")).toBe(false);
+    expect(hasText(screen.root, "Holiday removed")).toBe(false);
   });
 
-  it('deleting a holiday confirms first, then flashes the removed banner', async () => {
+  it("deleting a holiday confirms first, then flashes the removed banner", async () => {
     listMock.mockResolvedValue([DIWALI]);
     removeMock.mockResolvedValue(undefined);
 
     const screen = await renderLoaded();
     await act(async () => {
-      findRow(screen.root, 'Diwali').props.onPress();
+      findRow(screen.root, "Diwali").props.onPress();
       await flush();
     });
 
     // The ask presents FIRST — nothing has been removed yet.
     act(() => {
-      findButton(screen.root, 'Delete holiday').props.onPress();
+      findButton(screen.root, "Delete holiday").props.onPress();
     });
     const ask = visibleConfirmDialogs(screen.root)[0];
-    expect(ask.props.title).toBe('Delete holiday');
-    expect(ask.props.confirmLabel).toBe('Delete');
-    expect(ask.props.confirmVariant).toBe('danger');
-    expect(ask.props.cancelLabel).toBe('Cancel');
+    expect(ask.props.title).toBe("Delete holiday");
+    expect(ask.props.confirmLabel).toBe("Delete");
+    expect(ask.props.confirmVariant).toBe("danger");
+    expect(ask.props.cancelLabel).toBe("Cancel");
     expect(removeMock).not.toHaveBeenCalled();
 
     await act(async () => {
@@ -416,23 +443,23 @@ describe('HolidaysScreen add affordances', () => {
       await flush();
     });
 
-    expect(removeMock).toHaveBeenCalledWith('h1');
-    expect(hasText(screen.root, 'Edit holiday')).toBe(false);
-    expect(hasText(screen.root, 'Holiday removed')).toBe(true);
+    expect(removeMock).toHaveBeenCalledWith("h1");
+    expect(hasText(screen.root, "Edit holiday")).toBe(false);
+    expect(hasText(screen.root, "Holiday removed")).toBe(true);
   });
 
-  it('a FAILED delete keeps the sheet open with no removed banner (test gap)', async () => {
+  it("a FAILED delete keeps the sheet open with no removed banner (test gap)", async () => {
     listMock.mockResolvedValue([DIWALI]);
     removeMock.mockRejectedValue({ status: 500 });
 
     const screen = await renderLoaded();
     await act(async () => {
-      findRow(screen.root, 'Diwali').props.onPress();
+      findRow(screen.root, "Diwali").props.onPress();
       await flush();
     });
 
     act(() => {
-      findButton(screen.root, 'Delete holiday').props.onPress();
+      findButton(screen.root, "Delete holiday").props.onPress();
     });
     const ask = visibleConfirmDialogs(screen.root)[0];
     await act(async () => {
@@ -442,13 +469,13 @@ describe('HolidaysScreen add affordances', () => {
 
     // The row could not be removed — the sheet must stay up for a retry,
     // and nothing may claim the holiday was removed.
-    expect(hasText(screen.root, 'Edit holiday')).toBe(true);
-    expect(hasText(screen.root, 'Holiday removed')).toBe(false);
+    expect(hasText(screen.root, "Edit holiday")).toBe(true);
+    expect(hasText(screen.root, "Holiday removed")).toBe(false);
   });
 });
 
-describe('HolidaysScreen error, refresh and back affordances', () => {
-  it('a refresh failure after a load shows the stale-list banner with Retry, and Retry recovers', async () => {
+describe("HolidaysScreen error, refresh and back affordances", () => {
+  it("a refresh failure after a load shows the stale-list banner with Retry, and Retry recovers", async () => {
     // Test gap: the refresh-error banner + its Retry affordance were never
     // driven. The refetch is triggered through pull-to-refresh (the same
     // `refresh` action a refocus uses).
@@ -462,25 +489,25 @@ describe('HolidaysScreen error, refresh and back affordances', () => {
     expect(
       hasText(
         screen.root,
-        "Couldn't refresh holidays. Showing the last loaded list.",
-      ),
+        "Couldn't refresh holidays. Showing the last loaded list."
+      )
     ).toBe(true);
-    expect(hasText(screen.root, 'Diwali')).toBe(true); // not cleared
+    expect(hasText(screen.root, "Diwali")).toBe(true); // not cleared
 
     listMock.mockResolvedValue([DIWALI]);
     await act(async () => {
-      findButton(screen.root, 'Retry').props.onPress();
+      findButton(screen.root, "Retry").props.onPress();
       await flush();
     });
     expect(
       hasText(
         screen.root,
-        "Couldn't refresh holidays. Showing the last loaded list.",
-      ),
+        "Couldn't refresh holidays. Showing the last loaded list."
+      )
     ).toBe(false);
   });
 
-  it('pull-to-refresh refetches the list', async () => {
+  it("pull-to-refresh refetches the list", async () => {
     // 15-6 review iteration 1 (user decision): RefreshControl wired to the
     // existing refresh, test-pinned.
     listMock.mockResolvedValue([DIWALI]);
@@ -495,12 +522,12 @@ describe('HolidaysScreen error, refresh and back affordances', () => {
     expect(listMock).toHaveBeenCalledTimes(2);
   });
 
-  it('back goes back when there is a screen beneath', async () => {
+  it("back goes back when there is a screen beneath", async () => {
     const screen = await renderLoaded(true);
     const back = screen.root.findAll(
       (n) =>
-        n.props.accessibilityLabel === 'Go back' &&
-        typeof n.props.onPress === 'function',
+        n.props.accessibilityLabel === "Go back" &&
+        typeof n.props.onPress === "function"
     );
     expect(back.length).toBeGreaterThan(0);
     act(() => {
@@ -510,36 +537,40 @@ describe('HolidaysScreen error, refresh and back affordances', () => {
     expect(screen.navigation.navigate).not.toHaveBeenCalled();
   });
 
-  it('back falls back to the tabs when the screen is the stack root (deep link)', async () => {
+  it("back falls back to the tabs when the screen is the stack root (deep link)", async () => {
     const screen = await renderLoaded(false);
     const back = screen.root.findAll(
       (n) =>
-        n.props.accessibilityLabel === 'Go back' &&
-        typeof n.props.onPress === 'function',
+        n.props.accessibilityLabel === "Go back" &&
+        typeof n.props.onPress === "function"
     );
     act(() => {
       back[0].props.onPress();
     });
     expect(screen.navigation.goBack).not.toHaveBeenCalled();
-    expect(screen.navigation.navigate).toHaveBeenCalledWith('MainTabs');
+    expect(screen.navigation.navigate).toHaveBeenCalledWith("MainTabs");
   });
 });
 
-describe('HolidaysScreen the empty-state add path and the 409 lifecycle', () => {
+describe("HolidaysScreen the empty-state add path and the 409 lifecycle", () => {
   it('the empty-state CTA opens the add sheet and a save flashes "Holiday added"', async () => {
     // Test gap: the CTA-only add path (Spec Change Log 7) and the add-mode
     // banner mapping were never exercised.
     listMock.mockResolvedValue([]);
-    createMock.mockResolvedValue({ id: 'h9', date: isoShift(30), name: 'Onam' });
+    createMock.mockResolvedValue({
+      id: "h9",
+      date: isoShift(30),
+      name: "Onam",
+    });
     const screen = await renderLoaded();
 
-    expect(hasText(screen.root, 'No holidays scheduled yet')).toBe(true);
+    expect(hasText(screen.root, "No holidays scheduled yet")).toBe(true);
     const cta = screen.root.findAll(
       (n) =>
-        typeof n.props.onPress === 'function' &&
+        typeof n.props.onPress === "function" &&
         n.findAll(
-          (m) => m.type === Text && m.props.children === 'Add first holiday',
-        ).length > 0,
+          (m) => m.type === Text && m.props.children === "Add first holiday"
+        ).length > 0
     );
     expect(cta.length).toBeGreaterThan(0);
     await act(async () => {
@@ -549,35 +580,35 @@ describe('HolidaysScreen the empty-state add path and the 409 lifecycle', () => 
 
     expect(findNameInput(screen.root).length).toBeGreaterThan(0);
     act(() => {
-      findNameInput(screen.root)[0].props.onChangeText('Onam');
+      findNameInput(screen.root)[0].props.onChangeText("Onam");
     });
     await act(async () => {
-      findButton(screen.root, 'Save').props.onPress();
+      findButton(screen.root, "Save").props.onPress();
       await flush();
     });
 
     expect(createMock).toHaveBeenCalledWith({
       date: isoShift(0),
-      name: 'Onam',
+      name: "Onam",
     });
-    expect(hasText(screen.root, 'Holiday added')).toBe(true);
-    expect(hasText(screen.root, 'Holiday updated')).toBe(false);
+    expect(hasText(screen.root, "Holiday added")).toBe(true);
+    expect(hasText(screen.root, "Holiday updated")).toBe(false);
   });
 
-  it('cross-open immunity: a 409 from one open never leaks into the next open', async () => {
+  it("cross-open immunity: a 409 from one open never leaks into the next open", async () => {
     // 15-6 review iteration 1 (P3) end-to-end: the sheet is conditionally
     // mounted, so the host must clear the held saveError on every open —
     // otherwise the old banner renders in and its 409 re-blocks Save before
     // any attempt, re-bricking the surface.
     const taken = {
       status: 409,
-      code: 'ATTENDANCE_HOLIDAY_TAKEN',
-      message: 'A holiday already exists on this date',
+      code: "ATTENDANCE_HOLIDAY_TAKEN",
+      message: "A holiday already exists on this date",
       details: null,
     };
     listMock.mockResolvedValue([DIWALI]);
     createMock.mockRejectedValueOnce(taken);
-    createMock.mockResolvedValueOnce({ ...DIWALI, name: 'Diwali 2' });
+    createMock.mockResolvedValueOnce({ ...DIWALI, name: "Diwali 2" });
     const screen = await renderLoaded();
 
     // Open the add sheet and fail a save with the 409.
@@ -586,48 +617,48 @@ describe('HolidaysScreen the empty-state add path and the 409 lifecycle', () => 
       await flush();
     });
     act(() => {
-      findNameInput(screen.root)[0].props.onChangeText('Diwali 2');
+      findNameInput(screen.root)[0].props.onChangeText("Diwali 2");
     });
     await act(async () => {
-      findButton(screen.root, 'Save').props.onPress();
+      findButton(screen.root, "Save").props.onPress();
       await flush();
     });
-    expect(
-      hasText(screen.root, 'A holiday already exists on this date.'),
-    ).toBe(true);
-    expect(findButton(screen.root, 'Save').props.disabled).toBe(true);
+    expect(hasText(screen.root, "A holiday already exists on this date.")).toBe(
+      true
+    );
+    expect(findButton(screen.root, "Save").props.disabled).toBe(true);
 
     // Close (the error legitimately stays — the save really failed), then
     // reopen: the fresh open is CLEAN.
     const close = screen.root.findAll(
       (n) =>
-        n.props.accessibilityLabel === 'Close' &&
-        typeof n.props.onPress === 'function',
+        n.props.accessibilityLabel === "Close" &&
+        typeof n.props.onPress === "function"
     );
     await act(async () => {
       close[0].props.onPress();
       await flush();
     });
-    expect(hasText(screen.root, 'Add holiday')).toBe(false);
+    expect(hasText(screen.root, "Add holiday")).toBe(false);
 
     await act(async () => {
       findFab(screen.root)[0].props.onPress();
       await flush();
     });
-    expect(
-      hasText(screen.root, 'A holiday already exists on this date.'),
-    ).toBe(false);
+    expect(hasText(screen.root, "A holiday already exists on this date.")).toBe(
+      false
+    );
     act(() => {
-      findNameInput(screen.root)[0].props.onChangeText('Diwali 2');
+      findNameInput(screen.root)[0].props.onChangeText("Diwali 2");
     });
-    expect(findButton(screen.root, 'Save').props.disabled).toBe(false);
+    expect(findButton(screen.root, "Save").props.disabled).toBe(false);
 
     // And the retry succeeds — no double-submit of the failed POST shape.
     await act(async () => {
-      findButton(screen.root, 'Save').props.onPress();
+      findButton(screen.root, "Save").props.onPress();
       await flush();
     });
     expect(createMock).toHaveBeenCalledTimes(2);
-    expect(hasText(screen.root, 'Holiday added')).toBe(true);
+    expect(hasText(screen.root, "Holiday added")).toBe(true);
   });
 });

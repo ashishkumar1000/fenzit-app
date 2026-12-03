@@ -16,7 +16,7 @@ import type {
   JobPriority,
   UpdateJobEditFields,
   UpdateJobRequest,
-} from '../../services';
+} from "../../services";
 
 /** What the sheet's form holds while editing. */
 export interface EditJobDraft {
@@ -28,13 +28,15 @@ export interface EditJobDraft {
   technicianId: string | null;
 }
 
-export const EDIT_STARTED_MESSAGE = "This job has already started and can't be changed";
-export const TECHNICIAN_GONE_MESSAGE = 'That employee is no longer available';
+export const EDIT_STARTED_MESSAGE =
+  "This job has already started and can't be changed";
+export const TECHNICIAN_GONE_MESSAGE = "That employee is no longer available";
 /**
  * Shown when a save fails without a usable server message (empty, or an
  * unrecognized shape) — always better feedback than a blank error line.
  */
-export const SAVE_FAILED_MESSAGE = "Couldn't save your changes. Please try again.";
+export const SAVE_FAILED_MESSAGE =
+  "Couldn't save your changes. Please try again.";
 
 /**
  * True when an edited text field should go on the wire.
@@ -45,7 +47,7 @@ export const SAVE_FAILED_MESSAGE = "Couldn't save your changes. Please try again
  */
 function textChanged(next: string, prev: string | null): boolean {
   const trimmed = next.trim();
-  return trimmed !== '' && trimmed !== (prev ?? '');
+  return trimmed !== "" && trimmed !== (prev ?? "");
 }
 
 /**
@@ -56,7 +58,10 @@ function textChanged(next: string, prev: string | null): boolean {
  * ISO strings may lack milliseconds (`…:00Z`) while `toISOString()` always
  * emits them (`…:00.000Z`), and a string compare would invent a diff.
  */
-export function buildPatch(job: JobDetail, draft: EditJobDraft): UpdateJobEditFields | null {
+export function buildPatch(
+  job: JobDetail,
+  draft: EditJobDraft
+): UpdateJobEditFields | null {
   // Built as the edit-fields half of `UpdateJobRequest` — a diff can never
   // accidentally carry `status` (that variant is only for cancel, and mixing
   // the two is a 422).
@@ -68,7 +73,9 @@ export function buildPatch(job: JobDetail, draft: EditJobDraft): UpdateJobEditFi
   }
 
   // Same instant, compared as instants; sent back as ISO UTC.
-  if (draft.scheduledStart.getTime() !== new Date(job.scheduledStart).getTime()) {
+  if (
+    draft.scheduledStart.getTime() !== new Date(job.scheduledStart).getTime()
+  ) {
     patch.scheduledStart = draft.scheduledStart.toISOString();
   }
 
@@ -91,7 +98,7 @@ export function buildPatch(job: JobDetail, draft: EditJobDraft): UpdateJobEditFi
 }
 
 /** Same copy New job uses for a past slot — one rule, one wording. */
-export const PAST_SLOT_MESSAGE = 'Pick a time in the future.';
+export const PAST_SLOT_MESSAGE = "Pick a time in the future.";
 
 /**
  * Parity with New job: a rescheduled slot in the past is rejected client-side
@@ -100,8 +107,11 @@ export const PAST_SLOT_MESSAGE = 'Pick a time in the future.';
  * changed — notes/priority on an already-past job must stay savable.
  */
 export function pastSlotError(patch: UpdateJobRequest): string | null {
-  if ('status' in patch) return null;
-  if (patch.scheduledStart && new Date(patch.scheduledStart).getTime() <= Date.now()) {
+  if ("status" in patch) return null;
+  if (
+    patch.scheduledStart &&
+    new Date(patch.scheduledStart).getTime() <= Date.now()
+  ) {
     return PAST_SLOT_MESSAGE;
   }
   return null;
@@ -113,9 +123,12 @@ export function pastSlotError(patch: UpdateJobRequest): string | null {
  * Both directions are covered even though the sheet only edits the start —
  * the server 422s exactly this inversion, so the check mirrors it.
  */
-export function scheduleWindowError(patch: UpdateJobRequest, job: JobDetail): string | null {
+export function scheduleWindowError(
+  patch: UpdateJobRequest,
+  job: JobDetail
+): string | null {
   // A cancel carries no schedule fields — nothing to pre-check.
-  if ('status' in patch) return null;
+  if ("status" in patch) return null;
   const start = patch.scheduledStart ?? job.scheduledStart;
   const end = patch.scheduledEnd ?? job.scheduledEnd;
   if (!end) return null;
@@ -141,15 +154,26 @@ export interface SaveErrorResolution {
  * Story 5.4 centralizes this — keep it local until then.
  */
 export function flattenApiMessage(message: string): string {
-  return Array.isArray(message) ? message.join('. ') : message ?? '';
+  return Array.isArray(message) ? message.join(". ") : (message ?? "");
 }
 
-export function resolveSaveError(patch: UpdateJobRequest, error: ApiError): SaveErrorResolution {
-  if (error.code === 'JOB_NOT_MODIFIABLE') {
-    return { message: EDIT_STARTED_MESSAGE, closeSheet: true, refreshRoster: false };
+export function resolveSaveError(
+  patch: UpdateJobRequest,
+  error: ApiError
+): SaveErrorResolution {
+  if (error.code === "JOB_NOT_MODIFIABLE") {
+    return {
+      message: EDIT_STARTED_MESSAGE,
+      closeSheet: true,
+      refreshRoster: false,
+    };
   }
-  if (error.status === 404 && 'technicianId' in patch) {
-    return { message: TECHNICIAN_GONE_MESSAGE, closeSheet: false, refreshRoster: true };
+  if (error.status === 404 && "technicianId" in patch) {
+    return {
+      message: TECHNICIAN_GONE_MESSAGE,
+      closeSheet: false,
+      refreshRoster: true,
+    };
   }
   // 422 keeps the server's (useful, validation-specific) copy; anything else
   // with no usable message falls back to the generic one — never a blank line.

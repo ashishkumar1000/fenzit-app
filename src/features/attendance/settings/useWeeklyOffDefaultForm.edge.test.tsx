@@ -99,7 +99,10 @@ describe("after a successful save", () => {
   };
 
   it("a past-dated queued change in the fresh view is not re-seeded as the effective date", async () => {
-    await savedWith({ default: view([1, 6, 7]), next: view([1], "2026-10-01") });
+    await savedWith({
+      default: view([1, 6, 7]),
+      next: view([1], "2026-10-01"),
+    });
     expect(probe.effectiveFrom).toBe("");
     expect(probe.saveDisabled).toBe(true);
   });

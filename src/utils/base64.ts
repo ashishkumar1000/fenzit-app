@@ -11,9 +11,10 @@
  * and a Blob from a data-URI XHR read arrives 0 bytes.
  */
 
-const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+const ALPHABET =
+  "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 // RFC 4648 §5 (URL-safe) — some encoders swap the last two symbols.
-const URL_SAFE: Record<string, number> = { '-': 62, '_': 63 };
+const URL_SAFE: Record<string, number> = { "-": 62, _: 63 };
 
 /** charCode → 6-bit value for the standard alphabet; undefined elsewhere. */
 const CODES: (number | undefined)[] = [];
@@ -31,9 +32,9 @@ for (let i = 0; i < ALPHABET.length; i++) {
  * upload is worse than a failed one.
  */
 export function base64ToUint8Array(base64: string): Uint8Array {
-  const data = base64.replace(/[\s=]/g, '');
+  const data = base64.replace(/[\s=]/g, "");
   if (data.length % 4 === 1) {
-    throw new Error('invalid base64 tail — truncated input');
+    throw new Error("invalid base64 tail — truncated input");
   }
   const out = new Uint8Array(Math.floor((data.length * 3) / 4));
   let buffer = 0;
@@ -52,7 +53,7 @@ export function base64ToUint8Array(base64: string): Uint8Array {
     }
   }
   if (bits > 0 && (buffer & ((1 << bits) - 1)) !== 0) {
-    throw new Error('invalid base64 tail — truncated input');
+    throw new Error("invalid base64 tail — truncated input");
   }
   return out;
 }

@@ -1,6 +1,6 @@
-import { useState } from 'react';
-import { TrialRenewalReminder } from './TrialRenewalReminder';
-import { TrialWelcomeGate } from './TrialWelcomeGate';
+import { useState } from "react";
+import { TrialRenewalReminder } from "./TrialRenewalReminder";
+import { TrialWelcomeGate } from "./TrialWelcomeGate";
 
 /**
  * The owner's trial surfaces at the App root. Eligibility is snapshotted once,
@@ -36,7 +36,10 @@ export function TrialSurfaces({
           onDismiss={() => setWelcomeOpen(false)}
         />
       ) : null}
-      {reminderOpen && renewalDue && daysLeft !== null && validUntil !== null ? (
+      {reminderOpen &&
+      renewalDue &&
+      daysLeft !== null &&
+      validUntil !== null ? (
         <TrialRenewalReminder
           daysLeft={daysLeft}
           endsAt={validUntil}

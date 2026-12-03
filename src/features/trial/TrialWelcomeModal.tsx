@@ -1,17 +1,17 @@
-import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { useState } from "react";
+import { StyleSheet, Text, View } from "react-native";
 import {
   ArrowRight,
   CreditCard,
   Crown,
   Sparkles,
   Users,
-} from 'lucide-react-native';
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
-import { Button } from '../../components/ui/Button';
-import { colors, palette, radius, spacing, typography } from '../../theme';
-import { formatExpiryDateIst } from '../remoteConfig/subscriptionDate';
-import { TrialModalShell } from './TrialModalShell';
+} from "lucide-react-native";
+import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
+import { Button } from "../../components/ui/Button";
+import { colors, palette, radius, spacing, typography } from "../../theme";
+import { formatExpiryDateIst } from "../remoteConfig/subscriptionDate";
+import { TrialModalShell } from "./TrialModalShell";
 
 /**
  * The one-time celebratory trial welcome, exactly as approved (Stitch,
@@ -35,31 +35,48 @@ export function TrialWelcomeModal({
     <TrialModalShell testID="trial-welcome-modal" onRequestClose={onDismiss}>
       <View
         style={styles.hero}
-        onLayout={(event) => setHero(event.nativeEvent.layout)}>
+        onLayout={(event) => setHero(event.nativeEvent.layout)}
+      >
         <Svg
           style={StyleSheet.absoluteFill}
           width={hero.width}
           height={hero.height}
-          pointerEvents="none">
+          pointerEvents="none"
+        >
           <Defs>
             <LinearGradient id="trialHero" x1="0" y1="0" x2="0" y2="1">
               <Stop offset="0" stopColor={colors.primaryGradientStart} />
               <Stop offset="1" stopColor={colors.primaryGradientEnd} />
             </LinearGradient>
           </Defs>
-          <Rect x="0" y="0" width={hero.width} height={hero.height} fill="url(#trialHero)" />
+          <Rect
+            x="0"
+            y="0"
+            width={hero.width}
+            height={hero.height}
+            fill="url(#trialHero)"
+          />
         </Svg>
 
         <View
           style={styles.confetti}
           accessible={false}
-          importantForAccessibility="no-hide-descendants">
+          importantForAccessibility="no-hide-descendants"
+        >
           <View style={[styles.dot, styles.dotBlue]} />
           <View style={[styles.dot, styles.dotMint]} />
           <View style={[styles.dot, styles.dotAmber]} />
           <View style={[styles.dot, styles.dotWhite]} />
-          <Sparkles size={14} color={palette.amber200} style={styles.sparkleTop} />
-          <Sparkles size={12} color={palette.green300} style={styles.sparkleBottom} />
+          <Sparkles
+            size={14}
+            color={palette.amber200}
+            style={styles.sparkleTop}
+          />
+          <Sparkles
+            size={12}
+            color={palette.green300}
+            style={styles.sparkleBottom}
+          />
         </View>
 
         <View style={styles.pill}>
@@ -86,8 +103,8 @@ export function TrialWelcomeModal({
           Welcome to full access, on us.
         </Text>
         <Text style={styles.copy}>
-          Every feature. Your whole team. No card needed. Your 180-day trial is already
-          running.
+          Every feature. Your whole team. No card needed. Your 180-day trial is
+          already running.
         </Text>
 
         <View style={styles.infoRow}>
@@ -101,11 +118,15 @@ export function TrialWelcomeModal({
         <View style={styles.perks}>
           <View style={[styles.perk, styles.perkBlue]}>
             <Sparkles size={14} color={colors.status.progress.fg} />
-            <Text style={[styles.perkText, styles.perkTextBlue]}>All features</Text>
+            <Text style={[styles.perkText, styles.perkTextBlue]}>
+              All features
+            </Text>
           </View>
           <View style={[styles.perk, styles.perkGreen]}>
             <Users size={14} color={colors.status.done.fg} />
-            <Text style={[styles.perkText, styles.perkTextGreen]}>Whole team</Text>
+            <Text style={[styles.perkText, styles.perkTextGreen]}>
+              Whole team
+            </Text>
           </View>
           <View style={[styles.perk, styles.perkAmber]}>
             <CreditCard size={14} color={colors.status.scheduled.fg} />
@@ -120,10 +141,13 @@ export function TrialWelcomeModal({
           testID="trial-welcome-start"
           accessibilityRole="button"
           style={styles.cta}
-          trailingIcon={<ArrowRight size={18} color={colors.onPrimary} />}>
+          trailingIcon={<ArrowRight size={18} color={colors.onPrimary} />}
+        >
           Start exploring
         </Button>
-        <Text style={styles.note}>We&apos;ll remind you before your trial ends.</Text>
+        <Text style={styles.note}>
+          We&apos;ll remind you before your trial ends.
+        </Text>
         {saveFailed ? (
           <Text style={styles.saveNote} accessibilityRole="alert">
             We could not save this just now. It will be tried again.
@@ -136,9 +160,9 @@ export function TrialWelcomeModal({
 
 const styles = StyleSheet.create({
   hero: {
-    position: 'relative',
-    overflow: 'hidden',
-    alignItems: 'center',
+    position: "relative",
+    overflow: "hidden",
+    alignItems: "center",
     backgroundColor: colors.primary,
     borderRadius: radius.xl,
     paddingHorizontal: spacing.s4,
@@ -146,53 +170,53 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.s5,
   },
   confetti: {
-    position: 'absolute',
+    position: "absolute",
     top: 0,
     right: 0,
     bottom: 0,
     left: 0,
   },
   dot: {
-    position: 'absolute',
+    position: "absolute",
     borderRadius: radius.stadium,
   },
   dotBlue: {
-    top: '8%',
-    left: '12%',
+    top: "8%",
+    left: "12%",
     width: 8,
     height: 8,
     backgroundColor: palette.blue200,
   },
   dotMint: {
-    top: '30%',
-    right: '10%',
+    top: "30%",
+    right: "10%",
     width: 8,
     height: 8,
     backgroundColor: palette.green300,
   },
   dotAmber: {
-    bottom: '16%',
-    left: '14%',
+    bottom: "16%",
+    left: "14%",
     width: 6,
     height: 6,
     backgroundColor: palette.amber300,
   },
   dotWhite: {
-    top: '12%',
-    right: '28%',
+    top: "12%",
+    right: "28%",
     width: 6,
     height: 6,
     backgroundColor: colors.onPrimaryFaint,
   },
   sparkleTop: {
-    position: 'absolute',
-    top: '18%',
-    right: '18%',
+    position: "absolute",
+    top: "18%",
+    right: "18%",
   },
   sparkleBottom: {
-    position: 'absolute',
-    bottom: '24%',
-    left: '18%',
+    position: "absolute",
+    bottom: "24%",
+    left: "18%",
   },
   pill: {
     borderRadius: radius.stadium,
@@ -204,7 +228,7 @@ const styles = StyleSheet.create({
   pillText: {
     ...typography.eyebrow,
     color: colors.onPrimary,
-    textTransform: 'uppercase',
+    textTransform: "uppercase",
   },
   badgeOuter: {
     width: 64,
@@ -212,36 +236,36 @@ const styles = StyleSheet.create({
     borderRadius: radius.stadium,
     backgroundColor: colors.onPrimarySoft,
     padding: spacing.s1,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   badgeInner: {
     flex: 1,
-    alignSelf: 'stretch',
+    alignSelf: "stretch",
     borderRadius: radius.stadium,
     backgroundColor: colors.surfaceCard,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   heroTitle: {
     ...typography.heading,
     color: colors.onPrimary,
-    textAlign: 'center',
+    textAlign: "center",
     marginTop: spacing.s2,
   },
   heroSub: {
     ...typography.bodySm,
     color: colors.primarySoft,
-    textAlign: 'center',
+    textAlign: "center",
     marginTop: spacing.s1,
   },
   body: {
-    alignItems: 'center',
+    alignItems: "center",
     marginTop: spacing.s5,
   },
   freePill: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
     borderRadius: radius.stadium,
     backgroundColor: colors.status.done.bg,
@@ -262,19 +286,19 @@ const styles = StyleSheet.create({
   title: {
     ...typography.heading,
     color: colors.textStrong,
-    textAlign: 'center',
+    textAlign: "center",
   },
   copy: {
     ...typography.bodySm,
     color: colors.textMuted,
-    textAlign: 'center',
+    textAlign: "center",
     marginTop: spacing.s2,
   },
   infoRow: {
-    width: '100%',
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    width: "100%",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     borderRadius: radius.md,
     backgroundColor: colors.surfaceSunken,
     paddingHorizontal: spacing.s4,
@@ -295,16 +319,16 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
   },
   perks: {
-    width: '100%',
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'center',
+    width: "100%",
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "center",
     gap: spacing.s2,
     marginTop: spacing.s3,
   },
   perk: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
     borderRadius: radius.stadium,
     paddingHorizontal: spacing.s3,
@@ -337,13 +361,13 @@ const styles = StyleSheet.create({
   note: {
     ...typography.bodySm,
     color: colors.textMuted,
-    textAlign: 'center',
+    textAlign: "center",
     marginTop: spacing.s2,
   },
   saveNote: {
     ...typography.bodySm,
     color: colors.danger,
-    textAlign: 'center',
+    textAlign: "center",
     marginTop: spacing.s2,
   },
 });

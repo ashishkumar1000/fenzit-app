@@ -14,10 +14,10 @@
  * `services/resetRegistry` file directly, so they join the real registry
  * this file imports.
  */
-import React from 'react';
-import { act, create, type ReactTestRenderer } from 'react-test-renderer';
+import React from "react";
+import { act, create, type ReactTestRenderer } from "react-test-renderer";
 
-jest.mock('../src/services', () => ({
+jest.mock("../src/services", () => ({
   jobService: { list: jest.fn() },
   approvalQueueService: { list: jest.fn() },
   customerService: { listAll: jest.fn(), create: jest.fn() },
@@ -32,33 +32,61 @@ jest.mock('../src/services', () => ({
   },
 }));
 
-import { runAllResets } from '../src/services/resetRegistry';
-import { loadJobs, useJobs } from '../src/features/jobs/useJobs';
-import { loadApprovalQueue, useApprovalQueue } from '../src/features/jobs/useApprovalQueue';
-import { loadCustomers, useCustomers } from '../src/features/customers/useCustomers';
-import { loadMyProfile, useMyProfile } from '../src/features/profile/useMyProfile';
-import { useTechnicians } from '../src/features/technicians/useTechnicians';
-import { loadSkills, useSkills } from '../src/features/skills/useSkills';
-import { loadToday, useTechnicianJobs } from '../src/features/technicianApp/useTechnicianJobs';
-import { loadNotifications, useNotifications } from '../src/features/notifications/useNotifications';
-import { customerService, approvalQueueService, jobService, skillService, notificationService, usersApi } from '../src/services';
-import type { ApiCustomer, ApiNotification, ApprovalQueueItem, MyProfile, Skill } from '../src/services';
-import type { Technician } from '../src/features/technicians/types';
+import { runAllResets } from "../src/services/resetRegistry";
+import { loadJobs, useJobs } from "../src/features/jobs/useJobs";
+import {
+  loadApprovalQueue,
+  useApprovalQueue,
+} from "../src/features/jobs/useApprovalQueue";
+import {
+  loadCustomers,
+  useCustomers,
+} from "../src/features/customers/useCustomers";
+import {
+  loadMyProfile,
+  useMyProfile,
+} from "../src/features/profile/useMyProfile";
+import { useTechnicians } from "../src/features/technicians/useTechnicians";
+import { loadSkills, useSkills } from "../src/features/skills/useSkills";
+import {
+  loadToday,
+  useTechnicianJobs,
+} from "../src/features/technicianApp/useTechnicianJobs";
+import {
+  loadNotifications,
+  useNotifications,
+} from "../src/features/notifications/useNotifications";
+import {
+  customerService,
+  approvalQueueService,
+  jobService,
+  skillService,
+  notificationService,
+  usersApi,
+} from "../src/services";
+import type {
+  ApiCustomer,
+  ApiNotification,
+  ApprovalQueueItem,
+  MyProfile,
+  Skill,
+} from "../src/services";
+import type { Technician } from "../src/features/technicians/types";
 
 const makeQueueItem = (): ApprovalQueueItem => ({
-  id: 'q-1',
-  jobNumber: 'JB-2026-0099',
-  submittedAt: '2026-11-13T08:00:00Z',
+  id: "q-1",
+  jobNumber: "JB-2026-0099",
+  submittedAt: "2026-11-13T08:00:00Z",
   ageHours: 3,
-  employee: { id: 'u-2', name: 'Mom' },
-  customerName: 'Ravi Kumar',
+  employee: { id: "u-2", name: "Mom" },
+  customerName: "Ravi Kumar",
 });
 
 const makeCustomer = (overrides: Partial<ApiCustomer> = {}): ApiCustomer => ({
-  id: 'c-1',
-  name: 'Ravi Kumar',
-  countryCode: '+91',
-  phoneNumber: '9000000002',
+  id: "c-1",
+  name: "Ravi Kumar",
+  countryCode: "+91",
+  phoneNumber: "9000000002",
   address: null,
   city: null,
   jobCount: 0,
@@ -67,18 +95,18 @@ const makeCustomer = (overrides: Partial<ApiCustomer> = {}): ApiCustomer => ({
 });
 
 const makeProfile = (overrides: Partial<MyProfile> = {}): MyProfile => ({
-  id: 'u-1',
-  name: 'Kumar Selvan',
-  countryCode: '+91',
-  phoneNumber: '9000000000',
-  status: 'active',
-  role: 'company_admin',
+  id: "u-1",
+  name: "Kumar Selvan",
+  countryCode: "+91",
+  phoneNumber: "9000000000",
+  status: "active",
+  role: "company_admin",
   tenant: {
-    id: 't-1',
-    companyName: 'Fenzit Services',
+    id: "t-1",
+    companyName: "Fenzit Services",
     gstin: null,
     address: null,
-    stateCode: 'TN',
+    stateCode: "TN",
     upiVpa: null,
   },
   technicians: [],
@@ -90,32 +118,38 @@ const makeProfile = (overrides: Partial<MyProfile> = {}): MyProfile => ({
 });
 
 const makeSkill = (overrides: Partial<Skill> = {}): Skill => ({
-  id: 'sk-1',
-  name: 'Drilling',
-  description: 'Drilling work',
-  icon: 'wrench',
+  id: "sk-1",
+  name: "Drilling",
+  description: "Drilling work",
+  icon: "wrench",
   ...overrides,
 });
 
 const makeTechnician = (overrides: Partial<Technician> = {}): Technician => ({
-  id: 'invite_i-1',
-  name: 'Anbu',
-  phone: '9000000001',
-  status: 'offline',
-  invitedAt: '2026-01-01T00:00:00Z',
-  skillIds: ['sk-1'],
+  id: "invite_i-1",
+  name: "Anbu",
+  phone: "9000000001",
+  status: "offline",
+  invitedAt: "2026-01-01T00:00:00Z",
+  skillIds: ["sk-1"],
   ...overrides,
 });
 
-const makeNotification = (overrides: Partial<ApiNotification> = {}): ApiNotification => ({
-  id: 'n-1',
-  jobId: 'job-1',
-  eventType: 'on_my_way',
+const makeNotification = (
+  overrides: Partial<ApiNotification> = {}
+): ApiNotification => ({
+  id: "n-1",
+  jobId: "job-1",
+  eventType: "on_my_way",
   entityType: null,
   entityId: null,
-  payload: { job_number: 'JB-2026-0042', step: 'on_my_way', technician_name: 'Priya' },
+  payload: {
+    job_number: "JB-2026-0042",
+    step: "on_my_way",
+    technician_name: "Priya",
+  },
   readAt: null,
-  createdAt: '2026-09-09T09:00:00Z',
+  createdAt: "2026-09-09T09:00:00Z",
   ...overrides,
 });
 
@@ -145,8 +179,12 @@ function Probe(): null {
   return null;
 }
 
-it('resets every app store to its pre-login state (AC 5, AC 6)', async () => {
-  (jobService.list as jest.Mock).mockResolvedValue({ data: [], nextCursor: null, hasMore: false });
+it("resets every app store to its pre-login state (AC 5, AC 6)", async () => {
+  (jobService.list as jest.Mock).mockResolvedValue({
+    data: [],
+    nextCursor: null,
+    hasMore: false,
+  });
   (approvalQueueService.list as jest.Mock).mockResolvedValue({
     data: [makeQueueItem()],
     nextCursor: null,
@@ -160,7 +198,9 @@ it('resets every app store to its pre-login state (AC 5, AC 6)', async () => {
     nextCursor: null,
     hasMore: false,
   });
-  (notificationService.unreadCount as jest.Mock).mockResolvedValue({ unreadCount: 2 });
+  (notificationService.unreadCount as jest.Mock).mockResolvedValue({
+    unreadCount: 2,
+  });
 
   await act(async () => {
     create(<Probe />);
@@ -201,18 +241,24 @@ it('resets every app store to its pre-login state (AC 5, AC 6)', async () => {
   // screens before any refetch lands. Hang the loaders so those refires
   // never settle: the reset snapshot below stays exact and nothing updates
   // outside act.
-  (jobService.list as jest.Mock).mockImplementation(() => new Promise(() => {}));
+  (jobService.list as jest.Mock).mockImplementation(
+    () => new Promise(() => {})
+  );
   (approvalQueueService.list as jest.Mock).mockImplementation(
-    () => new Promise(() => {}),
+    () => new Promise(() => {})
   );
   (customerService.listAll as jest.Mock).mockImplementation(
-    () => new Promise(() => {}),
+    () => new Promise(() => {})
   );
   (usersApi.getMe as jest.Mock).mockImplementation(() => new Promise(() => {}));
-  (skillService.list as jest.Mock).mockImplementation(() => new Promise(() => {}));
-  (notificationService.list as jest.Mock).mockImplementation(() => new Promise(() => {}));
+  (skillService.list as jest.Mock).mockImplementation(
+    () => new Promise(() => {})
+  );
+  (notificationService.list as jest.Mock).mockImplementation(
+    () => new Promise(() => {})
+  );
   (notificationService.unreadCount as jest.Mock).mockImplementation(
-    () => new Promise(() => {}),
+    () => new Promise(() => {})
   );
 
   act(() => {

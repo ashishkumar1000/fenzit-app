@@ -25,16 +25,19 @@
  * `useMyProfile.test.tsx`). Renderers unmount at teardown; the suite exits
  * with --forceExit (Jest not exiting is the environment, not a bug).
  */
-jest.mock('../components/AddTechnicianSheet', () => {
-  const ReactLib = require('react');
-  const { View } = require('react-native');
+jest.mock("../components/AddTechnicianSheet", () => {
+  const ReactLib = require("react");
+  const { View } = require("react-native");
   return {
     AddTechnicianSheet: (props: Record<string, unknown>) =>
-      ReactLib.createElement(View, { testID: 'add-technician-sheet', ...props }),
+      ReactLib.createElement(View, {
+        testID: "add-technician-sheet",
+        ...props,
+      }),
   };
 });
 
-jest.mock('../useTechnicians', () => {
+jest.mock("../useTechnicians", () => {
   const roster = { technicians: [] as Record<string, unknown>[] };
   return {
     __esModule: true,
@@ -51,7 +54,7 @@ jest.mock('../useTechnicians', () => {
   };
 });
 
-jest.mock('../../profile', () => {
+jest.mock("../../profile", () => {
   const profile = {
     isLoading: false,
     error: null as string | null,
@@ -74,27 +77,27 @@ jest.mock('../../profile', () => {
 // The real session is empty in this test, so the role hooks are pinned:
 // a company admin by default, a viewer where a test flips `mockCanWrite`.
 let mockCanWrite = true;
-jest.mock('../../auth/useRole', () => ({
-  ...jest.requireActual('../../auth/useRole'),
+jest.mock("../../auth/useRole", () => ({
+  ...jest.requireActual("../../auth/useRole"),
   useCanWrite: () => mockCanWrite,
-  useSessionRole: () => (mockCanWrite ? 'company_admin' : 'viewer'),
+  useSessionRole: () => (mockCanWrite ? "company_admin" : "viewer"),
 }));
 
-import React from 'react';
-import { RefreshControl, SectionList, Text } from 'react-native';
-import { act, create } from 'react-test-renderer';
-import type { ReactTestInstance, ReactTestRenderer } from 'react-test-renderer';
-import { Button, Skeleton } from '../../../components/ui';
-import TechniciansScreen from '../TechniciansScreen';
+import React from "react";
+import { RefreshControl, SectionList, Text } from "react-native";
+import { act, create } from "react-test-renderer";
+import type { ReactTestInstance, ReactTestRenderer } from "react-test-renderer";
+import { Button, Skeleton } from "../../../components/ui";
+import TechniciansScreen from "../TechniciansScreen";
 
 const roster = (
-  jest.requireMock('../useTechnicians') as {
+  jest.requireMock("../useTechnicians") as {
     __roster: { technicians: Record<string, unknown>[] };
   }
 ).__roster;
 
 const profile = (
-  jest.requireMock('../../profile') as {
+  jest.requireMock("../../profile") as {
     __profile: { isLoading: boolean; error: string | null; refresh: jest.Mock };
   }
 ).__profile;
@@ -103,9 +106,9 @@ function technician(name: string): Record<string, unknown> {
   return {
     id: `t-${name.toLowerCase()}`,
     name,
-    phone: '9876543210',
-    status: 'active',
-    invitedAt: '2026-09-20T10:00:00Z',
+    phone: "9876543210",
+    status: "active",
+    invitedAt: "2026-09-20T10:00:00Z",
     skillIds: [],
   };
 }
@@ -115,14 +118,17 @@ const mountedRenderers: ReactTestRenderer[] = [];
 function renderScreen(autoOpenAdd?: boolean) {
   const navigation = { goBack: jest.fn(), navigate: jest.fn() };
   const route = {
-    key: 'Technicians',
-    name: 'Technicians',
+    key: "Technicians",
+    name: "Technicians",
     params: autoOpenAdd === undefined ? undefined : { autoOpenAdd },
   };
   let renderer!: ReactTestRenderer;
   act(() => {
     renderer = create(
-      <TechniciansScreen navigation={navigation as never} route={route as never} />,
+      <TechniciansScreen
+        navigation={navigation as never}
+        route={route as never}
+      />
     );
   });
   mountedRenderers.push(renderer);
@@ -131,16 +137,16 @@ function renderScreen(autoOpenAdd?: boolean) {
 
 afterEach(() => {
   act(() => {
-    mountedRenderers.forEach(renderer => renderer.unmount());
+    mountedRenderers.forEach((renderer) => renderer.unmount());
   });
   mountedRenderers.length = 0;
 });
 
 function sheetProps(root: ReactTestInstance): Record<string, unknown> {
-  return root.findByProps({ testID: 'add-technician-sheet' }).props;
+  return root.findByProps({ testID: "add-technician-sheet" }).props;
 }
 
-describe('the status filter chips', () => {
+describe("the status filter chips", () => {
   // The roster holder is shared across the suite — leave it empty for the
   // posture tests below.
   afterEach(() => {
@@ -148,89 +154,95 @@ describe('the status filter chips', () => {
   });
 
   /** The chip Pressable by its a11y label prefix ("Active, 1"...). */
-  function chip(root: ReactTestInstance, word: 'All' | 'Active' | 'Offline') {
+  function chip(root: ReactTestInstance, word: "All" | "Active" | "Offline") {
     return root.findAll(
-      n =>
-        n.props.accessibilityRole === 'button' &&
-        typeof n.props.onPress === 'function' &&
-        String(n.props.accessibilityLabel ?? '').startsWith(`${word},`),
+      (n) =>
+        n.props.accessibilityRole === "button" &&
+        typeof n.props.onPress === "function" &&
+        String(n.props.accessibilityLabel ?? "").startsWith(`${word},`)
     )[0];
   }
 
   function sectionRows(root: ReactTestInstance) {
     const list = root.findByType(SectionList);
-    return (list.props.sections as { data: { name: string }[] }[]).flatMap(s => s.data);
+    return (list.props.sections as { data: { name: string }[] }[]).flatMap(
+      (s) => s.data
+    );
   }
 
-  it('narrows the directory to one status and back', () => {
+  it("narrows the directory to one status and back", () => {
     roster.technicians = [
-      technician('Ravi'),
-      { ...technician('Sunil'), id: 't-sunil', status: 'offline' },
+      technician("Ravi"),
+      { ...technician("Sunil"), id: "t-sunil", status: "offline" },
     ];
     const { root } = renderScreen();
-    expect(sectionRows(root).map(r => r.name)).toEqual(['Ravi', 'Sunil']);
+    expect(sectionRows(root).map((r) => r.name)).toEqual(["Ravi", "Sunil"]);
 
     act(() => {
-      chip(root, 'Active').props.onPress();
+      chip(root, "Active").props.onPress();
     });
-    expect(sectionRows(root).map(r => r.name)).toEqual(['Ravi']);
+    expect(sectionRows(root).map((r) => r.name)).toEqual(["Ravi"]);
 
     act(() => {
-      chip(root, 'Offline').props.onPress();
+      chip(root, "Offline").props.onPress();
     });
-    expect(sectionRows(root).map(r => r.name)).toEqual(['Sunil']);
+    expect(sectionRows(root).map((r) => r.name)).toEqual(["Sunil"]);
 
     act(() => {
-      chip(root, 'All').props.onPress();
+      chip(root, "All").props.onPress();
     });
-    expect(sectionRows(root).map(r => r.name)).toEqual(['Ravi', 'Sunil']);
+    expect(sectionRows(root).map((r) => r.name)).toEqual(["Ravi", "Sunil"]);
   });
 
-  it('marks the pressed chip as selected for screen readers', () => {
-    roster.technicians = [technician('Ravi')];
+  it("marks the pressed chip as selected for screen readers", () => {
+    roster.technicians = [technician("Ravi")];
     const { root } = renderScreen();
     act(() => {
-      chip(root, 'Active').props.onPress();
+      chip(root, "Active").props.onPress();
     });
-    expect(chip(root, 'Active').props.accessibilityState).toEqual({ selected: true });
-    expect(chip(root, 'All').props.accessibilityState).toEqual({ selected: false });
+    expect(chip(root, "Active").props.accessibilityState).toEqual({
+      selected: true,
+    });
+    expect(chip(root, "All").props.accessibilityState).toEqual({
+      selected: false,
+    });
   });
 
-  it('says nothing matches rather than claiming the team is empty', () => {
-    roster.technicians = [technician('Ravi')];
+  it("says nothing matches rather than claiming the team is empty", () => {
+    roster.technicians = [technician("Ravi")];
     const { root } = renderScreen();
     act(() => {
-      chip(root, 'Offline').props.onPress();
+      chip(root, "Offline").props.onPress();
     });
     const shown = root
       .findAllByType(Text)
-      .flatMap(n => [n.props.children])
+      .flatMap((n) => [n.props.children])
       .flat()
-      .filter((v: unknown): v is string => typeof v === 'string');
-    expect(shown.some(t => t.includes('No offline employees'))).toBe(true);
+      .filter((v: unknown): v is string => typeof v === "string");
+    expect(shown.some((t) => t.includes("No offline employees"))).toBe(true);
   });
 });
 
-describe('the autoOpenAdd param (Home quick action)', () => {
-  it('opens the Add sheet on arrival when pushed with autoOpenAdd', () => {
+describe("the autoOpenAdd param (Home quick action)", () => {
+  it("opens the Add sheet on arrival when pushed with autoOpenAdd", () => {
     const { root } = renderScreen(true);
 
     expect(sheetProps(root).visible).toBe(true);
   });
 
-  it('leaves the sheet closed on a plain push (no params)', () => {
+  it("leaves the sheet closed on a plain push (no params)", () => {
     const { root } = renderScreen();
 
     expect(sheetProps(root).visible).toBe(false);
   });
 
-  it('treats an explicit autoOpenAdd: false like a plain push', () => {
+  it("treats an explicit autoOpenAdd: false like a plain push", () => {
     const { root } = renderScreen(false);
 
     expect(sheetProps(root).visible).toBe(false);
   });
 
-  it('does not reopen the sheet on a re-render after the user closed it', () => {
+  it("does not reopen the sheet on a re-render after the user closed it", () => {
     const { root, renderer } = renderScreen(true);
 
     act(() => {
@@ -244,20 +256,26 @@ describe('the autoOpenAdd param (Home quick action)', () => {
       renderer.update(
         <TechniciansScreen
           navigation={{ goBack: jest.fn(), navigate: jest.fn() } as never}
-          route={{ key: 'Technicians', name: 'Technicians', params: { autoOpenAdd: true } } as never}
-        />,
+          route={
+            {
+              key: "Technicians",
+              name: "Technicians",
+              params: { autoOpenAdd: true },
+            } as never
+          }
+        />
       );
     });
     expect(sheetProps(root).visible).toBe(false);
   });
 
-  it('the header Add button still opens the sheet', () => {
+  it("the header Add button still opens the sheet", () => {
     const { root } = renderScreen();
 
     const add = root
       .findAllByType(Button)
-      .find(b => b.props.children === 'Add');
-    if (!add) throw new Error('Header Add button not found');
+      .find((b) => b.props.children === "Add");
+    if (!add) throw new Error("Header Add button not found");
 
     act(() => {
       add.props.onPress();
@@ -266,7 +284,7 @@ describe('the autoOpenAdd param (Home quick action)', () => {
   });
 });
 
-describe('the 20-1 loading-feedback postures', () => {
+describe("the 20-1 loading-feedback postures", () => {
   afterEach(() => {
     roster.technicians.length = 0;
     profile.isLoading = false;
@@ -277,82 +295,113 @@ describe('the 20-1 loading-feedback postures', () => {
     profile.isLoading = true;
     const { root } = renderScreen();
 
-    expect(root.findAllByProps({ accessibilityLabel: 'Loading employees' }).length).toBeGreaterThan(0);
+    expect(
+      root.findAllByProps({ accessibilityLabel: "Loading employees" }).length
+    ).toBeGreaterThan(0);
     expect(root.findAllByType(Skeleton).length).toBeGreaterThan(0);
-    expect(root.findAll(n => n.props.children === 'No employees yet').length).toBe(0);
+    expect(
+      root.findAll((n) => n.props.children === "No employees yet").length
+    ).toBe(0);
   });
 
-  it('loading WITH a persisted roster: the rows show, no shimmer over them', () => {
+  it("loading WITH a persisted roster: the rows show, no shimmer over them", () => {
     profile.isLoading = true;
-    roster.technicians = [technician('Ravi')];
+    roster.technicians = [technician("Ravi")];
     const { root } = renderScreen();
     const list = root.findAllByType(SectionList)[0];
-    const rows = (list.props.sections as { data: unknown[] }[]).flatMap(s => s.data);
+    const rows = (list.props.sections as { data: unknown[] }[]).flatMap(
+      (s) => s.data
+    );
 
     expect(rows).toHaveLength(1);
     expect(root.findAllByType(Skeleton).length).toBe(0);
-    expect(root.findAll(n => n.props.children === 'No employees yet').length).toBe(0);
+    expect(
+      root.findAll((n) => n.props.children === "No employees yet").length
+    ).toBe(0);
   });
 
-  it('a failure with nothing persisted: the error view + Try again; Try again re-fetches', async () => {
-    profile.error = 'down';
+  it("a failure with nothing persisted: the error view + Try again; Try again re-fetches", async () => {
+    profile.error = "down";
     let release!: (v: void) => void;
-    const held = new Promise<void>((res) => { release = res; });
+    const held = new Promise<void>((res) => {
+      release = res;
+    });
     profile.refresh.mockImplementationOnce(() => held);
     const { root } = renderScreen();
 
-    expect(root.findAllByProps({ message: "Couldn't load your team. Check your connection and try again." }).length).toBeGreaterThan(0);
+    expect(
+      root.findAllByProps({
+        message:
+          "Couldn't load your team. Check your connection and try again.",
+      }).length
+    ).toBeGreaterThan(0);
     const retry = root
       .findAllByType(Button)
-      .find(b => b.props.children === 'Try again');
-    if (!retry) throw new Error('Try again button not found');
+      .find((b) => b.props.children === "Try again");
+    if (!retry) throw new Error("Try again button not found");
     act(() => {
       retry.props.onPress();
     });
     expect(profile.refresh).toHaveBeenCalledTimes(1);
     release(undefined);
-    await act(async () => { await held; });
+    await act(async () => {
+      await held;
+    });
   });
 });
 
-describe('the 20-1 review — failed-refresh and per-posture pull', () => {
+describe("the 20-1 review — failed-refresh and per-posture pull", () => {
   afterEach(() => {
     roster.technicians.length = 0;
     profile.isLoading = false;
     profile.error = null;
   });
 
-  it('a failed refresh over LIVE rows says so: the banner above the list, rows intact', () => {
-    roster.technicians = [technician('Ravi'), technician('Sunil')];
-    profile.error = 'down';
+  it("a failed refresh over LIVE rows says so: the banner above the list, rows intact", () => {
+    roster.technicians = [technician("Ravi"), technician("Sunil")];
+    profile.error = "down";
     const { root } = renderScreen();
     const list = root.findAllByType(SectionList)[0];
-    expect(root.findAllByProps({ message: "Couldn't refresh your team. Check your connection and try again." }).length).toBeGreaterThan(0);
-    const rows = (list.props.sections as { data: unknown[] }[]).flatMap(s => s.data);
+    expect(
+      root.findAllByProps({
+        message:
+          "Couldn't refresh your team. Check your connection and try again.",
+      }).length
+    ).toBeGreaterThan(0);
+    const rows = (list.props.sections as { data: unknown[] }[]).flatMap(
+      (s) => s.data
+    );
     expect(rows).toHaveLength(2); // rows never get cleared away
   });
 
-  it('loaded rows with NO error carry no banner', () => {
-    roster.technicians = [technician('Ravi')];
+  it("loaded rows with NO error carry no banner", () => {
+    roster.technicians = [technician("Ravi")];
     profile.error = null;
     const { root } = renderScreen();
-    expect(root.findAllByProps({ message: "Couldn't refresh your team. Check your connection and try again." }).length).toBe(0);
+    expect(
+      root.findAllByProps({
+        message:
+          "Couldn't refresh your team. Check your connection and try again.",
+      }).length
+    ).toBe(0);
   });
 
-  it('the error posture is scrollable: the pull retries from it too', () => {
-    profile.error = 'down';
+  it("the error posture is scrollable: the pull retries from it too", () => {
+    profile.error = "down";
     const { root } = renderScreen();
     expect(root.findAllByType(RefreshControl).length).toBeGreaterThan(0);
   });
 
-  it('the empty posture is scrollable: the pull works from it too', () => {
+  it("the empty posture is scrollable: the pull works from it too", () => {
     const { root } = renderScreen();
     expect(root.findAllByType(RefreshControl).length).toBeGreaterThan(0);
-    expect(root.findAll(n => n.props.children === 'No employees yet').length).toBeGreaterThan(0);
+    expect(
+      root.findAll((n) => n.props.children === "No employees yet").length
+    ).toBeGreaterThan(0);
   });
 });
 
-describe('the 20-1 pull-to-refresh', () => {
+describe("the 20-1 pull-to-refresh", () => {
   beforeEach(() => {
     jest.clearAllMocks(); // the mock's counts must describe THIS pull, not the suite's
   });
@@ -362,10 +411,12 @@ describe('the 20-1 pull-to-refresh', () => {
     profile.error = null;
   });
 
-  it('a pull drives refresh once and the spinner drops when it settles', async () => {
-    roster.technicians = [technician('Ravi'), technician('Anu')];
+  it("a pull drives refresh once and the spinner drops when it settles", async () => {
+    roster.technicians = [technician("Ravi"), technician("Anu")];
     let release!: (v: void) => void;
-    const held = new Promise<void>((res) => { release = res; });
+    const held = new Promise<void>((res) => {
+      release = res;
+    });
     profile.refresh.mockImplementationOnce(() => held);
     const { root } = renderScreen();
     const refreshControl = root.findAllByType(RefreshControl)[0];
@@ -376,14 +427,18 @@ describe('the 20-1 pull-to-refresh', () => {
     expect(profile.refresh).toHaveBeenCalledTimes(1);
     expect(refreshControl.props.refreshing).toBe(true);
     release(undefined);
-    await act(async () => { await held; });
+    await act(async () => {
+      await held;
+    });
     expect(refreshControl.props.refreshing).toBe(false);
   });
 
-  it('a same-tick double pull files ONE refresh (the ref latch — no GET stack)', async () => {
-    roster.technicians = [technician('Ravi')];
+  it("a same-tick double pull files ONE refresh (the ref latch — no GET stack)", async () => {
+    roster.technicians = [technician("Ravi")];
     let release!: (v: void) => void;
-    const held = new Promise<void>((res) => { release = res; });
+    const held = new Promise<void>((res) => {
+      release = res;
+    });
     profile.refresh.mockImplementationOnce(() => held);
     const { root } = renderScreen();
     const refreshControl = root.findAllByType(RefreshControl)[0];
@@ -394,20 +449,26 @@ describe('the 20-1 pull-to-refresh', () => {
     });
     expect(profile.refresh).toHaveBeenCalledTimes(1);
     release(undefined);
-    await act(async () => { await held; });
+    await act(async () => {
+      await held;
+    });
     expect(refreshControl.props.refreshing).toBe(false);
   });
 
-  it('a DOWN refresh still drops the spinner (a failure never strands the spinner)', async () => {
-    roster.technicians = [technician('Ravi')];
-    profile.refresh.mockImplementationOnce(() => Promise.reject(new Error('down')));
+  it("a DOWN refresh still drops the spinner (a failure never strands the spinner)", async () => {
+    roster.technicians = [technician("Ravi")];
+    profile.refresh.mockImplementationOnce(() =>
+      Promise.reject(new Error("down"))
+    );
     const { root } = renderScreen();
     const refreshControl = root.findAllByType(RefreshControl)[0];
 
     // The failure stays inside the refresh promise (the native pull handles
     // it) — detached from act, which would otherwise rethrow it.
     act(() => {
-      void Promise.resolve(refreshControl.props.onRefresh()).catch(() => undefined);
+      void Promise.resolve(refreshControl.props.onRefresh()).catch(
+        () => undefined
+      );
     });
     await act(async () => {
       await Promise.resolve();
@@ -420,34 +481,40 @@ beforeEach(() => {
   mockCanWrite = true;
 });
 
-describe('a viewer (read-only)', () => {
-  it('has no header Add button', () => {
+describe("a viewer (read-only)", () => {
+  it("has no header Add button", () => {
     mockCanWrite = false;
     const { root } = renderScreen();
 
-    expect(root.findAllByType(Button).find(b => b.props.children === 'Add')).toBeUndefined();
+    expect(
+      root.findAllByType(Button).find((b) => b.props.children === "Add")
+    ).toBeUndefined();
   });
 
-  it('never mounts the Add sheet, even when pushed with autoOpenAdd (the Home tile is hidden, but a stale link must not open it)', () => {
+  it("never mounts the Add sheet, even when pushed with autoOpenAdd (the Home tile is hidden, but a stale link must not open it)", () => {
     mockCanWrite = false;
     const { root } = renderScreen(true);
 
-    expect(root.findAllByProps({ testID: 'add-technician-sheet' })).toHaveLength(0);
+    expect(
+      root.findAllByProps({ testID: "add-technician-sheet" })
+    ).toHaveLength(0);
   });
 
-  it('still lists the team', () => {
+  it("still lists the team", () => {
     mockCanWrite = false;
-    roster.technicians = [technician('Asha')];
+    roster.technicians = [technician("Asha")];
     const { root } = renderScreen();
     roster.technicians = [];
 
     expect(root.findAllByType(SectionList)).toHaveLength(1);
   });
 
-  it('the empty state points at the company admin, not at an Add button that is not there', () => {
+  it("the empty state points at the company admin, not at an Add button that is not there", () => {
     mockCanWrite = false;
     const { root } = renderScreen();
-    const text = JSON.stringify(root.findAll(() => true).map(n => n.props.description ?? ''));
+    const text = JSON.stringify(
+      root.findAll(() => true).map((n) => n.props.description ?? "")
+    );
 
     expect(text).toMatch(/company admin/);
     expect(text).not.toMatch(/Add your team/);

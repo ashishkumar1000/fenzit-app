@@ -30,23 +30,23 @@
 
 export const ATTENDANCE_NOTIFICATION_EVENT = Object.freeze({
   /** A future-dated holiday was added — one row per tracked employee. */
-  HOLIDAY_ADDED: 'attendance.holiday_added',
+  HOLIDAY_ADDED: "attendance.holiday_added",
   /** A future-dated holiday was removed — one row per tracked employee. */
-  HOLIDAY_REMOVED: 'attendance.holiday_removed',
+  HOLIDAY_REMOVED: "attendance.holiday_removed",
   /** The employee's own check-in nudge (FR-23) — at most once per day. */
-  REMINDER_CHECKIN: 'attendance.reminder_checkin',
+  REMINDER_CHECKIN: "attendance.reminder_checkin",
   /** The employee's own check-out nudge — once, per work_date with a
    *  check-in and no checkout. */
-  REMINDER_CHECKOUT: 'attendance.reminder_checkout',
+  REMINDER_CHECKOUT: "attendance.reminder_checkout",
   /** The OWNER's office summary (19-2): tracked employees unchecked in. */
-  REMINDER_NOT_CHECKED_IN: 'attendance.reminder_not_checked_in',
+  REMINDER_NOT_CHECKED_IN: "attendance.reminder_not_checked_in",
 } as const);
 
 export type AttendanceNotificationEvent =
   (typeof ATTENDANCE_NOTIFICATION_EVENT)[keyof typeof ATTENDANCE_NOTIFICATION_EVENT];
 
 /** The polymorphic deep-link kind for every attendance.* notification. */
-export const ATTENDANCE_ENTITY_TYPE = 'attendance';
+export const ATTENDANCE_ENTITY_TYPE = "attendance";
 
 /**
  * Registry entry metadata. `payloadFields` is the self-contained camelCase
@@ -73,7 +73,7 @@ export interface AttendanceNotificationEventMeta {
  * it means adding an entry, which the pinned tests then hold to the BE.
  */
 function frozenEntry(
-  meta: AttendanceNotificationEventMeta,
+  meta: AttendanceNotificationEventMeta
 ): AttendanceNotificationEventMeta {
   return Object.freeze({
     ...meta,
@@ -87,42 +87,42 @@ export const ATTENDANCE_NOTIFICATION_EVENT_REGISTRY: Readonly<
   [ATTENDANCE_NOTIFICATION_EVENT.HOLIDAY_ADDED]: frozenEntry({
     eventType: ATTENDANCE_NOTIFICATION_EVENT.HOLIDAY_ADDED,
     recipients:
-      'Employees tracked (enrolled, enrolment covering the holiday date) on the day the holiday is added; setup must be completed. Future dates only.',
-    payloadFields: ['holidayName', 'holidayDate'],
+      "Employees tracked (enrolled, enrolment covering the holiday date) on the day the holiday is added; setup must be completed. Future dates only.",
+    payloadFields: ["holidayName", "holidayDate"],
     dedupeKeyShape:
-      '<tenantId>:attendance.holiday_added:<recipientId>:<holidayId>',
+      "<tenantId>:attendance.holiday_added:<recipientId>:<holidayId>",
   }),
   [ATTENDANCE_NOTIFICATION_EVENT.HOLIDAY_REMOVED]: frozenEntry({
     eventType: ATTENDANCE_NOTIFICATION_EVENT.HOLIDAY_REMOVED,
     recipients:
-      'Employees tracked on the removed holiday date; future dates only (past removals are silent — statuses recompute on read).',
-    payloadFields: ['holidayName', 'holidayDate'],
+      "Employees tracked on the removed holiday date; future dates only (past removals are silent — statuses recompute on read).",
+    payloadFields: ["holidayName", "holidayDate"],
     dedupeKeyShape:
-      '<tenantId>:attendance.holiday_removed:<recipientId>:<holidayId>',
+      "<tenantId>:attendance.holiday_removed:<recipientId>:<holidayId>",
   }),
   [ATTENDANCE_NOTIFICATION_EVENT.REMINDER_CHECKIN]: frozenEntry({
     eventType: ATTENDANCE_NOTIFICATION_EVENT.REMINDER_CHECKIN,
     recipients:
-      'A tracked employee, at most once per work_date (FR-23); never on weekly offs, holidays, an approved full-day leave, the enable-day grace or a status-only day override.',
-    payloadFields: ['workDate'],
+      "A tracked employee, at most once per work_date (FR-23); never on weekly offs, holidays, an approved full-day leave, the enable-day grace or a status-only day override.",
+    payloadFields: ["workDate"],
     dedupeKeyShape:
-      '<tenantId>:attendance.reminder_checkin:<recipientId>:<workDate>',
+      "<tenantId>:attendance.reminder_checkin:<recipientId>:<workDate>",
   }),
   [ATTENDANCE_NOTIFICATION_EVENT.REMINDER_CHECKOUT]: frozenEntry({
     eventType: ATTENDANCE_NOTIFICATION_EVENT.REMINDER_CHECKOUT,
     recipients:
-      'A tracked employee with a check-in and no check-out by the due instant, at most once per work_date.',
-    payloadFields: ['workDate', 'checkinAt'],
+      "A tracked employee with a check-in and no check-out by the due instant, at most once per work_date.",
+    payloadFields: ["workDate", "checkinAt"],
     dedupeKeyShape:
-      '<tenantId>:attendance.reminder_checkout:<recipientId>:<workDate>',
+      "<tenantId>:attendance.reminder_checkout:<recipientId>:<workDate>",
   }),
   [ATTENDANCE_NOTIFICATION_EVENT.REMINDER_NOT_CHECKED_IN]: frozenEntry({
     eventType: ATTENDANCE_NOTIFICATION_EVENT.REMINDER_NOT_CHECKED_IN,
     recipients:
       "The tenant owner, once per office per day at that office’s Start + Late cut-off, when the office has tracked employees with no check-in and no approved full-day leave.",
-    payloadFields: ['officeName', 'notCheckedInCount', 'workDate'],
+    payloadFields: ["officeName", "notCheckedInCount", "workDate"],
     dedupeKeyShape:
-      '<tenantId>:attendance.reminder_not_checked_in:<recipientId>:<workDate>:<officeId>',
+      "<tenantId>:attendance.reminder_not_checked_in:<recipientId>:<workDate>:<officeId>",
   }),
 });
 

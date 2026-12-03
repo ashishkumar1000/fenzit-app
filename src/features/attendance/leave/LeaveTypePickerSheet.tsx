@@ -16,10 +16,10 @@
  * Presentational only: options/selection/handlers arrive from the host
  * hook; the sheet never fetches.
  */
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Check } from 'lucide-react-native';
-import { Sheet } from '../../../components/ui';
-import { colors, spacing, typography } from '../../../theme';
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Check } from "lucide-react-native";
+import { Sheet } from "../../../components/ui";
+import { colors, spacing, typography } from "../../../theme";
 
 /** One picker row's data — the hook's picker option shape. */
 export interface LeaveTypeOption {
@@ -49,7 +49,7 @@ function TypeRow({
     <Pressable
       accessibilityRole="radio"
       accessibilityState={{ selected, disabled }}
-      accessibilityLabel={`${name}, ${caption}${disabled ? ', not available' : ''}`}
+      accessibilityLabel={`${name}, ${caption}${disabled ? ", not available" : ""}`}
       onPress={onPress}
       disabled={disabled}
       style={({ pressed }) => [
@@ -57,7 +57,8 @@ function TypeRow({
         selected ? styles.rowSelected : null,
         disabled ? styles.rowDisabled : null,
         pressed && !disabled ? styles.rowPressed : null,
-      ]}>
+      ]}
+    >
       <View style={styles.rowText}>
         <Text
           style={[
@@ -65,12 +66,14 @@ function TypeRow({
             selected ? styles.rowNameSelected : null,
             disabled ? styles.rowDisabledText : null,
           ]}
-          numberOfLines={1}>
+          numberOfLines={1}
+        >
           {name}
         </Text>
         <Text
           style={[styles.rowCaption, disabled ? styles.rowDisabledText : null]}
-          numberOfLines={1}>
+          numberOfLines={1}
+        >
           {caption}
         </Text>
       </View>
@@ -100,8 +103,9 @@ export function LeaveTypePickerSheet(input: {
       onClose={onClose}
       title="Choose leave type"
       subtitle="Applies to this request"
-      detents={['auto']}>
-      {options.map(option => (
+      detents={["auto"]}
+    >
+      {options.map((option) => (
         <TypeRow
           key={option.id}
           name={option.name}
@@ -117,8 +121,8 @@ export function LeaveTypePickerSheet(input: {
 
 const styles = StyleSheet.create({
   row: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s3,
     borderRadius: 12,
     borderWidth: 1,

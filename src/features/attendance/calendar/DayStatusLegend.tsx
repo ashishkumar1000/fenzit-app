@@ -7,13 +7,11 @@
  * status adds a legend chip with it. Read-only, no press, one grouped
  * a11y label.
  */
-import { StyleSheet, Text, View } from 'react-native';
-import { Card } from '../../../components/ui';
-import { colors, radius, spacing, typography } from '../../../theme';
-import {
-  DAY_STATUS_VISUALS,
-} from './dayStatusVisual';
-import type { DayStatusKey } from '../../../services/resources/attendanceDayStatus';
+import { StyleSheet, Text, View } from "react-native";
+import { Card } from "../../../components/ui";
+import { colors, radius, spacing, typography } from "../../../theme";
+import { DAY_STATUS_VISUALS } from "./dayStatusVisual";
+import type { DayStatusKey } from "../../../services/resources/attendanceDayStatus";
 
 /** The calendar's full wire-vocabulary order — the legend's reading
  *  order mirrors the DESIGN.md StatusBadge table. */
@@ -33,18 +31,23 @@ export function DayStatusLegend() {
         </Text>
       </View>
       <View style={styles.chips}>
-        {LEGEND_KEYS.map(key => {
+        {LEGEND_KEYS.map((key) => {
           const visual = DAY_STATUS_VISUALS[key];
           const c = colors.status[visual.badgeStatus];
           const Glyph = visual.icon;
           return (
             <View
               key={key}
-              style={[styles.chip, { backgroundColor: c.bg, borderColor: c.border }]}>
+              style={[
+                styles.chip,
+                { backgroundColor: c.bg, borderColor: c.border },
+              ]}
+            >
               <Glyph size={13} color={c.fg} strokeWidth={2.2} />
               <Text
                 style={[styles.chipText, { color: c.fg }]}
-                maxFontSizeMultiplier={1.6}>
+                maxFontSizeMultiplier={1.6}
+              >
                 {visual.label}
               </Text>
             </View>
@@ -57,9 +60,9 @@ export function DayStatusLegend() {
 
 const styles = StyleSheet.create({
   headRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
   } as const,
   headLabel: {
     ...typography.eyebrow,
@@ -70,13 +73,13 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
   },
   chips: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+    flexDirection: "row",
+    flexWrap: "wrap",
     gap: spacing.s2,
   },
   chip: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
     borderWidth: 1,
     borderRadius: radius.pill,

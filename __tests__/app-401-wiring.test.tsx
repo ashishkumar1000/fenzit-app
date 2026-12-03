@@ -16,57 +16,64 @@
  * through App's own callbacks: complete onboarding → complete auth → a 401
  * through the real apiClient.
  */
-import React from 'react';
-import { act, create, type ReactTestRenderer } from 'react-test-renderer';
-import type { AxiosRequestConfig } from 'axios';
+import React from "react";
+import { act, create, type ReactTestRenderer } from "react-test-renderer";
+import type { AxiosRequestConfig } from "axios";
 
-jest.mock('../src/navigation/RootNavigator', () => () => null);
-jest.mock('../src/navigation/TechnicianRootNavigator', () => () => null);
+jest.mock("../src/navigation/RootNavigator", () => () => null);
+jest.mock("../src/navigation/TechnicianRootNavigator", () => () => null);
 
 // A bare SafeAreaProvider (no native metrics in jest) renders NO children —
 // the whole App content would be invisible. Pass children through and pin
 // the insets hooks to zeros (the nav trees are stubbed, nothing real reads
 // them). The rest of the module stays real.
-jest.mock('react-native-safe-area-context', () => {
-  const actual = jest.requireActual('react-native-safe-area-context');
+jest.mock("react-native-safe-area-context", () => {
+  const actual = jest.requireActual("react-native-safe-area-context");
   return {
     ...actual,
-    SafeAreaProvider: ({ children }: { children?: React.ReactNode }) => children ?? null,
+    SafeAreaProvider: ({ children }: { children?: React.ReactNode }) =>
+      children ?? null,
     useSafeAreaInsets: () => ({ top: 0, left: 0, right: 0, bottom: 0 }),
     useSafeAreaFrame: () => ({ x: 0, y: 0, width: 0, height: 0 }),
   };
 });
 
-import App from '../src/App';
-import { apiClient } from '../src/services';
+import App from "../src/App";
+import { apiClient } from "../src/services";
 
 // The App mount effect fires refreshRemoteConfig(); pin the network down so
 // the wiring test never depends on whether the jest env polyfills fetch, and
 // a raised prod min_supported_version can never flip this render into the
 // forced-update gate (BMAD review P3).
 (global as Record<string, unknown>).fetch = jest.fn(() =>
-  Promise.reject(new Error('no network in tests')),
+  Promise.reject(new Error("no network in tests"))
 );
-import { AuthFlow } from '../src/features/auth';
-import { WelcomeFlow, FirstRunFlow } from '../src/features/onboarding';
-import { setAuthToken } from '../src/services/authToken';
-import { setProfileFromServer, useMyProfile } from '../src/features/profile/useMyProfile';
-import { upsertCustomer, useCustomers } from '../src/features/customers/useCustomers';
-import type { ApiCustomer, MyProfile } from '../src/services';
+import { AuthFlow } from "../src/features/auth";
+import { WelcomeFlow, FirstRunFlow } from "../src/features/onboarding";
+import { setAuthToken } from "../src/services/authToken";
+import {
+  setProfileFromServer,
+  useMyProfile,
+} from "../src/features/profile/useMyProfile";
+import {
+  upsertCustomer,
+  useCustomers,
+} from "../src/features/customers/useCustomers";
+import type { ApiCustomer, MyProfile } from "../src/services";
 
 const makeProfile = (overrides: Partial<MyProfile> = {}): MyProfile => ({
-  id: 'u-1',
-  name: 'Kumar Selvan',
-  countryCode: '+91',
-  phoneNumber: '9000000000',
-  status: 'active',
-  role: 'company_admin',
+  id: "u-1",
+  name: "Kumar Selvan",
+  countryCode: "+91",
+  phoneNumber: "9000000000",
+  status: "active",
+  role: "company_admin",
   tenant: {
-    id: 't-1',
-    companyName: 'Fenzit Services',
+    id: "t-1",
+    companyName: "Fenzit Services",
     gstin: null,
     address: null,
-    stateCode: 'TN',
+    stateCode: "TN",
     upiVpa: null,
   },
   technicians: [],
@@ -78,10 +85,10 @@ const makeProfile = (overrides: Partial<MyProfile> = {}): MyProfile => ({
 });
 
 const makeCustomer = (overrides: Partial<ApiCustomer> = {}): ApiCustomer => ({
-  id: 'c-1',
-  name: 'Ravi Kumar',
-  countryCode: '+91',
-  phoneNumber: '9000000002',
+  id: "c-1",
+  name: "Ravi Kumar",
+  countryCode: "+91",
+  phoneNumber: "9000000002",
   address: null,
   city: null,
   jobCount: 0,
@@ -94,12 +101,14 @@ const failWith401 = (config: AxiosRequestConfig) =>
   Promise.reject({
     isAxiosError: true,
     config,
-    response: { status: 401, data: { error_code: 'UNAUTHORIZED' } },
+    response: { status: 401, data: { error_code: "UNAUTHORIZED" } },
   });
 
 /** Post-401 probe: reads the stores a fresh login would inherit. */
-let probe: { profile: ReturnType<typeof useMyProfile>; customers: ReturnType<typeof useCustomers> } | null =
-  null;
+let probe: {
+  profile: ReturnType<typeof useMyProfile>;
+  customers: ReturnType<typeof useCustomers>;
+} | null = null;
 function FreshSessionProbe(): null {
   probe = { profile: useMyProfile(), customers: useCustomers() };
   return null;
@@ -111,7 +120,7 @@ afterEach(() => {
   >;
 });
 
-it('a 401 flips the auth gate, resets the stores, and shows the expiry banner', async () => {
+it("a 401 flips the auth gate, resets the stores, and shows the expiry banner", async () => {
   let renderer!: ReactTestRenderer;
   await act(async () => {
     renderer = create(<App />);
@@ -125,7 +134,9 @@ it('a 401 flips the auth gate, resets the stores, and shows the expiry banner', 
   // Sign in through App's own completion callback (the store, not the
   // network): the first-run stage shows, then the owner tree mounts.
   await act(async () => {
-    renderer.root.findByType(AuthFlow).props.onComplete({ role: 'company_admin', tenantId: 't1' });
+    renderer.root
+      .findByType(AuthFlow)
+      .props.onComplete({ role: "company_admin", tenantId: "t1" });
   });
   await act(async () => {
     renderer.root.findByType(FirstRunFlow).props.onDone();
@@ -138,14 +149,16 @@ it('a 401 flips the auth gate, resets the stores, and shows the expiry banner', 
 
   // An authenticated request comes back 401.
   apiClient.defaults.adapter = failWith401;
-  setAuthToken('real-token');
+  setAuthToken("real-token");
   await act(async () => {
-    await apiClient.get('/jobs').catch(() => {});
+    await apiClient.get("/jobs").catch(() => {});
   });
 
   // The gate flipped back to AuthFlow, and the banner explains why.
   renderer.root.findByType(AuthFlow);
-  renderer.root.findByProps({ children: 'Session expired — please log in again.' });
+  renderer.root.findByProps({
+    children: "Session expired — please log in again.",
+  });
 
   // The stores a fresh login reads start from empty.
   await act(async () => {

@@ -12,9 +12,9 @@
  * system's "never hard-code" rule, and matches the existing Button/IconButton
  * press-feedback conventions used elsewhere in the app.
  */
-import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import type { BottomTabBarProps } from "@react-navigation/bottom-tabs";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import {
   CalendarCheck,
   ClipboardList,
@@ -24,8 +24,8 @@ import {
   User,
   UserCog,
   type LucideIcon,
-} from 'lucide-react-native';
-import { colors, fontSize, spacing, weight } from '../theme';
+} from "lucide-react-native";
+import { colors, fontSize, spacing, weight } from "../theme";
 
 const ICONS: Record<string, LucideIcon> = {
   // Owner tabs (MainTabParamList)
@@ -49,18 +49,20 @@ const LABEL_FONT_CAP = 1.3;
 
 export function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
   return (
-    <SafeAreaView edges={['bottom']} style={styles.safeArea}>
+    <SafeAreaView edges={["bottom"]} style={styles.safeArea}>
       <View style={styles.row}>
         {state.routes.map((route, index) => {
           const { options } = descriptors[route.key];
           const focused = state.index === index;
           const Icon = ICONS[route.name] ?? HomeIcon;
           const label =
-            typeof options.tabBarLabel === 'string' ? options.tabBarLabel : route.name;
+            typeof options.tabBarLabel === "string"
+              ? options.tabBarLabel
+              : route.name;
 
           const onPress = () => {
             const event = navigation.emit({
-              type: 'tabPress',
+              type: "tabPress",
               target: route.key,
               canPreventDefault: true,
             });
@@ -72,7 +74,7 @@ export function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
           // Standard tab-bar contract: let navigator listeners react to a
           // long press (e.g. tabLongPress options); it never switches tab.
           const onLongPress = () => {
-            navigation.emit({ type: 'tabLongPress', target: route.key });
+            navigation.emit({ type: "tabLongPress", target: route.key });
           };
 
           const color = focused ? colors.primary : colors.textMuted;
@@ -85,14 +87,20 @@ export function TabBar({ state, descriptors, navigation }: BottomTabBarProps) {
               accessibilityLabel={label}
               onPress={onPress}
               onLongPress={onLongPress}
-              style={styles.tab}>
-              <Icon size={24} color={color} strokeWidth={focused ? 2.25 : 1.75} />
+              style={styles.tab}
+            >
+              <Icon
+                size={24}
+                color={color}
+                strokeWidth={focused ? 2.25 : 1.75}
+              />
               <Text
                 style={[styles.label, { color }]}
                 numberOfLines={1}
                 maxFontSizeMultiplier={LABEL_FONT_CAP}
                 adjustsFontSizeToFit
-                minimumFontScale={0.85}>
+                minimumFontScale={0.85}
+              >
                 {label}
               </Text>
             </Pressable>
@@ -110,20 +118,20 @@ const styles = StyleSheet.create({
     borderTopColor: colors.borderSubtle,
   },
   row: {
-    flexDirection: 'row',
+    flexDirection: "row",
     paddingTop: spacing.s2,
     paddingBottom: spacing.s1,
   },
   tab: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     gap: 4,
     paddingVertical: spacing.s1,
     paddingHorizontal: spacing.s1,
   },
   label: {
-    fontSize: fontSize['2xs'],
+    fontSize: fontSize["2xs"],
     fontWeight: weight.medium,
   },
 });

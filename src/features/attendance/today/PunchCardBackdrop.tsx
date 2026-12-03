@@ -37,10 +37,10 @@
  * All decorative, all QUIET: big fills ≤ 7%, strokes ≤ 15%, mostly
  * cropped outside the frame, pointerEvents none, clipped by containers.
  */
-import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
-import Svg, { Circle, Line, Path } from 'react-native-svg';
-import { colors, radius } from '../../../theme';
+import { useState } from "react";
+import { StyleSheet, View } from "react-native";
+import Svg, { Circle, Line, Path } from "react-native-svg";
+import { colors, radius } from "../../../theme";
 
 /** The card-level scene: the morning sun sliver and its amber companion
  *  peeking from the top edge, a low blue glow anchoring the bottom-left
@@ -55,16 +55,51 @@ export function PunchCardBackdrop() {
       pointerEvents="none"
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      onLayout={e => setSize(e.nativeEvent.layout)}
-      style={styles.clip}>
+      onLayout={(e) => setSize(e.nativeEvent.layout)}
+      style={styles.clip}
+    >
       {width > 0 && height > 0 ? (
         <Svg style={StyleSheet.absoluteFill} width={width} height={height}>
           <RadiatingHalftone width={width} height={height} sun={sun} />
-          <Circle cx={sun.x} cy={sun.y} r={84} fill={colors.status.done.solid} opacity={0.05} />
-          <Circle cx={width - 88} cy={-16} r={26} fill={colors.status.checkoutMissing.solid} opacity={0.06} />
-          <Circle cx={sun.x} cy={sun.y} r={120} stroke={colors.punch.ring} strokeWidth={1.4} fill="none" opacity={0.12} />
-          <Circle cx={sun.x} cy={sun.y} r={156} stroke={colors.punch.ring} strokeWidth={1.4} fill="none" opacity={0.09} />
-          <Circle cx={10} cy={height + 46} r={60} fill={colors.punch.ring} opacity={0.05} />
+          <Circle
+            cx={sun.x}
+            cy={sun.y}
+            r={84}
+            fill={colors.status.done.solid}
+            opacity={0.05}
+          />
+          <Circle
+            cx={width - 88}
+            cy={-16}
+            r={26}
+            fill={colors.status.checkoutMissing.solid}
+            opacity={0.06}
+          />
+          <Circle
+            cx={sun.x}
+            cy={sun.y}
+            r={120}
+            stroke={colors.punch.ring}
+            strokeWidth={1.4}
+            fill="none"
+            opacity={0.12}
+          />
+          <Circle
+            cx={sun.x}
+            cy={sun.y}
+            r={156}
+            stroke={colors.punch.ring}
+            strokeWidth={1.4}
+            fill="none"
+            opacity={0.09}
+          />
+          <Circle
+            cx={10}
+            cy={height + 46}
+            r={60}
+            fill={colors.punch.ring}
+            opacity={0.05}
+          />
         </Svg>
       ) : null}
     </View>
@@ -104,7 +139,7 @@ function RadiatingHalftone({
           r={r}
           fill={ink}
           opacity={0.08 + 0.22 * falloff}
-        />,
+        />
       );
     }
   }
@@ -126,14 +161,48 @@ export function WorkedChipBackdrop({ ink }: { ink?: string }) {
       pointerEvents="none"
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      onLayout={e => setSize(e.nativeEvent.layout)}
-      style={styles.clip}>
+      onLayout={(e) => setSize(e.nativeEvent.layout)}
+      style={styles.clip}
+    >
       {width > 0 && height > 0 ? (
         <Svg style={StyleSheet.absoluteFill} width={width} height={height}>
-          <Circle cx={width + 6} cy={height + 12} r={64} fill={stroke} opacity={0.07} />
-          <Line x1={width - 92} y1={53} x2={width - 64} y2={36} stroke={stroke} strokeWidth={1.7} strokeLinecap="round" opacity={0.16} />
-          <Line x1={width - 79} y1={73} x2={width - 47} y2={61} stroke={stroke} strokeWidth={1.7} strokeLinecap="round" opacity={0.14} />
-          <Line x1={width - 56} y1={33} x2={width - 32} y2={21} stroke={stroke} strokeWidth={1.7} strokeLinecap="round" opacity={0.15} />
+          <Circle
+            cx={width + 6}
+            cy={height + 12}
+            r={64}
+            fill={stroke}
+            opacity={0.07}
+          />
+          <Line
+            x1={width - 92}
+            y1={53}
+            x2={width - 64}
+            y2={36}
+            stroke={stroke}
+            strokeWidth={1.7}
+            strokeLinecap="round"
+            opacity={0.16}
+          />
+          <Line
+            x1={width - 79}
+            y1={73}
+            x2={width - 47}
+            y2={61}
+            stroke={stroke}
+            strokeWidth={1.7}
+            strokeLinecap="round"
+            opacity={0.14}
+          />
+          <Line
+            x1={width - 56}
+            y1={33}
+            x2={width - 32}
+            y2={21}
+            stroke={stroke}
+            strokeWidth={1.7}
+            strokeLinecap="round"
+            opacity={0.15}
+          />
         </Svg>
       ) : null}
     </View>
@@ -155,8 +224,9 @@ export function LostPinBackdrop() {
       pointerEvents="none"
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      onLayout={e => setSize(e.nativeEvent.layout)}
-      style={styles.clip}>
+      onLayout={(e) => setSize(e.nativeEvent.layout)}
+      style={styles.clip}
+    >
       {width > 0 && height > 0 ? (
         <Svg style={StyleSheet.absoluteFill} width={width} height={height}>
           <Path
@@ -181,12 +251,12 @@ export function LostPinBackdrop() {
 
 const styles = StyleSheet.create({
   clip: {
-    position: 'absolute',
+    position: "absolute",
     top: 0,
     left: 0,
     right: 0,
     bottom: 0,
     borderRadius: radius.lg,
-    overflow: 'hidden',
+    overflow: "hidden",
   },
 });

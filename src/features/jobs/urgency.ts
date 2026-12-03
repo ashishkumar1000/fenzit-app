@@ -17,22 +17,22 @@
  * it's on track, past its slot the red rail reads "running behind" — the
  * work still needs doing until the row completes.
  */
-import type { JobStatusApi } from '../../services';
+import type { JobStatusApi } from "../../services";
 
 /** The urgency levels a job row can carry; `null` = no rail (inactive job). */
-export type JobUrgency = 'calm' | 'near' | 'now' | null;
+export type JobUrgency = "calm" | "near" | "now" | null;
 
 /** Thresholds in minutes before the scheduled start. */
 export const URGENCY_NEAR_MIN = 120; // inside 2 hours → amber
 export const URGENCY_NOW_MIN = 30; // inside 30 minutes (or past) → red
 
 export function jobUrgency(
-  job: Pick<ApiJobLike, 'scheduledStart' | 'status'>,
-  now: number,
+  job: Pick<ApiJobLike, "scheduledStart" | "status">,
+  now: number
 ): JobUrgency {
   // Completed and cancelled rows are settled history, however late they ran —
   // urgency is about work that still needs doing.
-  if (job.status === 'completed' || job.status === 'cancelled') return null;
+  if (job.status === "completed" || job.status === "cancelled") return null;
 
   const start = new Date(job.scheduledStart).getTime();
   // An unparseable stamp must not crash the list — render no rail and let the
@@ -42,9 +42,9 @@ export function jobUrgency(
   const minutesUntil = (start - now) / 60_000;
   // Inclusive upper bounds: exactly 2h is "coming up", exactly 30m is
   // "act now" — at that point the slot is effectively there.
-  if (minutesUntil <= URGENCY_NOW_MIN) return 'now';
-  if (minutesUntil <= URGENCY_NEAR_MIN) return 'near';
-  return 'calm';
+  if (minutesUntil <= URGENCY_NOW_MIN) return "now";
+  if (minutesUntil <= URGENCY_NEAR_MIN) return "near";
+  return "calm";
 }
 
 /** Structural minimum the model needs — keeps callers from over-coupling. */

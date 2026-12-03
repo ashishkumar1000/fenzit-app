@@ -15,9 +15,9 @@
  * and `features/technicianApp/useTechnicianJobs` (technician). Rejects with
  * `ApiError` on failure.
  */
-import { apiClient } from '../api/apiClient';
-import type { Paginated } from '../api/pagination';
-import type { DecisionView } from './decision';
+import { apiClient } from "../api/apiClient";
+import type { Paginated } from "../api/pagination";
+import type { DecisionView } from "./decision";
 
 /**
  * The job service-type enum the API's job rows still spell out in
@@ -26,14 +26,14 @@ import type { DecisionView } from './decision';
  * so the type stays until then).
  */
 export type JobServiceType =
-  | 'ac_service'
-  | 'ac_installation'
-  | 'pest_control'
-  | 'plumbing'
-  | 'electrical'
-  | 'other';
+  | "ac_service"
+  | "ac_installation"
+  | "pest_control"
+  | "plumbing"
+  | "electrical"
+  | "other";
 
-export type JobPriority = 'normal' | 'urgent';
+export type JobPriority = "normal" | "urgent";
 
 /**
  * Status enum as the API spells it (snake_case), per api-contracts §1.
@@ -41,13 +41,12 @@ export type JobPriority = 'normal' | 'urgent';
  * waiting for the owner's decision) and `rejected` (the owner declined it).
  */
 export type JobStatusApi =
-  | 'scheduled'
-  | 'in_progress'
-  | 'completed'
-  | 'cancelled'
-  | 'pending_approval'
-  | 'rejected';
-
+  | "scheduled"
+  | "in_progress"
+  | "completed"
+  | "cancelled"
+  | "pending_approval"
+  | "rejected";
 
 /**
  * One step of a job's stamped workflow template, as the Story 4.5 response
@@ -82,7 +81,7 @@ export interface WorkflowTemplate {
  * Each scope also fixes the sort server-side, which is why the FE must never
  * re-sort rows client-side — see `useJobs`' today-only `upsertJob` guard.
  */
-export type JobScope = 'today' | 'upcoming' | 'overdue' | 'history' | 'all';
+export type JobScope = "today" | "upcoming" | "overdue" | "history" | "all";
 
 /**
  * Epic 22 — the inline "new customer" payload (`POST /jobs` `newCustomer`,
@@ -117,10 +116,10 @@ export interface NewCustomerPayload {
  * TS union keeps a caller from sending both (the API would 422).
  */
 export type CreateJobRequest =
-  | (Omit<CreateJobRequestFields, 'customerId' | 'newCustomer'> & {
+  | (Omit<CreateJobRequestFields, "customerId" | "newCustomer"> & {
       customerId: string;
     })
-  | (Omit<CreateJobRequestFields, 'customerId' | 'newCustomer'> & {
+  | (Omit<CreateJobRequestFields, "customerId" | "newCustomer"> & {
       newCustomer: NewCustomerPayload;
     });
 
@@ -157,7 +156,7 @@ type CreateJobRequestFields = {
  *   - An empty patch (no fields at all) 422s — diff before sending.
  *   - `null`/absent both mean "leave unchanged": no field can be cleared.
  */
-export type UpdateJobRequest = UpdateJobEditFields | { status: 'cancelled' };
+export type UpdateJobRequest = UpdateJobEditFields | { status: "cancelled" };
 
 /** The edit-fields half of `UpdateJobRequest` (a patch that is NOT a cancel). */
 export type UpdateJobEditFields = {
@@ -300,7 +299,7 @@ export interface ActivityLogEntry {
 export interface JobAttachment {
   /** uuid */
   id: string;
-  type: 'photo' | 'signature';
+  type: "photo" | "signature";
   /**
    * Presigned R2 read URL — 1-hour TTL, regenerated on every detail call and
    * MAY BE NULL on a transient signing failure. NEVER persist it, never
@@ -363,7 +362,7 @@ export interface JobDetailCustomer {
  * shape `ProfileJob` uses. `JobDetail` stays assignable to `ApiJob` (a full
  * profile widens to the thin pair), so every existing pass-through works.
  */
-export type JobDetail = Omit<ApiJob, 'technician' | 'customer'> & {
+export type JobDetail = Omit<ApiJob, "technician" | "customer"> & {
   technician: JobDetailTechnician;
   customer: JobDetailCustomer;
   activityLog: ActivityLogEntry[];
@@ -429,16 +428,16 @@ export interface ListJobsQuery {
  */
 async function create(
   input: CreateJobRequest,
-  idempotencyKey?: string,
+  idempotencyKey?: string
 ): Promise<ApiJob> {
   // Spread the config arg in — a keyless call must stay a 2-argument post
   // (the verbatim-body contract the tests assert on).
   const res = await apiClient.post<ApiJob>(
-    '/jobs',
+    "/jobs",
     input,
     ...(idempotencyKey
-      ? [{ headers: { 'X-Idempotency-Key': idempotencyKey } }]
-      : []),
+      ? [{ headers: { "X-Idempotency-Key": idempotencyKey } }]
+      : [])
   );
   return res.data;
 }
@@ -464,7 +463,7 @@ async function list(query: ListJobsQuery = {}): Promise<Paginated<ApiJob>> {
   if (query.teamOnly) params.teamOnly = true;
   if (query.cursor) params.cursor = query.cursor;
   if (query.limit) params.limit = query.limit;
-  const res = await apiClient.get<Paginated<ApiJob>>('/jobs', { params });
+  const res = await apiClient.get<Paginated<ApiJob>>("/jobs", { params });
   return res.data;
 }
 
@@ -477,7 +476,9 @@ function deriveCurrentStepIndex(job: JobDetail): JobDetail {
   if (!job.currentStep || !job.workflowTemplate?.steps) {
     return { ...job, currentStepIndex: null };
   }
-  const stepIndex = job.workflowTemplate.steps.findIndex(s => s.key === job.currentStep);
+  const stepIndex = job.workflowTemplate.steps.findIndex(
+    (s) => s.key === job.currentStep
+  );
   return {
     ...job,
     currentStepIndex: stepIndex >= 0 ? stepIndex : null,
@@ -552,18 +553,18 @@ async function advanceWorkflow(
   id: string,
   step: string,
   idempotencyKey: string,
-  location?: LocationData,
+  location?: LocationData
 ): Promise<ApiJob> {
   const res = await apiClient.post<ApiJob>(
     `/jobs/${id}/workflow`,
     { step, ...(location ?? {}) },
-    { headers: { 'X-Idempotency-Key': idempotencyKey } },
+    { headers: { "X-Idempotency-Key": idempotencyKey } }
   );
   return res.data;
 }
 
 /** The owner's decision on a pending employee-created job (Epic 22). */
-export type PendingDecision = 'approve' | 'reject';
+export type PendingDecision = "approve" | "reject";
 
 /**
  * `POST /jobs/:id/approval` — the owner approves or rejects a job in
@@ -580,7 +581,7 @@ export type PendingDecision = 'approve' | 'reject';
 async function decidePending(
   id: string,
   decision: PendingDecision,
-  reason?: string,
+  reason?: string
 ): Promise<ApiJob> {
   // Blank (or whitespace-only) reason = no reason at all: the key is
   // omitted, never sent as an empty string. A non-blank reason rides

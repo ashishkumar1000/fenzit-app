@@ -8,25 +8,25 @@
  * nothing to show; InlineError over live rows when a refetch failed
  * (the InlineError docblock's exact "stale" case).
  */
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from "react-native";
 import {
   Building2,
   CalendarDays,
   Clock,
   TriangleAlert,
   type LucideIcon,
-} from 'lucide-react-native';
+} from "lucide-react-native";
 import {
   Badge,
   Button,
   Card,
   InlineError,
   Skeleton,
-} from '../../../components/ui';
-import { colors, radius, spacing, typography } from '../../../theme';
-import { buildPolicyRows } from './attendanceMeModel';
-import type { PolicyRow } from './attendanceMeModel';
-import type { AttendanceSummaryState } from './useAttendanceSummary';
+} from "../../../components/ui";
+import { colors, radius, spacing, typography } from "../../../theme";
+import { buildPolicyRows } from "./attendanceMeModel";
+import type { PolicyRow } from "./attendanceMeModel";
+import type { AttendanceSummaryState } from "./useAttendanceSummary";
 
 type Props = {
   state: AttendanceSummaryState;
@@ -41,16 +41,36 @@ type Props = {
 /** One row's icon + tint family (the DESIGN.md row-tint vocabulary —
  *  soft-bg tiles; amber belongs to the late grace, blue to the off day). */
 const ROW_ICONS: Record<
-  PolicyRow['key'],
+  PolicyRow["key"],
   { icon: LucideIcon; bg: string; fg: string }
 > = {
-  office: { icon: Building2, bg: colors.status.neutral.bg, fg: colors.status.neutral.solid },
-  timings: { icon: Clock, bg: colors.status.neutral.bg, fg: colors.status.neutral.solid },
-  cutOff: { icon: TriangleAlert, bg: colors.status.checkoutMissing.bg, fg: colors.status.checkoutMissing.solid },
-  weekly: { icon: CalendarDays, bg: colors.status.leave.bg, fg: colors.status.leave.solid },
+  office: {
+    icon: Building2,
+    bg: colors.status.neutral.bg,
+    fg: colors.status.neutral.solid,
+  },
+  timings: {
+    icon: Clock,
+    bg: colors.status.neutral.bg,
+    fg: colors.status.neutral.solid,
+  },
+  cutOff: {
+    icon: TriangleAlert,
+    bg: colors.status.checkoutMissing.bg,
+    fg: colors.status.checkoutMissing.solid,
+  },
+  weekly: {
+    icon: CalendarDays,
+    bg: colors.status.leave.bg,
+    fg: colors.status.leave.solid,
+  },
 };
 
-export function AttendanceSummaryView({ state, onRetry, embedded = false }: Props) {
+export function AttendanceSummaryView({
+  state,
+  onRetry,
+  embedded = false,
+}: Props) {
   if (state.isLoading) {
     // First load: a summary-shaped shimmer, labelled (the 19-5 idiom).
     return (
@@ -92,7 +112,8 @@ export function AttendanceSummaryView({ state, onRetry, embedded = false }: Prop
           return (
             <View
               key={row.key}
-              style={[styles.row, i > 0 && styles.rowDivided]}>
+              style={[styles.row, i > 0 && styles.rowDivided]}
+            >
               <View style={[styles.rowIcon, { backgroundColor: tune.bg }]}>
                 <RowIcon size={18} color={tune.fg} strokeWidth={2} />
               </View>
@@ -104,8 +125,15 @@ export function AttendanceSummaryView({ state, onRetry, embedded = false }: Prop
               </View>
               {row.chip !== null ? (
                 <Badge
-                  status={row.key === 'cutOff' ? 'checkoutMissing' : row.key === 'weekly' ? 'leave' : 'neutral'}
-                  size="sm">
+                  status={
+                    row.key === "cutOff"
+                      ? "checkoutMissing"
+                      : row.key === "weekly"
+                        ? "leave"
+                        : "neutral"
+                  }
+                  size="sm"
+                >
                   {row.chip}
                 </Badge>
               ) : null}
@@ -127,8 +155,8 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
   },
   head: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
     paddingBottom: spacing.s2,
   },
@@ -138,8 +166,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   row: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s3,
     paddingVertical: spacing.s2,
   },
@@ -151,8 +179,8 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: radius.lg,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   rowText: {
     flex: 1,

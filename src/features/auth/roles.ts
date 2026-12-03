@@ -13,42 +13,49 @@
  * Pure functions only (no hooks, no store) so any module can import this
  * without a cycle; the hooks live in `useRole.ts`.
  */
-import type { UserRole } from '../../services';
+import type { UserRole } from "../../services";
 
 /** Any role the wire can carry, including Fenzit staff — every helper
  *  answers false for `platform_admin`, since staff are never a company role. */
-type RoleLike = UserRole | 'platform_admin' | null | undefined;
+type RoleLike = UserRole | "platform_admin" | null | undefined;
 
 /** Every company role the app knows — used to reject stale or unknown stored values. */
-export const USER_ROLES: readonly UserRole[] = ['company_admin', 'employee', 'viewer'];
+export const USER_ROLES: readonly UserRole[] = [
+  "company_admin",
+  "employee",
+  "viewer",
+];
 
 export function isUserRole(value: unknown): value is UserRole {
-  return typeof value === 'string' && (USER_ROLES as readonly string[]).includes(value);
+  return (
+    typeof value === "string" &&
+    (USER_ROLES as readonly string[]).includes(value)
+  );
 }
 
 /** Plain-English names for the role badge and profile header. */
 export const ROLE_LABELS: Record<UserRole, string> = {
-  company_admin: 'Admin',
-  employee: 'Employee',
-  viewer: 'Viewer',
+  company_admin: "Admin",
+  employee: "Employee",
+  viewer: "Viewer",
 };
 
 /** Shown beside every control a viewer cannot use. */
-export const VIEW_ONLY_REASON = 'View-only access';
+export const VIEW_ONLY_REASON = "View-only access";
 
 /** The company admin: full control of the company. */
 export function isAdminRole(role: RoleLike): boolean {
-  return role === 'company_admin';
+  return role === "company_admin";
 }
 
 /** The field employee: own jobs and own attendance only. */
 export function isEmployeeRole(role: RoleLike): boolean {
-  return role === 'employee';
+  return role === "employee";
 }
 
 /** The read-only role. */
 export function isViewerRole(role: RoleLike): boolean {
-  return role === 'viewer';
+  return role === "viewer";
 }
 
 /**
@@ -56,10 +63,10 @@ export function isViewerRole(role: RoleLike): boolean {
  * own work — they share the company-wide screens.
  */
 export function isCompanyWideRole(role: RoleLike): boolean {
-  return role === 'company_admin' || role === 'viewer';
+  return role === "company_admin" || role === "viewer";
 }
 
 /** May create, edit, delete or approve anything. Today only the company admin. */
 export function canWrite(role: RoleLike): boolean {
-  return role === 'company_admin';
+  return role === "company_admin";
 }

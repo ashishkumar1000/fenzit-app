@@ -16,19 +16,13 @@
  * dialog cannot be dismissed (the write must settle — the same posture
  * the Sheet's `dismissible={false}` gives a guarded parent).
  */
-import React, { type ReactNode } from 'react';
-import {
-  Modal,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { X } from 'lucide-react-native';
-import { Button } from './Button';
-import { IconButton } from './IconButton';
-import { colors, radius, shadow, spacing, typography } from '../../theme';
+import React, { type ReactNode } from "react";
+import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { X } from "lucide-react-native";
+import { Button } from "./Button";
+import { IconButton } from "./IconButton";
+import { colors, radius, shadow, spacing, typography } from "../../theme";
 
 export type ConfirmDialogRow = {
   label: string;
@@ -48,7 +42,7 @@ export type ConfirmDialogProps = {
   /** The confirm button's label ("Cancel request", "Yes, convert"). */
   confirmLabel: string;
   /** 'danger' for a destructive confirm (Cancel leave); default primary. */
-  confirmVariant?: 'primary' | 'danger';
+  confirmVariant?: "primary" | "danger";
   /** The header badge's glyph (the reference's ✓ in the blue circle). */
   icon?: ReactNode;
   /** The secondary's label; defaults to "Go back". */
@@ -73,7 +67,7 @@ export type ConfirmDialogProps = {
 };
 
 /** What a screen reader says for the X and the scrim — never the secondary's label. */
-const CLOSE_LABEL = 'Close dialog';
+const CLOSE_LABEL = "Close dialog";
 
 export function ConfirmDialog({
   visible,
@@ -81,9 +75,9 @@ export function ConfirmDialog({
   message,
   rows,
   confirmLabel,
-  confirmVariant = 'primary',
+  confirmVariant = "primary",
   icon,
-  cancelLabel = 'Go back',
+  cancelLabel = "Go back",
   submitting = false,
   onConfirm,
   onCancel,
@@ -99,27 +93,29 @@ export function ConfirmDialog({
       transparent
       animationType="fade"
       statusBarTranslucent
-      onRequestClose={submitting ? undefined : onCancel}>
+      onRequestClose={submitting ? undefined : onCancel}
+    >
       {/* The scrim doubles as the cancel tap target (a press OUTSIDE the
           card fires it; a press on the card lands on the card). */}
       <Pressable
         style={[styles.scrim, { paddingBottom: insets.bottom + spacing.s6 }]}
         onPress={submitting ? undefined : onCancel}
         accessibilityLabel={titleInHeader ? CLOSE_LABEL : cancelLabel}
-        accessibilityRole="button">
+        accessibilityRole="button"
+      >
         <View
           accessible
           accessibilityViewIsModal
           accessibilityLabel={`${title}. ${cancelLabel} available.`}
-          style={styles.card}>
+          style={styles.card}
+        >
           <View style={styles.headerRow}>
-            {icon != null ? (
-              <View style={styles.iconBadge}>{icon}</View>
-            ) : null}
+            {icon != null ? <View style={styles.iconBadge}>{icon}</View> : null}
             {inlineTitle ? (
               <Text
                 style={[styles.title, styles.titleInline]}
-                maxFontSizeMultiplier={1.4}>
+                maxFontSizeMultiplier={1.4}
+              >
                 {title}
               </Text>
             ) : null}
@@ -129,7 +125,8 @@ export function ConfirmDialog({
               disabled={submitting}
               onPress={onCancel}
               label={titleInHeader ? CLOSE_LABEL : cancelLabel}
-              style={titleInHeader ? styles.closeButton : undefined}>
+              style={titleInHeader ? styles.closeButton : undefined}
+            >
               <X size={18} color={colors.textMuted} strokeWidth={2} />
             </IconButton>
           </View>
@@ -162,7 +159,8 @@ export function ConfirmDialog({
             fullWidth
             loading={submitting}
             disabled={submitting}
-            onPress={onConfirm}>
+            onPress={onConfirm}
+          >
             {confirmLabel}
           </Button>
           <Button
@@ -170,7 +168,8 @@ export function ConfirmDialog({
             size="lg"
             fullWidth
             disabled={submitting}
-            onPress={onSecondary ?? onCancel}>
+            onPress={onSecondary ?? onCancel}
+          >
             {cancelLabel}
           </Button>
         </View>
@@ -182,36 +181,36 @@ export function ConfirmDialog({
 const styles = StyleSheet.create({
   scrim: {
     flex: 1,
-    backgroundColor: 'rgba(17, 24, 39, 0.55)',
-    alignItems: 'center',
-    justifyContent: 'center',
+    backgroundColor: "rgba(17, 24, 39, 0.55)",
+    alignItems: "center",
+    justifyContent: "center",
     padding: spacing.s5,
   },
   card: {
-    width: '100%',
+    width: "100%",
     maxWidth: 400,
     backgroundColor: colors.surfaceCard,
-    borderRadius: radius['2xl'],
+    borderRadius: radius["2xl"],
     padding: spacing.s5,
     gap: spacing.s3,
     ...shadow.lg,
   },
   headerRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "flex-start",
+    justifyContent: "space-between",
   },
   // Pinned to the top-right corner even when there is no icon badge beside it.
   closeButton: {
-    marginLeft: 'auto',
+    marginLeft: "auto",
   },
   iconBadge: {
     width: 44,
     height: 44,
     borderRadius: radius.pill,
     backgroundColor: colors.primarySoft,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   title: {
     ...typography.heading,
@@ -237,9 +236,9 @@ const styles = StyleSheet.create({
     gap: spacing.s2,
   },
   row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     gap: spacing.s2,
   },
   rowLabel: {
@@ -247,8 +246,8 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
   },
   rowValue: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     flexShrink: 1,
   },
 });

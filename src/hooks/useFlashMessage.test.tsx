@@ -18,14 +18,11 @@
  *    inserted, so the announcement is the only way a screen-reader user
  *    hears the success.
  */
-import type ReactTestRenderer from 'react-test-renderer';
-import React from 'react';
-import { act, create } from 'react-test-renderer';
-import { AccessibilityInfo } from 'react-native';
-import {
-  FLASH_MESSAGE_MS,
-  useFlashMessage,
-} from './useFlashMessage';
+import type ReactTestRenderer from "react-test-renderer";
+import React from "react";
+import { act, create } from "react-test-renderer";
+import { AccessibilityInfo } from "react-native";
+import { FLASH_MESSAGE_MS, useFlashMessage } from "./useFlashMessage";
 
 let result: ReturnType<typeof useFlashMessage>;
 
@@ -47,7 +44,7 @@ let announceSpy: jest.SpyInstance;
 beforeEach(() => {
   jest.useFakeTimers();
   announceSpy = jest
-    .spyOn(AccessibilityInfo, 'announceForAccessibility')
+    .spyOn(AccessibilityInfo, "announceForAccessibility")
     .mockImplementation(() => undefined as never);
 });
 
@@ -56,27 +53,27 @@ afterEach(() => {
   jest.useRealTimers();
 });
 
-describe('useFlashMessage', () => {
-  it('pins the duration constant at 1500ms (the spec contract)', () => {
+describe("useFlashMessage", () => {
+  it("pins the duration constant at 1500ms (the spec contract)", () => {
     expect(FLASH_MESSAGE_MS).toBe(1500);
   });
 
-  it('starts with no message', () => {
+  it("starts with no message", () => {
     renderProbe();
     expect(result.message).toBeNull();
   });
 
-  it('flash shows the message and auto-dismisses after the duration', () => {
+  it("flash shows the message and auto-dismisses after the duration", () => {
     renderProbe();
     act(() => {
-      result.flash('Weekly off saved');
+      result.flash("Weekly off saved");
     });
-    expect(result.message).toBe('Weekly off saved');
+    expect(result.message).toBe("Weekly off saved");
 
     act(() => {
       jest.advanceTimersByTime(FLASH_MESSAGE_MS - 1);
     });
-    expect(result.message).toBe('Weekly off saved');
+    expect(result.message).toBe("Weekly off saved");
 
     act(() => {
       jest.advanceTimersByTime(1);
@@ -84,22 +81,22 @@ describe('useFlashMessage', () => {
     expect(result.message).toBeNull();
   });
 
-  it('a second flash replaces the message and restarts the timer', () => {
+  it("a second flash replaces the message and restarts the timer", () => {
     renderProbe();
     act(() => {
-      result.flash('Weekly off saved');
+      result.flash("Weekly off saved");
     });
     act(() => {
       jest.advanceTimersByTime(FLASH_MESSAGE_MS - 1);
     });
     act(() => {
-      result.flash('Override removed');
+      result.flash("Override removed");
     });
     // The first message's timer must not clear the second message early.
     act(() => {
       jest.advanceTimersByTime(1);
     });
-    expect(result.message).toBe('Override removed');
+    expect(result.message).toBe("Override removed");
 
     act(() => {
       jest.advanceTimersByTime(FLASH_MESSAGE_MS);
@@ -107,10 +104,10 @@ describe('useFlashMessage', () => {
     expect(result.message).toBeNull();
   });
 
-  it('a repeat flash of the SAME message re-arms the timer', () => {
+  it("a repeat flash of the SAME message re-arms the timer", () => {
     renderProbe();
     act(() => {
-      result.flash('Weekly off saved');
+      result.flash("Weekly off saved");
     });
     act(() => {
       jest.advanceTimersByTime(FLASH_MESSAGE_MS - 1);
@@ -119,45 +116,45 @@ describe('useFlashMessage', () => {
     // second action and the banner must stay up a FULL window from now,
     // not be cleared by the first flash's almost-expired timer.
     act(() => {
-      result.flash('Weekly off saved');
+      result.flash("Weekly off saved");
     });
     // t=1500: the FIRST flash's timer would have fired exactly here had
     // the re-flash not cleared it.
     act(() => {
       jest.advanceTimersByTime(1);
     });
-    expect(result.message).toBe('Weekly off saved');
+    expect(result.message).toBe("Weekly off saved");
     // The re-armed window runs a full FLASH_MESSAGE_MS from the second
     // flash (t=1499 → fires at t=2999).
     act(() => {
       jest.advanceTimersByTime(FLASH_MESSAGE_MS - 2);
     });
-    expect(result.message).toBe('Weekly off saved');
+    expect(result.message).toBe("Weekly off saved");
     act(() => {
       jest.advanceTimersByTime(1);
     });
     expect(result.message).toBeNull();
   });
 
-  it('the durationMs param overrides the default window', () => {
+  it("the durationMs param overrides the default window", () => {
     renderProbe(500);
     act(() => {
-      result.flash('Holiday added');
+      result.flash("Holiday added");
     });
     act(() => {
       jest.advanceTimersByTime(499);
     });
-    expect(result.message).toBe('Holiday added');
+    expect(result.message).toBe("Holiday added");
     act(() => {
       jest.advanceTimersByTime(1);
     });
     expect(result.message).toBeNull();
   });
 
-  it('dismiss clears the message immediately and cancels the timer', () => {
+  it("dismiss clears the message immediately and cancels the timer", () => {
     renderProbe();
     act(() => {
-      result.flash('Holiday added');
+      result.flash("Holiday added");
     });
     act(() => {
       result.dismiss();
@@ -172,11 +169,11 @@ describe('useFlashMessage', () => {
     expect(result.message).toBeNull();
   });
 
-  it('unmount cancels the pending auto-dismiss timer (no leak)', () => {
+  it("unmount cancels the pending auto-dismiss timer (no leak)", () => {
     const before = jest.getTimerCount();
     const renderer = renderProbe();
     act(() => {
-      result.flash('Weekly off saved');
+      result.flash("Weekly off saved");
     });
     // One armed timeout.
     expect(jest.getTimerCount()).toBe(before + 1);
@@ -189,16 +186,16 @@ describe('useFlashMessage', () => {
     expect(jest.getTimerCount()).toBe(before);
   });
 
-  it('announces every flash through AccessibilityInfo', () => {
+  it("announces every flash through AccessibilityInfo", () => {
     renderProbe();
     act(() => {
-      result.flash('Weekly off saved');
+      result.flash("Weekly off saved");
     });
-    expect(announceSpy).toHaveBeenCalledWith('Weekly off saved');
+    expect(announceSpy).toHaveBeenCalledWith("Weekly off saved");
 
     act(() => {
-      result.flash('Override removed');
+      result.flash("Override removed");
     });
-    expect(announceSpy).toHaveBeenCalledWith('Override removed');
+    expect(announceSpy).toHaveBeenCalledWith("Override removed");
   });
 });

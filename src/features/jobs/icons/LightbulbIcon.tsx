@@ -7,11 +7,11 @@
  * lightbulb.fill — but where all three keep the filament, this icon drops
  * the wire entirely and lets the spark be the idea.
  */
-import { Svg, Path } from 'react-native-svg';
+import { Svg, Path } from "react-native-svg";
 
 export function LightbulbIcon({
   size = 24,
-  color = '#111827',
+  color = "#111827",
   strokeWidth = 2,
 }: {
   size?: number;

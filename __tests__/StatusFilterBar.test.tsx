@@ -5,19 +5,19 @@
  * never a solid primary fill. Behavior (which chips show per scope, onChange)
  * is covered by the JobsScreen tests; this file guards the styling alone.
  */
-import React from 'react';
-import ReactTestRenderer from 'react-test-renderer';
-import { StyleSheet, Text } from 'react-native';
+import React from "react";
+import ReactTestRenderer from "react-test-renderer";
+import { StyleSheet, Text } from "react-native";
 
-import { StatusFilterBar } from '../src/features/jobs/components/StatusFilterBar';
-import { colors } from '../src/theme';
-import type { JobFilter } from '../src/features/jobs/types';
+import { StatusFilterBar } from "../src/features/jobs/components/StatusFilterBar";
+import { colors } from "../src/theme";
+import type { JobFilter } from "../src/features/jobs/types";
 
 async function render(value: JobFilter) {
   let renderer!: ReactTestRenderer.ReactTestRenderer;
   await ReactTestRenderer.act(async () => {
     renderer = ReactTestRenderer.create(
-      React.createElement(StatusFilterBar, { value, onChange: jest.fn() }),
+      React.createElement(StatusFilterBar, { value, onChange: jest.fn() })
     );
   });
   return renderer;
@@ -33,11 +33,10 @@ function chipsOf(renderer: ReactTestRenderer.ReactTestRenderer) {
   const seen = new Set<string>();
   return renderer.root
     .findAll(
-      node =>
-        typeof node.props?.accessibilityState === 'object' &&
-        node.type !== Text, // exclude the label inside each chip
+      (node) =>
+        typeof node.props?.accessibilityState === "object" && node.type !== Text // exclude the label inside each chip
     )
-    .filter(chip => {
+    .filter((chip) => {
       const label = chip.findByType(Text).props.children;
       if (seen.has(label)) return false;
       seen.add(label);
@@ -51,25 +50,30 @@ function chipsOf(renderer: ReactTestRenderer.ReactTestRenderer) {
  */
 function flattenStyle(style: unknown): Record<string, unknown> {
   const resolved =
-    typeof style === 'function' ? (style as (s: { pressed: boolean }) => unknown)({ pressed: false }) : style;
-  return (StyleSheet.flatten(resolved as Parameters<typeof StyleSheet.flatten>[0]) ??
-    {}) as Record<string, unknown>;
+    typeof style === "function"
+      ? (style as (s: { pressed: boolean }) => unknown)({ pressed: false })
+      : style;
+  return (StyleSheet.flatten(
+    resolved as Parameters<typeof StyleSheet.flatten>[0]
+  ) ?? {}) as Record<string, unknown>;
 }
 
-it('marks exactly one chip as selected', async () => {
-  const renderer = await render('completed');
+it("marks exactly one chip as selected", async () => {
+  const renderer = await render("completed");
 
   const selected = chipsOf(renderer)
-    .filter(chip => chip.props.accessibilityState.selected)
-    .map(chip => chip.findByType(Text).props.children);
-  expect(selected).toEqual(['Done']);
+    .filter((chip) => chip.props.accessibilityState.selected)
+    .map((chip) => chip.findByType(Text).props.children);
+  expect(selected).toEqual(["Done"]);
 });
 
-it('styles the active chip as a soft tint, never a solid primary fill', async () => {
-  const renderer = await render('completed');
+it("styles the active chip as a soft tint, never a solid primary fill", async () => {
+  const renderer = await render("completed");
 
-  const active = chipsOf(renderer).find(chip => chip.props.accessibilityState.selected);
-  if (!active) throw new Error('active chip not rendered');
+  const active = chipsOf(renderer).find(
+    (chip) => chip.props.accessibilityState.selected
+  );
+  if (!active) throw new Error("active chip not rendered");
 
   const chipStyle = flattenStyle(active.props.style);
   expect(chipStyle.backgroundColor).toBe(colors.primarySoft);

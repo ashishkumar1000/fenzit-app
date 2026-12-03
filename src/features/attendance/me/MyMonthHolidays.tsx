@@ -8,25 +8,30 @@
  * line. Pure render: the data is the month summary hook's already-loaded
  * `upcomingHolidays`; no fetch, no state, no day-sheet wiring.
  */
-import { StyleSheet, Text, View } from 'react-native';
-import { Flag } from 'lucide-react-native';
-import { Card, Eyebrow } from '../../../components/ui';
-import { colors, radius, spacing, typography } from '../../../theme';
-import { formatHolidayFullDate } from '../monthly/monthlyModel';
+import { StyleSheet, Text, View } from "react-native";
+import { Flag } from "lucide-react-native";
+import { Card, Eyebrow } from "../../../components/ui";
+import { colors, radius, spacing, typography } from "../../../theme";
+import { formatHolidayFullDate } from "../monthly/monthlyModel";
 
 export type MyMonthHolidayRow = { holidayDate: string; holidayName: string };
 
-export function MyMonthHolidays({ holidays }: { holidays: MyMonthHolidayRow[] }) {
+export function MyMonthHolidays({
+  holidays,
+}: {
+  holidays: MyMonthHolidayRow[];
+}) {
   const family = colors.status.scheduled;
   return (
     <Card padding="md">
       <Eyebrow>Upcoming holidays</Eyebrow>
       <View style={styles.rows}>
-        {holidays.map(holiday => (
+        {holidays.map((holiday) => (
           <View
             key={holiday.holidayDate}
             accessibilityLabel={`${holiday.holidayName}, ${formatHolidayFullDate(holiday.holidayDate)}`}
-            style={styles.row}>
+            style={styles.row}
+          >
             <View style={styles.iconTile}>
               <Flag size={16} color={family.fg} strokeWidth={2} />
             </View>
@@ -49,8 +54,8 @@ const styles = StyleSheet.create({
     marginTop: spacing.s3,
   },
   row: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s3,
     backgroundColor: colors.status.scheduled.bg,
     borderRadius: radius.md,
@@ -60,8 +65,8 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: radius.md,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     backgroundColor: colors.status.scheduled.border,
   },
   rowText: {

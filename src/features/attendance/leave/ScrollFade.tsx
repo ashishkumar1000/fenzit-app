@@ -7,9 +7,9 @@
  * never eats touches (pointerEvents="none") and carries no a11y meaning
  * (accessibilityElementsHidden + importantForAccessibility both suppress).
  */
-import { StyleSheet } from 'react-native';
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
-import { colors } from '../../../theme';
+import { StyleSheet } from "react-native";
+import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
+import { colors } from "../../../theme";
 
 const HEIGHT = 18;
 
@@ -21,7 +21,8 @@ export function ScrollFade() {
       importantForAccessibility="no-hide-descendants"
       width="100%"
       height={HEIGHT}
-      style={styles.fade}>
+      style={styles.fade}
+    >
       <Defs>
         <LinearGradient id="scrollFade" x1="0" y1="0" x2="0" y2="1">
           <Stop offset="0" stopColor={colors.surfacePage} stopOpacity="0" />
@@ -35,7 +36,7 @@ export function ScrollFade() {
 
 const styles = StyleSheet.create({
   fade: {
-    position: 'absolute',
+    position: "absolute",
     left: 0,
     right: 0,
     bottom: 0,

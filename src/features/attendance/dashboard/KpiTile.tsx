@@ -12,7 +12,7 @@
  * rest; the corner dots and sheens are decoration — decorative only,
  * never the sole carrier of a fact.
  */
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from "react-native";
 import {
   AlertTriangle,
   Calendar,
@@ -20,12 +20,12 @@ import {
   Clock,
   Users,
   XCircle,
-} from 'lucide-react-native';
-import type { LucideProps } from 'lucide-react-native';
-import { colors, radius, spacing, typography } from '../../../theme';
-import type { KpiTileSpec } from './dashboardModel';
+} from "lucide-react-native";
+import type { LucideProps } from "lucide-react-native";
+import { colors, radius, spacing, typography } from "../../../theme";
+import type { KpiTileSpec } from "./dashboardModel";
 
-type TileKey = KpiTileSpec['key'];
+type TileKey = KpiTileSpec["key"];
 
 /** One status family per tile — every colour from the DS status tables,
  *  so a tile can never drift from the badges the owner already knows.
@@ -35,7 +35,7 @@ type TileKey = KpiTileSpec['key'];
  *  ARE engine-graded absent, the tile just answers the owner's "how many
  *  punched in but didn't make a day". */
 const TILE_VISUALS: Record<
-  Exclude<TileKey, 'tracked'>,
+  Exclude<TileKey, "tracked">,
   {
     icon: React.ComponentType<React.PropsWithoutRef<LucideProps>>;
     chipBg: string;
@@ -83,12 +83,12 @@ const TILE_VISUALS: Record<
 
 export function KpiTile({ tile, width }: { tile: KpiTileSpec; width: number }) {
   return (
-    <View
-      style={[styles.tile, { width }]}
-      accessibilityLabel={tile.a11yLabel}>
-      {tile.key === 'tracked' ?
+    <View style={[styles.tile, { width }]} accessibilityLabel={tile.a11yLabel}>
+      {tile.key === "tracked" ? (
         <TrackedTile tile={tile} />
-      : <FamilyTile tile={tile} />}
+      ) : (
+        <FamilyTile tile={tile} />
+      )}
     </View>
   );
 }
@@ -112,15 +112,15 @@ function TrackedTile({ tile }: { tile: KpiTileSpec }) {
 /** The four white family tiles: icon chip, corner dot, label row (+ the
  *  checked-in tile's percent pill). */
 function FamilyTile({ tile }: { tile: KpiTileSpec }) {
-  const visuals =
-    TILE_VISUALS[tile.key as Exclude<TileKey, 'tracked'>];
+  const visuals = TILE_VISUALS[tile.key as Exclude<TileKey, "tracked">];
   const Icon = visuals.icon;
   return (
     <View style={[styles.tileInner, { borderColor: visuals.border }]}>
       <View style={[styles.dot, { backgroundColor: visuals.dot }]} />
       <View
         style={[styles.iconChip, { backgroundColor: visuals.chipBg }]}
-        accessibilityElementsHidden>
+        accessibilityElementsHidden
+      >
         <Icon size={20} color={visuals.fg} strokeWidth={2} />
       </View>
       <Text style={styles.value}>{tile.value}</Text>
@@ -130,9 +130,7 @@ function FamilyTile({ tile }: { tile: KpiTileSpec }) {
         </Text>
         {tile.pct !== null ? (
           <View style={[styles.pctPill, { backgroundColor: visuals.chipBg }]}>
-            <Text style={[styles.pct, { color: visuals.fg }]}>
-              {tile.pct}%
-            </Text>
+            <Text style={[styles.pct, { color: visuals.fg }]}>{tile.pct}%</Text>
           </View>
         ) : null}
       </View>
@@ -145,13 +143,13 @@ function FamilyTile({ tile }: { tile: KpiTileSpec }) {
  *  not-checked-in stays neutral. */
 function visualLabel(key: TileKey): string {
   switch (key) {
-    case 'checkedIn':
+    case "checkedIn":
       return colors.status.done.fg;
-    case 'shortDay':
+    case "shortDay":
       return colors.status.cancelled.fg;
-    case 'late':
+    case "late":
       return colors.status.scheduled.fg;
-    case 'onLeave':
+    case "onLeave":
       return colors.status.leave.fg;
     default:
       return colors.textMuted;
@@ -161,7 +159,7 @@ function visualLabel(key: TileKey): string {
 const styles = StyleSheet.create({
   tile: {
     minHeight: 158,
-    overflow: 'hidden',
+    overflow: "hidden",
     borderRadius: radius.xl,
   },
   tileInner: {
@@ -181,11 +179,11 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   dot: {
-    position: 'absolute',
+    position: "absolute",
     top: spacing.s4,
     right: spacing.s4,
     width: 9,
@@ -193,7 +191,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
   },
   sheen: {
-    position: 'absolute',
+    position: "absolute",
     borderRadius: radius.pill,
     backgroundColor: colors.onPrimarySoft,
   },
@@ -215,8 +213,8 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: radius.md,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     backgroundColor: colors.onPrimarySoft,
   },
   value: {
@@ -227,8 +225,8 @@ const styles = StyleSheet.create({
     color: colors.onPrimary,
   },
   labelRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
   },
   label: {

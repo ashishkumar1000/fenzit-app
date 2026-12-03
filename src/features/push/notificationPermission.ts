@@ -23,31 +23,32 @@
  * Denial keeps today's in-app-only behaviour — nothing in the app gates on
  * this except the offer cards.
  */
-import { PermissionsAndroid, Platform } from 'react-native';
+import { PermissionsAndroid, Platform } from "react-native";
 import {
   AuthorizationStatus,
   getMessaging,
   hasPermission,
   requestPermission,
-} from '@react-native-firebase/messaging';
+} from "@react-native-firebase/messaging";
 
-export type NotificationPermissionState = 'granted' | 'denied';
+export type NotificationPermissionState = "granted" | "denied";
 
 /**
  * Result of an explicit request: 'never_ask' means the OS will not (or
  * cannot) prompt again — the caller routes to the app's Settings.
  */
-export type NotificationPermissionRequestResult = 'granted' | 'denied' | 'never_ask';
+export type NotificationPermissionRequestResult =
+  "granted" | "denied" | "never_ask";
 
 /** Android 13 (API 33) is where POST_NOTIFICATIONS became a runtime permission. */
 const ANDROID_RUNTIME_PERMISSION_API = 33;
 
 // Copy constants for the OS dialog (UX spec final copy): named, in one place.
-const REQUEST_DIALOG_TITLE = 'Notifications';
+const REQUEST_DIALOG_TITLE = "Notifications";
 const REQUEST_DIALOG_MESSAGE =
-  'Allow Fenzit to notify you about job assignments, attendance and reports.';
-const REQUEST_DIALOG_POSITIVE = 'Allow';
-const REQUEST_DIALOG_NEGATIVE = 'Cancel';
+  "Allow Fenzit to notify you about job assignments, attendance and reports.";
+const REQUEST_DIALOG_POSITIVE = "Allow";
+const REQUEST_DIALOG_NEGATIVE = "Cancel";
 
 function isAuthorizedStatus(status: number): boolean {
   return (
@@ -67,21 +68,21 @@ function isAuthorizedStatus(status: number): boolean {
  */
 export async function notificationPermissionState(): Promise<NotificationPermissionState> {
   try {
-    if (Platform.OS === 'android') {
+    if (Platform.OS === "android") {
       // RNFB's hasPermission maps onto NotificationManagerCompat
       // .areNotificationsEnabled() on Android — it covers the API < 33
       // settings switch AND the API ≥ 33 runtime permission alike.
       const status = await hasPermission(getMessaging());
-      return isAuthorizedStatus(status) ? 'granted' : 'denied';
+      return isAuthorizedStatus(status) ? "granted" : "denied";
     }
-    if (Platform.OS === 'ios') {
+    if (Platform.OS === "ios") {
       const status = await hasPermission(getMessaging());
-      return isAuthorizedStatus(status) ? 'granted' : 'denied';
+      return isAuthorizedStatus(status) ? "granted" : "denied";
     }
-    return 'granted';
+    return "granted";
   } catch (err) {
-    console.warn('[push] permission probe failed:', err);
-    return 'denied';
+    console.warn("[push] permission probe failed:", err);
+    return "denied";
   }
 }
 
@@ -94,8 +95,9 @@ export async function notificationPermissionState(): Promise<NotificationPermiss
  */
 export async function requestNotificationPermission(): Promise<NotificationPermissionRequestResult> {
   try {
-    if (Platform.OS === 'android') {
-      if (Number(Platform.Version) < ANDROID_RUNTIME_PERMISSION_API) return 'never_ask';
+    if (Platform.OS === "android") {
+      if (Number(Platform.Version) < ANDROID_RUNTIME_PERMISSION_API)
+        return "never_ask";
       const result = await PermissionsAndroid.request(
         PermissionsAndroid.PERMISSIONS.POST_NOTIFICATIONS,
         {
@@ -103,22 +105,24 @@ export async function requestNotificationPermission(): Promise<NotificationPermi
           message: REQUEST_DIALOG_MESSAGE,
           buttonPositive: REQUEST_DIALOG_POSITIVE,
           buttonNegative: REQUEST_DIALOG_NEGATIVE,
-        },
+        }
       );
-      if (result === PermissionsAndroid.RESULTS.GRANTED) return 'granted';
-      return result === PermissionsAndroid.RESULTS.NEVER_ASK_AGAIN ? 'never_ask' : 'denied';
+      if (result === PermissionsAndroid.RESULTS.GRANTED) return "granted";
+      return result === PermissionsAndroid.RESULTS.NEVER_ASK_AGAIN
+        ? "never_ask"
+        : "denied";
     }
-    if (Platform.OS === 'ios') {
+    if (Platform.OS === "ios") {
       // iOS shows its prompt once. A status already DENIED means no prompt
       // can appear again, so the caller must route to Settings.
       const before = await hasPermission(getMessaging());
-      if (before === AuthorizationStatus.DENIED) return 'never_ask';
+      if (before === AuthorizationStatus.DENIED) return "never_ask";
       const status = await requestPermission(getMessaging());
-      return isAuthorizedStatus(status) ? 'granted' : 'denied';
+      return isAuthorizedStatus(status) ? "granted" : "denied";
     }
-    return 'granted';
+    return "granted";
   } catch (err) {
-    console.warn('[push] permission request failed:', err);
-    return 'denied';
+    console.warn("[push] permission request failed:", err);
+    return "denied";
   }
 }

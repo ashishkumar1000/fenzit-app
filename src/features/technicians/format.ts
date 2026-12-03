@@ -4,19 +4,19 @@
  * share one definition of "phone" and one search filter — the same
  * separation `customers/format.ts` gives its surfaces.
  */
-import type { ProfileTechnician } from '../../services';
+import type { ProfileTechnician } from "../../services";
 
 /** `+91 6765644658` — dial code and number, single space between. Mirrors
  *  `customerPhone`; both sides store digits without the dial code. */
 export function technicianPhone(
-  technician: Pick<ProfileTechnician, 'countryCode' | 'phoneNumber'>,
+  technician: Pick<ProfileTechnician, "countryCode" | "phoneNumber">
 ): string {
   return `${technician.countryCode} ${technician.phoneNumber}`;
 }
 
 /** Name as a string even if a malformed row slips through (null/undefined). */
 function safeName(t: { name?: string | null }): string {
-  return typeof t.name === 'string' ? t.name : '';
+  return typeof t.name === "string" ? t.name : "";
 }
 
 /**
@@ -26,7 +26,7 @@ function safeName(t: { name?: string | null }): string {
  * Returns a new array; equal names keep their roster order (stable sort).
  */
 export function sortTechniciansByName<T extends { name?: string | null }>(
-  technicians: T[],
+  technicians: T[]
 ): T[] {
   return [...technicians].sort((a, b) => {
     // Defensive: a malformed row with no name must not throw; it sorts last.
@@ -35,7 +35,10 @@ export function sortTechniciansByName<T extends { name?: string | null }>(
     if (!an && !bn) return 0;
     if (!an) return 1;
     if (!bn) return -1;
-    return an.localeCompare(bn, undefined, { sensitivity: 'base', numeric: true });
+    return an.localeCompare(bn, undefined, {
+      sensitivity: "base",
+      numeric: true,
+    });
   });
 }
 
@@ -45,12 +48,12 @@ export function sortTechniciansByName<T extends { name?: string | null }>(
  * The input is sorted first, so each group's rows stay alphabetical.
  */
 export function groupTechniciansByLetter<T extends { name?: string | null }>(
-  technicians: T[],
+  technicians: T[]
 ): { title: string; data: T[] }[] {
   const groups = new Map<string, T[]>();
   for (const technician of sortTechniciansByName(technicians)) {
     const first = safeName(technician).trim().charAt(0).toUpperCase();
-    const key = /^[A-Z]$/.test(first) ? first : '#';
+    const key = /^[A-Z]$/.test(first) ? first : "#";
     const rows = groups.get(key);
     if (rows) {
       rows.push(technician);
@@ -59,7 +62,7 @@ export function groupTechniciansByLetter<T extends { name?: string | null }>(
     }
   }
   return [...groups.entries()]
-    .sort(([a], [b]) => (a === '#' ? 1 : b === '#' ? -1 : a.localeCompare(b)))
+    .sort(([a], [b]) => (a === "#" ? 1 : b === "#" ? -1 : a.localeCompare(b)))
     .map(([title, data]) => ({ title, data }));
 }
 
@@ -76,14 +79,18 @@ export function groupTechniciansByLetter<T extends { name?: string | null }>(
  */
 export function filterTechnicians(
   technicians: ProfileTechnician[],
-  query: string,
+  query: string
 ): ProfileTechnician[] {
   if (!query.trim()) return technicians;
-  return technicians.filter(t =>
+  return technicians.filter((t) =>
     matchesTechnicianQuery(
-      { name: t.name, phoneNumber: t.phoneNumber, employeeCode: t.employeeCode },
-      query,
-    ),
+      {
+        name: t.name,
+        phoneNumber: t.phoneNumber,
+        employeeCode: t.employeeCode,
+      },
+      query
+    )
   );
 }
 
@@ -97,16 +104,16 @@ export function matchesTechnicianQuery(
     phoneNumber: string | null | undefined;
     employeeCode: string | null | undefined;
   },
-  query: string,
+  query: string
 ): boolean {
   const q = query.trim().toLowerCase();
   if (!q) return true;
-  const digits = q.replace(/\D/g, '');
-  const name = typeof fields.name === 'string' ? fields.name : '';
+  const digits = q.replace(/\D/g, "");
+  const name = typeof fields.name === "string" ? fields.name : "";
   return (
     name.toLowerCase().includes(q) ||
     (digits.length > 0 &&
-      ((fields.phoneNumber ?? '').includes(digits) ||
-        (fields.employeeCode ?? '').toLowerCase().includes(digits)))
+      ((fields.phoneNumber ?? "").includes(digits) ||
+        (fields.employeeCode ?? "").toLowerCase().includes(digits)))
   );
 }

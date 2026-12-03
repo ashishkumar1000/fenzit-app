@@ -9,13 +9,19 @@
  * Driven by the live `hasTechnicians` / `hasJobs` flags so it updates the
  * moment the admin adds an employee.
  */
-import type { ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import { Check, ChevronRight, HardHat, Lock, Briefcase } from 'lucide-react-native';
-import { Card } from '../../../components/ui';
-import { colors, radius, spacing, typography } from '../../../theme';
+import type { ReactNode } from "react";
+import { StyleSheet, Text, View } from "react-native";
+import {
+  Check,
+  ChevronRight,
+  HardHat,
+  Lock,
+  Briefcase,
+} from "lucide-react-native";
+import { Card } from "../../../components/ui";
+import { colors, radius, spacing, typography } from "../../../theme";
 
-type StepState = 'done' | 'active' | 'locked';
+type StepState = "done" | "active" | "locked";
 
 type Props = {
   hasTechnicians: boolean;
@@ -30,8 +36,12 @@ export function GettingStartedCard({
   onAddTechnician,
   onCreateJob,
 }: Props) {
-  const technicianState: StepState = hasTechnicians ? 'done' : 'active';
-  const jobState: StepState = hasJobs ? 'done' : hasTechnicians ? 'active' : 'locked';
+  const technicianState: StepState = hasTechnicians ? "done" : "active";
+  const jobState: StepState = hasJobs
+    ? "done"
+    : hasTechnicians
+      ? "active"
+      : "locked";
 
   const doneCount = [true, hasTechnicians, hasJobs].filter(Boolean).length;
 
@@ -44,7 +54,9 @@ export function GettingStartedCard({
 
       <View style={styles.steps}>
         <Step
-          icon={<Check size={16} color={colors.status.done.fg} strokeWidth={3} />}
+          icon={
+            <Check size={16} color={colors.status.done.fg} strokeWidth={3} />
+          }
           label="Business account created"
           state="done"
         />
@@ -73,9 +85,9 @@ type StepProps = {
 };
 
 function Step({ icon, label, state, onPress }: StepProps) {
-  const isDone = state === 'done';
-  const isLocked = state === 'locked';
-  const tappable = state === 'active' && Boolean(onPress);
+  const isDone = state === "done";
+  const isLocked = state === "locked";
+  const tappable = state === "active" && Boolean(onPress);
 
   return (
     <Card
@@ -85,16 +97,22 @@ function Step({ icon, label, state, onPress }: StepProps) {
       onPress={tappable ? onPress : undefined}
       style={[
         styles.step,
-        state === 'active' ? styles.stepActive : null,
+        state === "active" ? styles.stepActive : null,
         isLocked ? styles.stepLocked : null,
-      ]}>
+      ]}
+    >
       <View
         style={[
           styles.stepIcon,
           isDone ? styles.stepIconDone : null,
-          state === 'active' ? styles.stepIconActive : null,
-        ]}>
-        {isLocked ? <Lock size={16} color={colors.textDisabled} strokeWidth={2} /> : icon}
+          state === "active" ? styles.stepIconActive : null,
+        ]}
+      >
+        {isLocked ? (
+          <Lock size={16} color={colors.textDisabled} strokeWidth={2} />
+        ) : (
+          icon
+        )}
       </View>
 
       <Text
@@ -102,7 +120,8 @@ function Step({ icon, label, state, onPress }: StepProps) {
           styles.stepLabel,
           isDone ? styles.stepLabelDone : null,
           isLocked ? styles.stepLabelLocked : null,
-        ]}>
+        ]}
+      >
         {label}
       </Text>
 
@@ -118,9 +137,9 @@ const styles = StyleSheet.create({
     gap: spacing.s3,
   },
   headerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
   },
   title: {
     ...typography.heading,
@@ -135,8 +154,8 @@ const styles = StyleSheet.create({
     gap: spacing.s2,
   },
   step: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s3,
     backgroundColor: colors.surfaceSunken,
     borderWidth: 0,
@@ -151,8 +170,8 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     backgroundColor: colors.surfaceCard,
   },
   stepIconDone: {
@@ -169,7 +188,7 @@ const styles = StyleSheet.create({
   },
   stepLabelDone: {
     color: colors.textMuted,
-    textDecorationLine: 'line-through',
+    textDecorationLine: "line-through",
   },
   stepLabelLocked: {
     color: colors.textMuted,

@@ -6,15 +6,15 @@
  * leave every other notification test green while the grouping silently
  * disappeared.
  */
-jest.mock('@react-navigation/native', () => ({
+jest.mock("@react-navigation/native", () => ({
   useFocusEffect: jest.fn(),
 }));
 
-jest.mock('../auth/useAuth', () => ({
-  useAuth: () => ({ session: { role: 'company_admin', tenantId: 't1' } }),
+jest.mock("../auth/useAuth", () => ({
+  useAuth: () => ({ session: { role: "company_admin", tenantId: "t1" } }),
 }));
 
-jest.mock('./useNotifications', () => ({
+jest.mock("./useNotifications", () => ({
   useNotifications: jest.fn(),
   loadNotifications: jest.fn(),
   loadUnreadCount: jest.fn(),
@@ -23,21 +23,21 @@ jest.mock('./useNotifications', () => ({
   markNotificationRead: jest.fn(),
 }));
 
-jest.mock('./useJobTemplateCache', () => ({
+jest.mock("./useJobTemplateCache", () => ({
   useJobTemplateCache: () => ({ getTemplate: () => null, updateTrigger: 0 }),
 }));
 
-jest.mock('../../services/attendanceAccessEvents', () => ({
-  ...jest.requireActual('../../services/attendanceAccessEvents'),
+jest.mock("../../services/attendanceAccessEvents", () => ({
+  ...jest.requireActual("../../services/attendanceAccessEvents"),
   isAttendanceReachable: jest.fn(() => true),
 }));
 
-import type ReactTestRenderer from 'react-test-renderer';
-import { act, create } from 'react-test-renderer';
-import { SectionList } from 'react-native';
-import { useNotifications } from './useNotifications';
-import NotificationsScreen from './NotificationsScreen';
-import type { ApiNotification } from '../../services';
+import type ReactTestRenderer from "react-test-renderer";
+import { act, create } from "react-test-renderer";
+import { SectionList } from "react-native";
+import { useNotifications } from "./useNotifications";
+import NotificationsScreen from "./NotificationsScreen";
+import type { ApiNotification } from "../../services";
 
 const useNotificationsMock = useNotifications as jest.Mock;
 
@@ -59,16 +59,19 @@ function notice(id: string, daysAgo: number): ApiNotification {
       6,
       30,
       0,
-      0,
-    ),
+      0
+    )
   );
   return {
     id,
     jobId: null,
-    eventType: 'attendance.reminder_not_checked_in',
-    entityType: 'attendance',
-    entityId: 'o1',
-    payload: { notCheckedInCount: daysAgo === 0 ? 2 : 38, officeName: 'Mysuru Branch' },
+    eventType: "attendance.reminder_not_checked_in",
+    entityType: "attendance",
+    entityId: "o1",
+    payload: {
+      notCheckedInCount: daysAgo === 0 ? 2 : 38,
+      officeName: "Mysuru Branch",
+    },
     readAt: null,
     createdAt: at.toISOString(),
   } as unknown as ApiNotification;
@@ -96,7 +99,7 @@ function renderScreen() {
       <NotificationsScreen
         navigation={{ navigate: jest.fn(), goBack: jest.fn() } as never}
         route={{} as never}
-      />,
+      />
     );
   });
   mounted.push(renderer);
@@ -113,25 +116,27 @@ afterEach(() => {
   jest.clearAllMocks();
 });
 
-describe('the inbox date spine', () => {
-  it('renders one heading per non-empty day section, in order', () => {
-    mockStore([notice('n-today', 0), notice('n-old', 12)]);
+describe("the inbox date spine", () => {
+  it("renders one heading per non-empty day section, in order", () => {
+    mockStore([notice("n-today", 0), notice("n-old", 12)]);
     const root = renderScreen();
 
     const sections = root.findByType(SectionList).props.sections as {
       title: string;
       data: { key: string }[];
     }[];
-    expect(sections.map(s => s.title)).toEqual(['Today', 'Earlier']);
+    expect(sections.map((s) => s.title)).toEqual(["Today", "Earlier"]);
     // The oldest card did not get filed with the newest.
-    expect(sections[0].data.map(c => c.key)).toEqual(['n-today']);
-    expect(sections[1].data.map(c => c.key)).toEqual(['n-old']);
+    expect(sections[0].data.map((c) => c.key)).toEqual(["n-today"]);
+    expect(sections[1].data.map((c) => c.key)).toEqual(["n-old"]);
   });
 
-  it('omits a heading when its day has no cards', () => {
-    mockStore([notice('n-today', 0)]);
+  it("omits a heading when its day has no cards", () => {
+    mockStore([notice("n-today", 0)]);
     const root = renderScreen();
-    const sections = root.findByType(SectionList).props.sections as { title: string }[];
-    expect(sections.map(s => s.title)).toEqual(['Today']);
+    const sections = root.findByType(SectionList).props.sections as {
+      title: string;
+    }[];
+    expect(sections.map((s) => s.title)).toEqual(["Today"]);
   });
 });

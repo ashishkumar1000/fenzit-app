@@ -7,7 +7,7 @@
  * list's malformed-body fallback to [], and that documented ATTENDANCE_*
  * failures propagate as the thrown `ApiError` unchanged.
  */
-jest.mock('../api/apiClient', () => ({
+jest.mock("../api/apiClient", () => ({
   apiClient: {
     get: jest.fn(),
     put: jest.fn(),
@@ -15,27 +15,27 @@ jest.mock('../api/apiClient', () => ({
   },
 }));
 
-import { apiClient } from '../api/apiClient';
-import { enrolmentsService } from './enrolments';
+import { apiClient } from "../api/apiClient";
+import { enrolmentsService } from "./enrolments";
 
 const get = apiClient.get as jest.Mock;
 const put = apiClient.put as jest.Mock;
 const remove = apiClient.delete as jest.Mock;
 
 const ENABLED_ROW = {
-  employeeId: 'e1',
-  employeeName: 'Priya',
+  employeeId: "e1",
+  employeeName: "Priya",
   avatarUrl: null,
-  employeeCode: 'EMP-042',
-  phone: '+919000000000',
+  employeeCode: "EMP-042",
+  phone: "+919000000000",
   attendanceEnabled: true,
-  attendanceAccess: 'active',
+  attendanceAccess: "active",
   attendanceStartDate: null,
-  enabledAt: '2026-09-28T10:00:00Z',
-  onboardedAt: '2026-09-28T09:00:00Z',
-  officeId: 'o1',
-  officeName: 'HQ',
-  memberStatus: 'active',
+  enabledAt: "2026-09-28T10:00:00Z",
+  onboardedAt: "2026-09-28T09:00:00Z",
+  officeId: "o1",
+  officeName: "HQ",
+  memberStatus: "active",
 };
 
 // What the WRITE endpoints really return — the access state WITHOUT the
@@ -43,70 +43,70 @@ const ENABLED_ROW = {
 // nameless-ghost bug ship — the hook merged on a missing employeeId).
 const ENABLED_WRITE_STATE = {
   attendanceEnabled: true,
-  attendanceAccess: 'active',
+  attendanceAccess: "active",
   attendanceStartDate: null,
-  enabledAt: '2026-09-28T10:00:00Z',
-  onboardedAt: '2026-09-28T09:00:00Z',
-  officeId: 'o1',
-  officeName: 'HQ',
+  enabledAt: "2026-09-28T10:00:00Z",
+  onboardedAt: "2026-09-28T09:00:00Z",
+  officeId: "o1",
+  officeName: "HQ",
 };
 
-describe('enrolmentsService.list', () => {
-  it('GETs /attendance/enrolments and returns the rows', async () => {
+describe("enrolmentsService.list", () => {
+  it("GETs /attendance/enrolments and returns the rows", async () => {
     get.mockResolvedValueOnce({ data: [ENABLED_ROW] });
 
     const returned = await enrolmentsService.list();
 
-    expect(get).toHaveBeenCalledWith('/attendance/enrolments');
+    expect(get).toHaveBeenCalledWith("/attendance/enrolments");
     expect(returned).toEqual([ENABLED_ROW]);
   });
 
-  it('keeps a photo link the server sends', async () => {
+  it("keeps a photo link the server sends", async () => {
     get.mockResolvedValueOnce({
-      data: [{ ...ENABLED_ROW, avatarUrl: 'https://signed.example/p.jpg' }],
+      data: [{ ...ENABLED_ROW, avatarUrl: "https://signed.example/p.jpg" }],
     });
 
     const returned = await enrolmentsService.list();
 
-    expect(returned[0].avatarUrl).toBe('https://signed.example/p.jpg');
+    expect(returned[0].avatarUrl).toBe("https://signed.example/p.jpg");
   });
 
-  it('normalizes a partial row: empty ids, strict-true enabled, null dates/office', async () => {
-    get.mockResolvedValueOnce({ data: [{ employeeId: 'e9' }] });
+  it("normalizes a partial row: empty ids, strict-true enabled, null dates/office", async () => {
+    get.mockResolvedValueOnce({ data: [{ employeeId: "e9" }] });
 
     const returned = await enrolmentsService.list();
 
     expect(returned).toEqual([
       {
-        employeeId: 'e9',
-        employeeName: '',
+        employeeId: "e9",
+        employeeName: "",
         avatarUrl: null,
         employeeCode: null,
-        phone: '',
+        phone: "",
         attendanceEnabled: false,
-        attendanceAccess: 'none',
+        attendanceAccess: "none",
         attendanceStartDate: null,
         enabledAt: null,
         onboardedAt: null,
         officeId: null,
         officeName: null,
         // No membership status from the server: held back, never tracked.
-        memberStatus: 'invited',
+        memberStatus: "invited",
       },
     ]);
   });
 
-  it('keeps an invited person invited, so the wizard cannot switch them on', async () => {
+  it("keeps an invited person invited, so the wizard cannot switch them on", async () => {
     get.mockResolvedValueOnce({
-      data: [{ ...ENABLED_ROW, memberStatus: 'invited' }],
+      data: [{ ...ENABLED_ROW, memberStatus: "invited" }],
     });
 
     const returned = await enrolmentsService.list();
 
-    expect(returned[0]?.memberStatus).toBe('invited');
+    expect(returned[0]?.memberStatus).toBe("invited");
   });
 
-  it('falls back to [] when the body is missing/malformed/null (never-enrolled is 200 [], never 404)', async () => {
+  it("falls back to [] when the body is missing/malformed/null (never-enrolled is 200 [], never 404)", async () => {
     get.mockResolvedValueOnce({ data: null });
     await expect(enrolmentsService.list()).resolves.toEqual([]);
 
@@ -118,28 +118,28 @@ describe('enrolmentsService.list', () => {
   });
 });
 
-describe('enrolmentsService.enable', () => {
-  it('PUTs { officeId } (no startDate — server default is today) and returns the post-write ACCESS STATE (identity stripped)', async () => {
+describe("enrolmentsService.enable", () => {
+  it("PUTs { officeId } (no startDate — server default is today) and returns the post-write ACCESS STATE (identity stripped)", async () => {
     put.mockResolvedValueOnce({ data: ENABLED_WRITE_STATE });
 
-    const returned = await enrolmentsService.enable('e1', 'o1');
+    const returned = await enrolmentsService.enable("e1", "o1");
 
-    expect(put).toHaveBeenCalledWith('/attendance/enrolments/e1', {
-      officeId: 'o1',
+    expect(put).toHaveBeenCalledWith("/attendance/enrolments/e1", {
+      officeId: "o1",
     });
     expect(returned).toEqual(ENABLED_WRITE_STATE);
-    expect(returned).not.toHaveProperty('employeeId');
-    expect(returned).not.toHaveProperty('employeeName');
+    expect(returned).not.toHaveProperty("employeeId");
+    expect(returned).not.toHaveProperty("employeeName");
   });
 
-  it('degrades a write response missing fields to the inert write state', async () => {
+  it("degrades a write response missing fields to the inert write state", async () => {
     put.mockResolvedValueOnce({ data: null });
 
-    const returned = await enrolmentsService.enable('e1', 'o1');
+    const returned = await enrolmentsService.enable("e1", "o1");
 
     expect(returned).toEqual({
       attendanceEnabled: false,
-      attendanceAccess: 'none',
+      attendanceAccess: "none",
       attendanceStartDate: null,
       enabledAt: null,
       onboardedAt: null,
@@ -148,60 +148,67 @@ describe('enrolmentsService.enable', () => {
     });
   });
 
-  it('percent-encodes the employeeId so path-unsafe ids cannot change the route shape', async () => {
+  it("percent-encodes the employeeId so path-unsafe ids cannot change the route shape", async () => {
     put.mockResolvedValueOnce({ data: ENABLED_WRITE_STATE });
 
-    await enrolmentsService.enable('e1/with?unsafe', 'o1');
+    await enrolmentsService.enable("e1/with?unsafe", "o1");
 
     expect(put).toHaveBeenCalledWith(
-      '/attendance/enrolments/e1%2Fwith%3Funsafe',
-      { officeId: 'o1' },
+      "/attendance/enrolments/e1%2Fwith%3Funsafe",
+      { officeId: "o1" }
     );
   });
 
-  it('propagates 409 ATTENDANCE_OFFICE_ARCHIVED unchanged (the row-banner branch)', async () => {
+  it("propagates 409 ATTENDANCE_OFFICE_ARCHIVED unchanged (the row-banner branch)", async () => {
     const err = {
       status: 409,
-      code: 'ATTENDANCE_OFFICE_ARCHIVED',
-      message: 'office is archived',
+      code: "ATTENDANCE_OFFICE_ARCHIVED",
+      message: "office is archived",
       details: null,
     };
     put.mockRejectedValueOnce(err);
 
-    await expect(enrolmentsService.enable('e1', 'o1')).rejects.toBe(err);
+    await expect(enrolmentsService.enable("e1", "o1")).rejects.toBe(err);
   });
 });
 
-describe('enrolmentsService.disable', () => {
-  it('DELETEs the employee route (idempotent) and returns the post-disable access state', async () => {
+describe("enrolmentsService.disable", () => {
+  it("DELETEs the employee route (idempotent) and returns the post-disable access state", async () => {
     remove.mockResolvedValueOnce({
-      data: { ...ENABLED_WRITE_STATE, attendanceEnabled: false, officeId: null, officeName: null },
+      data: {
+        ...ENABLED_WRITE_STATE,
+        attendanceEnabled: false,
+        officeId: null,
+        officeName: null,
+      },
     });
 
-    const returned = await enrolmentsService.disable('e1');
+    const returned = await enrolmentsService.disable("e1");
 
-    expect(remove).toHaveBeenCalledWith('/attendance/enrolments/e1');
+    expect(remove).toHaveBeenCalledWith("/attendance/enrolments/e1");
     expect(returned.attendanceEnabled).toBe(false);
     expect(returned.officeId).toBeNull();
   });
 
-  it('percent-encodes the employeeId', async () => {
+  it("percent-encodes the employeeId", async () => {
     remove.mockResolvedValueOnce({ data: ENABLED_WRITE_STATE });
 
-    await enrolmentsService.disable('e2/unsafe?id');
+    await enrolmentsService.disable("e2/unsafe?id");
 
-    expect(remove).toHaveBeenCalledWith('/attendance/enrolments/e2%2Funsafe%3Fid');
+    expect(remove).toHaveBeenCalledWith(
+      "/attendance/enrolments/e2%2Funsafe%3Fid"
+    );
   });
 
-  it('propagates 404 ATTENDANCE_EMPLOYEE_NOT_FOUND unchanged (the roster-refetch branch)', async () => {
+  it("propagates 404 ATTENDANCE_EMPLOYEE_NOT_FOUND unchanged (the roster-refetch branch)", async () => {
     const err = {
       status: 404,
-      code: 'ATTENDANCE_EMPLOYEE_NOT_FOUND',
-      message: 'not a tenant member',
+      code: "ATTENDANCE_EMPLOYEE_NOT_FOUND",
+      message: "not a tenant member",
       details: null,
     };
     remove.mockRejectedValueOnce(err);
 
-    await expect(enrolmentsService.disable('e1')).rejects.toBe(err);
+    await expect(enrolmentsService.disable("e1")).rejects.toBe(err);
   });
 });

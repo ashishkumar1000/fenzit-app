@@ -20,7 +20,7 @@
  * Owner-only by construction: the route lives in the owner's
  * RootNavigator tree (App.tsx's role gate renders it for owners only).
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   RefreshControl,
   ScrollView,
@@ -28,13 +28,13 @@ import {
   StyleSheet,
   Text,
   View,
-} from 'react-native';
-import { ChevronLeft, FileText, Plus } from 'lucide-react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { useFocusEffect } from '@react-navigation/native';
-import type { CompositeScreenProps } from '@react-navigation/native';
-import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+} from "react-native";
+import { ChevronLeft, FileText, Plus } from "lucide-react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useFocusEffect } from "@react-navigation/native";
+import type { CompositeScreenProps } from "@react-navigation/native";
+import type { BottomTabScreenProps } from "@react-navigation/bottom-tabs";
+import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import {
   Button,
   EmptyState,
@@ -42,25 +42,36 @@ import {
   InlineError,
   Sheet,
   Skeleton,
-} from '../../components/ui';
-import { colors, spacing, typography } from '../../theme';
-import { reportService } from '../../services';
-import type { ReportListItem } from '../../services';
-import { ATTENDANCE_REPORT_TYPE, TECHNICIAN_JOB_ACTIVITY_TYPE } from '../../services/resources/reports';
-import { officesService } from '../../services/resources/offices';
-import { enrolmentsService } from '../../services/resources/enrolments';
-import { openUrl } from '../../utils/linking';
-import type { RootStackParamList, MainTabParamList } from '../../navigation/types';
-import { useTechnicians } from '../technicians';
-import { useMyProfile } from '../profile/useMyProfile';
-import { availableReportTypes } from './reportModel';
-import { createReportRequest, loadReports, retryReportRequest, useReports } from './useReports';
-import { failedReportCopy, todayIst } from './reportModel';
-import { ReportRequestForm } from './components/ReportRequestForm';
-import { ReportRow } from './components/ReportRow';
+} from "../../components/ui";
+import { colors, spacing, typography } from "../../theme";
+import { reportService } from "../../services";
+import type { ReportListItem } from "../../services";
+import {
+  ATTENDANCE_REPORT_TYPE,
+  TECHNICIAN_JOB_ACTIVITY_TYPE,
+} from "../../services/resources/reports";
+import { officesService } from "../../services/resources/offices";
+import { enrolmentsService } from "../../services/resources/enrolments";
+import { openUrl } from "../../utils/linking";
+import type {
+  RootStackParamList,
+  MainTabParamList,
+} from "../../navigation/types";
+import { useTechnicians } from "../technicians";
+import { useMyProfile } from "../profile/useMyProfile";
+import { availableReportTypes } from "./reportModel";
+import {
+  createReportRequest,
+  loadReports,
+  retryReportRequest,
+  useReports,
+} from "./useReports";
+import { failedReportCopy, todayIst } from "./reportModel";
+import { ReportRequestForm } from "./components/ReportRequestForm";
+import { ReportRow } from "./components/ReportRow";
 
 type Props = CompositeScreenProps<
-  NativeStackScreenProps<RootStackParamList, 'Reports'>,
+  NativeStackScreenProps<RootStackParamList, "Reports">,
   BottomTabScreenProps<MainTabParamList>
 >;
 
@@ -81,7 +92,7 @@ export default function ReportsScreen({ navigation }: Props) {
     if (navigation.canGoBack()) {
       navigation.goBack();
     } else {
-      navigation.navigate('MainTabs');
+      navigation.navigate("MainTabs");
     }
   }, [navigation]);
 
@@ -108,17 +119,17 @@ export default function ReportsScreen({ navigation }: Props) {
   const attendanceEnabled = profile?.attendance?.attendanceEnabled === true;
   const availableTypes = useMemo(
     () => availableReportTypes(attendanceEnabled),
-    [attendanceEnabled],
+    [attendanceEnabled]
   );
   // The form falls back to the first offered type when the selection is
   // not offered anymore (the gate flipped off mid-session) — the SUBMIT
   // must follow the same fallback, or it would send a type the form is
   // not showing, with stale office/employee selections.
   const [rawReportType, setRawReportType] = useState<string>(
-    TECHNICIAN_JOB_ACTIVITY_TYPE,
+    TECHNICIAN_JOB_ACTIVITY_TYPE
   );
   const reportType =
-    availableTypes.find(t => t.type === rawReportType)?.type ??
+    availableTypes.find((t) => t.type === rawReportType)?.type ??
     availableTypes[0].type;
 
   const initialRange = useMemo(defaultRange, []);
@@ -133,8 +144,12 @@ export default function ReportsScreen({ navigation }: Props) {
   // selected. Offices come from the offices list; employees from the
   // enrolments roster, already filtered to ENROLLED people (the picker's
   // "All employees" placeholder means enrolled, never the whole roster).
-  const [officeOptions, setOfficeOptions] = useState<{ id: string; name: string }[]>([]);
-  const [employeeOptions, setEmployeeOptions] = useState<{ id: string; name: string }[]>([]);
+  const [officeOptions, setOfficeOptions] = useState<
+    { id: string; name: string }[]
+  >([]);
+  const [employeeOptions, setEmployeeOptions] = useState<
+    { id: string; name: string }[]
+  >([]);
   const [isLoadingScope, setIsLoadingScope] = useState(false);
   const scopeLoadedRef = useRef(false);
   useEffect(() => {
@@ -151,13 +166,13 @@ export default function ReportsScreen({ navigation }: Props) {
         ]);
         setOfficeOptions(
           offices
-            .filter(o => o.archivedAt === null)
-            .map(o => ({ id: o.id, name: o.name })),
+            .filter((o) => o.archivedAt === null)
+            .map((o) => ({ id: o.id, name: o.name }))
         );
         setEmployeeOptions(
           roster
-            .filter(r => r.attendanceStartDate !== null)
-            .map(r => ({ id: r.employeeId, name: r.employeeName })),
+            .filter((r) => r.attendanceStartDate !== null)
+            .map((r) => ({ id: r.employeeId, name: r.employeeName }))
         );
         setIsLoadingScope(false);
       } catch {
@@ -216,7 +231,7 @@ export default function ReportsScreen({ navigation }: Props) {
   useFocusEffect(
     useCallback(() => {
       void loadReports();
-    }, []),
+    }, [])
   );
 
   const handleSubmit = useCallback(() => {
@@ -225,11 +240,12 @@ export default function ReportsScreen({ navigation }: Props) {
       reportType,
       startDate,
       endDate,
-      technicianIds: (isAttendance ? employeeIds : technicianIds).length > 0
-        ? isAttendance
-          ? employeeIds
-          : technicianIds
-        : null,
+      technicianIds:
+        (isAttendance ? employeeIds : technicianIds).length > 0
+          ? isAttendance
+            ? employeeIds
+            : technicianIds
+          : null,
       officeIds: isAttendance && officeIds.length > 0 ? officeIds : undefined,
     })
       .then(() => {
@@ -250,37 +266,38 @@ export default function ReportsScreen({ navigation }: Props) {
       });
   }, [reportType, startDate, endDate, technicianIds, employeeIds, officeIds]);
 
-  const handleOpen = useCallback(
-    async (item: ReportListItem) => {
-      setOpeningId(item.id);
-      setOpenError(null);
-      try {
-        const timeoutPromise = new Promise<never>((_, reject) =>
-          setTimeout(() => reject(new Error('timeout')), 10_000),
+  const handleOpen = useCallback(async (item: ReportListItem) => {
+    setOpeningId(item.id);
+    setOpenError(null);
+    try {
+      const timeoutPromise = new Promise<never>((_, reject) =>
+        setTimeout(() => reject(new Error("timeout")), 10_000)
+      );
+      const status = await Promise.race([
+        reportService.getReportStatus(item.id),
+        timeoutPromise,
+      ]);
+      if (status.status === "ready" && status.file) {
+        await openUrl(status.file.url);
+      } else {
+        // The row turned stale between render and tap (e.g. failed since).
+        setOpenError(
+          status.status === "failed"
+            ? failedReportCopy(status.error?.code)
+            : "This report is still generating. Try again shortly."
         );
-        const status = await Promise.race([
-          reportService.getReportStatus(item.id),
-          timeoutPromise,
-        ]);
-        if (status.status === 'ready' && status.file) {
-          await openUrl(status.file.url);
-        } else {
-          // The row turned stale between render and tap (e.g. failed since).
-          setOpenError(
-            status.status === 'failed'
-              ? failedReportCopy(status.error?.code)
-              : 'This report is still generating. Try again shortly.',
-          );
-        }
-      } catch (err) {
-        const isTimeout = (err as Error)?.message === 'timeout';
-        setOpenError(isTimeout ? 'Failed to open PDF — try again' : 'Could not open the report. Try again.');
-      } finally {
-        setOpeningId(null);
       }
-    },
-    [],
-  );
+    } catch (err) {
+      const isTimeout = (err as Error)?.message === "timeout";
+      setOpenError(
+        isTimeout
+          ? "Failed to open PDF — try again"
+          : "Could not open the report. Try again."
+      );
+    } finally {
+      setOpeningId(null);
+    }
+  }, []);
 
   // Story 12-7: re-queue a failed row in place. The store force-refetches on
   // success — the row flips to "Queued" and polling arms itself via
@@ -309,7 +326,7 @@ export default function ReportsScreen({ navigation }: Props) {
       todayIso={todayIso}
       isSubmitting={isSubmitting}
       submitError={submitError}
-      onChange={next => {
+      onChange={(next) => {
         if (next.startDate !== undefined) setStartDate(next.startDate);
         if (next.endDate !== undefined) setEndDate(next.endDate);
         if (next.technicianIds !== undefined) {
@@ -333,14 +350,15 @@ export default function ReportsScreen({ navigation }: Props) {
   const failedWithNoData = Boolean(error) && !isLoading && reports.length === 0;
 
   return (
-    <SafeAreaView style={styles.root} edges={['top']}>
+    <SafeAreaView style={styles.root} edges={["top"]}>
       <StatusBar barStyle="dark-content" />
       <View style={styles.header}>
         <IconButton
           variant="ghost"
           size="md"
           label="Go back"
-          onPress={goBackSafely}>
+          onPress={goBackSafely}
+        >
           <ChevronLeft size={22} color={colors.textStrong} strokeWidth={2} />
         </IconButton>
         <Text style={styles.title} numberOfLines={1}>
@@ -350,7 +368,10 @@ export default function ReportsScreen({ navigation }: Props) {
           variant="primary"
           size="sm"
           onPress={() => setFormOpen(true)}
-          leadingIcon={<Plus size={16} color={colors.onPrimary} strokeWidth={2.5} />}>
+          leadingIcon={
+            <Plus size={16} color={colors.onPrimary} strokeWidth={2.5} />
+          }
+        >
           New report
         </Button>
       </View>
@@ -358,10 +379,13 @@ export default function ReportsScreen({ navigation }: Props) {
       {isLoading && reports.length === 0 ? (
         <ScrollView
           contentContainerStyle={styles.content}
-          showsVerticalScrollIndicator={false}>
+          showsVerticalScrollIndicator={false}
+        >
           <View style={styles.historyHeader}>
             <Text style={styles.historyTitle}>History</Text>
-            {isPolling ? <Text style={styles.syncingIndicator}>Refreshing…</Text> : null}
+            {isPolling ? (
+              <Text style={styles.syncingIndicator}>Refreshing…</Text>
+            ) : null}
           </View>
           {/* Story 19-4 D2 — UX-DR5: the report-local skeleton became the
               shared DS `Skeleton`; identical output. */}
@@ -372,7 +396,7 @@ export default function ReportsScreen({ navigation }: Props) {
           {/* No onDismiss: with nothing on screen an X would only hide the
               message while the store still holds the error — Retry is the
               way out, so this banner stays non-dismissible. */}
-          <InlineError message={error ?? 'Something went wrong'} />
+          <InlineError message={error ?? "Something went wrong"} />
           <Button variant="secondary" size="md" onPress={() => void refresh()}>
             Retry
           </Button>
@@ -387,7 +411,8 @@ export default function ReportsScreen({ navigation }: Props) {
               refreshing={isRefreshing}
               onRefresh={() => void onRefresh()}
             />
-          }>
+          }
+        >
           {showSuccess ? (
             <View style={[styles.successBanner]}>
               <Text style={styles.successText}>
@@ -398,17 +423,21 @@ export default function ReportsScreen({ navigation }: Props) {
 
           <View style={styles.historyHeader}>
             <Text style={styles.historyTitle}>History</Text>
-            {isPolling ? <Text style={styles.syncingIndicator}>Refreshing…</Text> : null}
+            {isPolling ? (
+              <Text style={styles.syncingIndicator}>Refreshing…</Text>
+            ) : null}
           </View>
 
           {openError || retryError ? (
-            <InlineError message={retryError ?? openError ?? ''} />
+            <InlineError message={retryError ?? openError ?? ""} />
           ) : null}
 
           {showSyncPausedBanner && syncPaused ? (
             <View style={styles.syncPausedBanner}>
               <View style={styles.syncPausedContent}>
-                <Text style={styles.syncPausedText}>Couldn't refresh — pull to retry</Text>
+                <Text style={styles.syncPausedText}>
+                  Couldn't refresh — pull to retry
+                </Text>
               </View>
               <Button
                 variant="ghost"
@@ -417,7 +446,8 @@ export default function ReportsScreen({ navigation }: Props) {
                   setShowSyncPausedBanner(false);
                   void refresh();
                 }}
-                style={styles.syncPausedButton}>
+                style={styles.syncPausedButton}
+              >
                 Retry
               </Button>
             </View>
@@ -425,7 +455,13 @@ export default function ReportsScreen({ navigation }: Props) {
 
           {reports.length === 0 ? (
             <EmptyState
-              icon={<FileText size={30} color={colors.textMuted} strokeWidth={1.5} />}
+              icon={
+                <FileText
+                  size={30}
+                  color={colors.textMuted}
+                  strokeWidth={1.5}
+                />
+              }
               title="No reports yet"
               description="Create your first report to get started"
               ctaLabel="New report"
@@ -435,7 +471,7 @@ export default function ReportsScreen({ navigation }: Props) {
           ) : (
             <>
               <View style={styles.rows}>
-                {reports.map(item => (
+                {reports.map((item) => (
                   <ReportRow
                     key={item.id}
                     item={item}
@@ -453,7 +489,8 @@ export default function ReportsScreen({ navigation }: Props) {
                   loading={isLoadingMore}
                   disabled={isLoadingMore}
                   onPress={loadMore}
-                  style={styles.loadMoreButton}>
+                  style={styles.loadMoreButton}
+                >
                   Load more
                 </Button>
               ) : null}
@@ -482,7 +519,8 @@ export default function ReportsScreen({ navigation }: Props) {
         // device: `scrollable` here forces the largest detent, which is why
         // this is a plain content body.
         // A submit in flight must not lose the sheet (and its error banner).
-        dismissible={!isSubmitting}>
+        dismissible={!isSubmitting}
+      >
         {form}
       </Sheet>
     </SafeAreaView>
@@ -495,8 +533,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surfacePage,
   },
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
     paddingHorizontal: spacing.s4,
     paddingTop: spacing.s3,
@@ -514,17 +552,15 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
   },
 
-
-
   content: {
     padding: spacing.s4,
     gap: spacing.s4,
     flexGrow: 1,
   },
   historyHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     marginTop: spacing.s2,
   },
   historyTitle: {
@@ -543,8 +579,8 @@ const styles = StyleSheet.create({
   },
   centered: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     gap: spacing.s3,
     padding: spacing.s4,
   },
@@ -559,8 +595,8 @@ const styles = StyleSheet.create({
     color: colors.status.done.solid,
   },
   syncPausedBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     backgroundColor: colors.surfaceSunken,
     borderRadius: 8,
     paddingHorizontal: spacing.s3,

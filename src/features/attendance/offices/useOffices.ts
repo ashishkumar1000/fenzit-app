@@ -13,11 +13,11 @@
  * sequence guard keeps a slow earlier refetch from overwriting a newer
  * one's rows/error.
  */
-import { useCallback, useMemo, useRef, useState } from 'react';
-import { useFocusEffect } from '@react-navigation/native';
-import { officesService } from '../../../services';
-import type { ApiError } from '../../../services';
-import type { Office } from '../../../types/office';
+import { useCallback, useMemo, useRef, useState } from "react";
+import { useFocusEffect } from "@react-navigation/native";
+import { officesService } from "../../../services";
+import type { ApiError } from "../../../services";
+import type { Office } from "../../../types/office";
 
 export interface UseOfficesResult {
   /** All fetched rows, active + archived. */
@@ -62,17 +62,25 @@ export function useOffices(): UseOfficesResult {
   useFocusEffect(
     useCallback(() => {
       void fetchList();
-    }, [fetchList]),
+    }, [fetchList])
   );
 
   const activeOffices = useMemo(
     () => offices.filter((office) => office.archivedAt === null),
-    [offices],
+    [offices]
   );
   const archivedOffices = useMemo(
     () => offices.filter((office) => office.archivedAt !== null),
-    [offices],
+    [offices]
   );
 
-  return { offices, activeOffices, archivedOffices, isLoading, hasLoaded, error, refresh };
+  return {
+    offices,
+    activeOffices,
+    archivedOffices,
+    isLoading,
+    hasLoaded,
+    error,
+    refresh,
+  };
 }

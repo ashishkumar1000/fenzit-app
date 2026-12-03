@@ -25,7 +25,7 @@
  *     clamps it silently to today per AD-8 (the FE also floors the pickers,
  *     but nothing here rejects a past date).
  */
-import { apiClient } from '../api/apiClient';
+import { apiClient } from "../api/apiClient";
 
 /** ISO weekday numbers (1=Mon .. 7=Sun) — matches the BE CHECK vocabulary. */
 export type IsoWeekday = 1 | 2 | 3 | 4 | 5 | 6 | 7;
@@ -83,11 +83,11 @@ export interface SetWeeklyOffRequest {
 /** `GET /attendance/weekly-offs`. Defensive: malformed body → empty view. */
 async function getDefault(): Promise<WeeklyOffDefaultResponse> {
   const res = await apiClient.get<WeeklyOffDefaultResponse>(
-    '/attendance/weekly-offs',
+    "/attendance/weekly-offs"
   );
   return {
     configured:
-      typeof res.data?.configured === 'boolean'
+      typeof res.data?.configured === "boolean"
         ? res.data.configured
         : undefined,
     default: res.data?.default ?? null,
@@ -98,15 +98,15 @@ async function getDefault(): Promise<WeeklyOffDefaultResponse> {
 
 /** `PUT /attendance/weekly-offs` — set/clear the tenant default. */
 async function setDefault(
-  input: SetWeeklyOffRequest,
+  input: SetWeeklyOffRequest
 ): Promise<WeeklyOffDefaultResponse> {
   const res = await apiClient.put<WeeklyOffDefaultResponse>(
-    '/attendance/weekly-offs',
-    input,
+    "/attendance/weekly-offs",
+    input
   );
   return {
     configured:
-      typeof res.data?.configured === 'boolean'
+      typeof res.data?.configured === "boolean"
         ? res.data.configured
         : undefined,
     default: res.data?.default ?? null,
@@ -118,7 +118,7 @@ async function setDefault(
 /** `GET /attendance/weekly-offs/overrides` — list per-employee overrides. */
 async function listOverrides(): Promise<WeeklyOffOverrideResponse[]> {
   const res = await apiClient.get<WeeklyOffOverrideResponse[]>(
-    '/attendance/weekly-offs/overrides',
+    "/attendance/weekly-offs/overrides"
   );
   return Array.isArray(res.data) ? res.data : [];
 }
@@ -127,11 +127,11 @@ async function listOverrides(): Promise<WeeklyOffOverrideResponse[]> {
  *  a contract break degrades to an empty view instead of leaking `undefined`
  *  into row state. */
 function normalizeOverride(
-  row: WeeklyOffOverrideResponse | null | undefined,
+  row: WeeklyOffOverrideResponse | null | undefined
 ): WeeklyOffOverrideResponse {
   return {
-    employeeId: row?.employeeId ?? '',
-    employeeName: row?.employeeName ?? '',
+    employeeId: row?.employeeId ?? "",
+    employeeName: row?.employeeName ?? "",
     avatarUrl: row?.avatarUrl ?? null,
     current: row?.current ?? null,
     next: row?.next ?? null,
@@ -147,11 +147,11 @@ function normalizeOverride(
  */
 async function setOverride(
   employeeId: string,
-  input: SetWeeklyOffRequest,
+  input: SetWeeklyOffRequest
 ): Promise<WeeklyOffOverrideResponse> {
   const res = await apiClient.put<WeeklyOffOverrideResponse>(
     `/attendance/weekly-offs/overrides/${encodeURIComponent(employeeId)}`,
-    input,
+    input
   );
   return normalizeOverride(res.data);
 }
@@ -164,11 +164,11 @@ async function setOverride(
  */
 async function removeOverride(
   employeeId: string,
-  effectiveFrom?: string,
+  effectiveFrom?: string
 ): Promise<WeeklyOffOverrideResponse> {
   const res = await apiClient.delete<WeeklyOffOverrideResponse>(
     `/attendance/weekly-offs/overrides/${encodeURIComponent(employeeId)}`,
-    { params: effectiveFrom ? { effectiveFrom } : undefined },
+    { params: effectiveFrom ? { effectiveFrom } : undefined }
   );
   return normalizeOverride(res.data);
 }

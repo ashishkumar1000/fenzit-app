@@ -17,7 +17,7 @@
  * with the hold line; failures render the server's message verbatim above
  * the button with the draft preserved.
  */
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import {
   AlarmClockCheck,
   Heart,
@@ -26,11 +26,11 @@ import {
   TrendingUp,
   Umbrella,
   VenetianMask,
-} from 'lucide-react-native';
-import type { ComponentType } from 'react';
-import { Button, InlineError, Switch } from '../../../components/ui';
-import { colors, radius, shadow, spacing, typography } from '../../../theme';
-import type { LeaveTypeView } from '../../../services/resources/attendanceLeave';
+} from "lucide-react-native";
+import type { ComponentType } from "react";
+import { Button, InlineError, Switch } from "../../../components/ui";
+import { colors, radius, shadow, spacing, typography } from "../../../theme";
+import type { LeaveTypeView } from "../../../services/resources/attendanceLeave";
 import {
   annualConversion,
   daysOk,
@@ -40,11 +40,14 @@ import {
   stepDays,
   typeDirty,
   type LeaveTypeDraft,
-} from './leaveTypesModel';
+} from "./leaveTypesModel";
 
 /** The header tile's glyph — the same icon the chip row uses (web's
  *  CODE_GLYPH; the umbrella is the fallback for a legacy row). */
-const CODE_GLYPH: Record<string, ComponentType<{ size?: number; color?: string }>> = {
+const CODE_GLYPH: Record<
+  string,
+  ComponentType<{ size?: number; color?: string }>
+> = {
   earned: Umbrella,
   sick: VenetianMask,
   bereavement: Heart,
@@ -69,7 +72,16 @@ function ToggleRow(input: {
   disabled: boolean;
   onChange: (next: boolean) => void;
 }) {
-  const { glyph: Glyph, title, chip, stateDot = false, description, checked, disabled, onChange } = input;
+  const {
+    glyph: Glyph,
+    title,
+    chip,
+    stateDot = false,
+    description,
+    checked,
+    disabled,
+    onChange,
+  } = input;
   const body = (
     <>
       <View style={styles.rowGlyph}>
@@ -82,7 +94,11 @@ function ToggleRow(input: {
             <View
               style={[
                 styles.stateDot,
-                { backgroundColor: checked ? colors.status.done.solid : colors.borderSubtle },
+                {
+                  backgroundColor: checked
+                    ? colors.status.done.solid
+                    : colors.borderSubtle,
+                },
               ]}
             />
           ) : null}
@@ -104,9 +120,10 @@ function ToggleRow(input: {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${title}: ${checked ? 'on' : 'off'}. Double-tap to turn ${checked ? 'off' : 'on'}.`}
+      accessibilityLabel={`${title}: ${checked ? "on" : "off"}. Double-tap to turn ${checked ? "off" : "on"}.`}
       onPress={() => onChange(!checked)}
-      style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}>
+      style={({ pressed }) => [styles.row, pressed && styles.rowPressed]}
+    >
       {body}
     </Pressable>
   );
@@ -125,8 +142,17 @@ export function LeaveTypeEditorCard(input: {
   onChange: (patch: Partial<LeaveTypeDraft>) => void;
   onSave: () => void;
 }) {
-  const { type, draft, busy, savingElsewhere = false, saved, error, onChange, onSave } = input;
-  const monthly = type.accrualMode === 'monthly';
+  const {
+    type,
+    draft,
+    busy,
+    savingElsewhere = false,
+    saved,
+    error,
+    onChange,
+    onSave,
+  } = input;
+  const monthly = type.accrualMode === "monthly";
   const rate = hasRate(type);
   const asleep = !draft.enabled;
   // A legacy remnant never wakes: every row sleeps and the switch is off.
@@ -139,7 +165,7 @@ export function LeaveTypeEditorCard(input: {
   // ships — the enabled no-op found in the review, 2026-11-26).
   const postable = Object.keys(patchBody(type, draft)).length > 0;
   const conversion = monthly ? annualConversion(draft.days) : null;
-  const Glyph = CODE_GLYPH[type.code ?? ''] ?? Umbrella;
+  const Glyph = CODE_GLYPH[type.code ?? ""] ?? Umbrella;
 
   return (
     <View style={styles.card}>
@@ -154,8 +180,12 @@ export function LeaveTypeEditorCard(input: {
             </Text>
             {/* The design's "Inactive" state tag — an asleep type must be
                 nameable at a glance even with the rules dimmed below. */}
-            {asleep && !locked ? <Text style={styles.offChip}>Turned off</Text> : null}
-            <Text style={styles.modeChip}>{locked ? 'Read-only' : modeChipLabel(type)}</Text>
+            {asleep && !locked ? (
+              <Text style={styles.offChip}>Turned off</Text>
+            ) : null}
+            <Text style={styles.modeChip}>
+              {locked ? "Read-only" : modeChipLabel(type)}
+            </Text>
           </View>
           <Text style={styles.headerSub} numberOfLines={1}>
             Rules, accruals &amp; carryover policy
@@ -177,21 +207,21 @@ export function LeaveTypeEditorCard(input: {
           description="Disabled types hide from the apply screen; days already taken still count."
           checked={draft.enabled}
           disabled={locked || busy}
-          onChange={enabled => onChange({ enabled })}
+          onChange={(enabled) => onChange({ enabled })}
         />
         <View style={styles.divider} />
         <ToggleRow
           glyph={AlarmClockCheck}
           title="Paid"
-          chip={draft.paid ? 'Full Pay' : 'Unpaid (LOP)'}
+          chip={draft.paid ? "Full Pay" : "Unpaid (LOP)"}
           description={
             draft.paid
-              ? 'Never counted as loss of pay.'
-              : 'Approved days count as loss of pay.'
+              ? "Never counted as loss of pay."
+              : "Approved days count as loss of pay."
           }
           checked={draft.paid}
           disabled={rowsDisabled || busy}
-          onChange={paid => onChange({ paid })}
+          onChange={(paid) => onChange({ paid })}
         />
 
         {rate ? (
@@ -200,12 +230,12 @@ export function LeaveTypeEditorCard(input: {
             <View style={[styles.rateBlock, rowsDisabled && styles.rowAsleep]}>
               <View style={styles.titleRow}>
                 <Text style={styles.rowTitle}>
-                  {monthly ? 'Days per month' : 'Days per year'}
+                  {monthly ? "Days per month" : "Days per year"}
                 </Text>
               </View>
               <Text style={styles.rowDesc}>
                 {monthly
-                  ? 'Monthly accrual quota per employee'
+                  ? "Monthly accrual quota per employee"
                   : "The year's grant, added each April"}
               </Text>
               <View style={styles.stepperRow}>
@@ -214,12 +244,15 @@ export function LeaveTypeEditorCard(input: {
                     accessibilityRole="button"
                     accessibilityLabel="Decrease days"
                     disabled={rowsDisabled || busy}
-                    onPress={() => onChange({ days: stepDays(draft.days, -0.5) })}
+                    onPress={() =>
+                      onChange({ days: stepDays(draft.days, -0.5) })
+                    }
                     style={({ pressed }) => [
                       styles.stepBtn,
                       (rowsDisabled || busy) && styles.stepDisabled,
                       pressed && styles.stepPressed,
-                    ]}>
+                    ]}
+                  >
                     <Text style={styles.stepGlyph}>−</Text>
                   </Pressable>
                   <Text style={styles.stepValue} numberOfLines={1}>
@@ -229,27 +262,36 @@ export function LeaveTypeEditorCard(input: {
                     accessibilityRole="button"
                     accessibilityLabel="Increase days"
                     disabled={rowsDisabled || busy}
-                    onPress={() => onChange({ days: stepDays(draft.days, 0.5) })}
+                    onPress={() =>
+                      onChange({ days: stepDays(draft.days, 0.5) })
+                    }
                     style={({ pressed }) => [
                       styles.stepBtn,
                       (rowsDisabled || busy) && styles.stepDisabled,
                       pressed && styles.stepPressed,
-                    ]}>
+                    ]}
+                  >
                     <Text style={styles.stepGlyph}>+</Text>
                   </Pressable>
                 </View>
-                <Text style={styles.rateUnit}>{monthly ? 'days / month' : 'days / year'}</Text>
+                <Text style={styles.rateUnit}>
+                  {monthly ? "days / month" : "days / year"}
+                </Text>
               </View>
-              {conversion ? <Text style={styles.conversion}>{conversion}</Text> : null}
-              {draft.days.trim() !== '' && !daysOk(draft.days) ? (
-                <Text style={styles.rateError}>Up to 366, at most 2 decimals.</Text>
+              {conversion ? (
+                <Text style={styles.conversion}>{conversion}</Text>
+              ) : null}
+              {draft.days.trim() !== "" && !daysOk(draft.days) ? (
+                <Text style={styles.rateError}>
+                  Up to 366, at most 2 decimals.
+                </Text>
               ) : null}
               <View style={styles.hintBanner}>
                 <Info size={14} color={colors.primary} />
                 <Text style={styles.hintText}>
                   {monthly
-                    ? 'Credit added each month, April–March. Setting to 0 disables automated monthly accruals.'
-                    : 'Credited once each April. Set to 0 if the annual grant is disabled.'}
+                    ? "Credit added each month, April–March. Setting to 0 disables automated monthly accruals."
+                    : "Credited once each April. Set to 0 if the annual grant is disabled."}
                 </Text>
               </View>
             </View>
@@ -272,7 +314,7 @@ export function LeaveTypeEditorCard(input: {
               description="Last year's unused days roll into this year's balance automatically."
               checked={draft.carryForward}
               disabled={rowsDisabled || busy}
-              onChange={carryForward => onChange({ carryForward })}
+              onChange={(carryForward) => onChange({ carryForward })}
             />
             <View style={styles.divider} />
             <ToggleRow
@@ -281,7 +323,7 @@ export function LeaveTypeEditorCard(input: {
               description="Requests may go past the remaining balance."
               checked={draft.allowOverBalance}
               disabled={rowsDisabled || busy}
-              onChange={allowOverBalance => onChange({ allowOverBalance })}
+              onChange={(allowOverBalance) => onChange({ allowOverBalance })}
             />
           </>
         ) : null}
@@ -291,11 +333,16 @@ export function LeaveTypeEditorCard(input: {
       <Button
         variant="primary"
         disabled={
-          busy || savingElsewhere || !dirty || !postable || (draft.enabled && rate === true && !validDays)
+          busy ||
+          savingElsewhere ||
+          !dirty ||
+          !postable ||
+          (draft.enabled && rate === true && !validDays)
         }
         loading={busy}
-        onPress={onSave}>
-        {busy ? 'Saving…' : 'Save Changes'}
+        onPress={onSave}
+      >
+        {busy ? "Saving…" : "Save Changes"}
       </Button>
       {/* The disabled button's state, spelled out — a pale off-screen-colour
           button explains itself (the review P3; the dirty dot on the chip
@@ -307,7 +354,9 @@ export function LeaveTypeEditorCard(input: {
       ) : !dirty && !busy ? (
         <Text style={styles.savedMark}>No changes yet</Text>
       ) : dirty && !postable && asleep && !busy ? (
-        <Text style={styles.savedMark}>Rule changes hold while the type is off.</Text>
+        <Text style={styles.savedMark}>
+          Rule changes hold while the type is off.
+        </Text>
       ) : null}
     </View>
   );
@@ -322,8 +371,8 @@ const styles = StyleSheet.create({
     ...shadow.sm,
   },
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s3,
   },
   headerGlyph: {
@@ -331,8 +380,8 @@ const styles = StyleSheet.create({
     height: 44,
     borderRadius: radius.md,
     backgroundColor: colors.primarySoft,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   headerTexts: {
     flex: 1,
@@ -348,24 +397,24 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
   },
   titleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
-    flexWrap: 'wrap',
+    flexWrap: "wrap",
   },
   modeChip: {
     ...typography.caption,
-    fontWeight: '600',
+    fontWeight: "600",
     color: colors.status.done.fg,
     backgroundColor: colors.status.done.bg,
     borderRadius: radius.pill,
     paddingHorizontal: spacing.s2,
     paddingVertical: 2,
-    overflow: 'hidden',
+    overflow: "hidden",
   },
   offChip: {
     ...typography.caption,
-    fontWeight: '600',
+    fontWeight: "600",
     color: colors.textMuted,
     backgroundColor: colors.surfaceSunken,
     borderWidth: 1,
@@ -373,7 +422,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     paddingHorizontal: spacing.s2,
     paddingVertical: 2,
-    overflow: 'hidden',
+    overflow: "hidden",
   },
   stateDot: {
     width: 8,
@@ -383,14 +432,14 @@ const styles = StyleSheet.create({
   lockedNote: {
     ...typography.bodySm,
     color: colors.textMuted,
-    fontStyle: 'italic',
+    fontStyle: "italic",
   },
   rows: {
     gap: spacing.s3,
   },
   row: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s3,
   },
   rowPressed: {
@@ -404,8 +453,8 @@ const styles = StyleSheet.create({
     height: 28,
     borderRadius: radius.sm,
     backgroundColor: colors.primarySoft,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   rowTexts: {
     flex: 1,
@@ -418,20 +467,20 @@ const styles = StyleSheet.create({
   },
   rowChip: {
     ...typography.caption,
-    fontWeight: '600',
+    fontWeight: "600",
     color: colors.textMuted,
     backgroundColor: colors.surfaceSunken,
     borderRadius: radius.sm,
     paddingHorizontal: spacing.s2,
     paddingVertical: 1,
-    overflow: 'hidden',
+    overflow: "hidden",
   },
   rowDesc: {
     ...typography.bodySm,
     color: colors.textMuted,
   },
   rowSwitch: {
-    alignItems: 'flex-end',
+    alignItems: "flex-end",
   },
   divider: {
     height: 1,
@@ -441,13 +490,13 @@ const styles = StyleSheet.create({
     gap: spacing.s2,
   },
   stepperRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s3,
   },
   stepper: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     backgroundColor: colors.surfaceCard,
     borderRadius: radius.md,
     borderWidth: 1,
@@ -460,8 +509,8 @@ const styles = StyleSheet.create({
     height: 38,
     borderRadius: radius.sm,
     backgroundColor: colors.surfaceSunken,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   stepPressed: {
     opacity: 0.7,
@@ -471,13 +520,13 @@ const styles = StyleSheet.create({
   },
   stepGlyph: {
     fontSize: 20,
-    fontWeight: '600',
+    fontWeight: "600",
     color: colors.textStrong,
     lineHeight: 24,
   },
   stepValue: {
     minWidth: 44,
-    textAlign: 'center',
+    textAlign: "center",
     ...typography.heading,
     color: colors.textStrong,
   },
@@ -488,15 +537,15 @@ const styles = StyleSheet.create({
   conversion: {
     ...typography.bodySm,
     color: colors.primary,
-    fontWeight: '500',
+    fontWeight: "500",
   },
   rateError: {
     ...typography.bodySm,
     color: colors.danger,
   },
   hintBanner: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
+    flexDirection: "row",
+    alignItems: "flex-start",
     gap: spacing.s2,
     backgroundColor: colors.surfaceSunken,
     borderRadius: radius.md,
@@ -514,6 +563,6 @@ const styles = StyleSheet.create({
   savedMark: {
     ...typography.bodySm,
     color: colors.status.done.fg,
-    textAlign: 'center',
+    textAlign: "center",
   },
 });

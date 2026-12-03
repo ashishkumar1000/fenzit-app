@@ -5,14 +5,30 @@
  */
 
 const IST_OFFSET_MS = (5 * 60 + 30) * 60 * 1000;
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const MONTHS = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+];
 
 /**
  * Expired when a date is set and `nowMs` has reached it (no grace, the
  * boundary instant counts as expired). No date, or a date that cannot be
  * read, is never expired: the roadblock must fail safe.
  */
-export function isSubscriptionExpired(validUntil: string | null | undefined, nowMs: number): boolean {
+export function isSubscriptionExpired(
+  validUntil: string | null | undefined,
+  nowMs: number
+): boolean {
   if (!validUntil) return false;
   const untilMs = Date.parse(validUntil);
   if (Number.isNaN(untilMs)) return false;
@@ -20,7 +36,9 @@ export function isSubscriptionExpired(validUntil: string | null | undefined, now
 }
 
 /** "8 Nov 2026" in IST, or null when there is no readable date (hide the line). */
-export function formatExpiryDateIst(validUntil: string | null | undefined): string | null {
+export function formatExpiryDateIst(
+  validUntil: string | null | undefined
+): string | null {
   if (!validUntil) return null;
   const ms = Date.parse(validUntil);
   if (Number.isNaN(ms)) return null;

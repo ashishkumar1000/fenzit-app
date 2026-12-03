@@ -12,10 +12,10 @@
  * that need to assert on or override connectivity mock the module
  * themselves with jest.mock.
  */
-import type { NetInfoState } from '@react-native-community/netinfo';
+import type { NetInfoState } from "@react-native-community/netinfo";
 
 const ONLINE = {
-  type: 'wifi',
+  type: "wifi",
   isConnected: true,
   isInternetReachable: true,
   details: { isConnectionExpensive: false },

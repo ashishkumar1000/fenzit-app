@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   AppState,
@@ -8,24 +8,27 @@ import {
   StyleSheet,
   Text,
   View,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { ArrowLeft } from 'lucide-react-native';
-import { Button } from '../../components/ui';
-import { colors, spacing, touch, typography } from '../../theme';
-import { jobService, type ApiError } from '../../services';
-import { getCurrentPosition, requestLocationPermission } from './geolocation';
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import type { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { ArrowLeft } from "lucide-react-native";
+import { Button } from "../../components/ui";
+import { colors, spacing, touch, typography } from "../../theme";
+import { jobService, type ApiError } from "../../services";
+import { getCurrentPosition, requestLocationPermission } from "./geolocation";
 import {
   classifyCaptureFailure,
   enableDeviceLocation,
   hasLocationPermission,
   isServicesEnabled,
-} from '../../services/location/deviceLocation';
-import { generateIdempotencyKey } from '../../utils/idempotency';
-import type { TechnicianRootStackParamList } from '../../navigation/types';
+} from "../../services/location/deviceLocation";
+import { generateIdempotencyKey } from "../../utils/idempotency";
+import type { TechnicianRootStackParamList } from "../../navigation/types";
 
-type Props = NativeStackScreenProps<TechnicianRootStackParamList, 'LocationCapture'>;
+type Props = NativeStackScreenProps<
+  TechnicianRootStackParamList,
+  "LocationCapture"
+>;
 
 /**
  * The verify-location step's phased contract (user decisions 1a/2a,
@@ -38,13 +41,13 @@ type Props = NativeStackScreenProps<TechnicianRootStackParamList, 'LocationCaptu
  * visibly labeled — never a silent null.
  */
 type Phase =
-  | 'probing' // the pre-capture probe (mount / foreground return)
-  | 'blockedServices' // master switch off — remediation, never advances
-  | 'blockedPermission' // permission denied — re-request/settings, never advances
-  | 'capturing' // GPS fix in flight
-  | 'failed' // transient capture failure (attempt count drives Continue)
-  | 'advancing' // the advance POST in flight
-  | 'advanceFailed'; // the POST failed — retry the same submit, or cancel
+  | "probing" // the pre-capture probe (mount / foreground return)
+  | "blockedServices" // master switch off — remediation, never advances
+  | "blockedPermission" // permission denied — re-request/settings, never advances
+  | "capturing" // GPS fix in flight
+  | "failed" // transient capture failure (attempt count drives Continue)
+  | "advancing" // the advance POST in flight
+  | "advanceFailed"; // the POST failed — retry the same submit, or cancel
 
 interface AdvanceLocationPayload {
   latitude: number | null;
@@ -56,10 +59,12 @@ interface AdvanceLocationPayload {
 // cause, never a bare "couldn't get location".
 const BLOCKED_SERVICES_OFF_MESSAGE =
   "We couldn't verify your location because location services are off on this device.";
-const BLOCKED_PERMISSION_MESSAGE = 'Fenzit needs location access to verify this step.';
-const CAPTURE_TIMEOUT_MESSAGE = 'Getting your location took too long. Try again.';
-const CAPTURE_FAILED_MESSAGE = 'Could not get your location. Try again.';
-const CONTINUE_WITHOUT_NOTE = 'This step will be recorded without a location.';
+const BLOCKED_PERMISSION_MESSAGE =
+  "Fenzit needs location access to verify this step.";
+const CAPTURE_TIMEOUT_MESSAGE =
+  "Getting your location took too long. Try again.";
+const CAPTURE_FAILED_MESSAGE = "Could not get your location. Try again.";
+const CONTINUE_WITHOUT_NOTE = "This step will be recorded without a location.";
 
 const NULL_PAYLOAD: AdvanceLocationPayload = {
   latitude: null,
@@ -69,9 +74,11 @@ const NULL_PAYLOAD: AdvanceLocationPayload = {
 
 export function LocationCaptureScreen({ navigation, route }: Props) {
   const { jobId, stepKey } = route.params;
-  const [phase, setPhase] = useState<Phase>('probing');
+  const [phase, setPhase] = useState<Phase>("probing");
   const [transientMessage, setTransientMessage] = useState<string | null>(null);
-  const [advanceErrorMessage, setAdvanceErrorMessage] = useState<string | null>(null);
+  const [advanceErrorMessage, setAdvanceErrorMessage] = useState<string | null>(
+    null
+  );
   const [captureAttempts, setCaptureAttempts] = useState(0);
   const [permissionDenials, setPermissionDenials] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -80,7 +87,7 @@ export function LocationCaptureScreen({ navigation, route }: Props) {
   const isMountedRef = useRef(true);
   // The AppState listener closes over this ref, not the state — the effect
   // subscribes once at mount.
-  const phaseRef = useRef<Phase>('probing');
+  const phaseRef = useRef<Phase>("probing");
   phaseRef.current = phase;
   // Synchronous re-entrancy guard: phaseRef only updates on render, so two
   // rapid 'active' events could start overlapping probe/capture runs before
@@ -98,11 +105,11 @@ export function LocationCaptureScreen({ navigation, route }: Props) {
   }
 
   async function probeAndCaptureInner(withEntryAsk: boolean) {
-    setPhase('probing');
+    setPhase("probing");
     // Services first — with the master switch off, a permission prompt is
     // noise and the capture is doomed: name the real problem instead.
     if (!(await isServicesEnabled())) {
-      if (isMountedRef.current) setPhase('blockedServices');
+      if (isMountedRef.current) setPhase("blockedServices");
       return;
     }
     if (await hasLocationPermission()) {
@@ -116,21 +123,21 @@ export function LocationCaptureScreen({ navigation, route }: Props) {
       try {
         const outcome = await requestLocationPermission();
         if (!isMountedRef.current) return;
-        if (outcome.status === 'granted') {
+        if (outcome.status === "granted") {
           await runCapture();
           return;
         }
       } catch (err) {
-        console.error('[location-capture] permission error:', err);
+        console.error("[location-capture] permission error:", err);
         if (!isMountedRef.current) return;
       }
     }
-    setPermissionDenials(denials => denials + 1);
-    if (isMountedRef.current) setPhase('blockedPermission');
+    setPermissionDenials((denials) => denials + 1);
+    if (isMountedRef.current) setPhase("blockedPermission");
   }
 
   async function runCapture() {
-    setPhase('capturing');
+    setPhase("capturing");
     try {
       const position = await getCurrentPosition(15000);
       // A back-out mid-capture is a cancel — never a surprise advance.
@@ -141,27 +148,27 @@ export function LocationCaptureScreen({ navigation, route }: Props) {
         accuracy: position.accuracy,
       });
     } catch (caught) {
-      console.error('[location-capture] capture failed:', caught);
+      console.error("[location-capture] capture failed:", caught);
       if (!isMountedRef.current) return;
       // Codes 2/4/5 re-probe services (classifyCaptureFailure): a
       // mid-capture services flip lands in its blocked state, never as a
       // generic transient.
       const kind = await classifyCaptureFailure(caught);
       if (!isMountedRef.current) return;
-      if (kind === 'servicesOff') {
-        setPhase('blockedServices');
+      if (kind === "servicesOff") {
+        setPhase("blockedServices");
         return;
       }
-      if (kind === 'permission') {
-        setPermissionDenials(denials => denials + 1);
-        setPhase('blockedPermission');
+      if (kind === "permission") {
+        setPermissionDenials((denials) => denials + 1);
+        setPhase("blockedPermission");
         return;
       }
-      setCaptureAttempts(attempts => attempts + 1);
+      setCaptureAttempts((attempts) => attempts + 1);
       setTransientMessage(
-        kind === 'timeout' ? CAPTURE_TIMEOUT_MESSAGE : CAPTURE_FAILED_MESSAGE,
+        kind === "timeout" ? CAPTURE_TIMEOUT_MESSAGE : CAPTURE_FAILED_MESSAGE
       );
-      setPhase('failed');
+      setPhase("failed");
     }
   }
 
@@ -169,7 +176,7 @@ export function LocationCaptureScreen({ navigation, route }: Props) {
    *  until the server answers, so every retry is the same submit. */
   async function advance(payload: AdvanceLocationPayload) {
     lastPayloadRef.current = payload;
-    setPhase('advancing');
+    setPhase("advancing");
     try {
       const key = (keyRef.current ??= generateIdempotencyKey());
       await jobService.advanceWorkflow(jobId, stepKey, key, payload);
@@ -180,11 +187,11 @@ export function LocationCaptureScreen({ navigation, route }: Props) {
       navigation.goBack();
     } catch (caught) {
       const err = caught as Error | ApiError;
-      const msg = 'message' in err ? err.message : String(caught);
-      console.error('[location-capture] advance failed:', msg);
+      const msg = "message" in err ? err.message : String(caught);
+      console.error("[location-capture] advance failed:", msg);
       if (!isMountedRef.current) return;
       setAdvanceErrorMessage(msg);
-      setPhase('advanceFailed');
+      setPhase("advanceFailed");
     }
   }
 
@@ -209,18 +216,18 @@ export function LocationCaptureScreen({ navigation, route }: Props) {
     try {
       const outcome = await requestLocationPermission();
       if (!isMountedRef.current) return;
-      if (outcome.status === 'granted') {
+      if (outcome.status === "granted") {
         await runCapture();
         return;
       }
     } catch (err) {
-      console.error('[location-capture] permission request failed:', err);
+      console.error("[location-capture] permission request failed:", err);
       if (!isMountedRef.current) return;
     } finally {
       if (isMountedRef.current) setBusy(false);
     }
-    setPermissionDenials(denials => denials + 1);
-    setPhase('blockedPermission');
+    setPermissionDenials((denials) => denials + 1);
+    setPhase("blockedPermission");
   }
 
   useEffect(() => {
@@ -235,11 +242,11 @@ export function LocationCaptureScreen({ navigation, route }: Props) {
   // check-only — never a second prompt. Focus events don't fire for
   // OS-level app switches; AppState 'active' is the return signal.
   useEffect(() => {
-    const sub = AppState.addEventListener('change', appState => {
+    const sub = AppState.addEventListener("change", (appState) => {
       if (
-        appState === 'active' &&
-        (phaseRef.current === 'blockedServices' ||
-          phaseRef.current === 'blockedPermission')
+        appState === "active" &&
+        (phaseRef.current === "blockedServices" ||
+          phaseRef.current === "blockedPermission")
       ) {
         void probeAndCapture(false);
       }
@@ -252,7 +259,7 @@ export function LocationCaptureScreen({ navigation, route }: Props) {
   }, []);
 
   return (
-    <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
+    <SafeAreaView style={styles.root} edges={["top", "bottom"]}>
       <StatusBar barStyle="dark-content" />
 
       <View style={styles.header}>
@@ -261,42 +268,56 @@ export function LocationCaptureScreen({ navigation, route }: Props) {
           hitSlop={8}
           accessibilityRole="button"
           accessibilityLabel="Go back"
-          style={styles.backButton}>
+          style={styles.backButton}
+        >
           <ArrowLeft size={24} color={colors.textStrong} strokeWidth={2} />
         </Pressable>
         <Text style={styles.title}>Verify location</Text>
       </View>
 
       <View style={styles.content}>
-        {phase === 'probing' || phase === 'capturing' || phase === 'advancing' ? (
+        {phase === "probing" ||
+        phase === "capturing" ||
+        phase === "advancing" ? (
           <>
             <ActivityIndicator size="large" color={colors.primary} />
             <Text style={styles.message}>Getting your location...</Text>
           </>
-        ) : phase === 'blockedServices' ? (
+        ) : phase === "blockedServices" ? (
           <>
-            <Text style={styles.errorMessage}>{BLOCKED_SERVICES_OFF_MESSAGE}</Text>
+            <Text style={styles.errorMessage}>
+              {BLOCKED_SERVICES_OFF_MESSAGE}
+            </Text>
             <Button
               variant="primary"
               size="lg"
               fullWidth
               disabled={busy}
-              onPress={() => void enableAndResume()}>
+              onPress={() => void enableAndResume()}
+            >
               Turn on location
             </Button>
-            <Button variant="secondary" size="lg" fullWidth onPress={() => navigation.goBack()}>
+            <Button
+              variant="secondary"
+              size="lg"
+              fullWidth
+              onPress={() => navigation.goBack()}
+            >
               Cancel
             </Button>
           </>
-        ) : phase === 'blockedPermission' ? (
+        ) : phase === "blockedPermission" ? (
           <>
-            <Text style={styles.errorMessage}>{BLOCKED_PERMISSION_MESSAGE}</Text>
+            <Text style={styles.errorMessage}>
+              {BLOCKED_PERMISSION_MESSAGE}
+            </Text>
             <Button
               variant="primary"
               size="lg"
               fullWidth
               disabled={busy}
-              onPress={() => void requestPermissionAndResume()}>
+              onPress={() => void requestPermissionAndResume()}
+            >
               Allow location
             </Button>
             {permissionDenials >= 2 ? (
@@ -304,15 +325,21 @@ export function LocationCaptureScreen({ navigation, route }: Props) {
                 variant="secondary"
                 size="lg"
                 fullWidth
-                onPress={() => void Linking.openSettings()}>
+                onPress={() => void Linking.openSettings()}
+              >
                 Open settings
               </Button>
             ) : null}
-            <Button variant="ghost" size="lg" fullWidth onPress={() => navigation.goBack()}>
+            <Button
+              variant="ghost"
+              size="lg"
+              fullWidth
+              onPress={() => navigation.goBack()}
+            >
               Cancel
             </Button>
           </>
-        ) : phase === 'failed' ? (
+        ) : phase === "failed" ? (
           <>
             <Text style={styles.errorMessage}>{transientMessage}</Text>
             {captureAttempts >= 2 ? (
@@ -328,19 +355,26 @@ export function LocationCaptureScreen({ navigation, route }: Props) {
                 void runCapture().finally(() => {
                   if (isMountedRef.current) setBusy(false);
                 });
-              }}>
-              {busy ? 'Retrying…' : 'Try again'}
+              }}
+            >
+              {busy ? "Retrying…" : "Try again"}
             </Button>
             {captureAttempts >= 2 ? (
               <Button
                 variant="secondary"
                 size="lg"
                 fullWidth
-                onPress={() => void advance(NULL_PAYLOAD)}>
+                onPress={() => void advance(NULL_PAYLOAD)}
+              >
                 Continue without location
               </Button>
             ) : null}
-            <Button variant="ghost" size="lg" fullWidth onPress={() => navigation.goBack()}>
+            <Button
+              variant="ghost"
+              size="lg"
+              fullWidth
+              onPress={() => navigation.goBack()}
+            >
               Cancel
             </Button>
           </>
@@ -359,10 +393,16 @@ export function LocationCaptureScreen({ navigation, route }: Props) {
                 void advance(lastPayloadRef.current).finally(() => {
                   if (isMountedRef.current) setBusy(false);
                 });
-              }}>
-              {busy ? 'Retrying…' : 'Try again'}
+              }}
+            >
+              {busy ? "Retrying…" : "Try again"}
             </Button>
-            <Button variant="secondary" size="lg" fullWidth onPress={() => navigation.goBack()}>
+            <Button
+              variant="secondary"
+              size="lg"
+              fullWidth
+              onPress={() => navigation.goBack()}
+            >
               Cancel
             </Button>
           </>
@@ -378,8 +418,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surfacePage,
   },
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
     paddingHorizontal: spacing.s4,
     paddingVertical: spacing.s3,
@@ -389,8 +429,8 @@ const styles = StyleSheet.create({
   backButton: {
     minWidth: touch.min,
     minHeight: touch.min,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     marginLeft: -spacing.s1,
   },
   title: {
@@ -399,8 +439,8 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     paddingHorizontal: spacing.s4,
     gap: spacing.s4,
   },
@@ -411,11 +451,11 @@ const styles = StyleSheet.create({
   errorMessage: {
     ...typography.body,
     color: colors.danger,
-    textAlign: 'center',
+    textAlign: "center",
   },
   skipNote: {
     ...typography.bodySm,
     color: colors.textMuted,
-    textAlign: 'center',
+    textAlign: "center",
   },
 });

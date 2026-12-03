@@ -7,13 +7,13 @@
  * identical traversal entries, so prop-lookups use "at least one / none" and
  * filter by distinguishing props (onPress) rather than exact counts.
  */
-import { act, create, type ReactTestRenderer } from 'react-test-renderer';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { Text } from 'react-native';
-import { WorkflowActionBar } from './WorkflowActionBar';
-import type { ActionBarAction } from '../workflowActionBarModel';
+import { act, create, type ReactTestRenderer } from "react-test-renderer";
+import { SafeAreaProvider } from "react-native-safe-area-context";
+import { Text } from "react-native";
+import { WorkflowActionBar } from "./WorkflowActionBar";
+import type { ActionBarAction } from "../workflowActionBarModel";
 
-type Action = Exclude<ActionBarAction, { kind: 'none' }>;
+type Action = Exclude<ActionBarAction, { kind: "none" }>;
 type BarProps = Parameters<typeof WorkflowActionBar>[0];
 
 const SAFE_METRICS = {
@@ -34,30 +34,38 @@ function renderBar(action: Action, props: Partial<BarProps> = {}) {
           onDismissError={jest.fn()}
           {...props}
         />
-      </SafeAreaProvider>,
+      </SafeAreaProvider>
     );
   });
   return renderer.root;
 }
 
 /** The Pressable carries `onPress`; its inner forward view doesn't. */
-function advancePressable(root: ReturnType<ReactTestRenderer['root']['findAllByProps']> extends never ? never : any) {
-  const matches = root.findAllByProps({ testID: 'workflow-advance-button' });
-  return matches.filter((e: any) => 'onPress' in e.props);
+function advancePressable(
+  root: ReturnType<ReactTestRenderer["root"]["findAllByProps"]> extends never
+    ? never
+    : any
+) {
+  const matches = root.findAllByProps({ testID: "workflow-advance-button" });
+  return matches.filter((e: any) => "onPress" in e.props);
 }
 
-const advance: Action = { kind: 'button', step: 'on_my_way', label: 'On my way' };
+const advance: Action = {
+  kind: "button",
+  step: "on_my_way",
+  label: "On my way",
+};
 
-describe('WorkflowActionBar', () => {
-  it('renders the advance button with the step label', () => {
+describe("WorkflowActionBar", () => {
+  it("renders the advance button with the step label", () => {
     const root = renderBar(advance);
     const pressable = advancePressable(root);
     expect(pressable.length).toBeGreaterThan(0);
     const label = pressable[0].findByType(Text);
-    expect(label.props.children).toBe('On my way');
+    expect(label.props.children).toBe("On my way");
   });
 
-  it('blocks pressing while pending (loading, double-tap impossible)', () => {
+  it("blocks pressing while pending (loading, double-tap impossible)", () => {
     const root = renderBar(advance, { pending: true });
     const pressable = advancePressable(root);
     expect(pressable.length).toBeGreaterThan(0);
@@ -71,31 +79,49 @@ describe('WorkflowActionBar', () => {
 
   it("advances with the bar's step, not a captured label", () => {
     const onAdvance = jest.fn();
-    const root = renderBar({ kind: 'button', step: 'in_progress', label: 'Start work' }, { onAdvance });
+    const root = renderBar(
+      { kind: "button", step: "in_progress", label: "Start work" },
+      { onAdvance }
+    );
     act(() => {
       advancePressable(root)[0].props.onPress();
     });
-    expect(onAdvance).toHaveBeenCalledWith('in_progress');
+    expect(onAdvance).toHaveBeenCalledWith("in_progress");
   });
 
-  it('renders the non-tappable photo hint pill (no button)', () => {
-    const root = renderBar({ kind: 'photoHint' });
-    expect(root.findAllByProps({ testID: 'workflow-advance-button' })).toHaveLength(0);
-    expect(root.findAllByProps({ accessibilityLabel: 'Upload a photo to continue' }).length).toBeGreaterThan(0);
+  it("renders the non-tappable photo hint pill (no button)", () => {
+    const root = renderBar({ kind: "photoHint" });
+    expect(
+      root.findAllByProps({ testID: "workflow-advance-button" })
+    ).toHaveLength(0);
+    expect(
+      root.findAllByProps({ accessibilityLabel: "Upload a photo to continue" })
+        .length
+    ).toBeGreaterThan(0);
   });
 
-  it('renders the static Job completed row (no button)', () => {
-    const root = renderBar({ kind: 'completed' });
-    expect(root.findAllByProps({ testID: 'workflow-advance-button' })).toHaveLength(0);
-    expect(root.findAllByProps({ accessibilityLabel: 'Job completed' }).length).toBeGreaterThan(0);
+  it("renders the static Job completed row (no button)", () => {
+    const root = renderBar({ kind: "completed" });
+    expect(
+      root.findAllByProps({ testID: "workflow-advance-button" })
+    ).toHaveLength(0);
+    expect(
+      root.findAllByProps({ accessibilityLabel: "Job completed" }).length
+    ).toBeGreaterThan(0);
   });
 
-  it('shows the InlineError line above the bar when error is set', () => {
-    const root = renderBar(advance, { error: 'This job can no longer be updated' });
+  it("shows the InlineError line above the bar when error is set", () => {
+    const root = renderBar(advance, {
+      error: "This job can no longer be updated",
+    });
     const texts = root
       .findAllByType(Text)
-      .map(t => (Array.isArray(t.props.children) ? t.props.children.join('') : String(t.props.children ?? '')))
-      .join(' | ');
-    expect(texts).toContain('This job can no longer be updated');
+      .map((t) =>
+        Array.isArray(t.props.children)
+          ? t.props.children.join("")
+          : String(t.props.children ?? "")
+      )
+      .join(" | ");
+    expect(texts).toContain("This job can no longer be updated");
   });
 });

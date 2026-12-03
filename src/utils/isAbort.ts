@@ -10,12 +10,10 @@
  */
 export function isAbort(error: unknown, signal: AbortSignal): boolean {
   const apiError = error as
-    | { status?: number; code?: string; name?: string }
-    | undefined
-    | null;
+    { status?: number; code?: string; name?: string } | undefined | null;
   return (
-    (apiError?.status === 0 && apiError?.code === 'CANCELLED') ||
-    apiError?.name === 'AbortError' ||
+    (apiError?.status === 0 && apiError?.code === "CANCELLED") ||
+    apiError?.name === "AbortError" ||
     signal.aborted
   );
 }

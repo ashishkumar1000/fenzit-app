@@ -15,7 +15,7 @@
  * stale card is gone when the technician lands back on the list. The 403
  * arms `wasUnassignedRef` on ANY load (first or refresh), not just the first.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   AccessibilityInfo,
@@ -26,51 +26,60 @@ import {
   StyleSheet,
   Text,
   View,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { ChevronLeft } from 'lucide-react-native';
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { ChevronLeft } from "lucide-react-native";
 import {
   useFocusEffect,
   useNavigation,
   useRoute,
   type RouteProp,
-} from '@react-navigation/native';
-import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { Badge, Button, IconButton } from '../../components/ui';
-import { colors, radius, spacing, typography } from '../../theme';
-import { jobService } from '../../services';
-import type { ApiError, JobDetail } from '../../services';
-import type { TechnicianRootStackParamList } from '../../navigation/types';
-import { useMyProfileSnapshot } from '../profile/useMyProfile';
-import { apiJobOf, loadToday, upsertTechnicianJob } from './useTechnicianJobs';
-import { upsertJob } from '../jobs/useJobs';
-import { jobDetailDecisionNote } from '../team/teamModel';
-import { statusToBadge } from '../jobs/format';
-import { actionBarAction } from './workflowActionBarModel';
-import { useWorkflowAdvance } from './useWorkflowAdvance';
-import { FailedView, NotFoundView, UnassignedView } from './components/DetailErrorViews';
-import { TechJobDetailContent } from './components/TechJobDetailContent';
-import { WorkflowActionBar } from './components/WorkflowActionBar';
-import { RejectJobSheet } from '../jobDetail/components/RejectJobSheet';
-import { isAbort } from '../../utils';
+} from "@react-navigation/native";
+import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { Badge, Button, IconButton } from "../../components/ui";
+import { colors, radius, spacing, typography } from "../../theme";
+import { jobService } from "../../services";
+import type { ApiError, JobDetail } from "../../services";
+import type { TechnicianRootStackParamList } from "../../navigation/types";
+import { useMyProfileSnapshot } from "../profile/useMyProfile";
+import { apiJobOf, loadToday, upsertTechnicianJob } from "./useTechnicianJobs";
+import { upsertJob } from "../jobs/useJobs";
+import { jobDetailDecisionNote } from "../team/teamModel";
+import { statusToBadge } from "../jobs/format";
+import { actionBarAction } from "./workflowActionBarModel";
+import { useWorkflowAdvance } from "./useWorkflowAdvance";
+import {
+  FailedView,
+  NotFoundView,
+  UnassignedView,
+} from "./components/DetailErrorViews";
+import { TechJobDetailContent } from "./components/TechJobDetailContent";
+import { WorkflowActionBar } from "./components/WorkflowActionBar";
+import { RejectJobSheet } from "../jobDetail/components/RejectJobSheet";
+import { isAbort } from "../../utils";
 
-type Navigation = NativeStackNavigationProp<TechnicianRootStackParamList, 'TechJobDetail'>;
+type Navigation = NativeStackNavigationProp<
+  TechnicianRootStackParamList,
+  "TechJobDetail"
+>;
 
 /** Badge labels — the one title-case exception in the design system. */
 const STATUS_LABEL = {
-  done: 'Done',
-  progress: 'In Progress',
-  scheduled: 'Scheduled',
-  pendingApproval: 'Pending approval',
-  rejected: 'Rejected',
-  cancelled: 'Cancelled',
+  done: "Done",
+  progress: "In Progress",
+  scheduled: "Scheduled",
+  pendingApproval: "Pending approval",
+  rejected: "Rejected",
+  cancelled: "Cancelled",
 } as const;
 
 export default function TechJobDetailScreen() {
   const navigation = useNavigation<Navigation>();
   // Route-params guard: a deep link that lands here without a jobId has
   // nothing to show — pop back instead of crashing.
-  const jobId = useRoute<RouteProp<TechnicianRootStackParamList, 'TechJobDetail'>>().params?.jobId;
+  const jobId =
+    useRoute<RouteProp<TechnicianRootStackParamList, "TechJobDetail">>().params
+      ?.jobId;
 
   // Epic 24 — a reporting manager may open a report's job from "Your team".
   // That job is READ-ONLY here: the workflow bar, the stepper advances and
@@ -88,7 +97,7 @@ export default function TechJobDetailScreen() {
   const [isRefreshing, setIsRefreshing] = useState(false);
   // Epic 24 — the manager's decision bar on a pending job they may decide.
   const [rejectOpen, setRejectOpen] = useState(false);
-  const [deciding, setDeciding] = useState<'approve' | 'reject' | null>(null);
+  const [deciding, setDeciding] = useState<"approve" | "reject" | null>(null);
   const decideLatch = useRef(false);
 
   // The in-flight load's promise: new loads chain behind it (never silently
@@ -128,7 +137,10 @@ export default function TechJobDetailScreen() {
         // Only the FIRST chained caller proceeds — if another queued load
         // claimed the slot while we waited, it owns the refresh (and an
         // unmounted screen fires nothing).
-        if (!mountedRef.current || (inflightRef.current !== null && inflightRef.current !== waiting)) {
+        if (
+          !mountedRef.current ||
+          (inflightRef.current !== null && inflightRef.current !== waiting)
+        ) {
           return;
         }
       }
@@ -173,7 +185,7 @@ export default function TechJobDetailScreen() {
           } else {
             // A failed refresh keeps its content on screen — the spinner
             // ending is the only feedback; log so it isn't silent.
-            console.warn('[TechJobDetail] refresh failed →', apiError);
+            console.warn("[TechJobDetail] refresh failed →", apiError);
           }
         } finally {
           inflightRef.current = null;
@@ -182,7 +194,7 @@ export default function TechJobDetailScreen() {
       inflightRef.current = request;
       return request;
     },
-    [jobId, showUnassigned],
+    [jobId, showUnassigned]
   );
 
   /**
@@ -191,7 +203,7 @@ export default function TechJobDetailScreen() {
    * job was decided elsewhere, so the reload reconciles instead of shouting.
    */
   const decide = useCallback(
-    async (kind: 'approve' | 'reject', reason?: string) => {
+    async (kind: "approve" | "reject", reason?: string) => {
       if (detail == null || decideLatch.current) return;
       decideLatch.current = true;
       setDeciding(kind);
@@ -199,27 +211,27 @@ export default function TechJobDetailScreen() {
         await jobService.decidePending(detail.id, kind, reason);
         if (!mountedRef.current) return;
         AccessibilityInfo.announceForAccessibility(
-          kind === 'approve' ? 'Job approved' : 'Job declined',
+          kind === "approve" ? "Job approved" : "Job declined"
         );
         setRejectOpen(false);
         void load(false);
       } catch (caught) {
         const apiError = caught as ApiError;
-        if (apiError.code === 'JOB_NOT_PENDING') {
+        if (apiError.code === "JOB_NOT_PENDING") {
           setRejectOpen(false);
           void load(false);
           return;
         }
         Alert.alert(
           "Couldn't save the decision",
-          apiError.message || 'Please try again.',
+          apiError.message || "Please try again."
         );
       } finally {
         decideLatch.current = false;
         if (mountedRef.current) setDeciding(null);
       }
     },
-    [detail, load],
+    [detail, load]
   );
 
   // Fetch on mount; the in-flight request is aborted if the screen unmounts.
@@ -243,7 +255,7 @@ export default function TechJobDetailScreen() {
         return;
       }
       void load(false);
-    }, [load]),
+    }, [load])
   );
 
   // Back that works from anywhere: when this screen is the only route on the
@@ -252,7 +264,7 @@ export default function TechJobDetailScreen() {
     if (navigation.canGoBack()) {
       navigation.goBack();
     } else {
-      navigation.navigate('TechnicianTabs');
+      navigation.navigate("TechnicianTabs");
     }
   }, [navigation]);
 
@@ -267,10 +279,10 @@ export default function TechJobDetailScreen() {
   // covers both the header back and the hardware/gesture back.
   useEffect(
     () =>
-      navigation.addListener('beforeRemove', () => {
+      navigation.addListener("beforeRemove", () => {
         if (wasUnassignedRef.current) void loadToday({ force: true });
       }),
-    [navigation],
+    [navigation]
   );
 
   const handleRefresh = useCallback(() => {
@@ -284,32 +296,39 @@ export default function TechJobDetailScreen() {
   // The hook owns the in-flight step, the idempotency-key lifecycle and the
   // failure branches (`useWorkflowAdvance` header has the race-hardening
   // detail); the screen owns only where those branches route.
-  const { pendingStep, actionError, clearActionError, advance } = useWorkflowAdvance({
-    jobId,
-    detail,
-    setDetail,
-    detailGenRef,
-    load,
-    onUnassigned: showUnassigned,
-    // 3.5 — the signature step captures on the dedicated screen.
-    onCaptureSignature: (stepKey: string) => {
-      if (!jobId || !stepKey || !detail?.workflowTemplate?.steps) return;
-      navigation.navigate('Signature', { jobId, stepKey, steps: detail.workflowTemplate.steps });
-    },
-    // 7.7 — the location capture step uses a dedicated screen.
-    onCaptureLocation: (stepKey: string) => {
-      if (!jobId || !stepKey) return;
-      navigation.navigate('LocationCapture', { jobId, stepKey });
-    },
-  });
+  const { pendingStep, actionError, clearActionError, advance } =
+    useWorkflowAdvance({
+      jobId,
+      detail,
+      setDetail,
+      detailGenRef,
+      load,
+      onUnassigned: showUnassigned,
+      // 3.5 — the signature step captures on the dedicated screen.
+      onCaptureSignature: (stepKey: string) => {
+        if (!jobId || !stepKey || !detail?.workflowTemplate?.steps) return;
+        navigation.navigate("Signature", {
+          jobId,
+          stepKey,
+          steps: detail.workflowTemplate.steps,
+        });
+      },
+      // 7.7 — the location capture step uses a dedicated screen.
+      onCaptureLocation: (stepKey: string) => {
+        if (!jobId || !stepKey) return;
+        navigation.navigate("LocationCapture", { jobId, stepKey });
+      },
+    });
   clearActionErrorRef.current = clearActionError;
 
   if (!jobId) return null;
 
   const unassigned = Boolean(error && error.status === 403);
   const notFound = Boolean(error && error.status === 404);
-  const failedWithNoDetail = Boolean(error && !detail && !unassigned && !notFound);
-  const urgent = detail?.priority === 'urgent';
+  const failedWithNoDetail = Boolean(
+    error && !detail && !unassigned && !notFound
+  );
+  const urgent = detail?.priority === "urgent";
   const statusBadge = detail ? statusToBadge(detail.status) : null;
   // 3.3 — the bar's content is derived, never stored: it re-derives from the
   // detail on every render (status, current step, activity log). `none`
@@ -317,9 +336,11 @@ export default function TechJobDetailScreen() {
   // branch: photos already on the job turn the hint pill into a manual
   // Continue button (early uploads can't trigger the server auto-advance).
   const photoCount = detail
-    ? detail.attachments.filter(a => a.type === 'photo').length
+    ? detail.attachments.filter((a) => a.type === "photo").length
     : 0;
-  const action = detail ? actionBarAction(detail, detail.activityLog, photoCount) : null;
+  const action = detail
+    ? actionBarAction(detail, detail.activityLog, photoCount)
+    : null;
   // Epic 24 — the workflow belongs to the assignee. A manager reading a
   // report's job sees the record, never a "Start job" they cannot post.
   const isOwnJob =
@@ -327,22 +348,24 @@ export default function TechJobDetailScreen() {
     detail == null ||
     detail.technicianId === myId ||
     detail.createdBy === myId;
-  const barAction = action && action.kind !== 'none' && isOwnJob ? action : null;
+  const barAction =
+    action && action.kind !== "none" && isOwnJob ? action : null;
 
   return (
-    <SafeAreaView style={styles.root} edges={['top']}>
+    <SafeAreaView style={styles.root} edges={["top"]}>
       <StatusBar barStyle="dark-content" />
       <View style={styles.header}>
         <IconButton
           variant="ghost"
           size="md"
           label="Go back"
-          onPress={goBackSafely}>
+          onPress={goBackSafely}
+        >
           <ChevronLeft size={22} color={colors.textStrong} strokeWidth={2} />
         </IconButton>
         <Text style={styles.title} numberOfLines={1}>
           {/* Placeholder while loading / on an error view (deep-link safe). */}
-          {detail?.jobNumber ?? 'Job'}
+          {detail?.jobNumber ?? "Job"}
         </Text>
         {statusBadge && detail ? (
           <View style={styles.headerBadges}>
@@ -366,7 +389,7 @@ export default function TechJobDetailScreen() {
         <NotFoundView onBack={goBackSafely} />
       ) : failedWithNoDetail ? (
         <FailedView
-          message={error?.message ?? 'Something went wrong'}
+          message={error?.message ?? "Something went wrong"}
           onRetry={() => void load()}
         />
       ) : !detail ? (
@@ -385,17 +408,20 @@ export default function TechJobDetailScreen() {
                 colors={[colors.primary]}
                 tintColor={colors.primary}
               />
-            }>
+            }
+          >
             {/* Epic 22 (CAP-5) — the creator sees the owner's rejection
                 reason on the job. The badge alone says "Rejected"; the
                 reason is what the review promise made visible. A rejected
                 job with NO reason still reads the badge honestly. */}
-            {detail.status === 'rejected' && detail.rejectionReason ? (
+            {detail.status === "rejected" && detail.rejectionReason ? (
               <View style={styles.rejectionNote}>
                 <Badge status="rejected" dot size="sm">
                   Owner's reason
                 </Badge>
-                <Text style={styles.rejectionText}>{detail.rejectionReason}</Text>
+                <Text style={styles.rejectionText}>
+                  {detail.rejectionReason}
+                </Text>
               </View>
             ) : null}
             <TechJobDetailContent
@@ -410,10 +436,21 @@ export default function TechJobDetailScreen() {
               // 3.5 — the captured tile's Re-capture affordance reopens the
               // pad (AC 6; the refetch on the focus effect above refreshes it).
               onRecaptureSignature={() => {
-                if (!jobId || !detail?.workflowTemplate?.steps || detail.workflowTemplate.steps.length === 0) return;
-                const signatureStep = detail.workflowTemplate.steps.find(s => s?.requiresSignature);
+                if (
+                  !jobId ||
+                  !detail?.workflowTemplate?.steps ||
+                  detail.workflowTemplate.steps.length === 0
+                )
+                  return;
+                const signatureStep = detail.workflowTemplate.steps.find(
+                  (s) => s?.requiresSignature
+                );
                 if (!signatureStep?.key) return;
-                navigation.navigate('Signature', { jobId, stepKey: signatureStep.key, steps: detail.workflowTemplate.steps });
+                navigation.navigate("Signature", {
+                  jobId,
+                  stepKey: signatureStep.key,
+                  steps: detail.workflowTemplate.steps,
+                });
               }}
             />
           </ScrollView>
@@ -431,8 +468,9 @@ export default function TechJobDetailScreen() {
               workflow bar above never coexists (a pending job has no
               advance), and a row somebody closer owns shows the quiet
               reason instead of buttons. */}
-          {detail.status === 'pending_approval' && detail.decision?.canDecide === true ? (
-            <SafeAreaView edges={['bottom']} style={styles.decisionFooter}>
+          {detail.status === "pending_approval" &&
+          detail.decision?.canDecide === true ? (
+            <SafeAreaView edges={["bottom"]} style={styles.decisionFooter}>
               <Text style={styles.decisionNote}>
                 Approve it to schedule it like any other job.
               </Text>
@@ -442,8 +480,9 @@ export default function TechJobDetailScreen() {
                   size="lg"
                   style={styles.decisionButton}
                   disabled={deciding != null}
-                  loading={deciding === 'reject'}
-                  onPress={() => setRejectOpen(true)}>
+                  loading={deciding === "reject"}
+                  onPress={() => setRejectOpen(true)}
+                >
                   Decline
                 </Button>
                 <Button
@@ -451,16 +490,21 @@ export default function TechJobDetailScreen() {
                   size="lg"
                   style={styles.decisionButton}
                   disabled={deciding != null}
-                  loading={deciding === 'approve'}
-                  onPress={() => void decide('approve')}>
+                  loading={deciding === "approve"}
+                  onPress={() => void decide("approve")}
+                >
                   Approve
                 </Button>
               </View>
             </SafeAreaView>
-          ) : detail.status === 'pending_approval' && detail.decision != null ? (
-            <SafeAreaView edges={['bottom']} style={styles.decisionFooter}>
+          ) : detail.status === "pending_approval" &&
+            detail.decision != null ? (
+            <SafeAreaView edges={["bottom"]} style={styles.decisionFooter}>
               <Text style={styles.decisionNote}>
-                {jobDetailDecisionNote(detail.decision, detail.technician?.name) ?? ''}
+                {jobDetailDecisionNote(
+                  detail.decision,
+                  detail.technician?.name
+                ) ?? ""}
               </Text>
             </SafeAreaView>
           ) : null}
@@ -469,9 +513,9 @@ export default function TechJobDetailScreen() {
             visible={rejectOpen}
             jobNumber={detail.jobNumber}
             employeeName={detail.technician?.name ?? null}
-            submitting={deciding === 'reject'}
+            submitting={deciding === "reject"}
             onClose={() => setRejectOpen(false)}
-            onConfirm={reason => void decide('reject', reason || undefined)}
+            onConfirm={(reason) => void decide("reject", reason || undefined)}
           />
         </>
       )}
@@ -510,7 +554,7 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
   },
   decisionRow: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: spacing.s3,
   },
   decisionButton: {
@@ -519,8 +563,8 @@ const styles = StyleSheet.create({
   // Back header pattern (spec §0): icon button + title@20 + trailing badge,
   // hairline under.
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s3,
     paddingHorizontal: spacing.s4,
     paddingVertical: spacing.s2,
@@ -535,14 +579,14 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   headerBadges: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
   },
   centered: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     padding: spacing.s4,
   },
   // Screen scroll (spec §8): padding s4, gap s4, and a deep bottom inset that

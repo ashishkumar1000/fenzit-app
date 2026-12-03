@@ -11,11 +11,11 @@
  * force paths for pull-to-refresh, a seq-latch so a slow focus response
  * can never clobber a fresher one, and FE-owned transport copy.
  */
-import { useCallback, useRef, useState } from 'react';
-import { payslipsService } from '../../services';
-import type { PayslipView } from '../../services';
-import type { ApiError } from '../../services/api/apiError';
-import { FOCUS_REFRESH_TTL_MS } from '../../constants';
+import { useCallback, useRef, useState } from "react";
+import { payslipsService } from "../../services";
+import type { PayslipView } from "../../services";
+import type { ApiError } from "../../services/api/apiError";
+import { FOCUS_REFRESH_TTL_MS } from "../../constants";
 
 export const PAYSLIPS_LOAD_ERROR =
   "Couldn't load your payslips. Check your connection and try again.";
@@ -53,7 +53,7 @@ export function useMyPayslips() {
     }
     inFlight.current = true;
     const requestSeq = ++seq.current;
-    setState(prev => ({
+    setState((prev) => ({
       ...prev,
       isLoading: prev.payslips.length === 0,
       isRefreshing: !force || prev.payslips.length > 0,
@@ -61,18 +61,23 @@ export function useMyPayslips() {
     }));
     payslipsService
       .listMyPayslips()
-      .then(payslips => {
+      .then((payslips) => {
         if (requestSeq !== seq.current) return; // stale
         lastLoadedAt.current = Date.now();
-        setState({ payslips, isLoading: false, isRefreshing: false, error: null });
+        setState({
+          payslips,
+          isLoading: false,
+          isRefreshing: false,
+          error: null,
+        });
       })
       .catch((err: ApiError) => {
         if (requestSeq !== seq.current) return; // stale
         const message =
-          err.code === 'NETWORK_ERROR' || err.code === 'TIMEOUT'
+          err.code === "NETWORK_ERROR" || err.code === "TIMEOUT"
             ? PAYSLIPS_LOAD_ERROR
             : err.message || PAYSLIPS_LOAD_ERROR;
-        setState(prev => ({
+        setState((prev) => ({
           ...prev,
           isLoading: false,
           isRefreshing: false,

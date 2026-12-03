@@ -21,27 +21,24 @@ import {
   StyleSheet,
   Text,
   View,
-} from 'react-native';
-import { ChevronRight } from 'lucide-react-native';
-import { Sheet } from '../../../components/ui';
-import { colors, spacing, touch, typography } from '../../../theme';
-import {
-  flagRowDetail,
-  flagSheetTitle,
-} from './dashboardModel';
+} from "react-native";
+import { ChevronRight } from "lucide-react-native";
+import { Sheet } from "../../../components/ui";
+import { colors, spacing, touch, typography } from "../../../theme";
+import { flagRowDetail, flagSheetTitle } from "./dashboardModel";
 import type {
   CheckoutMissingRow,
   FakeLocationRow,
-} from '../../../services/resources/attendanceDashboard';
+} from "../../../services/resources/attendanceDashboard";
 
 /** One fake-location row with its attempt count — the only rows that carry it. */
 export type FlagListRow = CheckoutMissingRow &
-  Partial<Pick<FakeLocationRow, 'attemptCount'>>;
+  Partial<Pick<FakeLocationRow, "attemptCount">>;
 
 export type FlagListSheetProps = {
   visible: boolean;
   /** null = closed-and-empty (no title) — the parent keeps one sheet instance. */
-  kind: 'checkoutMissing' | 'fakeLocationAttempt' | null;
+  kind: "checkoutMissing" | "fakeLocationAttempt" | null;
   rows: FlagListRow[];
   onClose: () => void;
   /** 19-5 D7: the row's deep-link — the OWNER closes the sheet and
@@ -68,28 +65,35 @@ export function FlagListSheet({
       onDidPresent={() => {
         // The a11y floor idiom: say what opened, not its DOM shape.
         AccessibilityInfo.announceForAccessibility(
-          `${title}, ${rows.length} ${rows.length === 1 ? 'row' : 'rows'}`,
+          `${title}, ${rows.length} ${rows.length === 1 ? "row" : "rows"}`
         );
-      }}>
+      }}
+    >
       {/* The flag list is unbounded (one row per flagged employee-day), so
           the rows scroll inside the sheet's fixed 75% detent — the sibling
           OfficeFilterSheet's already-established idiom; a bare auto detent
           makes overflow rows unreachable (the review finding). */}
       <ScrollView
         contentContainerStyle={styles.rows}
-        showsVerticalScrollIndicator={false}>
-        {rows.map(row => (
+        showsVerticalScrollIndicator={false}
+      >
+        {rows.map((row) => (
           <Pressable
             key={`${row.employeeId}-${row.workDate}`}
             accessibilityRole="button"
             accessibilityLabel={`${row.employeeName}, ${flagRowDetail(row)}`}
             onPress={() => onRowPress(row)}
-            style={({ pressed }) => [styles.row, pressed && { opacity: 0.8 }]}>
+            style={({ pressed }) => [styles.row, pressed && { opacity: 0.8 }]}
+          >
             <View style={styles.texts}>
               <Text style={styles.employee}>{row.employeeName}</Text>
               <Text style={styles.detail}>{flagRowDetail(row)}</Text>
             </View>
-            <ChevronRight size={18} color={colors.textMuted} strokeWidth={2.2} />
+            <ChevronRight
+              size={18}
+              color={colors.textMuted}
+              strokeWidth={2.2}
+            />
           </Pressable>
         ))}
       </ScrollView>
@@ -104,8 +108,8 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.s4,
   },
   row: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s3,
     minHeight: touch.min,
   },

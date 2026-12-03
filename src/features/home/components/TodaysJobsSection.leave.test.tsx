@@ -13,25 +13,25 @@
  *  - the all-clear returns only when the banner leaves (the decision made
  *    or the count read 0 on refetch).
  */
-import React from 'react';
-import type { ReactTestRenderer, ReactTestInstance } from 'react-test-renderer';
-import { act, create } from 'react-test-renderer';
-import { Text } from 'react-native';
-import type { ProfileTechnician } from '../../../services';
-import type { TodaysJobsSectionProps } from './TodaysJobsSection';
-import { LeaveReviewBanner } from './LeaveReviewBanner';
-import { TodaysJobsSection } from './TodaysJobsSection';
+import React from "react";
+import type { ReactTestRenderer, ReactTestInstance } from "react-test-renderer";
+import { act, create } from "react-test-renderer";
+import { Text } from "react-native";
+import type { ProfileTechnician } from "../../../services";
+import type { TodaysJobsSectionProps } from "./TodaysJobsSection";
+import { LeaveReviewBanner } from "./LeaveReviewBanner";
+import { TodaysJobsSection } from "./TodaysJobsSection";
 
 function baseProps(pendingLeaveRequests?: number): TodaysJobsSectionProps {
   const technician: ProfileTechnician = {
-    id: 't1',
-    name: 'Ravi',
-    countryCode: '+91',
-    phoneNumber: '9988776655',
-    status: 'invited',
+    id: "t1",
+    name: "Ravi",
+    countryCode: "+91",
+    phoneNumber: "9988776655",
+    status: "invited",
     skills: [],
     skillIds: [],
-    createdAt: '2026-09-28T06:00:00.000Z',
+    createdAt: "2026-09-28T06:00:00.000Z",
   };
   return {
     jobs: [],
@@ -48,7 +48,7 @@ const mountedRenderers: ReactTestRenderer[] = [];
 
 afterEach(() => {
   act(() => {
-    mountedRenderers.forEach(renderer => renderer.unmount());
+    mountedRenderers.forEach((renderer) => renderer.unmount());
   });
   mountedRenderers.length = 0;
 });
@@ -57,12 +57,14 @@ function texts(rendered: ReactTestRenderer): string[] {
   return rendered.root
     .findAllByType(Text)
     .map((t: ReactTestInstance) =>
-      Array.isArray(t.props.children) ? t.props.children.join('') : String(t.props.children ?? ''),
+      Array.isArray(t.props.children)
+        ? t.props.children.join("")
+        : String(t.props.children ?? "")
     );
 }
 
-describe('the leave banner wiring (20-1 → CAP-4)', () => {
-  it('count 3 + a routing callback: the banner renders; one tap files ONE route', () => {
+describe("the leave banner wiring (20-1 → CAP-4)", () => {
+  it("count 3 + a routing callback: the banner renders; one tap files ONE route", () => {
     const props = baseProps(3);
     const onPressLeaveBanner = props.onPressLeaveBanner as jest.Mock;
     let rendered!: ReactTestRenderer;
@@ -80,7 +82,7 @@ describe('the leave banner wiring (20-1 → CAP-4)', () => {
     expect(onPressLeaveBanner).toHaveBeenCalledTimes(1);
   });
 
-  it('count 0 hides the banner; a MISSING count fail-hides too', () => {
+  it("count 0 hides the banner; a MISSING count fail-hides too", () => {
     for (const count of [0, undefined]) {
       const props = baseProps(count);
       let rendered!: ReactTestRenderer;
@@ -103,13 +105,13 @@ describe('the leave banner wiring (20-1 → CAP-4)', () => {
     });
     mountedRenderers.push(rendered);
 
-    const joined = texts(rendered).join('\n');
+    const joined = texts(rendered).join("\n");
     expect(joined).not.toContain("You're all clear");
-    expect(joined).toContain('2 leave requests');
-    expect(joined).toContain('Action pending approval');
+    expect(joined).toContain("2 leave requests");
+    expect(joined).toContain("Action pending approval");
   });
 
-  it('the all-clear RETURNS when the banner leaves (no pending requests, nothing else needs attention)', () => {
+  it("the all-clear RETURNS when the banner leaves (no pending requests, nothing else needs attention)", () => {
     const props = baseProps(0);
     let rendered!: ReactTestRenderer;
     act(() => {
@@ -117,9 +119,9 @@ describe('the leave banner wiring (20-1 → CAP-4)', () => {
     });
     mountedRenderers.push(rendered);
 
-    const joined = texts(rendered).join('\n');
+    const joined = texts(rendered).join("\n");
     expect(joined).toContain("You're all clear");
-    expect(joined).not.toContain('leave requests');
-    expect(joined).not.toContain('Action pending approval');
+    expect(joined).not.toContain("leave requests");
+    expect(joined).not.toContain("Action pending approval");
   });
 });

@@ -33,7 +33,7 @@
  * cosmetic and happens alongside it (read cards still navigate — no POST,
  * no rollback ceremony).
  */
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   RefreshControl,
@@ -42,7 +42,7 @@ import {
   StyleSheet,
   Text,
   View,
-} from 'react-native';
+} from "react-native";
 import {
   Bell,
   CalendarOff,
@@ -53,56 +53,62 @@ import {
   Clock,
   Undo2,
   XCircle,
-} from 'lucide-react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { useFocusEffect } from '@react-navigation/native';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Button, EmptyState, Eyebrow, IconButton, InlineError } from '../../components/ui';
-import { colors, spacing, typography } from '../../theme';
+} from "lucide-react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useFocusEffect } from "@react-navigation/native";
+import type { NativeStackScreenProps } from "@react-navigation/native-stack";
+import {
+  Button,
+  EmptyState,
+  Eyebrow,
+  IconButton,
+  InlineError,
+} from "../../components/ui";
+import { colors, spacing, typography } from "../../theme";
 import type {
   MainTabParamList,
   RootStackParamList,
   TechnicianRootStackParamList,
   TechnicianTabParamList,
-} from '../../navigation/types';
-import { useAuth } from '../auth/useAuth';
+} from "../../navigation/types";
+import { useAuth } from "../auth/useAuth";
 import {
   loadMoreNotifications,
   loadNotifications,
   markAllNotificationsRead,
   markNotificationRead,
   useNotifications,
-} from './useNotifications';
-import { NotificationCard } from './components/NotificationCard';
-import { NotificationFilterBar } from './components/NotificationFilterBar';
-import { GenericNotificationCard } from './components/GenericNotificationCard';
-import { filterCards, groupNotificationsByJob } from './notificationCardModel';
-import { groupCardsByDay } from './notificationDaySections';
+} from "./useNotifications";
+import { NotificationCard } from "./components/NotificationCard";
+import { NotificationFilterBar } from "./components/NotificationFilterBar";
+import { GenericNotificationCard } from "./components/GenericNotificationCard";
+import { filterCards, groupNotificationsByJob } from "./notificationCardModel";
+import { groupCardsByDay } from "./notificationDaySections";
 import {
   buildReportCards,
   mergeNotificationCards,
-} from './reportNotificationModel';
+} from "./reportNotificationModel";
 import {
   buildAttendanceCards,
   buildGenericCards,
   type AttendanceNotificationCardData,
   type SessionRole,
-} from './notificationEventRegistry';
+} from "./notificationEventRegistry";
 import {
   buildLeaveCards,
   type LeaveCardIconName,
   type LeaveNotificationCardData,
-} from './leaveNotificationModel';
+} from "./leaveNotificationModel";
 import {
   buildJobAssignedCards,
   type JobAssignedNotificationCardData,
-} from './jobAssignedNotificationModel';
+} from "./jobAssignedNotificationModel";
 import {
   buildJobApprovalCards,
   type JobApprovalNotificationCardData,
-} from './jobApprovalNotificationModel';
-import { isAttendanceReachable } from '../../services/attendanceAccessEvents';
-import { useJobTemplateCache } from './useJobTemplateCache';
+} from "./jobApprovalNotificationModel";
+import { isAttendanceReachable } from "../../services/attendanceAccessEvents";
+import { useJobTemplateCache } from "./useJobTemplateCache";
 import {
   openTapTarget,
   tapTargetForAttendance,
@@ -110,13 +116,13 @@ import {
   tapTargetForReportCard,
   tapTargetForLeave,
   type TapNavigate,
-} from './notificationTapModel';
-import { PushPermissionCard } from '../push/PushPermissionCard';
-import type { NotificationFilter } from './notificationCardModel';
+} from "./notificationTapModel";
+import { PushPermissionCard } from "../push/PushPermissionCard";
+import type { NotificationFilter } from "./notificationCardModel";
 import type {
   NotificationListItem,
   TappableNotificationListItem,
-} from './reportNotificationModel';
+} from "./reportNotificationModel";
 
 /**
  * Both stacks' routes plus both tab groups, in one param list — the shared
@@ -134,17 +140,14 @@ type SharedRoutes = RootStackParamList &
   MainTabParamList &
   TechnicianTabParamList;
 
-type Props = NativeStackScreenProps<SharedRoutes, 'Notifications'>;
+type Props = NativeStackScreenProps<SharedRoutes, "Notifications">;
 
 /**
  * The D5 card glyph map — the model's icon names to lucide components,
  * styled exactly like the generic card's default bell (same slot, same
  * size/stroke).
  */
-const LEAVE_CARD_ICONS: Record<
-  LeaveCardIconName,
-  typeof CalendarOff
-> = {
+const LEAVE_CARD_ICONS: Record<LeaveCardIconName, typeof CalendarOff> = {
   CalendarOff,
   CalendarX,
   CheckCircle2,
@@ -162,7 +165,7 @@ export default function NotificationsScreen({ navigation }: Props) {
   const { session } = useAuth();
   // The screen is only reachable with a company session; `company_admin` is
   // also the bootstrap fallback so the original behaviour is the default.
-  const role: SessionRole = session?.role ?? 'company_admin';
+  const role: SessionRole = session?.role ?? "company_admin";
   const {
     items,
     isLoading,
@@ -182,7 +185,7 @@ export default function NotificationsScreen({ navigation }: Props) {
     useCallback(() => {
       void loadNotifications();
       void loadUnreadCount();
-    }, [loadNotifications, loadUnreadCount]),
+    }, [loadNotifications, loadUnreadCount])
   );
 
   // Pull-to-refresh runs over rows already on screen, where the store's
@@ -221,7 +224,7 @@ export default function NotificationsScreen({ navigation }: Props) {
       if (params === undefined) loose(name);
       else loose(name, params);
     },
-    [navigation],
+    [navigation]
   );
 
   const handleCardPress = useCallback(
@@ -229,23 +232,23 @@ export default function NotificationsScreen({ navigation }: Props) {
       // Job and report cards route differently (and a report card carries
       // no jobId at all) — the decisions live in the shared tap model.
       const target =
-        card.kind === 'report'
+        card.kind === "report"
           ? tapTargetForReportCard(role)
           : tapTargetForJobCard(role, card.jobId);
       if (target === null) return;
       // Opening a job's card settles ALL of its unread events (the POSTs
       // are idempotent; a card usually carries at most a couple).
       for (const id of card.unreadIds) void markNotificationRead(id);
-      openTapTarget(navigate, target, 'inbox');
+      openTapTarget(navigate, target, "inbox");
     },
-    [markNotificationRead, navigate, role],
+    [markNotificationRead, navigate, role]
   );
 
   // Memoize job IDs to avoid refetch on every render. Report notifications
   // carry jobId null — never a template-lookup target.
   const jobIds = useMemo(
-    () => items.flatMap(n => (n.jobId !== null ? [n.jobId] : [])),
-    [items],
+    () => items.flatMap((n) => (n.jobId !== null ? [n.jobId] : [])),
+    [items]
   );
   // Fetch workflow templates for all notification jobs to display dynamic stages.
   // Also returns an update trigger that fires when templates load.
@@ -257,19 +260,28 @@ export default function NotificationsScreen({ navigation }: Props) {
   // Report notifications (jobId null) are skipped by the grouping itself.
   const cards = useMemo(
     () => groupNotificationsByJob(items, getTemplate),
-    [items, getTemplate, updateTrigger],
+    [items, getTemplate, updateTrigger]
   );
   // Epic 12: report notifications get their own one-card-per-row cards —
   // owner only (the registry renders them generic for technicians).
-  const reportCards = useMemo(() => buildReportCards(items, role), [items, role]);
+  const reportCards = useMemo(
+    () => buildReportCards(items, role),
+    [items, role]
+  );
   // Story 14-3: the event-type registry's fallback — unknown event types
   // (later attendance/leave epics) render the inert generic card, one per
   // row, under "All" only. Owner job/report rows are classified exactly as
   // before, so this is additive.
-  const genericCards = useMemo(() => buildGenericCards(items, role), [items, role]);
+  const genericCards = useMemo(
+    () => buildGenericCards(items, role),
+    [items, role]
+  );
   // Story 15-10: attendance.* rows (technician) — composed-copy cards whose
   // tap is guarded by the access seam (no Attendance tab for `none`).
-  const attendanceCards = useMemo(() => buildAttendanceCards(items, role), [items, role]);
+  const attendanceCards = useMemo(
+    () => buildAttendanceCards(items, role),
+    [items, role]
+  );
   // Story 17-6: the leave cards — role-keyed, composed copy per the D5
   // table, each with its own glyph and tap target.
   const leaveCards = useMemo(() => buildLeaveCards(items, role), [items, role]);
@@ -290,16 +302,24 @@ export default function NotificationsScreen({ navigation }: Props) {
         attendanceCards,
         leaveCards,
         jobAssignedCards,
-        jobApprovalCards,
+        jobApprovalCards
       ),
-    [cards, reportCards, genericCards, attendanceCards, leaveCards, jobAssignedCards, jobApprovalCards],
+    [
+      cards,
+      reportCards,
+      genericCards,
+      attendanceCards,
+      leaveCards,
+      jobAssignedCards,
+      jobApprovalCards,
+    ]
   );
-  const [filter, setFilter] = useState<NotificationFilter>('all');
+  const [filter, setFilter] = useState<NotificationFilter>("all");
   // Active/Completed are JOB-status buckets — report and generic
   // notifications show under "All" only and never enter either bucket.
   const visibleCards = useMemo(
-    () => (filter === 'all' ? listCards : filterCards(cards, filter)),
-    [listCards, cards, filter],
+    () => (filter === "all" ? listCards : filterCards(cards, filter)),
+    [listCards, cards, filter]
   );
   // The inbox's date spine (2026-11): Today / Yesterday / Earlier this week /
   // Earlier, in IST days. Grouping only — every card keeps its own renderer,
@@ -323,10 +343,18 @@ export default function NotificationsScreen({ navigation }: Props) {
         leaveCards.length +
         jobAssignedCards.length +
         jobApprovalCards.length,
-      active: filterCards(cards, 'active').length,
-      completed: filterCards(cards, 'completed').length,
+      active: filterCards(cards, "active").length,
+      completed: filterCards(cards, "completed").length,
     }),
-    [cards, reportCards, genericCards, attendanceCards, leaveCards, jobAssignedCards, jobApprovalCards],
+    [
+      cards,
+      reportCards,
+      genericCards,
+      attendanceCards,
+      leaveCards,
+      jobAssignedCards,
+      jobApprovalCards,
+    ]
   );
 
   // 15-10: attendance taps mark the row read, then deep link ONLY when the
@@ -342,9 +370,9 @@ export default function NotificationsScreen({ navigation }: Props) {
       const target = tapTargetForAttendance(card.tap, isAttendanceReachable);
       if (target === null) return;
       for (const id of card.unreadIds) void markNotificationRead(id);
-      openTapTarget(navigate, target, 'inbox');
+      openTapTarget(navigate, target, "inbox");
     },
-    [markNotificationRead, navigate],
+    [markNotificationRead, navigate]
   );
 
   // 17-6: leave-card taps. Owner cards land on the Leave surface's right
@@ -358,9 +386,9 @@ export default function NotificationsScreen({ navigation }: Props) {
       const target = tapTargetForLeave(card.tap, role, isAttendanceReachable);
       if (target === null) return;
       for (const id of card.unreadIds) void markNotificationRead(id);
-      openTapTarget(navigate, target, 'inbox');
+      openTapTarget(navigate, target, "inbox");
     },
-    [markNotificationRead, navigate, role],
+    [markNotificationRead, navigate, role]
   );
 
   // Firebase plan (user decision 2026-11-07): an assignment card's tap is
@@ -371,9 +399,9 @@ export default function NotificationsScreen({ navigation }: Props) {
       const target = tapTargetForJobCard(role, card.jobId);
       if (target === null) return;
       for (const id of card.unreadIds) void markNotificationRead(id);
-      openTapTarget(navigate, target, 'inbox');
+      openTapTarget(navigate, target, "inbox");
     },
-    [markNotificationRead, navigate, role],
+    [markNotificationRead, navigate, role]
   );
 
   // Epic 22 — an approval card's tap is the SAME shared job-card decision:
@@ -391,32 +419,32 @@ export default function NotificationsScreen({ navigation }: Props) {
       const target = tapTargetForJobCard(role, card.jobId);
       if (target === null) return;
       for (const id of card.unreadIds) void markNotificationRead(id);
-      openTapTarget(navigate, target, 'inbox');
+      openTapTarget(navigate, target, "inbox");
     },
-    [markNotificationRead, navigate, role],
+    [markNotificationRead, navigate, role]
   );
 
   const renderCard = useCallback(
     ({ item }: { item: NotificationListItem }) =>
-      item.kind === 'generic' ? (
+      item.kind === "generic" ? (
         <GenericNotificationCard card={item} />
-      ) : item.kind === 'attendance' ? (
+      ) : item.kind === "attendance" ? (
         <GenericNotificationCard
           card={item}
           onPress={() => handleAttendanceCardPress(item)}
         />
-      ) : item.kind === 'leave' ? (
+      ) : item.kind === "leave" ? (
         <GenericNotificationCard
           card={item}
           icon={<LeaveCardIcon name={item.icon} />}
           onPress={() => handleLeaveCardPress(item)}
         />
-      ) : item.kind === 'job-assigned' ? (
+      ) : item.kind === "job-assigned" ? (
         <GenericNotificationCard
           card={item}
           onPress={() => handleJobAssignedCardPress(item)}
         />
-      ) : item.kind === 'job-approval' ? (
+      ) : item.kind === "job-approval" ? (
         <GenericNotificationCard
           card={item}
           onPress={() => handleJobApprovalCardPress(item)}
@@ -424,7 +452,13 @@ export default function NotificationsScreen({ navigation }: Props) {
       ) : (
         <NotificationCard card={item} onPress={handleCardPress} />
       ),
-    [handleAttendanceCardPress, handleCardPress, handleJobAssignedCardPress, handleJobApprovalCardPress, handleLeaveCardPress],
+    [
+      handleAttendanceCardPress,
+      handleCardPress,
+      handleJobAssignedCardPress,
+      handleJobApprovalCardPress,
+      handleLeaveCardPress,
+    ]
   );
 
   const hasData = items.length > 0;
@@ -448,17 +482,19 @@ export default function NotificationsScreen({ navigation }: Props) {
   }, [mutationError]);
 
   const showBanner = Boolean(error) && hasData && !errorDismissed;
-  const showMutationError = Boolean(mutationError) && hasData && !mutationDismissed;
+  const showMutationError =
+    Boolean(mutationError) && hasData && !mutationDismissed;
 
   return (
-    <SafeAreaView style={styles.root} edges={['top']}>
+    <SafeAreaView style={styles.root} edges={["top"]}>
       <StatusBar barStyle="dark-content" />
       <View style={styles.header}>
         <IconButton
           variant="ghost"
           size="md"
           label="Go back"
-          onPress={() => navigation.goBack()}>
+          onPress={() => navigation.goBack()}
+        >
           <ChevronLeft size={22} color={colors.textStrong} strokeWidth={2} />
         </IconButton>
         <Text style={styles.title} numberOfLines={1}>
@@ -472,7 +508,10 @@ export default function NotificationsScreen({ navigation }: Props) {
           size="sm"
           onPress={handleMarkAllRead}
           disabled={!hasData}
-          leadingIcon={<Check size={16} color={colors.textStrong} strokeWidth={2.5} />}>
+          leadingIcon={
+            <Check size={16} color={colors.textStrong} strokeWidth={2.5} />
+          }
+        >
           Mark all as read
         </Button>
       </View>
@@ -486,7 +525,7 @@ export default function NotificationsScreen({ navigation }: Props) {
           {/* No onDismiss: with nothing on screen an X would only hide the
               message while the store still holds the error — Retry is the
               way out, so this banner stays non-dismissible. */}
-          <InlineError message={error ?? 'Something went wrong'} />
+          <InlineError message={error ?? "Something went wrong"} />
           <Button variant="secondary" size="md" onPress={() => void refresh()}>
             Retry
           </Button>
@@ -497,23 +536,30 @@ export default function NotificationsScreen({ navigation }: Props) {
               context, here — one inline card while notifications are off
               (denial keeps today's in-app-only behaviour). */}
           <PushPermissionCard />
-          <NotificationFilterBar value={filter} onChange={setFilter} counts={counts} />
+          <NotificationFilterBar
+            value={filter}
+            onChange={setFilter}
+            counts={counts}
+          />
           {showBanner ? (
             <View style={styles.bannerWrap}>
-              <InlineError message={error ?? ''} onDismiss={() => setErrorDismissed(true)} />
+              <InlineError
+                message={error ?? ""}
+                onDismiss={() => setErrorDismissed(true)}
+              />
             </View>
           ) : null}
           {showMutationError ? (
             <View style={styles.bannerWrap}>
               <InlineError
-                message={mutationError ?? ''}
+                message={mutationError ?? ""}
                 onDismiss={() => setMutationDismissed(true)}
               />
             </View>
           ) : null}
           <SectionList
             sections={sections}
-            keyExtractor={item => item.key}
+            keyExtractor={(item) => item.key}
             renderItem={renderCard}
             renderSectionHeader={({ section }) => (
               <Eyebrow style={styles.sectionHeader}>{section.title}</Eyebrow>
@@ -551,18 +597,20 @@ export default function NotificationsScreen({ navigation }: Props) {
                 // line, not the "no notifications yet" empty state (which
                 // would lie).
                 <Text style={styles.filterEmpty}>
-                  {filter === 'active'
-                    ? 'No ongoing jobs right now.'
-                    : 'No finished jobs yet.'}
+                  {filter === "active"
+                    ? "No ongoing jobs right now."
+                    : "No finished jobs yet."}
                 </Text>
               ) : (
                 <EmptyState
-                  icon={<Bell size={36} color={colors.primary} strokeWidth={1.5} />}
+                  icon={
+                    <Bell size={36} color={colors.primary} strokeWidth={1.5} />
+                  }
                   title="No notifications yet"
                   description={
-                    role === 'employee'
-                      ? 'Updates for you will show up here.'
-                      : 'Updates from your employees — job arrivals, progress, completions and report updates — will show up here.'
+                    role === "employee"
+                      ? "Updates for you will show up here."
+                      : "Updates from your employees — job arrivals, progress, completions and report updates — will show up here."
                   }
                 />
               )
@@ -581,8 +629,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surfacePage,
   },
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
     paddingHorizontal: spacing.s4,
     paddingTop: spacing.s3,
@@ -597,8 +645,8 @@ const styles = StyleSheet.create({
   },
   centered: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     gap: spacing.s3,
     padding: spacing.s4,
   },
@@ -627,7 +675,7 @@ const styles = StyleSheet.create({
   filterEmpty: {
     ...typography.body,
     color: colors.textMuted,
-    textAlign: 'center',
+    textAlign: "center",
     padding: spacing.s4,
   },
 });

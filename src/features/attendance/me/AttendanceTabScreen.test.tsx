@@ -19,17 +19,17 @@
  *  - the none-while-focused exit (finding #9): a refresh that returns
  *    `none` while this tab is focused navigates back to Today.
  */
-jest.mock('@react-navigation/native', () => ({
+jest.mock("@react-navigation/native", () => ({
   useFocusEffect: jest.fn(),
 }));
 
-jest.mock('./attendanceAccessStore', () => ({
+jest.mock("./attendanceAccessStore", () => ({
   useAttendanceAccess: jest.fn(),
   refreshAttendanceAccessOnFocus: jest.fn(),
   refreshAttendanceAccessNow: jest.fn(),
 }));
 
-jest.mock('./useAttendanceSummary', () => ({
+jest.mock("./useAttendanceSummary", () => ({
   useAttendanceSummary: jest.fn(),
 }));
 
@@ -45,38 +45,38 @@ jest.mock('./useAttendanceSummary', () => ({
 // Story 17-6: the Leave section now embeds the history rows — their list
 // GET is mocked to an empty first page (the real barrel stays for the
 // rest of the tree).
-jest.mock('../../../services', () => ({
-  ...jest.requireActual('../../../services'),
+jest.mock("../../../services", () => ({
+  ...jest.requireActual("../../../services"),
   attendanceLeaveService: {
     listMyLeave: jest.fn(() =>
-      Promise.resolve({ data: [], nextCursor: null, hasMore: false }),
+      Promise.resolve({ data: [], nextCursor: null, hasMore: false })
     ),
   },
 }));
 
-import type ReactTestRenderer from 'react-test-renderer';
-import { act, create } from 'react-test-renderer';
-import { useFocusEffect } from '@react-navigation/native';
-import { RefreshControl, Text } from 'react-native';
-import { Button, Skeleton } from '../../../components/ui';
+import type ReactTestRenderer from "react-test-renderer";
+import { act, create } from "react-test-renderer";
+import { useFocusEffect } from "@react-navigation/native";
+import { RefreshControl, Text } from "react-native";
+import { Button, Skeleton } from "../../../components/ui";
 import {
   refreshAttendanceAccessNow,
   useAttendanceAccess,
   refreshAttendanceAccessOnFocus,
-} from './attendanceAccessStore';
-import { BannerCard } from './BannerCard';
-import { useAttendanceSummary } from './useAttendanceSummary';
-import { AttendanceSummaryView } from './AttendanceSummaryView';
-import type { AttendanceSummaryState } from './useAttendanceSummary';
-import type { AttendanceAccessStateSnapshot } from './attendanceAccessStore';
-import type { AttendanceAccess, AttendanceSummary } from '../../../services';
-import { attendanceLeaveService } from '../../../services';
-import { LeaveHistorySection } from '../leave/LeaveHistorySection';
-import AttendanceTabScreen from './AttendanceTabScreen';
+} from "./attendanceAccessStore";
+import { BannerCard } from "./BannerCard";
+import { useAttendanceSummary } from "./useAttendanceSummary";
+import { AttendanceSummaryView } from "./AttendanceSummaryView";
+import type { AttendanceSummaryState } from "./useAttendanceSummary";
+import type { AttendanceAccessStateSnapshot } from "./attendanceAccessStore";
+import type { AttendanceAccess, AttendanceSummary } from "../../../services";
+import { attendanceLeaveService } from "../../../services";
+import { LeaveHistorySection } from "../leave/LeaveHistorySection";
+import AttendanceTabScreen from "./AttendanceTabScreen";
 import {
   resetAppModulesStoreForTests,
   seedModulesFromProfile,
-} from '../../appModules/visibilityStore';
+} from "../../appModules/visibilityStore";
 
 const useAttendanceAccessMock = useAttendanceAccess as jest.Mock;
 const useAttendanceSummaryMock = useAttendanceSummary as jest.Mock;
@@ -91,10 +91,10 @@ const refreshOnFocusMock = refreshAttendanceAccessOnFocus as jest.Mock;
 const listMyLeaveMock = attendanceLeaveService.listMyLeave as jest.Mock;
 
 const SUMMARY: AttendanceSummary = {
-  officeId: 'o1',
-  officeName: 'HQ',
-  startTime: '09:30',
-  endTime: '18:00',
+  officeId: "o1",
+  officeName: "HQ",
+  startTime: "09:30",
+  endTime: "18:00",
   lateCutOffMinutes: 15,
   weeklyOffDays: [6, 7],
   officeLatitude: 19.076,
@@ -102,36 +102,40 @@ const SUMMARY: AttendanceSummary = {
   officeRadius: null,
 };
 
-function access(
-  overrides: Partial<AttendanceAccess> = {},
-): AttendanceAccess {
+function access(overrides: Partial<AttendanceAccess> = {}): AttendanceAccess {
   return {
     attendanceEnabled: true,
-    attendanceAccess: 'active',
+    attendanceAccess: "active",
     attendanceStartDate: null,
     attendanceEndedOn: null,
-    enabledAt: '2026-09-28T10:00:00Z',
+    enabledAt: "2026-09-28T10:00:00Z",
     onboardedAt: null,
-    officeId: 'o1',
-    officeName: 'HQ',
+    officeId: "o1",
+    officeName: "HQ",
     ...overrides,
   };
 }
 
 function ready(
-  attendanceAccess: AttendanceAccess['attendanceAccess'],
-  accessOverrides: Partial<AttendanceAccess> = {},
+  attendanceAccess: AttendanceAccess["attendanceAccess"],
+  accessOverrides: Partial<AttendanceAccess> = {}
 ): AttendanceAccessStateSnapshot {
-  return { status: 'ready', access: access({ attendanceAccess, ...accessOverrides }) };
+  return {
+    status: "ready",
+    access: access({ attendanceAccess, ...accessOverrides }),
+  };
 }
 
-const UNKNOWN: AttendanceAccessStateSnapshot = { status: 'unknown', access: null };
-const NONE = ready('none');
-const ACTIVE = ready('active');
-const HISTORY_ONLY = ready('history_only');
+const UNKNOWN: AttendanceAccessStateSnapshot = {
+  status: "unknown",
+  access: null,
+};
+const NONE = ready("none");
+const ACTIVE = ready("active");
+const HISTORY_ONLY = ready("history_only");
 
 function summaryState(
-  overrides: Partial<AttendanceSummaryState> = {},
+  overrides: Partial<AttendanceSummaryState> = {}
 ): AttendanceSummaryState {
   return {
     summary: SUMMARY,
@@ -177,7 +181,9 @@ function makeNavigation() {
     fireTabState(routeName: string) {
       act(() => {
         ownStateListener?.({
-          data: { state: { index: 0, routes: [{ key: routeName, name: routeName }] } },
+          data: {
+            state: { index: 0, routes: [{ key: routeName, name: routeName }] },
+          },
         });
       });
     },
@@ -193,7 +199,7 @@ const mountedRenderers: ReactTestRenderer.ReactTestRenderer[] = [];
 
 function renderScreen(
   storeState: AttendanceAccessStateSnapshot = ACTIVE,
-  sumState: AttendanceSummaryState = summaryState(),
+  sumState: AttendanceSummaryState = summaryState()
 ) {
   const ctx = makeNavigation();
   useAttendanceAccessMock.mockReturnValue(storeState);
@@ -234,13 +240,16 @@ function fireFocus(screen: Screen) {
   });
 }
 
-function textContaining(root: ReactTestRenderer.ReactTestInstance, part: string) {
+function textContaining(
+  root: ReactTestRenderer.ReactTestInstance,
+  part: string
+) {
   return root.findAll((n) => {
     if (n.type !== Text) return false;
     const children = n.props.children;
     const flat = Array.isArray(children)
-      ? children.map(String).join('')
-      : String(children ?? '');
+      ? children.map(String).join("")
+      : String(children ?? "");
     return flat.includes(part);
   });
 }
@@ -249,7 +258,7 @@ function textContaining(root: ReactTestRenderer.ReactTestInstance, part: string)
  *  screen, the 19-5 vocabulary). */
 function loadingBlocks(root: ReactTestRenderer.ReactTestInstance) {
   return root.findAll(
-    (node) => node.props.accessibilityLabel === 'Loading attendance',
+    (node) => node.props.accessibilityLabel === "Loading attendance"
   );
 }
 
@@ -278,24 +287,26 @@ afterEach(() => {
   resetAppModulesStoreForTests();
 });
 
-describe('the state router', () => {
-  it('unknown → the defensive labelled shimmer block, nothing else', () => {
+describe("the state router", () => {
+  it("unknown → the defensive labelled shimmer block, nothing else", () => {
     const screen = renderScreen(UNKNOWN);
 
     expect(loadingBlocks(screen.root).length).toBeGreaterThan(0);
-    expect(screen.root.findAllByType(Skeleton as never).length).toBeGreaterThanOrEqual(1);
+    expect(
+      screen.root.findAllByType(Skeleton as never).length
+    ).toBeGreaterThanOrEqual(1);
     expect(screen.root.findAllByType(AttendanceSummaryView)).toHaveLength(0);
   });
 
-  it('none → renders nothing (FR-3: no attendance UI anywhere)', () => {
+  it("none → renders nothing (FR-3: no attendance UI anywhere)", () => {
     const screen = renderScreen(NONE);
 
     expect(loadingBlocks(screen.root)).toHaveLength(0);
     expect(screen.root.findAllByType(AttendanceSummaryView)).toHaveLength(0);
-    expect(textContaining(screen.root, 'Attendance tracking')).toHaveLength(0);
+    expect(textContaining(screen.root, "Attendance tracking")).toHaveLength(0);
   });
 
-  it('owner switches off → the four components are absent, not disabled', () => {
+  it("owner switches off → the four components are absent, not disabled", () => {
     seedModulesFromProfile({
       appModules: {
         apply_leave: false,
@@ -307,70 +318,78 @@ describe('the state router', () => {
     const screen = renderScreen(ACTIVE);
 
     expect(screen.root.findAllByType(AttendanceSummaryView)).toHaveLength(0);
-    expect(textNodes(screen.root, 'Apply for leave')).toHaveLength(0);
-    expect(textNodes(screen.root, 'My month')).toHaveLength(0);
+    expect(textNodes(screen.root, "Apply for leave")).toHaveLength(0);
+    expect(textNodes(screen.root, "My month")).toHaveLength(0);
     // Apply and history both off → the Leave block renders nothing at all.
-    expect(textNodes(screen.root, 'Leave')).toHaveLength(0);
+    expect(textNodes(screen.root, "Leave")).toHaveLength(0);
     // Nothing replaces them: no message, no disabled row.
-    expect(textContaining(screen.root, 'turned off')).toHaveLength(0);
+    expect(textContaining(screen.root, "turned off")).toHaveLength(0);
   });
 
-  it('active → the summary view renders the FR-4 rows', () => {
+  it("active → the summary view renders the FR-4 rows", () => {
     const screen = renderScreen(ACTIVE);
 
     expect(screen.root.findAllByType(AttendanceSummaryView)).toHaveLength(1);
-    expect(textNodes(screen.root, 'Office')).toHaveLength(1);
-    expect(textNodes(screen.root, 'HQ')).toHaveLength(1);
-    expect(textNodes(screen.root, 'Late cut-off')).toHaveLength(1);
-    expect(textContaining(screen.root, 'Attendance starts on')).toHaveLength(0);
+    expect(textNodes(screen.root, "Office")).toHaveLength(1);
+    expect(textNodes(screen.root, "HQ")).toHaveLength(1);
+    expect(textNodes(screen.root, "Late cut-off")).toHaveLength(1);
+    expect(textContaining(screen.root, "Attendance starts on")).toHaveLength(0);
   });
 
   it('upcoming and not onboarded → the start headline AND the "Finish the intro now" CTA', () => {
-    const screen = renderScreen(ready('upcoming', { attendanceStartDate: '2026-11-01' }));
+    const screen = renderScreen(
+      ready("upcoming", { attendanceStartDate: "2026-11-01" })
+    );
 
-    expect(textContaining(screen.root, 'Attendance starts on').length).toBeGreaterThan(0);
+    expect(
+      textContaining(screen.root, "Attendance starts on").length
+    ).toBeGreaterThan(0);
     const finish = screen.root
       .findAllByType(Button)
-      .find((b) => b.props.children === 'Finish the intro now');
+      .find((b) => b.props.children === "Finish the intro now");
     expect(finish).toBeDefined();
   });
 
-  it('upcoming with no start date falls back to the scheduled headline', () => {
-    const screen = renderScreen(ready('upcoming', { attendanceStartDate: null }));
+  it("upcoming with no start date falls back to the scheduled headline", () => {
+    const screen = renderScreen(
+      ready("upcoming", { attendanceStartDate: null })
+    );
 
-    expect(textNodes(screen.root, 'Attendance start scheduled').length).toBe(1);
+    expect(textNodes(screen.root, "Attendance start scheduled").length).toBe(1);
   });
 
-  it('upcoming but ALREADY onboarded → no early onboarding CTA', () => {
+  it("upcoming but ALREADY onboarded → no early onboarding CTA", () => {
     const screen = renderScreen(
-      ready('upcoming', {
-        attendanceStartDate: '2026-11-01',
-        onboardedAt: '2026-09-28T09:00:00Z',
-      }),
+      ready("upcoming", {
+        attendanceStartDate: "2026-11-01",
+        onboardedAt: "2026-09-28T09:00:00Z",
+      })
     );
 
     expect(
       screen.root
         .findAllByType(Button)
-        .find((b) => b.props.children === 'Finish the intro now'),
+        .find((b) => b.props.children === "Finish the intro now")
     ).toBeUndefined();
   });
 
-  it('history_only → the ended note, no summary rows, and no check-in control', () => {
+  it("history_only → the ended note, no summary rows, and no check-in control", () => {
     const screen = renderScreen(HISTORY_ONLY);
 
-    expect(textNodes(screen.root, 'Attendance tracking has ended').length).toBeGreaterThan(0);
+    expect(
+      textNodes(screen.root, "Attendance tracking has ended").length
+    ).toBeGreaterThan(0);
     expect(screen.root.findAllByType(AttendanceSummaryView)).toHaveLength(0);
-    expect(textNodes(screen.root, 'Office')).toHaveLength(0);
+    expect(textNodes(screen.root, "Office")).toHaveLength(0);
   });
 
-  it('the summary hook is enabled exactly for active/upcoming, and focus refreshes access', () => {
+  it("the summary hook is enabled exactly for active/upcoming, and focus refreshes access", () => {
     for (const [state, enabled] of [
       [UNKNOWN, false],
       [NONE, false],
       [HISTORY_ONLY, false],
       [ACTIVE, true],
-      [ready('upcoming'), true],
+      [ready("upcoming"), true],
     ] as const) {
       const screen = renderScreen(state);
       fireFocus(screen); // the focus effect refreshes access + gates the intro
@@ -383,23 +402,29 @@ describe('the state router', () => {
   // on the Today tab now); NO state renders a check-in control here any
   // more, and the header is never bare "Today".
   it('no state renders a check-in control any more (the punch moved to the Today tab), and the header is never bare "Today"', () => {
-    for (const state of [UNKNOWN, NONE, ACTIVE, ready('upcoming'), HISTORY_ONLY]) {
+    for (const state of [
+      UNKNOWN,
+      NONE,
+      ACTIVE,
+      ready("upcoming"),
+      HISTORY_ONLY,
+    ]) {
       const screen = renderScreen(state);
-      expect(textContaining(screen.root, 'Check in')).toHaveLength(0);
-      expect(textContaining(screen.root, 'Check out')).toHaveLength(0);
-      expect(textNodes(screen.root, 'Today')).toHaveLength(0);
-      expect(textNodes(screen.root, 'Attendance').length).toBe(1); // the header
+      expect(textContaining(screen.root, "Check in")).toHaveLength(0);
+      expect(textContaining(screen.root, "Check out")).toHaveLength(0);
+      expect(textNodes(screen.root, "Today")).toHaveLength(0);
+      expect(textNodes(screen.root, "Attendance").length).toBe(1); // the header
     }
   });
 });
 
-describe('the 19-6 My month routing, in the 2026-10 banner-push shape (D1/D6)', () => {
+describe("the 19-6 My month routing, in the 2026-10 banner-push shape (D1/D6)", () => {
   /** The tab's "My month" banner, if this posture renders one.
    *  (2026-10: the banner PUSHES the full screen — nothing mounts inline.) */
   function myMonthBanner(root: ReactTestRenderer.ReactTestInstance) {
     const banners = root
       .findAllByType(BannerCard)
-      .filter((b) => b.props.title === 'My month');
+      .filter((b) => b.props.title === "My month");
     return banners.length === 0 ? null : bannerAt(banners);
   }
 
@@ -409,22 +434,24 @@ describe('the 19-6 My month routing, in the 2026-10 banner-push shape (D1/D6)', 
     return banners[banners.length - 1];
   }
 
-  it('active → My month sits BETWEEN the summary card and Leave', () => {
+  it("active → My month sits BETWEEN the summary card and Leave", () => {
     const screen = renderScreen(ACTIVE);
     const labels = screen.root
       .findAll((n) => n.type === Text)
       .map((n) =>
         Array.isArray(n.props.children)
-          ? n.props.children.join('')
-          : String(n.props.children ?? ''),
+          ? n.props.children.join("")
+          : String(n.props.children ?? "")
       );
     // Office comes from the summary card's office/timings line (the 2026-10
     // redesign moved it there), Leave from the section header.
-    expect(labels.indexOf('My month')).toBeGreaterThan(labels.indexOf('Office'));
-    expect(labels.indexOf('My month')).toBeLessThan(labels.indexOf('Leave'));
+    expect(labels.indexOf("My month")).toBeGreaterThan(
+      labels.indexOf("Office")
+    );
+    expect(labels.indexOf("My month")).toBeLessThan(labels.indexOf("Leave"));
   });
 
-  it('active (no today card yet) → the push carries a NULL today signal', () => {
+  it("active (no today card yet) → the push carries a NULL today signal", () => {
     const screen = renderScreen(ACTIVE);
     act(() => {
       myMonthBanner(screen.root)!.props.onOpen();
@@ -434,20 +461,20 @@ describe('the 19-6 My month routing, in the 2026-10 banner-push shape (D1/D6)', 
       string,
       Record<string, unknown>,
     ];
-    expect(route).toBe('AttendanceMyMonth');
+    expect(route).toBe("AttendanceMyMonth");
     expect(params.historyOnly).toBe(false);
     expect(params.attendanceEndedOn).toBeNull();
     expect(params.todaySignal).toBeNull();
   });
 
-  it('active (a today card) → the push today signal snapshots the day and record', () => {
+  it("active (a today card) → the push today signal snapshots the day and record", () => {
     const screen = renderScreen(
       ACTIVE,
       summaryState({
         summary: {
           ...SUMMARY,
           today: {
-            date: '2026-10-01',
+            date: "2026-10-01",
             isWorkingDay: true,
             isWeeklyOff: false,
             isHoliday: false,
@@ -456,7 +483,7 @@ describe('the 19-6 My month routing, in the 2026-10 banner-push shape (D1/D6)', 
             leavePart: null,
           },
         },
-      }),
+      })
     );
     act(() => {
       myMonthBanner(screen.root)!.props.onOpen();
@@ -465,24 +492,28 @@ describe('the 19-6 My month routing, in the 2026-10 banner-push shape (D1/D6)', 
       string,
       unknown
     >;
-    expect(params.todaySignal).toBe('2026-10-01||');
+    expect(params.todaySignal).toBe("2026-10-01||");
   });
 
-  it('upcoming → NO My month at all (absent, not disabled — the zero-fetch posture)', () => {
-    const screen = renderScreen(ready('upcoming', { attendanceStartDate: '2026-11-01' }));
+  it("upcoming → NO My month at all (absent, not disabled — the zero-fetch posture)", () => {
+    const screen = renderScreen(
+      ready("upcoming", { attendanceStartDate: "2026-11-01" })
+    );
 
     expect(myMonthBanner(screen.root)).toBeNull();
   });
 
-  it('history_only → the dated headline, My month in the history posture, and the Leave history WITHOUT the Apply row', () => {
+  it("history_only → the dated headline, My month in the history posture, and the Leave history WITHOUT the Apply row", () => {
     const screen = renderScreen(
-      ready('history_only', { attendanceEndedOn: '2026-08-31' }),
+      ready("history_only", { attendanceEndedOn: "2026-08-31" })
     );
 
-    expect(textContaining(screen.root, 'Attendance tracking ended on')).toHaveLength(1);
-    expect(textContaining(screen.root, '31 Aug')).toHaveLength(1);
+    expect(
+      textContaining(screen.root, "Attendance tracking ended on")
+    ).toHaveLength(1);
+    expect(textContaining(screen.root, "31 Aug")).toHaveLength(1);
     expect(screen.root.findAllByType(AttendanceSummaryView)).toHaveLength(0);
-    expect(textContaining(screen.root, 'Apply for leave')).toHaveLength(0);
+    expect(textContaining(screen.root, "Apply for leave")).toHaveLength(0);
     expect(screen.root.findAllByType(LeaveHistorySection)).toHaveLength(1);
 
     act(() => {
@@ -495,37 +526,39 @@ describe('the 19-6 My month routing, in the 2026-10 banner-push shape (D1/D6)', 
     // The history posture pushes the bootstrap's ended month — the screen
     // opens on the past truth, never today's empty grid.
     expect(params).toEqual({
-      attendanceEndedOn: '2026-08-31',
+      attendanceEndedOn: "2026-08-31",
       historyOnly: true,
       todaySignal: null,
     });
   });
 
-  it('history_only with a null date (older BE) → the dateless fallback headline, and the push still carries null', () => {
+  it("history_only with a null date (older BE) → the dateless fallback headline, and the push still carries null", () => {
     const screen = renderScreen(HISTORY_ONLY);
 
-    expect(textNodes(screen.root, 'Attendance tracking has ended').length).toBeGreaterThan(0);
+    expect(
+      textNodes(screen.root, "Attendance tracking has ended").length
+    ).toBeGreaterThan(0);
     act(() => {
       myMonthBanner(screen.root)!.props.onOpen();
     });
     expect(screen.navigation.navigate).toHaveBeenCalledWith(
-      'AttendanceMyMonth',
-      { attendanceEndedOn: null, historyOnly: true, todaySignal: null },
+      "AttendanceMyMonth",
+      { attendanceEndedOn: null, historyOnly: true, todaySignal: null }
     );
   });
 
-  it('a posture flip re-points the SAME banner; each push snapshots the CURRENT posture', () => {
+  it("a posture flip re-points the SAME banner; each push snapshots the CURRENT posture", () => {
     const screen = renderScreen(ACTIVE);
     act(() => {
       myMonthBanner(screen.root)!.props.onOpen();
     });
     expect(screen.navigation.navigate).toHaveBeenLastCalledWith(
-      'AttendanceMyMonth',
-      expect.objectContaining({ historyOnly: false }),
+      "AttendanceMyMonth",
+      expect.objectContaining({ historyOnly: false })
     );
 
     useAttendanceAccessMock.mockReturnValue(
-      ready('history_only', { attendanceEndedOn: '2026-08-31' }),
+      ready("history_only", { attendanceEndedOn: "2026-08-31" })
     );
     act(() => {
       screen.renderer.update(screen.element(screen.navigation));
@@ -536,31 +569,37 @@ describe('the 19-6 My month routing, in the 2026-10 banner-push shape (D1/D6)', 
       myMonthBanner(screen.root)!.props.onOpen();
     });
     expect(screen.navigation.navigate).toHaveBeenLastCalledWith(
-      'AttendanceMyMonth',
-      expect.objectContaining({ historyOnly: true, attendanceEndedOn: '2026-08-31' }),
+      "AttendanceMyMonth",
+      expect.objectContaining({
+        historyOnly: true,
+        attendanceEndedOn: "2026-08-31",
+      })
     );
   });
 });
 
-describe('the intro gate and its latch (the device-found bug)', () => {
+describe("the intro gate and its latch (the device-found bug)", () => {
   function introSetup() {
-    const screen = renderScreen(ready('active', { onboardedAt: null }));
+    const screen = renderScreen(ready("active", { onboardedAt: null }));
     // The 'state' listener is registered on the screen's OWN navigation —
     // NOT on getParent() (the root stack; listening there loops "Not now").
-    expect(screen.navigation.addListener).toHaveBeenCalledWith('state', expect.any(Function));
+    expect(screen.navigation.addListener).toHaveBeenCalledWith(
+      "state",
+      expect.any(Function)
+    );
     expect(screen.navigation.getParent).not.toHaveBeenCalled();
     return screen;
   }
 
-  it('the first focus pushes the intro exactly once', () => {
+  it("the first focus pushes the intro exactly once", () => {
     const screen = introSetup();
     fireFocus(screen);
 
     expect(screen.navigation.navigate).toHaveBeenCalledTimes(1);
-    expect(screen.navigation.navigate).toHaveBeenCalledWith('AttendanceIntro');
+    expect(screen.navigation.navigate).toHaveBeenCalledWith("AttendanceIntro");
   });
 
-  it('returning from the intro (a re-focus, latch still set) does NOT push again', () => {
+  it("returning from the intro (a re-focus, latch still set) does NOT push again", () => {
     const screen = introSetup();
     fireFocus(screen);
 
@@ -579,14 +618,16 @@ describe('the intro gate and its latch (the device-found bug)', () => {
     fireFocus(screen);
     expect(screen.navigation.navigate).toHaveBeenCalledTimes(1);
 
-    screen.fireTabState('Today');
+    screen.fireTabState("Today");
     act(() => {
       screen.renderer.update(screen.element(screen.navigation));
     });
     fireFocus(screen);
 
     expect(screen.navigation.navigate).toHaveBeenCalledTimes(2);
-    expect(screen.navigation.navigate).toHaveBeenLastCalledWith('AttendanceIntro');
+    expect(screen.navigation.navigate).toHaveBeenLastCalledWith(
+      "AttendanceIntro"
+    );
   });
 
   it("a tabs-state change for 'Attendance' itself does NOT re-arm (the push/pop of the intro is on the ROOT stack)", () => {
@@ -594,7 +635,7 @@ describe('the intro gate and its latch (the device-found bug)', () => {
     fireFocus(screen);
     expect(screen.navigation.navigate).toHaveBeenCalledTimes(1);
 
-    screen.fireTabState('Attendance');
+    screen.fireTabState("Attendance");
     act(() => {
       screen.renderer.update(screen.element(screen.navigation));
     });
@@ -604,8 +645,8 @@ describe('the intro gate and its latch (the device-found bug)', () => {
   });
 });
 
-describe('the none-while-focused exit (finding #9)', () => {
-  it('a refresh returning none while focused navigates back to Today in the same update', async () => {
+describe("the none-while-focused exit (finding #9)", () => {
+  it("a refresh returning none while focused navigates back to Today in the same update", async () => {
     const screen = renderScreen(ACTIVE);
     expect(screen.navigation.navigate).not.toHaveBeenCalled();
 
@@ -615,10 +656,10 @@ describe('the none-while-focused exit (finding #9)', () => {
     });
 
     expect(screen.navigation.navigate).toHaveBeenCalledTimes(1);
-    expect(screen.navigation.navigate).toHaveBeenCalledWith('Today');
+    expect(screen.navigation.navigate).toHaveBeenCalledWith("Today");
   });
 
-  it('the same flip while NOT focused does not navigate', async () => {
+  it("the same flip while NOT focused does not navigate", async () => {
     const screen = renderScreen(ACTIVE);
     screen.navigation.isFocused.mockReturnValue(false);
 
@@ -630,19 +671,21 @@ describe('the none-while-focused exit (finding #9)', () => {
     expect(screen.navigation.navigate).not.toHaveBeenCalled();
   });
 
-  it('landing on none directly never navigates (the was-non-none latch starts closed)', () => {
+  it("landing on none directly never navigates (the was-non-none latch starts closed)", () => {
     const screen = renderScreen(NONE);
 
     expect(screen.navigation.navigate).not.toHaveBeenCalled();
   });
 });
 
-describe('the 20-1 pull-to-refresh (AC 15)', () => {
-  it('a pull revalidates BOTH truths together; the spinner is up only while the summary settles', async () => {
+describe("the 20-1 pull-to-refresh (AC 15)", () => {
+  it("a pull revalidates BOTH truths together; the spinner is up only while the summary settles", async () => {
     useAttendanceAccessMock.mockReturnValue(ACTIVE);
     const refreshNow = jest.fn(() => Promise.resolve());
     const accessNow = jest.fn();
-    (refreshAttendanceAccessNow as unknown as jest.Mock).mockImplementation(accessNow);
+    (refreshAttendanceAccessNow as unknown as jest.Mock).mockImplementation(
+      accessNow
+    );
     useAttendanceSummaryMock.mockReturnValue({
       state: summaryState(),
       refresh: summaryRefresh,
@@ -650,7 +693,12 @@ describe('the 20-1 pull-to-refresh (AC 15)', () => {
     });
     let renderer!: ReactTestRenderer.ReactTestRenderer;
     act(() => {
-      renderer = create(<AttendanceTabScreen navigation={makeNavigation().navigation as never} route={{} as never} />);
+      renderer = create(
+        <AttendanceTabScreen
+          navigation={makeNavigation().navigation as never}
+          route={{} as never}
+        />
+      );
     });
     mountedRenderers.push(renderer);
     const refreshControl = renderer.root.findAllByType(RefreshControl)[0];
@@ -667,11 +715,13 @@ describe('the 20-1 pull-to-refresh (AC 15)', () => {
     expect(refreshControl.props.refreshing).toBe(false);
   });
 
-  it('a pull while one is already revalidating is ignored — one refresh, no double spinner', async () => {
+  it("a pull while one is already revalidating is ignored — one refresh, no double spinner", async () => {
     useAttendanceAccessMock.mockReturnValue(ACTIVE);
     const release = pend<void>();
     const refreshNow = jest.fn(() => release.promise);
-    (refreshAttendanceAccessNow as unknown as jest.Mock).mockImplementation(jest.fn());
+    (refreshAttendanceAccessNow as unknown as jest.Mock).mockImplementation(
+      jest.fn()
+    );
     useAttendanceSummaryMock.mockReturnValue({
       state: summaryState(),
       refresh: summaryRefresh,
@@ -679,7 +729,12 @@ describe('the 20-1 pull-to-refresh (AC 15)', () => {
     });
     let renderer!: ReactTestRenderer.ReactTestRenderer;
     act(() => {
-      renderer = create(<AttendanceTabScreen navigation={makeNavigation().navigation as never} route={{} as never} />);
+      renderer = create(
+        <AttendanceTabScreen
+          navigation={makeNavigation().navigation as never}
+          route={{} as never}
+        />
+      );
     });
     mountedRenderers.push(renderer);
     const refreshControl = renderer.root.findAllByType(RefreshControl)[0];
@@ -696,10 +751,12 @@ describe('the 20-1 pull-to-refresh (AC 15)', () => {
     expect(refreshControl.props.refreshing).toBe(false);
   });
 
-  it('a DOWN summary pull still clears the spinner (the failure never strands the spinner)', async () => {
+  it("a DOWN summary pull still clears the spinner (the failure never strands the spinner)", async () => {
     useAttendanceAccessMock.mockReturnValue(ACTIVE);
-    const refreshNow = jest.fn(() => Promise.reject(new Error('down')));
-    (refreshAttendanceAccessNow as unknown as jest.Mock).mockImplementation(jest.fn());
+    const refreshNow = jest.fn(() => Promise.reject(new Error("down")));
+    (refreshAttendanceAccessNow as unknown as jest.Mock).mockImplementation(
+      jest.fn()
+    );
     useAttendanceSummaryMock.mockReturnValue({
       state: summaryState(),
       refresh: summaryRefresh,
@@ -707,7 +764,12 @@ describe('the 20-1 pull-to-refresh (AC 15)', () => {
     });
     let renderer!: ReactTestRenderer.ReactTestRenderer;
     act(() => {
-      renderer = create(<AttendanceTabScreen navigation={makeNavigation().navigation as never} route={{} as never} />);
+      renderer = create(
+        <AttendanceTabScreen
+          navigation={makeNavigation().navigation as never}
+          route={{} as never}
+        />
+      );
     });
     mountedRenderers.push(renderer);
     const refreshControl = renderer.root.findAllByType(RefreshControl)[0];

@@ -32,18 +32,14 @@
  *     employee with an office assignment required — the client gate mirrors
  *     this; the 422 stays the authority for races).
  */
-import { apiClient } from '../api/apiClient';
+import { apiClient } from "../api/apiClient";
 
 /**
  * One wizard step — mirrors 15-2's DB CHECK verbatim. The walking order is
  * the wizard model's (`SETUP_STEPS`), not this module's concern.
  */
 export type SetupStep =
-  | 'offices'
-  | 'timings'
-  | 'weekly_off'
-  | 'holidays'
-  | 'employees';
+  "offices" | "timings" | "weekly_off" | "holidays" | "employees";
 
 /**
  * `GET/POST/PATCH /attendance/setup` and `POST /attendance/setup/complete`
@@ -61,7 +57,7 @@ export interface SetupState {
 /** Defensive unwrap: a malformed body must not crash the caller's checks
  *  on `started`/`setupCompletedAt` (same pattern as weeklyOffs.ts). */
 function normalizeSetupState(
-  raw: Partial<SetupState> | null | undefined,
+  raw: Partial<SetupState> | null | undefined
 ): SetupState {
   return {
     started: raw?.started === true,
@@ -76,7 +72,7 @@ function normalizeSetupState(
  * (`started:false`); the caller decides between starting and resuming.
  */
 async function getSetup(): Promise<SetupState> {
-  const res = await apiClient.get<SetupState>('/attendance/setup');
+  const res = await apiClient.get<SetupState>("/attendance/setup");
   return normalizeSetupState(res.data);
 }
 
@@ -86,7 +82,7 @@ async function getSetup(): Promise<SetupState> {
  * resets progress. Failures: 409 `ATTENDANCE_SETUP_ALREADY_COMPLETED`.
  */
 async function startSetup(): Promise<SetupState> {
-  const res = await apiClient.post<SetupState>('/attendance/setup');
+  const res = await apiClient.post<SetupState>("/attendance/setup");
   return normalizeSetupState(res.data);
 }
 
@@ -98,7 +94,7 @@ async function startSetup(): Promise<SetupState> {
  * `ATTENDANCE_SETUP_ALREADY_COMPLETED`, 422 unknown step.
  */
 async function saveSetupStep(step: SetupStep): Promise<SetupState> {
-  const res = await apiClient.patch<SetupState>('/attendance/setup', {
+  const res = await apiClient.patch<SetupState>("/attendance/setup", {
     currentStep: step,
   });
   return normalizeSetupState(res.data);
@@ -112,7 +108,7 @@ async function saveSetupStep(step: SetupStep): Promise<SetupState> {
  * `ATTENDANCE_SETUP_ALREADY_COMPLETED`, 422 `ATTENDANCE_SETUP_INCOMPLETE`.
  */
 async function completeSetup(): Promise<SetupState> {
-  const res = await apiClient.post<SetupState>('/attendance/setup/complete');
+  const res = await apiClient.post<SetupState>("/attendance/setup/complete");
   return normalizeSetupState(res.data);
 }
 

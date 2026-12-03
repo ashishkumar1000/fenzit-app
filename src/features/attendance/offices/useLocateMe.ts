@@ -19,19 +19,19 @@
  * Codeless errors (only possible from raw Error sources — geolocation.ts
  * now always attaches `.code`) keep the legacy /timed out/ message check.
  */
-import { useCallback, useRef, useState } from 'react';
-import { Linking } from 'react-native';
+import { useCallback, useRef, useState } from "react";
+import { Linking } from "react-native";
 import {
   getCurrentPosition,
   requestLocationPermission,
-} from '../../technicianApp/geolocation';
+} from "../../technicianApp/geolocation";
 import {
   classifyCaptureFailure,
   enableDeviceLocation,
   isServicesEnabled,
-} from '../../../services/location/deviceLocation';
+} from "../../../services/location/deviceLocation";
 
-export type LocateErrorKind = 'denied' | 'servicesOff' | 'timeout' | 'failed';
+export type LocateErrorKind = "denied" | "servicesOff" | "timeout" | "failed";
 
 export interface UseLocateMeResult {
   /** Resolves the fresh fix, or null when permission/services/fix failed
@@ -61,11 +61,12 @@ export interface UseLocateMeResult {
   refreshServices: () => Promise<boolean>;
 }
 
-export const LOCATE_DENIED_MESSAGE = 'Turn on location to place the pin';
+export const LOCATE_DENIED_MESSAGE = "Turn on location to place the pin";
 export const LOCATE_SERVICES_OFF_MESSAGE =
-  'Location services are turned off on your device. Turn them on to place the pin.';
-export const LOCATE_TIMEOUT_MESSAGE = 'Getting your location took too long. Try again.';
-export const LOCATE_FAILED_MESSAGE = 'Could not get your location. Try again.';
+  "Location services are turned off on your device. Turn them on to place the pin.";
+export const LOCATE_TIMEOUT_MESSAGE =
+  "Getting your location took too long. Try again.";
+export const LOCATE_FAILED_MESSAGE = "Could not get your location. Try again.";
 
 export function useLocateMe(): UseLocateMeResult {
   const [locating, setLocating] = useState(false);
@@ -81,8 +82,8 @@ export function useLocateMe(): UseLocateMeResult {
 
   const refreshServices = useCallback(async (): Promise<boolean> => {
     const enabled = await isServicesEnabled();
-    setError(prev =>
-      enabled ? (prev === 'servicesOff' ? null : prev) : 'servicesOff',
+    setError((prev) =>
+      enabled ? (prev === "servicesOff" ? null : prev) : "servicesOff"
     );
     return enabled;
   }, []);
@@ -91,7 +92,7 @@ export function useLocateMe(): UseLocateMeResult {
     const enabled = await enableDeviceLocation();
     if (!enabled) return false;
     // Dialog success — the stale services-off copy is already wrong.
-    setError(prev => (prev === 'servicesOff' ? null : prev));
+    setError((prev) => (prev === "servicesOff" ? null : prev));
     return true;
   }, []);
 
@@ -102,7 +103,7 @@ export function useLocateMe(): UseLocateMeResult {
       // Services BEFORE permission: with the master switch off the
       // permission ask is noise — name the real problem instead.
       if (!(await isServicesEnabled())) {
-        setError('servicesOff');
+        setError("servicesOff");
         return null;
       }
       let perm;
@@ -112,13 +113,13 @@ export function useLocateMe(): UseLocateMeResult {
         // The permission call itself failed (geolocation rethrows plumbing
         // errors) — the same user-facing shape as a failed fix, never an
         // unhandled rejection.
-        setError('failed');
+        setError("failed");
         return null;
       }
-      if (perm.status !== 'granted') {
+      if (perm.status !== "granted") {
         denialCountRef.current += 1;
         setCanOpenSettings(denialCountRef.current >= 2);
-        setError('denied');
+        setError("denied");
         return null;
       }
       try {
@@ -129,19 +130,19 @@ export function useLocateMe(): UseLocateMeResult {
         return { latitude: coords.latitude, longitude: coords.longitude };
       } catch (err) {
         const kind = await classifyCaptureFailure(err);
-        if (kind === 'permission') {
+        if (kind === "permission") {
           denialCountRef.current += 1;
           setCanOpenSettings(denialCountRef.current >= 2);
-          setError('denied');
-        } else if (kind === 'servicesOff') {
-          setError('servicesOff');
-        } else if (kind === 'timeout') {
-          setError('timeout');
+          setError("denied");
+        } else if (kind === "servicesOff") {
+          setError("servicesOff");
+        } else if (kind === "timeout") {
+          setError("timeout");
         } else {
           // Codeless sources keep the legacy message fallback so a raw
           // Error('… timed out') still lands in `timeout`.
           const message = err instanceof Error ? err.message : String(err);
-          setError(message.includes('timed out') ? 'timeout' : 'failed');
+          setError(message.includes("timed out") ? "timeout" : "failed");
         }
         return null;
       }
@@ -151,13 +152,13 @@ export function useLocateMe(): UseLocateMeResult {
   }, []);
 
   const errorMessage =
-    error === 'denied'
+    error === "denied"
       ? LOCATE_DENIED_MESSAGE
-      : error === 'servicesOff'
+      : error === "servicesOff"
         ? LOCATE_SERVICES_OFF_MESSAGE
-        : error === 'timeout'
+        : error === "timeout"
           ? LOCATE_TIMEOUT_MESSAGE
-          : error === 'failed'
+          : error === "failed"
             ? LOCATE_FAILED_MESSAGE
             : null;
 

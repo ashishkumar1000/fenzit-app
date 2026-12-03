@@ -9,12 +9,12 @@
  * Presentational only. Split out of `WeeklyOffDefaultSection.tsx` to keep
  * that file under the ~300-line limit.
  */
-import { StyleSheet, Text, View } from 'react-native';
-import { Clock } from 'lucide-react-native';
-import { Eyebrow } from '../../../components/ui';
-import { colors, radius, spacing, typography } from '../../../theme';
-import type { IsoWeekday, WeeklyOffView } from '../../../services';
-import { describeDaysOff, formatLongDate } from './weeklyOffModel';
+import { StyleSheet, Text, View } from "react-native";
+import { Clock } from "lucide-react-native";
+import { Eyebrow } from "../../../components/ui";
+import { colors, radius, spacing, typography } from "../../../theme";
+import type { IsoWeekday, WeeklyOffView } from "../../../services";
+import { describeDaysOff, formatLongDate } from "./weeklyOffModel";
 
 export type WeeklyOffUpcomingPanelProps = {
   rows: WeeklyOffView[];
@@ -35,7 +35,7 @@ export function WeeklyOffUpcomingPanel({
         <View style={styles.pendingPill}>
           <Text style={styles.pendingText}>
             {rows.length === 1
-              ? '1 change coming up'
+              ? "1 change coming up"
               : `${rows.length} changes coming up`}
           </Text>
         </View>
@@ -47,8 +47,9 @@ export function WeeklyOffUpcomingPanel({
         // would drop the duplicate row silently. The index disambiguates
         // for this static, BE-ordered list.
         <View
-          key={`${row.validFrom}-${(row.days ?? []).join(',')}-${index}`}
-          style={styles.row}>
+          key={`${row.validFrom}-${(row.days ?? []).join(",")}-${index}`}
+          style={styles.row}
+        >
           <View style={styles.texts}>
             <View style={styles.titleLine}>
               <Text style={styles.date}>{formatLongDate(row.validFrom)}</Text>
@@ -58,7 +59,7 @@ export function WeeklyOffUpcomingPanel({
             </View>
             <Text style={styles.meta}>
               {`${describeDaysOff(row.days)} from this date. Till then: ${describeDaysOff(
-                index === 0 ? currentDays : rows[index - 1].days,
+                index === 0 ? currentDays : rows[index - 1].days
               )}.`}
             </Text>
           </View>
@@ -77,11 +78,11 @@ const styles = StyleSheet.create({
     marginTop: spacing.s4,
   },
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     // Large system fonts: the badge drops to its own line, not off-screen.
-    flexWrap: 'wrap',
+    flexWrap: "wrap",
     gap: spacing.s1,
   },
   pendingPill: {
@@ -95,9 +96,9 @@ const styles = StyleSheet.create({
     color: colors.primary,
   },
   row: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
     gap: spacing.s3,
     padding: spacing.s3,
     backgroundColor: colors.surfaceCard,
@@ -114,8 +115,8 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   titleLine: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
   },
   date: {
@@ -141,7 +142,7 @@ const styles = StyleSheet.create({
     height: 40,
     borderRadius: radius.md,
     backgroundColor: colors.primarySoft,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
 });

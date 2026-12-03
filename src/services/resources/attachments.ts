@@ -26,7 +26,7 @@
  *   presign  409 photo limit · 422 mime/shape
  *   confirm  404 uploadId unknown · 410 presign expired · 409 photo limit
  */
-import { apiClient } from '../api/apiClient';
+import { apiClient } from "../api/apiClient";
 
 /** `POST /jobs/:id/attachments` — phase 1. The URL's TTL is 900s. */
 export interface PresignResponse {
@@ -44,13 +44,13 @@ export interface AttachmentPresignBody {
   filename: string;
   /** One of `image/jpeg | image/png | image/heic` — the backend's fixed list. */
   mimeType: string;
-  attachmentType: 'photo' | 'signature';
+  attachmentType: "photo" | "signature";
 }
 
 /** `POST …/confirm` — phase 3; `sizeBytes` is informational (measured at PUT). */
 export interface ConfirmResponse {
   id: string;
-  type: 'photo' | 'signature';
+  type: "photo" | "signature";
   /** ISO 8601, UTC. */
   createdAt: string;
 }
@@ -64,14 +64,14 @@ export interface ConfirmResponse {
 async function requestUpload(
   jobId: string,
   body: AttachmentPresignBody,
-  idemKey: string,
+  idemKey: string
 ): Promise<PresignResponse> {
   const res = await apiClient.post<PresignResponse>(
     `/jobs/${jobId}/attachments`,
     body,
     {
-      headers: { 'X-Idempotency-Key': idemKey },
-    },
+      headers: { "X-Idempotency-Key": idemKey },
+    }
   );
   return res.data;
 }
@@ -89,29 +89,26 @@ async function confirmUpload(
   jobId: string,
   uploadId: string,
   sizeBytes: number,
-  idemKey: string,
+  idemKey: string
 ): Promise<ConfirmResponse> {
   const res = await apiClient.post<ConfirmResponse>(
     `/jobs/${jobId}/attachments/${uploadId}/confirm`,
     { sizeBytes },
-    { headers: { 'X-Idempotency-Key': idemKey } },
+    { headers: { "X-Idempotency-Key": idemKey } }
   );
   return res.data;
 }
 
 /** Why a photo is reported. Same four values the backend accepts. */
 export type PhotoReportReason =
-  | 'inappropriate'
-  | 'harassment'
-  | 'spam'
-  | 'other';
+  "inappropriate" | "harassment" | "spam" | "other";
 
 /** `POST …/report` — the stored report. 201 on a new report, 200 on a repeat. */
 export interface PhotoReportResponse {
   id: string;
   attachmentId: string;
   reason: PhotoReportReason;
-  status: 'open' | 'hidden' | 'dismissed';
+  status: "open" | "hidden" | "dismissed";
   createdAt: string;
 }
 
@@ -125,12 +122,12 @@ async function reportPhoto(
   jobId: string,
   attachmentId: string,
   reason: PhotoReportReason,
-  note?: string,
+  note?: string
 ): Promise<PhotoReportResponse> {
   const body = note ? { reason, note } : { reason };
   const res = await apiClient.post<PhotoReportResponse>(
     `/jobs/${jobId}/attachments/${attachmentId}/report`,
-    body,
+    body
   );
   return res.data;
 }

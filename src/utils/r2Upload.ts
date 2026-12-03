@@ -43,7 +43,7 @@
  * binary string would be UTF-8-mangled here, so it is never an option for
  * binary payloads.
  */
-import { base64ToUint8Array } from './base64';
+import { base64ToUint8Array } from "./base64";
 
 /**
  * Deadline for both the file read and the PUT. A hung request must not leave
@@ -61,10 +61,12 @@ const REQUEST_TIMEOUT_MS = 60_000;
  * a loud failure.
  */
 function dataUriBytes(fileUri: string): Uint8Array | null {
-  if (!fileUri.startsWith('data:')) return null;
+  if (!fileUri.startsWith("data:")) return null;
   const match = /^data:[^,]*;base64,(.*)$/.exec(fileUri);
   if (!match) {
-    throw new Error(`unsupported data URI (expected base64): ${fileUri.slice(0, 40)}…`);
+    throw new Error(
+      `unsupported data URI (expected base64): ${fileUri.slice(0, 40)}…`
+    );
   }
   return base64ToUint8Array(match[1]);
 }
@@ -75,7 +77,7 @@ function readBlob(fileUri: string): Promise<Blob> {
     const xhr = new XMLHttpRequest();
     const timer = setTimeout(() => {
       xhr.abort();
-      reject(new Error('timed out reading the file'));
+      reject(new Error("timed out reading the file"));
     }, REQUEST_TIMEOUT_MS);
     const stopTimer = () => clearTimeout(timer);
     xhr.onerror = () => {
@@ -86,11 +88,11 @@ function readBlob(fileUri: string): Promise<Blob> {
       if (xhr.readyState !== 4) return;
       stopTimer();
       const blob = xhr.response as Blob | null;
-      if (blob && typeof blob.size === 'number') resolve(blob);
+      if (blob && typeof blob.size === "number") resolve(blob);
       else reject(new Error(`could not read the file (${fileUri})`));
     };
-    xhr.open('GET', fileUri);
-    xhr.responseType = 'blob';
+    xhr.open("GET", fileUri);
+    xhr.responseType = "blob";
     xhr.send();
   });
 }
@@ -99,13 +101,15 @@ export async function putToPresignedUrl(
   url: string,
   fileUri: string,
   mimeType: string,
-  maxBytes: number,
+  maxBytes: number
 ): Promise<number> {
   const dataBytes = dataUriBytes(fileUri);
   const blob = dataBytes === null ? await readBlob(fileUri) : null;
   const size = dataBytes !== null ? dataBytes.byteLength : blob!.size;
   if (size > maxBytes) {
-    throw new Error(`file exceeds the ${Math.round(maxBytes / (1024 * 1024))} MB limit`);
+    throw new Error(
+      `file exceeds the ${Math.round(maxBytes / (1024 * 1024))} MB limit`
+    );
   }
   // AbortController deadline: a hung R2 request rejects instead of pinning
   // the tile on "Uploading" forever.
@@ -114,15 +118,15 @@ export async function putToPresignedUrl(
   let res: Response;
   try {
     res = await fetch(url, {
-      method: 'PUT',
-      headers: { 'Content-Type': mimeType },
+      method: "PUT",
+      headers: { "Content-Type": mimeType },
       body: dataBytes ?? blob!,
       signal: controller.signal,
     });
   } catch (caught) {
     clearTimeout(timer);
     if (controller.signal.aborted) {
-      throw new Error('R2 PUT timed out');
+      throw new Error("R2 PUT timed out");
     }
     throw caught;
   }

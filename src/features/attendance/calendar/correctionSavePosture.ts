@@ -9,7 +9,7 @@
  * copy); only a transport failure falls back to the FE connection line
  * (the leave preview-classifier idiom) — mode, fields and note survive.
  */
-import NetInfo from '@react-native-community/netinfo';
+import NetInfo from "@react-native-community/netinfo";
 
 /** The press-time offline copy (D4). */
 export const OFFLINE_SAVE_MESSAGE =
@@ -36,10 +36,10 @@ export function saveErrorMessage(err: unknown): string {
   const code = (err as { code?: unknown } | null)?.code;
   const message = (err as { message?: unknown } | null)?.message;
   if (
-    code === 'NETWORK_ERROR' ||
-    code === 'TIMEOUT' ||
-    typeof message !== 'string' ||
-    message.trim() === ''
+    code === "NETWORK_ERROR" ||
+    code === "TIMEOUT" ||
+    typeof message !== "string" ||
+    message.trim() === ""
   ) {
     return SAVE_TRANSPORT_MESSAGE;
   }

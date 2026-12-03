@@ -5,16 +5,16 @@
  * (spec §4). Shared by the owner detail (1.2) and the technician detail's
  * history disclosure (3.2); dumb by design: props in, UI out.
  */
-import { StyleSheet, Text, View } from 'react-native';
-import { Check, MapPin, Plus, EqualApproximately } from 'lucide-react-native';
-import { colors, spacing, typography } from '../../../theme';
-import { Badge } from '../../../components/ui';
-import type { ActivityLogEntry, WorkflowTemplate } from '../../../services';
-import { formatDistance, haversineMetres } from '../../../utils';
-import { formatIstDateTimeLabel } from '../../../utils/istDate';
-import { eventStatusKey, resolveEventLabel } from '../eventLabels';
-import { parseStepLocation } from '../locationMetadata';
-import { editChangeRows } from '../editHistoryModel';
+import { StyleSheet, Text, View } from "react-native";
+import { Check, MapPin, Plus, EqualApproximately } from "lucide-react-native";
+import { colors, spacing, typography } from "../../../theme";
+import { Badge } from "../../../components/ui";
+import type { ActivityLogEntry, WorkflowTemplate } from "../../../services";
+import { formatDistance, haversineMetres } from "../../../utils";
+import { formatIstDateTimeLabel } from "../../../utils/istDate";
+import { eventStatusKey, resolveEventLabel } from "../eventLabels";
+import { parseStepLocation } from "../locationMetadata";
+import { editChangeRows } from "../editHistoryModel";
 
 type Props = {
   /** Oldest-first, exactly as the API returns them. */
@@ -39,7 +39,7 @@ type Props = {
  */
 function dotColor(eventType: string): string {
   const key = eventStatusKey(eventType);
-  return key === 'neutral' ? colors.textDisabled : colors.status[key].solid;
+  return key === "neutral" ? colors.textDisabled : colors.status[key].solid;
 }
 
 /**
@@ -49,7 +49,7 @@ function dotColor(eventType: string): string {
  * colour dot. All styling via status tokens — no hard-coded colours.
  */
 function railMarker(eventType: string) {
-  if (eventType === 'job_created') {
+  if (eventType === "job_created") {
     return (
       <View
         style={[
@@ -58,12 +58,13 @@ function railMarker(eventType: string) {
             backgroundColor: colors.status.neutral.bg,
             borderColor: colors.status.neutral.border,
           },
-        ]}>
+        ]}
+      >
         <Plus size={11} color={colors.status.neutral.fg} strokeWidth={2.5} />
       </View>
     );
   }
-  if (eventType === 'step_completed') {
+  if (eventType === "step_completed") {
     return (
       <View
         style={[
@@ -72,12 +73,13 @@ function railMarker(eventType: string) {
             backgroundColor: colors.status.done.bg,
             borderColor: colors.status.done.solid,
           },
-        ]}>
+        ]}
+      >
         <Check size={11} color={colors.status.done.fg} strokeWidth={2.5} />
       </View>
     );
   }
-  if (eventType.startsWith('step_')) {
+  if (eventType.startsWith("step_")) {
     return (
       <View
         style={[
@@ -86,12 +88,15 @@ function railMarker(eventType: string) {
             backgroundColor: colors.status.progress.bg,
             borderColor: colors.status.progress.solid,
           },
-        ]}>
+        ]}
+      >
         <Check size={11} color={colors.status.progress.fg} strokeWidth={2.5} />
       </View>
     );
   }
-  return <View style={[styles.dot, { backgroundColor: dotColor(eventType) }]} />;
+  return (
+    <View style={[styles.dot, { backgroundColor: dotColor(eventType) }]} />
+  );
 }
 
 /**
@@ -104,37 +109,41 @@ function railMarker(eventType: string) {
  * (pre-Epic-7 rows, non-location events) — the row stays exactly as before.
  */
 type LocationCaption =
-  | { kind: 'chip'; text: string; flagged: boolean }
-  | { kind: 'warning'; text: string }
-  | { kind: 'text'; text: string };
+  | { kind: "chip"; text: string; flagged: boolean }
+  | { kind: "warning"; text: string }
+  | { kind: "text"; text: string };
 
 function locationCaptionFor(
   entry: ActivityLogEntry,
-  jobSite?: { latitude: number; longitude: number } | null,
+  jobSite?: { latitude: number; longitude: number } | null
 ): LocationCaption | null {
   const location = parseStepLocation(entry.metadata);
-  if (location.kind === 'none') return null;
-  if (location.kind === 'missed') {
+  if (location.kind === "none") return null;
+  if (location.kind === "missed") {
     return {
-      kind: 'text',
+      kind: "text",
       text: location.reason
         ? `Location not captured — ${location.reason}`
-        : 'Location not captured',
+        : "Location not captured",
     };
   }
   // No job site means the customer has no map pin, so no distance can be
   // measured. Say why, so the owner knows it is a missing pin, not a fault.
   if (!jobSite) {
     return {
-      kind: 'warning',
-      text: 'Employee location captured. Customer location not added, so the distance cannot be calculated.',
+      kind: "warning",
+      text: "Employee location captured. Customer location not added, so the distance cannot be calculated.",
     };
   }
   const metres = haversineMetres(jobSite, {
     latitude: location.latitude,
     longitude: location.longitude,
   });
-  return { kind: 'chip', text: formatDistance(metres), flagged: location.flagged };
+  return {
+    kind: "chip",
+    text: formatDistance(metres),
+    flagged: location.flagged,
+  };
 }
 
 /** "12 Aug, 2:14 PM" — the timeline's timestamp format (AC 3), in IST
@@ -146,7 +155,11 @@ function timestampLabel(iso: string): string {
   return formatIstDateTimeLabel(iso) ?? iso;
 }
 
-export function ActivityTimeline({ entries, workflowTemplate, jobSite }: Props) {
+export function ActivityTimeline({
+  entries,
+  workflowTemplate,
+  jobSite,
+}: Props) {
   return (
     <View style={{ marginTop: spacing.s2 }}>
       {entries.map((entry, index) => {
@@ -159,48 +172,55 @@ export function ActivityTimeline({ entries, workflowTemplate, jobSite }: Props) 
             </View>
             <View style={styles.content}>
               {/* Unknown event types render their raw value (never crash). */}
-              <Text style={styles.label}>{resolveEventLabel(entry.eventType, workflowTemplate)}</Text>
-              <Text style={styles.timestamp}>{timestampLabel(entry.createdAt)}</Text>
+              <Text style={styles.label}>
+                {resolveEventLabel(entry.eventType, workflowTemplate)}
+              </Text>
+              <Text style={styles.timestamp}>
+                {timestampLabel(entry.createdAt)}
+              </Text>
               {/* CAP-6 — an owner edit's per-field before → after lines
                   (editHistoryModel.ts). An old save without the metadata
                   renders the label alone, exactly as before. */}
-              {editChangeRows(entry).map(row => (
+              {editChangeRows(entry).map((row) => (
                 <Text key={row.field} style={styles.editRow}>
                   {row.isIdField
                     ? `${row.field} changed`
-                    : `${row.field}: ${row.before ?? '—'} → ${row.after ?? '—'}`}
+                    : `${row.field}: ${row.before ?? "—"} → ${row.after ?? "—"}`}
                 </Text>
               ))}
               {(() => {
                 const caption = locationCaptionFor(entry, jobSite);
                 if (!caption) return null;
-                if (caption.kind === 'warning') {
+                if (caption.kind === "warning") {
                   // Its own column wrapper, not captionRow (a row would size the
                   // chip to its text and push it past the card edge).
                   return (
                     <View style={styles.warningRow}>
-                      <Badge
-                        status="scheduled"
-                        tone="soft"
-                        wrap>
+                      <Badge status="scheduled" tone="soft" wrap>
                         {caption.text}
                       </Badge>
                     </View>
                   );
                 }
-                if (caption.kind === 'chip') {
+                if (caption.kind === "chip") {
                   return (
                     <View style={styles.captionRow}>
                       <Badge
                         status="progress"
                         tone="soft"
                         icon={
-                          <EqualApproximately size={14} color={colors.status.progress.fg} />
-                        }>
+                          <EqualApproximately
+                            size={14}
+                            color={colors.status.progress.fg}
+                          />
+                        }
+                      >
                         {caption.text}
                       </Badge>
                       {caption.flagged ? (
-                        <Text style={styles.flagHint}>· low location accuracy</Text>
+                        <Text style={styles.flagHint}>
+                          · low location accuracy
+                        </Text>
                       ) : null}
                     </View>
                   );
@@ -217,14 +237,14 @@ export function ActivityTimeline({ entries, workflowTemplate, jobSite }: Props) 
 
 const styles = StyleSheet.create({
   row: {
-    flexDirection: 'row',
+    flexDirection: "row",
     paddingBottom: spacing.s3,
   },
   // Left rail: the dot, then the connector line stretching down to the next
   // row's dot (so the rail reads as one continuous line, not floating dots).
   rail: {
     width: 24,
-    alignItems: 'center',
+    alignItems: "center",
   },
   dot: {
     width: 8,
@@ -239,8 +259,8 @@ const styles = StyleSheet.create({
     height: 18,
     borderRadius: 9,
     borderWidth: 1.5,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     marginTop: 2,
   },
   connector: {
@@ -282,9 +302,9 @@ const styles = StyleSheet.create({
     marginTop: spacing.s2,
   },
   captionRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flexWrap: 'wrap',
+    flexDirection: "row",
+    alignItems: "center",
+    flexWrap: "wrap",
     gap: spacing.s1,
     marginTop: spacing.s2,
   },

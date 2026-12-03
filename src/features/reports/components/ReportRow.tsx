@@ -9,11 +9,11 @@
  * Retry button (story 12-7) that re-queues the SAME row — no duplicate
  * history entry.
  */
-import { StyleSheet, Text, View } from 'react-native';
-import { Button, Card } from '../../../components/ui';
-import { Badge } from '../../../components/ui';
-import { colors, spacing, typography } from '../../../theme';
-import type { ReportListItem } from '../../../services';
+import { StyleSheet, Text, View } from "react-native";
+import { Button, Card } from "../../../components/ui";
+import { Badge } from "../../../components/ui";
+import { colors, spacing, typography } from "../../../theme";
+import type { ReportListItem } from "../../../services";
 import {
   failedReportCopy,
   formatRangeLabel,
@@ -21,7 +21,7 @@ import {
   reportTypeLabel,
   scopeLabel,
   statusBadge,
-} from '../reportModel';
+} from "../reportModel";
 
 type Props = {
   item: ReportListItem;
@@ -33,16 +33,23 @@ type Props = {
   onRetry?: (item: ReportListItem) => void;
 };
 
-export function ReportRow({ item, isOpening, isRetrying, onPress, onRetry }: Props) {
+export function ReportRow({
+  item,
+  isOpening,
+  isRetrying,
+  onPress,
+  onRetry,
+}: Props) {
   const badge = statusBadge(item.status);
-  const ready = item.status === 'ready';
-  const failed = item.status === 'failed';
+  const ready = item.status === "ready";
+  const failed = item.status === "failed";
 
   return (
     <Card
       interactive={ready}
       onPress={ready ? () => onPress?.(item) : undefined}
-      style={styles.card}>
+      style={styles.card}
+    >
       <View style={styles.topRow}>
         <View style={styles.titleWrap}>
           <Text style={styles.title} numberOfLines={1}>
@@ -50,12 +57,12 @@ export function ReportRow({ item, isOpening, isRetrying, onPress, onRetry }: Pro
           </Text>
           <Text style={styles.meta} numberOfLines={1}>
             {formatRangeLabel(item.range.startDate, item.range.endDate)}
-            {' · '}
+            {" · "}
             {scopeLabel(item)}
           </Text>
         </View>
         <Badge status={badge.status} size="sm">
-          {isOpening ? 'Opening…' : badge.label}
+          {isOpening ? "Opening…" : badge.label}
         </Badge>
       </View>
 
@@ -70,7 +77,8 @@ export function ReportRow({ item, isOpening, isRetrying, onPress, onRetry }: Pro
             loading={isRetrying}
             disabled={isRetrying}
             onPress={() => onRetry?.(item)}
-            style={styles.retryButton}>
+            style={styles.retryButton}
+          >
             Retry
           </Button>
         </View>
@@ -88,8 +96,8 @@ const styles = StyleSheet.create({
     gap: spacing.s1,
   },
   topRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s3,
   },
   titleWrap: {
@@ -118,6 +126,6 @@ const styles = StyleSheet.create({
   // A compact affordance, not a full-width CTA — the row stays a history
   // entry, not a form.
   retryButton: {
-    alignSelf: 'flex-start',
+    alignSelf: "flex-start",
   },
 });

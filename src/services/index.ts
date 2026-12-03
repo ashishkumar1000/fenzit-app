@@ -24,30 +24,38 @@ export {
   setOnForbidden,
   setOnSubscriptionExpired,
   setOnUnauthorized,
-} from './api/apiClient';
-export type { ApiError } from './api/apiClient';
-export { ApiService, createCancelSignal } from './api/ApiService';
-export type { ListParams } from './api/ApiService';
-export type { Paginated } from './api/pagination';
-export { getAuthToken, setAuthToken, clearAuthToken } from './authToken';
-export { getRealtimeToken, clearRealtimeToken } from './realtimeToken';
+} from "./api/apiClient";
+export type { ApiError } from "./api/apiClient";
+export { ApiService, createCancelSignal } from "./api/ApiService";
+export type { ListParams } from "./api/ApiService";
+export type { Paginated } from "./api/pagination";
+export { getAuthToken, setAuthToken, clearAuthToken } from "./authToken";
+export { getRealtimeToken, clearRealtimeToken } from "./realtimeToken";
 export {
   supabaseRealtime,
   getUserChannel,
   teardownChannel,
   userNotificationsTopic,
-} from './supabaseRealtime';
-export { storage } from './storage';
+} from "./supabaseRealtime";
+export { storage } from "./storage";
 export {
   compareVersions,
   getForceUpdateRule,
   getRemoteConfig,
   onRemoteConfigChange,
   refreshRemoteConfig,
-} from './remoteConfig';
-export type { ForceUpdatePlatform, ForceUpdateRule, RemoteConfigValues } from './remoteConfig';
-export { clientMetadataHeaders } from './clientMetadata';
-export { currentResetEpoch, registerReset, runAllResets } from './resetRegistry';
+} from "./remoteConfig";
+export type {
+  ForceUpdatePlatform,
+  ForceUpdateRule,
+  RemoteConfigValues,
+} from "./remoteConfig";
+export { clientMetadataHeaders } from "./clientMetadata";
+export {
+  currentResetEpoch,
+  registerReset,
+  runAllResets,
+} from "./resetRegistry";
 export {
   emitAttendanceAccessRefresh,
   isAttendanceEventType,
@@ -55,7 +63,6 @@ export {
   registerAttendanceAccessRefresh,
   resetAttendanceAccessEvents,
   setAttendanceReachable,
-} from './attendanceAccessEvents';
-export * from './resources';
-export { mergeJobIntoDetail } from './jobDetailMerge';
-
+} from "./attendanceAccessEvents";
+export * from "./resources";
+export { mergeJobIntoDetail } from "./jobDetailMerge";

@@ -12,8 +12,8 @@
  * `jobs.ts`). Every endpoint is recipient-scoped server-side by the JWT —
  * the client never sends a user id. Rejects with `ApiError` on failure.
  */
-import { apiClient } from '../api/apiClient';
-import type { Paginated } from '../api/pagination';
+import { apiClient } from "../api/apiClient";
+import type { Paginated } from "../api/pagination";
 
 /**
  * One notification row, exactly as the API returns it (the backend's
@@ -69,11 +69,16 @@ export interface ListNotificationsQuery {
  * Documented failures, all surfaced as `ApiError`:
  *   400 bad cursor · 401 · 422 invalid limit/cursor
  */
-async function list(query: ListNotificationsQuery = {}): Promise<Paginated<ApiNotification>> {
+async function list(
+  query: ListNotificationsQuery = {}
+): Promise<Paginated<ApiNotification>> {
   const params: Record<string, unknown> = {};
   if (query.cursor) params.cursor = query.cursor;
   if (query.limit) params.limit = query.limit;
-  const res = await apiClient.get<Paginated<ApiNotification>>('/notifications', { params });
+  const res = await apiClient.get<Paginated<ApiNotification>>(
+    "/notifications",
+    { params }
+  );
   return res.data;
 }
 
@@ -85,7 +90,9 @@ async function list(query: ListNotificationsQuery = {}): Promise<Paginated<ApiNo
  *   401
  */
 async function unreadCount(): Promise<{ unreadCount: number }> {
-  const res = await apiClient.get<{ unreadCount: number }>('/notifications/unread-count');
+  const res = await apiClient.get<{ unreadCount: number }>(
+    "/notifications/unread-count"
+  );
   return res.data;
 }
 
@@ -99,7 +106,10 @@ async function unreadCount(): Promise<{ unreadCount: number }> {
  *   401 · 422 empty array / malformed uuid / over 100 ids
  */
 async function markRead(ids: string[]): Promise<{ markedCount: number }> {
-  const res = await apiClient.post<{ markedCount: number }>('/notifications/mark-read', { ids });
+  const res = await apiClient.post<{ markedCount: number }>(
+    "/notifications/mark-read",
+    { ids }
+  );
   return res.data;
 }
 
@@ -113,7 +123,9 @@ async function markRead(ids: string[]): Promise<{ markedCount: number }> {
  *   401
  */
 async function markAllRead(): Promise<{ markedCount: number }> {
-  const res = await apiClient.post<{ markedCount: number }>('/notifications/mark-all-read');
+  const res = await apiClient.post<{ markedCount: number }>(
+    "/notifications/mark-all-read"
+  );
   return res.data;
 }
 

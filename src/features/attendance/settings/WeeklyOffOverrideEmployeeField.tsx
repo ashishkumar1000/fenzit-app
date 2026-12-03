@@ -11,10 +11,10 @@
  * Extracted from `WeeklyOffOverrideSheet.tsx` to keep that file under the
  * ~300-line file limit (15-6 review P17).
  */
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Button } from '../../../components/ui';
-import { colors, radius, spacing, typography } from '../../../theme';
-import type { ProfileTechnician } from '../../../services';
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Button } from "../../../components/ui";
+import { colors, radius, spacing, typography } from "../../../theme";
+import type { ProfileTechnician } from "../../../services";
 
 export type WeeklyOffOverrideEmployeeFieldProps = {
   /** Eligible employees (active only — the sheet's parent filters). */
@@ -40,7 +40,7 @@ export default function WeeklyOffOverrideEmployeeField({
               {/* The same '?' fallback OverrideRow uses — a blank name must
                   not render an empty medallion (15-6 review iteration 1:
                   one behaviour for both avatar blocks). */}
-              {(pickedEmployee.name || '?').slice(0, 1).toUpperCase()}
+              {(pickedEmployee.name || "?").slice(0, 1).toUpperCase()}
             </Text>
           </View>
           <Text style={styles.employeeName}>{pickedEmployee.name}</Text>
@@ -59,9 +59,10 @@ export default function WeeklyOffOverrideEmployeeField({
             {
               opacity: employees.length === 0 ? 0.5 : pressed ? 0.85 : 1,
             },
-          ]}>
+          ]}
+        >
           <Text style={styles.pickCardText}>
-            {employees.length === 0 ? 'No employees yet' : 'Pick an employee'}
+            {employees.length === 0 ? "No employees yet" : "Pick an employee"}
           </Text>
         </Pressable>
       )}
@@ -75,15 +76,15 @@ const styles = StyleSheet.create({
   },
   label: {
     ...typography.bodySm,
-    fontWeight: '600',
+    fontWeight: "600",
     color: colors.textMuted,
-    textTransform: 'uppercase',
+    textTransform: "uppercase",
     letterSpacing: 0.4,
   },
   // Picked state — card surface, avatar circle, name + Change on the row.
   employeeCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s3,
     padding: spacing.s4,
     backgroundColor: colors.surfaceCard,
@@ -96,8 +97,8 @@ const styles = StyleSheet.create({
     height: 36,
     borderRadius: radius.pill,
     backgroundColor: colors.primarySoft,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   avatarInitial: {
     ...typography.heading,
@@ -111,8 +112,8 @@ const styles = StyleSheet.create({
   // Unpicked state — full-width CTA card that reads as the prominent
   // action when the employee still needs choosing.
   pickCard: {
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     paddingVertical: spacing.s4,
     backgroundColor: colors.surfaceCard,
     borderRadius: radius.md,
@@ -122,6 +123,6 @@ const styles = StyleSheet.create({
   pickCardText: {
     ...typography.body,
     color: colors.textStrong,
-    fontWeight: '500',
+    fontWeight: "500",
   },
 });

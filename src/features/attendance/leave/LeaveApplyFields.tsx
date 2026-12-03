@@ -27,9 +27,9 @@
  * hooks gate `canSubmit` on it. There is deliberately no FE-side
  * balance math here: one server truth, no drift.
  */
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import type { ReactNode } from 'react';
-import { CalendarDays, ChevronDown } from 'lucide-react-native';
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import type { ReactNode } from "react";
+import { CalendarDays, ChevronDown } from "lucide-react-native";
 import {
   Eyebrow,
   InlineNotice,
@@ -37,46 +37,53 @@ import {
   SectionHead,
   SegmentedControl,
   Skeleton,
-} from '../../../components/ui';
-import { colors, radius, spacing, typography } from '../../../theme';
-import type { LeavePart } from '../../../services/resources/attendanceLeave';
-import type { LeavePreviewState } from './useLeaveApply';
-import { LeaveDateRow } from './LeaveDateRow';
-import { workingDaysCopy } from './leaveApplyModel';
+} from "../../../components/ui";
+import { colors, radius, spacing, typography } from "../../../theme";
+import type { LeavePart } from "../../../services/resources/attendanceLeave";
+import type { LeavePreviewState } from "./useLeaveApply";
+import { LeaveDateRow } from "./LeaveDateRow";
+import { workingDaysCopy } from "./leaveApplyModel";
 
 const RESET_NOTE_MESSAGE =
-  'Day part reset to Full day — half day applies to a single date only.';
-const EMPTY_COUNT_HINT = 'Pick dates to see the working-days count.';
+  "Day part reset to Full day — half day applies to a single date only.";
+const EMPTY_COUNT_HINT = "Pick dates to see the working-days count.";
 const REASON_MAX = 500;
 const REASON_NEAR_LIMIT = 450;
 const NO_TYPES_AVAILABLE_MESSAGE =
-  'No leave types are set up for your company. Leave applies without a type.';
+  "No leave types are set up for your company. Leave applies without a type.";
 const NO_TYPE_PICKABLE_MESSAGE =
-  'No leave type is available to pick right now. Leave applies without a type.';
+  "No leave type is available to pick right now. Leave applies without a type.";
 
 /** The mock reason quick-picks (UI-only vocabulary — NOT a leave type; the
  *  wire carries no type field): a tap PREFILLS the Reason field with the
  *  phrase verbatim (the user's ruling) — the counter, the 500 cap and the
  *  single reason text are unchanged, so it is exactly a typing shortcut. */
 const REASON_PRESETS = [
-  'Sick leave',
-  'Personal',
-  'Family event',
-  'Doctor visit',
+  "Sick leave",
+  "Personal",
+  "Family event",
+  "Doctor visit",
 ];
 
 /** One preset chip — a plain bordered pill, tapping prefills the Reason.
  *  The pill is ~33px tall (under the 44px touch minimum), so the hitSlop
  *  tops it up vertically; horizontally 4px per side stays inside the 8px
  *  flex-wrap gap, so neighbouring chips never collide. */
-function ReasonPreset({ text, onPick }: { text: string; onPick: (text: string) => void }) {
+function ReasonPreset({
+  text,
+  onPick,
+}: {
+  text: string;
+  onPick: (text: string) => void;
+}) {
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`Use ${text} as the reason`}
       onPress={() => onPick(text)}
       hitSlop={{ top: 6, bottom: 6, left: 4, right: 4 }}
-      style={({ pressed }) => [styles.preset, pressed && styles.presetPressed]}>
+      style={({ pressed }) => [styles.preset, pressed && styles.presetPressed]}
+    >
       <Text style={styles.presetText}>{text}</Text>
     </Pressable>
   );
@@ -151,24 +158,23 @@ export function LeaveApplyFields(input: {
     onOpenTypePicker,
   } = input;
   const showChip =
-    preview.status === 'ok' ||
-    (preview.status === 'loading' && preview.workingDays != null);
+    preview.status === "ok" ||
+    (preview.status === "loading" && preview.workingDays != null);
   // The FIRST preview's wait now shows too (the 20-1 loading sweep): From is
   // picked, the GET is in flight and no old count exists to dim — a small
   // chip-shaped shimmer stands in the slot instead of blank space.
   const showFirstPreviewShimmer =
-    preview.status === 'loading' && preview.workingDays == null && from != null;
+    preview.status === "loading" && preview.workingDays == null && from != null;
   // The trigger row reflects the current selection — the hook guarantees
   // it resolves to a catalog type while options exist (first type is the
   // default); the fallbacks only cover the render-before-resolve gap.
   const selectedType =
     selectedLeaveTypeId != null
-      ? leaveTypeOptions?.find(option => option.id === selectedLeaveTypeId)
+      ? leaveTypeOptions?.find((option) => option.id === selectedLeaveTypeId)
       : undefined;
-  const triggerName =
-    selectedType?.name ?? leaveTypeOptions?.[0]?.name ?? '';
+  const triggerName = selectedType?.name ?? leaveTypeOptions?.[0]?.name ?? "";
   const triggerCaption =
-    selectedType?.caption ?? leaveTypeOptions?.[0]?.caption ?? '';
+    selectedType?.caption ?? leaveTypeOptions?.[0]?.caption ?? "";
 
   return (
     <>
@@ -198,7 +204,8 @@ export function LeaveApplyFields(input: {
               style={({ pressed }) => [
                 styles.typeTrigger,
                 pressed ? styles.presetPressed : null,
-              ]}>
+              ]}
+            >
               <View style={styles.typeRowText}>
                 <Text style={styles.typeTriggerName} numberOfLines={1}>
                   {triggerName}
@@ -221,7 +228,11 @@ export function LeaveApplyFields(input: {
           onChange={onChangePart}
         />
         {resetNote ? (
-          <InlineNotice message={RESET_NOTE_MESSAGE} tone="neutral" icon={null} />
+          <InlineNotice
+            message={RESET_NOTE_MESSAGE}
+            tone="neutral"
+            icon={null}
+          />
         ) : null}
       </View>
 
@@ -243,9 +254,10 @@ export function LeaveApplyFields(input: {
             <View
               style={[
                 styles.countChip,
-                preview.status === 'loading' ? styles.countDim : null,
+                preview.status === "loading" ? styles.countDim : null,
               ]}
-              accessibilityLiveRegion="polite">
+              accessibilityLiveRegion="polite"
+            >
               <CalendarDays
                 size={16}
                 color={colors.status.progress.fg}
@@ -257,13 +269,13 @@ export function LeaveApplyFields(input: {
                   : null}
               </Text>
             </View>
-          ) : preview.status === 'rejected' ? (
+          ) : preview.status === "rejected" ? (
             /* 23-14: the server's refusal (insufficient balance, locked
                month, overlap, …) IS the early catch — rendered verbatim,
                and the submit button is gated off while it stands. */
-            <InlineNotice message={preview.message ?? ''} tone="info" />
-          ) : preview.status === 'transport' ? (
-            <InlineNotice message={preview.message ?? ''} tone="neutral" />
+            <InlineNotice message={preview.message ?? ""} tone="info" />
+          ) : preview.status === "transport" ? (
+            <InlineNotice message={preview.message ?? ""} tone="neutral" />
           ) : showFirstPreviewShimmer ? (
             <Skeleton rows={1} height={34} />
           ) : showEmptyHint ? (
@@ -277,7 +289,7 @@ export function LeaveApplyFields(input: {
       <View style={styles.block}>
         <SectionHead title="Reason (required)" />
         <View style={styles.presets}>
-          {REASON_PRESETS.map(text => (
+          {REASON_PRESETS.map((text) => (
             <ReasonPreset key={text} text={text} onPick={onChangeReason} />
           ))}
         </View>
@@ -293,8 +305,11 @@ export function LeaveApplyFields(input: {
           <Text
             style={[
               styles.counter,
-              reason.length >= REASON_NEAR_LIMIT ? styles.counterNearLimit : null,
-            ]}>
+              reason.length >= REASON_NEAR_LIMIT
+                ? styles.counterNearLimit
+                : null,
+            ]}
+          >
             {reason.length} / {REASON_MAX}
           </Text>
         </View>
@@ -311,8 +326,8 @@ const styles = StyleSheet.create({
     gap: spacing.s3,
   },
   typeTrigger: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
     borderWidth: 1,
     borderColor: colors.borderDefault,
@@ -335,8 +350,8 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
   },
   presets: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+    flexDirection: "row",
+    flexWrap: "wrap",
     gap: spacing.s2,
   },
   preset: {
@@ -358,10 +373,10 @@ const styles = StyleSheet.create({
     gap: spacing.s1,
   },
   countChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s1,
-    alignSelf: 'flex-start',
+    alignSelf: "flex-start",
     backgroundColor: colors.primarySoft,
     borderWidth: 1,
     borderColor: colors.status.progress.border,
@@ -383,7 +398,7 @@ const styles = StyleSheet.create({
   counter: {
     ...typography.caption,
     color: colors.textMuted,
-    alignSelf: 'flex-end',
+    alignSelf: "flex-end",
   },
   counterNearLimit: {
     color: colors.status.scheduled.fg,

@@ -19,30 +19,30 @@
  * `useAuth.test.tsx`) because the hook returns actions; `hydrateTechnicianRoster`
  * is a standalone export and is called directly.
  */
-import type ReactTestRenderer from 'react-test-renderer';
-import React from 'react';
-import { act, create } from 'react-test-renderer';
-import { technicianService } from '../../services';
-import type { ProfileTechnician } from '../../services';
-import { storage } from '../../services/storage';
-import { runAllResets } from '../../services/resetRegistry';
-import { DIAL_CODE } from './constants';
+import type ReactTestRenderer from "react-test-renderer";
+import React from "react";
+import { act, create } from "react-test-renderer";
+import { technicianService } from "../../services";
+import type { ProfileTechnician } from "../../services";
+import { storage } from "../../services/storage";
+import { runAllResets } from "../../services/resetRegistry";
+import { DIAL_CODE } from "./constants";
 import {
   clearTechnicians,
   hydrateTechnicianRoster,
   useTechnicians,
-} from './useTechnicians';
-import type { NewTechnicianInput, Technician } from './types';
+} from "./useTechnicians";
+import type { NewTechnicianInput, Technician } from "./types";
 
-const invite = jest.spyOn(technicianService, 'invite');
+const invite = jest.spyOn(technicianService, "invite");
 
 /** Same key `useTechnicians.ts` persists under — kept in sync here. */
-const MMKV_KEY = 'fenzit.technicians';
+const MMKV_KEY = "fenzit.technicians";
 
 const INPUT: NewTechnicianInput = {
-  name: 'Suresh Rao',
-  phone: '9876500000',
-  skillIds: ['skill-1'],
+  name: "Suresh Rao",
+  phone: "9876500000",
+  skillIds: ["skill-1"],
 };
 
 // Captured by the probe on every render — the hook's `add`/`remove` (stable
@@ -69,7 +69,7 @@ function mountProbe() {
 
 beforeEach(() => {
   jest.clearAllMocks();
-  invite.mockResolvedValue({ inviteId: 'inv-1' });
+  invite.mockResolvedValue({ inviteId: "inv-1" });
   clearTechnicians(); // module state persists across tests in this file
   mountProbe();
 });
@@ -84,55 +84,56 @@ function persisted(): Technician[] {
   return raw ? (JSON.parse(raw) as Technician[]) : [];
 }
 
-it('commits the invited technician to the top of the list and persists it', async () => {
+it("commits the invited technician to the top of the list and persists it", async () => {
   await act(async () => {
     await addFn(INPUT);
   });
 
   expect(invite).toHaveBeenCalledWith({
     countryCode: DIAL_CODE,
-    phoneNumber: '9876500000',
-    name: 'Suresh Rao',
-    skillIds: ['skill-1'],
+    phoneNumber: "9876500000",
+    name: "Suresh Rao",
+    skillIds: ["skill-1"],
   });
   expect(list).toHaveLength(1);
   expect(list[0]).toMatchObject({
-    id: 'invite_inv-1',
-    name: 'Suresh Rao',
-    phone: '9876500000',
-    status: 'offline',
+    id: "invite_inv-1",
+    name: "Suresh Rao",
+    phone: "9876500000",
+    status: "offline",
   });
   expect(persisted()).toEqual(list);
 });
 
-it('forwards the chosen reporting manager onto the invite body (Epic 24)', async () => {
+it("forwards the chosen reporting manager onto the invite body (Epic 24)", async () => {
   await act(async () => {
-    await addFn({ ...INPUT, managerId: 'u-meena' });
+    await addFn({ ...INPUT, managerId: "u-meena" });
   });
 
   expect(invite).toHaveBeenCalledWith({
     countryCode: DIAL_CODE,
-    phoneNumber: '9876500000',
-    name: 'Suresh Rao',
-    skillIds: ['skill-1'],
-    managerId: 'u-meena',
+    phoneNumber: "9876500000",
+    name: "Suresh Rao",
+    skillIds: ["skill-1"],
+    managerId: "u-meena",
   });
 });
 
-it('omits managerId from the invite body when no manager was chosen', async () => {
+it("omits managerId from the invite body when no manager was chosen", async () => {
   await act(async () => {
     await addFn(INPUT);
   });
 
   const body = invite.mock.calls[0][0] as unknown as Record<string, unknown>;
-  expect(body).not.toHaveProperty('managerId');
+  expect(body).not.toHaveProperty("managerId");
 });
 
-it('does not repopulate the cleared store when the session resets mid-invite', async () => {  let resolveInvite!: (response: { inviteId: string }) => void;
+it("does not repopulate the cleared store when the session resets mid-invite", async () => {
+  let resolveInvite!: (response: { inviteId: string }) => void;
   invite.mockReturnValueOnce(
-    new Promise(resolve => {
+    new Promise((resolve) => {
       resolveInvite = resolve;
-    }),
+    })
   );
 
   // The epoch is captured synchronously at the call, before the first await.
@@ -144,13 +145,13 @@ it('does not repopulate the cleared store when the session resets mid-invite', a
   expect(list).toEqual([]);
 
   await act(async () => {
-    resolveInvite({ inviteId: 'inv-9' });
+    resolveInvite({ inviteId: "inv-9" });
   });
   const returned = await pending;
 
   // The invite did succeed server-side, so the caller still gets a valid
   // technician — only the local write is skipped.
-  expect(returned.id).toBe('invite_inv-9');
+  expect(returned.id).toBe("invite_inv-9");
   expect(list).toEqual([]);
   expect(persisted()).toEqual([]);
 });
@@ -160,29 +161,29 @@ it('does not repopulate the cleared store when the session resets mid-invite', a
 /** A roster exactly as `/users/me` embeds it: server ids, `invited`/`active`. */
 const ROSTER: ProfileTechnician[] = [
   {
-    id: 'user-1',
-    name: 'Suresh Rao',
-    countryCode: '+91',
-    phoneNumber: '9876500000',
-    status: 'active',
-    skills: ['Plumbing'],
-    skillIds: ['skill-1'],
-    avatarUrl: 'https://signed.example/suresh.jpg',
-    createdAt: '2026-09-18T09:00:00Z',
+    id: "user-1",
+    name: "Suresh Rao",
+    countryCode: "+91",
+    phoneNumber: "9876500000",
+    status: "active",
+    skills: ["Plumbing"],
+    skillIds: ["skill-1"],
+    avatarUrl: "https://signed.example/suresh.jpg",
+    createdAt: "2026-09-18T09:00:00Z",
   },
   {
-    id: 'user-2',
-    name: 'Meena Iyer',
-    countryCode: '+91',
-    phoneNumber: '9876511111',
-    status: 'invited',
-    skills: ['Wiring'],
-    skillIds: ['skill-2'],
-    createdAt: '2026-09-19T09:00:00Z',
+    id: "user-2",
+    name: "Meena Iyer",
+    countryCode: "+91",
+    phoneNumber: "9876511111",
+    status: "invited",
+    skills: ["Wiring"],
+    skillIds: ["skill-2"],
+    createdAt: "2026-09-19T09:00:00Z",
   },
 ];
 
-it('replaces the store with the roster, mapped onto the local shape and persisted', () => {
+it("replaces the store with the roster, mapped onto the local shape and persisted", () => {
   // act: the store write re-renders the mounted Probe — without it the
   // captured `list` lags one render behind.
   act(() => {
@@ -191,32 +192,32 @@ it('replaces the store with the roster, mapped onto the local shape and persiste
 
   expect(list).toEqual([
     {
-      id: 'user-1', // server id — not the invite_ placeholder
-      name: 'Suresh Rao',
-      countryCode: '+91',
-      phone: '9876500000',
-      status: 'active', // backend `active` maps straight through
+      id: "user-1", // server id — not the invite_ placeholder
+      name: "Suresh Rao",
+      countryCode: "+91",
+      phone: "9876500000",
+      status: "active", // backend `active` maps straight through
       isInvited: false, // only backend `invited` rows can be resent an SMS
-      invitedAt: '2026-09-18T09:00:00Z',
-      skillIds: ['skill-1'],
-      avatarUrl: 'https://signed.example/suresh.jpg',
+      invitedAt: "2026-09-18T09:00:00Z",
+      skillIds: ["skill-1"],
+      avatarUrl: "https://signed.example/suresh.jpg",
     },
     {
-      id: 'user-2',
-      name: 'Meena Iyer',
-      countryCode: '+91',
-      phone: '9876511111',
-      status: 'offline', // backend `invited` renders as offline
+      id: "user-2",
+      name: "Meena Iyer",
+      countryCode: "+91",
+      phone: "9876511111",
+      status: "offline", // backend `invited` renders as offline
       isInvited: true, // ...but is still invited, so it can be resent
-      invitedAt: '2026-09-19T09:00:00Z',
-      skillIds: ['skill-2'],
+      invitedAt: "2026-09-19T09:00:00Z",
+      skillIds: ["skill-2"],
       avatarUrl: null,
     },
   ]);
   expect(persisted()).toEqual(list);
 });
 
-it('carries a pending on-device invite over when the roster does not know its phone yet', async () => {
+it("carries a pending on-device invite over when the roster does not know its phone yet", async () => {
   // Simulates the race: the invite commits locally, THEN a profile GET that
   // started before it settles with a roster missing the new row.
   await act(async () => {
@@ -229,11 +230,11 @@ it('carries a pending on-device invite over when the roster does not know its ph
 
   // Carried-over rows keep their add-time position (newest first) instead of
   // dropping to the bottom while the roster hasn't caught up yet.
-  expect(list.map(t => t.id)).toEqual(['invite_inv-1', 'user-2']);
+  expect(list.map((t) => t.id)).toEqual(["invite_inv-1", "user-2"]);
   expect(persisted()).toEqual(list);
 });
 
-it('drops a pending invite once it outlives the carry-over TTL', async () => {
+it("drops a pending invite once it outlives the carry-over TTL", async () => {
   jest.useFakeTimers();
   try {
     await act(async () => {
@@ -248,39 +249,39 @@ it('drops a pending invite once it outlives the carry-over TTL', async () => {
       hydrateTechnicianRoster([ROSTER[1]]);
     });
 
-    expect(list.map(t => t.id)).toEqual(['user-2']);
+    expect(list.map((t) => t.id)).toEqual(["user-2"]);
     expect(persisted()).toEqual(list);
   } finally {
     jest.useRealTimers();
   }
 });
 
-it('does not resurrect a locally removed technician from the roster', () => {
+it("does not resurrect a locally removed technician from the roster", () => {
   act(() => {
     hydrateTechnicianRoster(ROSTER);
   });
-  expect(list.map(t => t.id)).toEqual(['user-1', 'user-2']);
+  expect(list.map((t) => t.id)).toEqual(["user-1", "user-2"]);
 
   act(() => {
-    removeFn('user-1');
+    removeFn("user-1");
   });
-  expect(list.map(t => t.id)).toEqual(['user-2']);
+  expect(list.map((t) => t.id)).toEqual(["user-2"]);
 
   // The roster still contains Suresh — hydration must honour the tombstone.
   act(() => {
     hydrateTechnicianRoster(ROSTER);
   });
 
-  expect(list.map(t => t.id)).toEqual(['user-2']);
+  expect(list.map((t) => t.id)).toEqual(["user-2"]);
   expect(persisted()).toEqual(list);
 });
 
-it('tombstones by phone too, so a removed pending invite stays gone after its roster row appears', async () => {
+it("tombstones by phone too, so a removed pending invite stays gone after its roster row appears", async () => {
   await act(async () => {
     await addFn(INPUT);
   });
   act(() => {
-    removeFn('invite_inv-1');
+    removeFn("invite_inv-1");
   });
   expect(list).toEqual([]);
 
@@ -294,7 +295,7 @@ it('tombstones by phone too, so a removed pending invite stays gone after its ro
   expect(persisted()).toEqual(list);
 });
 
-it('swaps the invite_ placeholder for the server record once the roster includes its phone', async () => {
+it("swaps the invite_ placeholder for the server record once the roster includes its phone", async () => {
   await act(async () => {
     await addFn(INPUT); // phone 9876500000 — ROSTER[0] is that same person
   });
@@ -303,7 +304,7 @@ it('swaps the invite_ placeholder for the server record once the roster includes
     hydrateTechnicianRoster(ROSTER);
   });
 
-  expect(list.map(t => t.id)).toEqual(['user-1', 'user-2']);
-  expect(list.some(t => t.id.startsWith('invite_'))).toBe(false);
+  expect(list.map((t) => t.id)).toEqual(["user-1", "user-2"]);
+  expect(list.some((t) => t.id.startsWith("invite_"))).toBe(false);
   expect(persisted()).toEqual(list);
 });

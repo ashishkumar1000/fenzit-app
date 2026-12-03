@@ -14,9 +14,9 @@
  * The hook cannot render the dialog itself (it is hook-only), so the
  * open/close/confirm triple rides back to the sheet.
  */
-import { useCallback, useRef, useState } from 'react';
-import type { WeeklyOffOverrideResponse } from '../../../services';
-import { formatLongDate } from './weeklyOffModel';
+import { useCallback, useRef, useState } from "react";
+import type { WeeklyOffOverrideResponse } from "../../../services";
+import { formatLongDate } from "./weeklyOffModel";
 
 export function useOverrideRemove({
   override,
@@ -32,7 +32,7 @@ export function useOverrideRemove({
   effectiveFrom: string;
   removeOverride: (employeeId: string, effectiveFrom?: string) => Promise<void>;
   isSaving: boolean;
-  onSaved?: (kind: 'save' | 'delete') => void;
+  onSaved?: (kind: "save" | "delete") => void;
   onClose: () => void;
 }) {
   const removeLatchRef = useRef(false);
@@ -45,7 +45,7 @@ export function useOverrideRemove({
     ? effective
       ? `${override.employeeName} will follow the "For everyone" weekly off from ${formatLongDate(effective)}.`
       : `${override.employeeName} will follow the "For everyone" weekly off from today.`
-    : '';
+    : "";
 
   const onRemove = useCallback(() => {
     if (!override || isSaving || removeLatchRef.current) return;
@@ -58,7 +58,7 @@ export function useOverrideRemove({
     removeLatchRef.current = true;
     try {
       await removeOverride(override.employeeId, effectiveFrom || undefined);
-      onSaved?.('delete');
+      onSaved?.("delete");
       onClose();
     } catch {
       // saveError surfaces inline.

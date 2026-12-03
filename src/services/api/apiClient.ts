@@ -31,16 +31,16 @@
  *   apiClient.ts  → this file: the configured axios instance (uses apiError.ts)
  *   ApiService.ts → generic per-resource CRUD class (built on this instance)
  */
-import axios from 'axios';
-import type { AxiosError, InternalAxiosRequestConfig } from 'axios';
-import { API_BASE_URL, API_TIMEOUT } from '../../config';
-import { clearAuthToken, getAuthToken } from '../authToken';
-import { clientMetadataHeaders } from '../clientMetadata';
-import { getRemoteConfig } from '../remoteConfig';
-import { generateIdempotencyKey } from '../../utils/idempotency';
-import { DEADLINE_ABORTED, toApiError } from './apiError';
+import axios from "axios";
+import type { AxiosError, InternalAxiosRequestConfig } from "axios";
+import { API_BASE_URL, API_TIMEOUT } from "../../config";
+import { clearAuthToken, getAuthToken } from "../authToken";
+import { clientMetadataHeaders } from "../clientMetadata";
+import { getRemoteConfig } from "../remoteConfig";
+import { generateIdempotencyKey } from "../../utils/idempotency";
+import { DEADLINE_ABORTED, toApiError } from "./apiError";
 
-export type { ApiError } from './apiError';
+export type { ApiError } from "./apiError";
 
 /**
  * Registers a callback to run whenever a request comes back `401
@@ -85,7 +85,7 @@ export const apiClient = axios.create({
   baseURL: API_BASE_URL,
   timeout: API_TIMEOUT,
   headers: {
-    'Content-Type': 'application/json',
+    "Content-Type": "application/json",
   },
   // Repeat-style query arrays (`?status=a&status=b`): axios's default emits
   // bracket style (`?status[]=a`), which this backend's query parser (Fastify's
@@ -114,10 +114,10 @@ export const apiClient = axios.create({
 // headers — it never touches `apiClient`, so it is excluded by construction.
 const sessionId = generateIdempotencyKey();
 
-apiClient.interceptors.request.use(config => {
+apiClient.interceptors.request.use((config) => {
   config.headers = config.headers ?? {};
-  config.headers['X-Correlation-ID'] = generateIdempotencyKey();
-  config.headers['X-Session-ID'] = sessionId;
+  config.headers["X-Correlation-ID"] = generateIdempotencyKey();
+  config.headers["X-Session-ID"] = sessionId;
   return config;
 });
 
@@ -126,14 +126,14 @@ apiClient.interceptors.request.use(config => {
 // clientMetadata.ts) — fenzit-be logs the set on each access-log line and
 // uses it to target server-driven config by client attributes. Additive
 // only: the server never requires these headers.
-apiClient.interceptors.request.use(config => {
+apiClient.interceptors.request.use((config) => {
   config.headers = config.headers ?? {};
   Object.assign(config.headers, clientMetadataHeaders());
   return config;
 });
 
 // --- Request interceptor: attach auth token --------------------------------
-apiClient.interceptors.request.use(config => {
+apiClient.interceptors.request.use((config) => {
   const token = getAuthToken();
   if (token) {
     // Guard rather than assume `config.headers` is already an object —
@@ -156,20 +156,23 @@ apiClient.interceptors.request.use(config => {
 // range) so ops can retune it without an app release; before the first
 // config read (and whenever the server value is malformed) it stays at the
 // shipped API_TIMEOUT.
-const requestTimers = new WeakMap<InternalAxiosRequestConfig, ReturnType<typeof setTimeout>>();
+const requestTimers = new WeakMap<
+  InternalAxiosRequestConfig,
+  ReturnType<typeof setTimeout>
+>();
 
 const MIN_TIMEOUT_MS = 5_000;
 const MAX_TIMEOUT_MS = 120_000;
 
 function effectiveTimeoutMs(): number {
   const configured = getRemoteConfig().api_timeout_ms;
-  if (typeof configured !== 'number' || !Number.isFinite(configured)) {
+  if (typeof configured !== "number" || !Number.isFinite(configured)) {
     return API_TIMEOUT;
   }
   return Math.min(Math.max(configured, MIN_TIMEOUT_MS), MAX_TIMEOUT_MS);
 }
 
-apiClient.interceptors.request.use(config => {
+apiClient.interceptors.request.use((config) => {
   const timeoutMs = effectiveTimeoutMs();
   config.timeout = timeoutMs;
   const controller = new AbortController();
@@ -179,7 +182,9 @@ apiClient.interceptors.request.use(config => {
     // TIMEOUT — without it, abort-filtering callers (isAbort) would swallow a
     // real timeout as "the app's own cancel" and a loading screen would spin
     // forever with no error/Retry (JobDetailScreen's load does exactly that).
-    (config as InternalAxiosRequestConfig & Record<string, unknown>)[DEADLINE_ABORTED] = true;
+    (config as InternalAxiosRequestConfig & Record<string, unknown>)[
+      DEADLINE_ABORTED
+    ] = true;
     // Self-clean at fire time: a rejection that reaches the response
     // interceptor without `error.config` (a request interceptor registered
     // after this one throwing) never runs `clearRequestTimer`, so the WeakMap
@@ -194,8 +199,10 @@ apiClient.interceptors.request.use(config => {
     if (callerSignal.aborted) controller.abort();
     // axios's signal type also allows a bare `{aborted}` object with no
     // addEventListener — only subscribe when the real signal API is there.
-    else if (typeof callerSignal.addEventListener === 'function') {
-      callerSignal.addEventListener('abort', () => controller.abort(), { once: true });
+    else if (typeof callerSignal.addEventListener === "function") {
+      callerSignal.addEventListener("abort", () => controller.abort(), {
+        once: true,
+      });
     }
   }
   config.signal = controller.signal;
@@ -226,7 +233,7 @@ function clearRequestTimer(config: InternalAxiosRequestConfig | undefined) {
 let handlingUnauthorized = false;
 
 apiClient.interceptors.response.use(
-  response => {
+  (response) => {
     clearRequestTimer(response.config);
     return response;
   },
@@ -253,10 +260,12 @@ apiClient.interceptors.response.use(
     if (hadToken && error.response?.status === 403) {
       onForbidden?.();
     }
-    if (error.response?.status === 402 && apiError.code === 'SUBSCRIPTION_EXPIRED') {
+    if (
+      error.response?.status === 402 &&
+      apiError.code === "SUBSCRIPTION_EXPIRED"
+    ) {
       onSubscriptionExpired?.();
     }
     return Promise.reject(apiError);
-  },
+  }
 );
-

@@ -20,16 +20,28 @@
  *
  * Plain English per the product rule: no "override"/jargon on this surface.
  */
-import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
-import { ChevronRight, Info, TriangleAlert } from 'lucide-react-native';
-import { InlineError, InlineNotice, Sheet, Switch, Eyebrow } from '../../../components/ui';
-import { colors, radius, spacing, touch, typography } from '../../../theme';
-import { membersService } from '../../../services';
-import type { CompanyMember, ApiError } from '../../../services';
-import { chainLine, reportHeadcountLine } from '../../team/teamModel';
-import { ManagerPickerStage } from './ManagerPickerStage';
-import { ManagerPickerFooter } from './ManagerPickerFooter';
+import { useCallback, useEffect, useState } from "react";
+import {
+  ActivityIndicator,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import { ChevronRight, Info, TriangleAlert } from "lucide-react-native";
+import {
+  InlineError,
+  InlineNotice,
+  Sheet,
+  Switch,
+  Eyebrow,
+} from "../../../components/ui";
+import { colors, radius, spacing, touch, typography } from "../../../theme";
+import { membersService } from "../../../services";
+import type { CompanyMember, ApiError } from "../../../services";
+import { chainLine, reportHeadcountLine } from "../../team/teamModel";
+import { ManagerPickerStage } from "./ManagerPickerStage";
+import { ManagerPickerFooter } from "./ManagerPickerFooter";
 
 type Props = {
   visible: boolean;
@@ -38,7 +50,7 @@ type Props = {
   onClose: () => void;
 };
 
-type ToggleKey = 'canCreateJobs' | 'jobApprovalRequired';
+type ToggleKey = "canCreateJobs" | "jobApprovalRequired";
 
 export function JobSettingsSheet({ visible, technician, onClose }: Props) {
   const [members, setMembers] = useState<CompanyMember[]>([]);
@@ -49,11 +61,16 @@ export function JobSettingsSheet({ visible, technician, onClose }: Props) {
   const [savingKey, setSavingKey] = useState<ToggleKey | null>(null);
   // The failed save names its switch, so the error renders under the row
   // that actually failed instead of below the whole group.
-  const [saveError, setSaveError] = useState<{ key: ToggleKey; message: string } | null>(null);
+  const [saveError, setSaveError] = useState<{
+    key: ToggleKey;
+    message: string;
+  } | null>(null);
   // Epic 24 — the Reporting manager stage (a morph inside THIS sheet, the
   // shipped LeaveDetailSheet precedent; never a nested native sheet).
-  const [stage, setStage] = useState<'settings' | 'manager'>('settings');
-  const [pickedManager, setPickedManager] = useState<CompanyMember | null>(null);
+  const [stage, setStage] = useState<"settings" | "manager">("settings");
+  const [pickedManager, setPickedManager] = useState<CompanyMember | null>(
+    null
+  );
   const [savingManager, setSavingManager] = useState(false);
   const [managerError, setManagerError] = useState<string | null>(null);
 
@@ -67,14 +84,14 @@ export function JobSettingsSheet({ visible, technician, onClose }: Props) {
     setIsLoading(true);
     setLoadError(null);
     setSaveError(null);
-    setStage('settings');
+    setStage("settings");
     setManagerError(null);
     membersService
       .listMembers()
-      .then(rows => {
+      .then((rows) => {
         if (cancelled) return;
         setMembers(rows);
-        setMember(rows.find(m => m.userId === technician.id) ?? null);
+        setMember(rows.find((m) => m.userId === technician.id) ?? null);
         setIsLoading(false);
       })
       .catch((err: ApiError) => {
@@ -90,7 +107,7 @@ export function JobSettingsSheet({ visible, technician, onClose }: Props) {
   const retryLoad = useCallback(() => {
     setIsLoading(true);
     setLoadError(null);
-    setFetchTick(tick => tick + 1);
+    setFetchTick((tick) => tick + 1);
   }, []);
 
   const handleToggle = useCallback(
@@ -108,15 +125,19 @@ export function JobSettingsSheet({ visible, technician, onClose }: Props) {
       setSaveError(null);
       membersService
         .setJobSettings(targetId, {
-          canCreateJobs: key === 'canCreateJobs' ? next : member.canCreateJobs,
+          canCreateJobs: key === "canCreateJobs" ? next : member.canCreateJobs,
           jobApprovalRequired:
-            key === 'jobApprovalRequired' ? next : member.jobApprovalRequired,
+            key === "jobApprovalRequired" ? next : member.jobApprovalRequired,
         })
-        .then(saved => {
-          setMember(prev =>
+        .then((saved) => {
+          setMember((prev) =>
             prev && prev.userId === saved.userId
-              ? { ...prev, canCreateJobs: saved.canCreateJobs, jobApprovalRequired: saved.jobApprovalRequired }
-              : prev,
+              ? {
+                  ...prev,
+                  canCreateJobs: saved.canCreateJobs,
+                  jobApprovalRequired: saved.jobApprovalRequired,
+                }
+              : prev
           );
         })
         .catch((err: ApiError) => {
@@ -124,8 +145,10 @@ export function JobSettingsSheet({ visible, technician, onClose }: Props) {
           // must not lie about what the server holds. Only the member this
           // save was for, though: a late failure lands while the sheet may
           // already show someone else.
-          setMember(prev =>
-            prev && prev.userId === targetId ? { ...prev, [key]: fallback[key] } : prev,
+          setMember((prev) =>
+            prev && prev.userId === targetId
+              ? { ...prev, [key]: fallback[key] }
+              : prev
           );
           setSaveError({
             key,
@@ -134,18 +157,18 @@ export function JobSettingsSheet({ visible, technician, onClose }: Props) {
         })
         .finally(() => setSavingKey(null));
     },
-    [member, savingKey],
+    [member, savingKey]
   );
 
-  const isEmployee = member?.role === 'employee';
+  const isEmployee = member?.role === "employee";
 
   const openManagerPicker = useCallback(() => {
     if (!member) return;
     setPickedManager(
-      members.find(candidate => candidate.userId === member.managerId) ?? null,
+      members.find((candidate) => candidate.userId === member.managerId) ?? null
     );
     setManagerError(null);
-    setStage('manager');
+    setStage("manager");
   }, [member, members]);
 
   const saveManager = useCallback(() => {
@@ -154,16 +177,18 @@ export function JobSettingsSheet({ visible, technician, onClose }: Props) {
     setManagerError(null);
     membersService
       .setManager(member.userId, pickedManager?.userId ?? null)
-      .then(saved => {
-        setMember(prev => (prev && prev.userId === saved.userId ? saved : prev));
-        setMembers(prev =>
-          prev.map(row => (row.userId === saved.userId ? saved : row)),
+      .then((saved) => {
+        setMember((prev) =>
+          prev && prev.userId === saved.userId ? saved : prev
         );
-        setStage('settings');
+        setMembers((prev) =>
+          prev.map((row) => (row.userId === saved.userId ? saved : row))
+        );
+        setStage("settings");
         // Re-read the hierarchy: a re-parent changes the chains the picker's
         // candidate exclusion reads, and a stale pool offers cycles the
         // server then 409s.
-        setFetchTick(tick => tick + 1);
+        setFetchTick((tick) => tick + 1);
       })
       .catch((err: ApiError) => {
         // The refusal stays in the stage with the server's plain-English
@@ -182,29 +207,36 @@ export function JobSettingsSheet({ visible, technician, onClose }: Props) {
       // On the "Reports to" stage back returns to the settings, the same
       // move its Cancel makes; mid-save it is omitted so the press is
       // swallowed while the manager write settles.
-      onBackStep={stage === 'manager' && !savingManager ? () => setStage('settings') : undefined}
+      onBackStep={
+        stage === "manager" && !savingManager
+          ? () => setStage("settings")
+          : undefined
+      }
       // The stage blocks drag-down (see `onBackStep`), so its grabber would
       // be a control that does nothing — hide it while the stage is open.
-      grabber={stage === 'settings'}
+      grabber={stage === "settings"}
       title={
-        stage === 'manager' ? 'Reports to' : technician?.name ?? 'Job settings'
+        stage === "manager"
+          ? "Reports to"
+          : (technician?.name ?? "Job settings")
       }
       subtitle={
-        stage === 'manager'
-          ? 'Who this person reports to'
-          : 'What this employee can do with jobs'
+        stage === "manager"
+          ? "Who this person reports to"
+          : "What this employee can do with jobs"
       }
       footer={
-        stage === 'manager' ? (
+        stage === "manager" ? (
           <ManagerPickerFooter
             saving={savingManager}
             saveError={managerError}
             onSave={saveManager}
-            onCancel={() => setStage('settings')}
+            onCancel={() => setStage("settings")}
           />
         ) : undefined
-      }>
-      {stage === 'manager' ? (
+      }
+    >
+      {stage === "manager" ? (
         <ManagerPickerStage
           members={members}
           loading={isLoading}
@@ -240,38 +272,48 @@ export function JobSettingsSheet({ visible, technician, onClose }: Props) {
                     viewer can hold a manager too, so this section must not
                     hide inside the employee-only job-switch arm. Context about
                     the person: open layout, no container. */}
-                {member.status !== 'removed' ? (
+                {member.status !== "removed" ? (
                   <View style={styles.section}>
                     <Eyebrow>Reporting manager</Eyebrow>
-                    {member.role === 'company_admin' ? (
-                      <Text style={styles.sectionNote} maxFontSizeMultiplier={FONT.meta}>
+                    {member.role === "company_admin" ? (
+                      <Text
+                        style={styles.sectionNote}
+                        maxFontSizeMultiplier={FONT.meta}
+                      >
                         Admins sit at the top of the team.
                       </Text>
                     ) : (
                       <View style={styles.managerBlock}>
                         <Pressable
                           accessibilityRole="button"
-                          accessibilityLabel={`Reports to ${member.managerName ?? 'the company owner'}`}
+                          accessibilityLabel={`Reports to ${member.managerName ?? "the company owner"}`}
                           onPress={openManagerPicker}
                           style={({ pressed }) => [
                             styles.row,
                             styles.managerRow,
                             pressed ? styles.rowPressed : null,
-                          ]}>
+                          ]}
+                        >
                           <View style={styles.managerTexts}>
                             <Text
                               style={styles.managerLabel}
-                              maxFontSizeMultiplier={FONT.meta}>
+                              maxFontSizeMultiplier={FONT.meta}
+                            >
                               Reports to
                             </Text>
                             <Text
                               style={styles.managerValue}
                               numberOfLines={2}
-                              maxFontSizeMultiplier={FONT.label}>
-                              {member.managerName ?? 'The company owner'}
+                              maxFontSizeMultiplier={FONT.label}
+                            >
+                              {member.managerName ?? "The company owner"}
                             </Text>
                           </View>
-                          <ChevronRight size={18} color={colors.textMuted} strokeWidth={2} />
+                          <ChevronRight
+                            size={18}
+                            color={colors.textMuted}
+                            strokeWidth={2}
+                          />
                         </Pressable>
                         {/* The chain explains the row above (its first name IS
                             the row's value); the headcount is a separate fact
@@ -287,13 +329,17 @@ export function JobSettingsSheet({ visible, technician, onClose }: Props) {
                             <Text
                               style={styles.metaLine}
                               numberOfLines={3}
-                              maxFontSizeMultiplier={FONT.meta}>
+                              maxFontSizeMultiplier={FONT.meta}
+                            >
                               {chainLine(member.chain, members) ??
-                                'No one above them in the team yet.'}
+                                "No one above them in the team yet."}
                             </Text>
                           )}
                           {reportHeadcountLine(member.headcount) != null ? (
-                            <Text style={styles.metaLine} maxFontSizeMultiplier={FONT.meta}>
+                            <Text
+                              style={styles.metaLine}
+                              maxFontSizeMultiplier={FONT.meta}
+                            >
                               {reportHeadcountLine(member.headcount)}
                             </Text>
                           ) : null}
@@ -310,13 +356,19 @@ export function JobSettingsSheet({ visible, technician, onClose }: Props) {
                     larger than anything inside them. */}
                 <View style={styles.section}>
                   <Eyebrow>Job settings</Eyebrow>
-                  {member.status === 'invited' ? (
+                  {member.status === "invited" ? (
                     <InlineNotice
                       tone="neutral"
-                      icon={<Info size={20} color={colors.textMuted} strokeWidth={2} />}
-                      message={`${member.name?.trim() || 'This person'} hasn't joined yet. The job settings open up once they've signed in with their invite.`}
+                      icon={
+                        <Info
+                          size={20}
+                          color={colors.textMuted}
+                          strokeWidth={2}
+                        />
+                      }
+                      message={`${member.name?.trim() || "This person"} hasn't joined yet. The job settings open up once they've signed in with their invite.`}
                     />
-                  ) : member.status === 'removed' ? (
+                  ) : member.status === "removed" ? (
                     // The type anticipates this state; rendering switches for
                     // a removed member would PATCH into a guaranteed 404
                     // (review 2026-11-13).
@@ -329,9 +381,9 @@ export function JobSettingsSheet({ visible, technician, onClose }: Props) {
                           strokeWidth={2}
                         />
                       }
-                      message={`${member.name?.trim() || 'This person'} is no longer on your team, so their job settings can't be changed.`}
+                      message={`${member.name?.trim() || "This person"} is no longer on your team, so their job settings can't be changed.`}
                     />
-                  ) : member.status === 'deactivated' ? (
+                  ) : member.status === "deactivated" ? (
                     <InlineNotice
                       tone="warning"
                       icon={
@@ -341,13 +393,19 @@ export function JobSettingsSheet({ visible, technician, onClose }: Props) {
                           strokeWidth={2}
                         />
                       }
-                      message={`${member.name?.trim() || 'This person'}'s account is paused, so their job settings can't be changed right now.`}
+                      message={`${member.name?.trim() || "This person"}'s account is paused, so their job settings can't be changed right now.`}
                     />
                   ) : !isEmployee ? (
                     <InlineNotice
                       tone="neutral"
-                      icon={<Info size={20} color={colors.textMuted} strokeWidth={2} />}
-                      message={`Job settings apply to employees only. ${member.name?.trim() || 'This person'} is ${formatRoleWithArticle(member.role)}.`}
+                      icon={
+                        <Info
+                          size={20}
+                          color={colors.textMuted}
+                          strokeWidth={2}
+                        />
+                      }
+                      message={`Job settings apply to employees only. ${member.name?.trim() || "This person"} is ${formatRoleWithArticle(member.role)}.`}
                     />
                   ) : (
                     <>
@@ -357,17 +415,24 @@ export function JobSettingsSheet({ visible, technician, onClose }: Props) {
                           hint="They can add new jobs from their app."
                           value={member.canCreateJobs}
                           disabled={savingKey !== null}
-                          saving={savingKey === 'canCreateJobs'}
-                          onValueChange={v => handleToggle('canCreateJobs', v)}
+                          saving={savingKey === "canCreateJobs"}
+                          onValueChange={(v) =>
+                            handleToggle("canCreateJobs", v)
+                          }
                         />
-                        <View testID="job-settings-rule" style={styles.cardRule} />
+                        <View
+                          testID="job-settings-rule"
+                          style={styles.cardRule}
+                        />
                         <JobSwitchRow
                           label="Needs your approval"
                           hint="Their new jobs wait for your approval before being assigned."
                           value={member.jobApprovalRequired}
                           disabled={savingKey !== null}
-                          saving={savingKey === 'jobApprovalRequired'}
-                          onValueChange={v => handleToggle('jobApprovalRequired', v)}
+                          saving={savingKey === "jobApprovalRequired"}
+                          onValueChange={(v) =>
+                            handleToggle("jobApprovalRequired", v)
+                          }
                         />
                       </View>
                       {saveError != null ? (
@@ -421,7 +486,8 @@ function JobSwitchRow(input: {
       style={({ pressed }) => [
         styles.switchRow,
         pressed && !disabled ? styles.rowPressed : null,
-      ]}>
+      ]}
+    >
       <View style={styles.switchTexts}>
         <Text style={styles.switchLabel} maxFontSizeMultiplier={FONT.label}>
           {label}
@@ -444,8 +510,13 @@ function JobSwitchRow(input: {
       <View
         pointerEvents="none"
         accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants">
-        <Switch value={value} disabled={disabled} onValueChange={onValueChange} />
+        importantForAccessibility="no-hide-descendants"
+      >
+        <Switch
+          value={value}
+          disabled={disabled}
+          onValueChange={onValueChange}
+        />
       </View>
     </Pressable>
   );
@@ -458,11 +529,11 @@ function JobSwitchRow(input: {
  * print a DB slug ("This person is technician.") — the plain-English copy
  * rule — so it degrades to a neutral noun (review 2026-11-13).
  */
-function formatRoleWithArticle(role: CompanyMember['role']): string {
-  if (role === 'company_admin') return 'the owner';
-  if (role === 'viewer') return 'a viewer';
-  if (role === 'employee') return 'an employee';
-  return 'a team member';
+function formatRoleWithArticle(role: CompanyMember["role"]): string {
+  if (role === "company_admin") return "the owner";
+  if (role === "viewer") return "a viewer";
+  if (role === "employee") return "an employee";
+  return "a team member";
 }
 
 const styles = StyleSheet.create({
@@ -491,8 +562,8 @@ const styles = StyleSheet.create({
   // The mock has no centred spinner: loading reads as an inline status line
   // in the same muted language as every other note.
   statusRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
     minHeight: touch.min,
   },
@@ -519,8 +590,8 @@ const styles = StyleSheet.create({
    * 56dp tall (touch.large) so the whole row is the target.
    */
   row: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     minHeight: touch.large,
     marginHorizontal: -spacing.s2,
     paddingHorizontal: spacing.s2,
@@ -545,8 +616,8 @@ const styles = StyleSheet.create({
     padding: spacing.s1,
   },
   switchRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
     minHeight: touch.large,
     paddingHorizontal: spacing.s3,
@@ -600,8 +671,8 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
   },
   savingRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
     marginTop: spacing.s1,
   },

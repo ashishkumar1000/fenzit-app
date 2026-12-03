@@ -28,15 +28,15 @@
  * `isAdvancing`/`isCompleting` are async state, so a second press in the
  * window before re-render would double-PATCH or double-complete.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { attendanceSetupService } from '../../../services';
-import type { ApiError, SetupStep } from '../../../services';
-import { nextStep, previousStep, resumeStep } from './wizardModel';
+import { useCallback, useEffect, useRef, useState } from "react";
+import { attendanceSetupService } from "../../../services";
+import type { ApiError, SetupStep } from "../../../services";
+import { nextStep, previousStep, resumeStep } from "./wizardModel";
 
 /** Why the wizard left for AttendanceHome. `completed` — the owner's own
  *  "Enable attendance" succeeded; `completed-elsewhere` — setup was
  *  already complete when the wizard loaded or raced mid-wizard. */
-export type WizardExitReason = 'completed' | 'completed-elsewhere';
+export type WizardExitReason = "completed" | "completed-elsewhere";
 
 export interface UseSetupWizardOptions {
   /** Fired when the completion POST is rejected 422
@@ -68,7 +68,7 @@ export interface UseSetupWizardResult {
 }
 
 export function useSetupWizard(
-  options: UseSetupWizardOptions = {},
+  options: UseSetupWizardOptions = {}
 ): UseSetupWizardResult {
   const { onSetupIncomplete } = options;
 
@@ -97,7 +97,7 @@ export function useSetupWizard(
       if (seq !== bootSeqRef.current) return;
       if (state.setupCompletedAt !== null) {
         // Completed (here or on another device) — the wizard never renders.
-        setExitReason('completed-elsewhere');
+        setExitReason("completed-elsewhere");
         return;
       }
       if (!state.started) {
@@ -113,8 +113,8 @@ export function useSetupWizard(
     } catch (err) {
       if (seq !== bootSeqRef.current) return;
       const apiError = err as ApiError;
-      if (apiError.code === 'ATTENDANCE_SETUP_ALREADY_COMPLETED') {
-        setExitReason('completed-elsewhere');
+      if (apiError.code === "ATTENDANCE_SETUP_ALREADY_COMPLETED") {
+        setExitReason("completed-elsewhere");
         return;
       }
       setBootstrapError(apiError);
@@ -148,10 +148,10 @@ export function useSetupWizard(
       setCurrentStep(target);
     } catch (err) {
       const apiError = err as ApiError;
-      if (apiError.code === 'ATTENDANCE_SETUP_ALREADY_COMPLETED') {
+      if (apiError.code === "ATTENDANCE_SETUP_ALREADY_COMPLETED") {
         // Another device finished mid-wizard — leave; never retry.
-        setExitReason('completed-elsewhere');
-      } else if (apiError.code === 'ATTENDANCE_SETUP_NOT_STARTED') {
+        setExitReason("completed-elsewhere");
+      } else if (apiError.code === "ATTENDANCE_SETUP_NOT_STARTED") {
         // Progress rows wiped server-side (MCP-verified only) — restart
         // the wizard via POST start, then surface the banner so Retry
         // re-PATCHes the same marker against the fresh progress row.
@@ -160,8 +160,8 @@ export function useSetupWizard(
           setAdvanceError(apiError);
         } catch (restartErr) {
           const restartError = restartErr as ApiError;
-          if (restartError.code === 'ATTENDANCE_SETUP_ALREADY_COMPLETED') {
-            setExitReason('completed-elsewhere');
+          if (restartError.code === "ATTENDANCE_SETUP_ALREADY_COMPLETED") {
+            setExitReason("completed-elsewhere");
           } else {
             setAdvanceError(restartError);
           }
@@ -189,14 +189,14 @@ export function useSetupWizard(
     setCompletionError(null);
     try {
       await attendanceSetupService.completeSetup();
-      setExitReason('completed');
+      setExitReason("completed");
     } catch (err) {
       const apiError = err as ApiError;
-      if (apiError.code === 'ATTENDANCE_SETUP_ALREADY_COMPLETED') {
-        setExitReason('completed-elsewhere');
+      if (apiError.code === "ATTENDANCE_SETUP_ALREADY_COMPLETED") {
+        setExitReason("completed-elsewhere");
       } else {
         setCompletionError(apiError);
-        if (apiError.code === 'ATTENDANCE_SETUP_INCOMPLETE') {
+        if (apiError.code === "ATTENDANCE_SETUP_INCOMPLETE") {
           // The server's gates are the authority — refetch the data the
           // client gate mirrors so the caption explains what is missing.
           onSetupIncomplete?.();

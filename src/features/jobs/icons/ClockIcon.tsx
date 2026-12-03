@@ -5,11 +5,11 @@
  * delivery-app ETA sector timers — the solid silhouette keeps it readable at
  * 12px, where hairline stroke clocks collapse).
  */
-import { Svg, Circle, Path } from 'react-native-svg';
+import { Svg, Circle, Path } from "react-native-svg";
 
 export function ClockIcon({
   size = 24,
-  color = '#111827',
+  color = "#111827",
   strokeWidth = 2,
 }: {
   size?: number;

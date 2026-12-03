@@ -20,7 +20,7 @@
  * (`openWebPage`, `DeleteAccountConfirm` — the employee role gets the
  * personal-data consequences copy).
  */
-import { useCallback, useState } from 'react';
+import { useCallback, useState } from "react";
 import {
   ActivityIndicator,
   Pressable,
@@ -28,10 +28,10 @@ import {
   StyleSheet,
   Text,
   View,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { useNavigation } from '@react-navigation/native';
-import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useNavigation } from "@react-navigation/native";
+import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import {
   LogOut,
   Pencil,
@@ -41,30 +41,38 @@ import {
   ShieldCheck,
   Trash2,
   Users,
-} from 'lucide-react-native';
-import { Avatar, Card, ConfirmDialog, InlineError } from '../../components/ui';
-import { PRIVACY_POLICY_URL, TERMS_URL } from '../../config';
-import { colors, radius, spacing, typography } from '../../theme';
-import { runAllResets } from '../../services';
-import { clearAuthToken } from '../../services/authToken';
-import { openWebPage } from '../../utils/linking';
-import { useAuth } from '../auth';
-import { EditNameSheet, formatPhone, loadMyProfile, useMyProfile } from '../profile';
-import { DeleteAccountConfirm } from '../more/components/DeleteAccountConfirm';
-import { useAvatarUpload } from '../editProfile/useAvatarUpload';
-import { ConnectionErrorState } from '../../components/ConnectionErrorState';
-import type { TechnicianRootStackParamList } from '../../navigation/types';
-import MyJobsSummaryCard from './components/MyJobsSummaryCard';
-import { ProfileActionRow } from './components/ProfileActionRow';
-import { hasTeam } from '../team/teamModel';
-import { useModuleVisible } from '../appModules';
+} from "lucide-react-native";
+import { Avatar, Card, ConfirmDialog, InlineError } from "../../components/ui";
+import { PRIVACY_POLICY_URL, TERMS_URL } from "../../config";
+import { colors, radius, spacing, typography } from "../../theme";
+import { runAllResets } from "../../services";
+import { clearAuthToken } from "../../services/authToken";
+import { openWebPage } from "../../utils/linking";
+import { useAuth } from "../auth";
+import {
+  EditNameSheet,
+  formatPhone,
+  loadMyProfile,
+  useMyProfile,
+} from "../profile";
+import { DeleteAccountConfirm } from "../more/components/DeleteAccountConfirm";
+import { useAvatarUpload } from "../editProfile/useAvatarUpload";
+import { ConnectionErrorState } from "../../components/ConnectionErrorState";
+import type { TechnicianRootStackParamList } from "../../navigation/types";
+import MyJobsSummaryCard from "./components/MyJobsSummaryCard";
+import { ProfileActionRow } from "./components/ProfileActionRow";
+import { hasTeam } from "../team/teamModel";
+import { useModuleVisible } from "../appModules";
 
 /** The account-status pill's words and pairing. A server that omits the
  *  field (an older backend) reads as active — the common case. */
-function statusPill(status: string | undefined): { label: string; danger: boolean } {
-  const s = status ?? 'active';
+function statusPill(status: string | undefined): {
+  label: string;
+  danger: boolean;
+} {
+  const s = status ?? "active";
   const label = s.charAt(0).toUpperCase() + s.slice(1);
-  return { label, danger: s !== 'active' };
+  return { label, danger: s !== "active" };
 }
 
 export default function ProfileScreen() {
@@ -74,8 +82,8 @@ export default function ProfileScreen() {
   const { profile, isLoading } = useMyProfile();
   // SPEC-employee-app-visibility: a component the owner turned off renders
   // nothing here — no greyed row, no explanation the person cannot act on.
-  const teamVisible = useModuleVisible('your_team');
-  const payslipsVisible = useModuleVisible('payslips');
+  const teamVisible = useModuleVisible("your_team");
+  const payslipsVisible = useModuleVisible("payslips");
   const [editNameOpen, setEditNameOpen] = useState(false);
   // The technician's own photo: same picker, upload and store update as the
   // owner's Edit profile page.
@@ -105,7 +113,7 @@ export default function ProfileScreen() {
 
   if (isLoading) {
     return (
-      <SafeAreaView style={styles.loadingRoot} edges={['top']}>
+      <SafeAreaView style={styles.loadingRoot} edges={["top"]}>
         <ActivityIndicator size="large" color={colors.primary} />
       </SafeAreaView>
     );
@@ -116,7 +124,7 @@ export default function ProfileScreen() {
   // retry lands, and the shared store's success seeds the module map too.
   if (!profile) {
     return (
-      <SafeAreaView style={styles.loadingRoot} edges={['top']}>
+      <SafeAreaView style={styles.loadingRoot} edges={["top"]}>
         <ConnectionErrorState
           title="We could not load your profile."
           onRetry={() => void loadMyProfile({ force: true })}
@@ -130,10 +138,11 @@ export default function ProfileScreen() {
   const pill = statusPill(profile.status);
 
   return (
-    <SafeAreaView style={styles.root} edges={['top']}>
+    <SafeAreaView style={styles.root} edges={["top"]}>
       <ScrollView
         contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}>
+        showsVerticalScrollIndicator={false}
+      >
         {/* Identity card. Two pencil affordances, one per target: the badge
             on the avatar changes the photo (spinner while the upload runs);
             the pencil after the name opens the Edit-name sheet. No chevron —
@@ -141,17 +150,27 @@ export default function ProfileScreen() {
         <Card padding="md">
           <View style={styles.identityRow}>
             <View>
-              <Avatar name={name ?? undefined} uri={profile.avatarUrl ?? null} size="xl" />
+              <Avatar
+                name={name ?? undefined}
+                uri={profile.avatarUrl ?? null}
+                size="xl"
+              />
               <Pressable
                 accessibilityRole="button"
-                accessibilityLabel={profile.avatarUrl ? 'Change photo' : 'Add photo'}
+                accessibilityLabel={
+                  profile.avatarUrl ? "Change photo" : "Add photo"
+                }
                 accessibilityState={{ busy: photo.busy }}
                 onPress={photo.changePhoto}
                 disabled={photo.busy}
                 // 28px visual, 44px target — it overlaps the avatar edge, so
                 // the slack goes where the finger lands (below-right).
                 hitSlop={{ top: 8, bottom: 8, left: 8, right: 16 }}
-                style={({ pressed }) => [styles.pencilBadge, pressed && styles.pencilPressed]}>
+                style={({ pressed }) => [
+                  styles.pencilBadge,
+                  pressed && styles.pencilPressed,
+                ]}
+              >
                 {photo.busy ? (
                   <ActivityIndicator size="small" color={colors.primary} />
                 ) : (
@@ -169,7 +188,8 @@ export default function ProfileScreen() {
                   accessibilityLabel="Edit name"
                   onPress={() => setEditNameOpen(true)}
                   hitSlop={{ top: 14, bottom: 14, left: 8, right: 14 }}
-                  style={({ pressed }) => [pressed && styles.pencilPressed]}>
+                  style={({ pressed }) => [pressed && styles.pencilPressed]}
+                >
                   <Pencil size={16} color={colors.textMuted} strokeWidth={2} />
                 </Pressable>
               </View>
@@ -177,7 +197,8 @@ export default function ProfileScreen() {
                 style={[
                   styles.statusPill,
                   pill.danger ? styles.statusPillDanger : null,
-                ]}>
+                ]}
+              >
                 <View
                   style={[
                     styles.statusDot,
@@ -188,7 +209,8 @@ export default function ProfileScreen() {
                   style={[
                     styles.statusPillText,
                     pill.danger ? styles.statusPillTextDanger : null,
-                  ]}>
+                  ]}
+                >
                   {pill.label}
                 </Text>
               </View>
@@ -219,14 +241,16 @@ export default function ProfileScreen() {
         {hasTeam(profile) && teamVisible ? (
           <Card padding="none" style={styles.group}>
             <ProfileActionRow
-              icon={<Users size={18} color={colors.textMuted} strokeWidth={2} />}
+              icon={
+                <Users size={18} color={colors.textMuted} strokeWidth={2} />
+              }
               label="Your team"
               accessibilityLabel={`Your team, ${
                 (profile.team?.headcount ?? 0) === 1
-                  ? '1 person'
+                  ? "1 person"
                   : `${profile.team?.headcount ?? 0} people`
               }`}
-              onPress={() => navigation.navigate('YourTeam')}
+              onPress={() => navigation.navigate("YourTeam")}
             />
           </Card>
         ) : null}
@@ -238,9 +262,11 @@ export default function ProfileScreen() {
         {payslipsVisible ? (
           <Card padding="none" style={styles.group}>
             <ProfileActionRow
-              icon={<Receipt size={18} color={colors.textMuted} strokeWidth={2} />}
+              icon={
+                <Receipt size={18} color={colors.textMuted} strokeWidth={2} />
+              }
               label="Payslips"
-              onPress={() => navigation.navigate('MyPayslips')}
+              onPress={() => navigation.navigate("MyPayslips")}
             />
           </Card>
         ) : null}
@@ -250,13 +276,17 @@ export default function ProfileScreen() {
             owner's More tab. Both rows open fenzit.com in the browser. */}
         <Card padding="none" style={styles.group}>
           <ProfileActionRow
-            icon={<ShieldCheck size={18} color={colors.textMuted} strokeWidth={2} />}
+            icon={
+              <ShieldCheck size={18} color={colors.textMuted} strokeWidth={2} />
+            }
             label="Privacy policy"
             onPress={() => void openWebPage(PRIVACY_POLICY_URL)}
           />
           <View style={styles.divider} />
           <ProfileActionRow
-            icon={<ScrollText size={18} color={colors.textMuted} strokeWidth={2} />}
+            icon={
+              <ScrollText size={18} color={colors.textMuted} strokeWidth={2} />
+            }
             label="Terms of service"
             onPress={() => void openWebPage(TERMS_URL)}
           />
@@ -314,8 +344,8 @@ const styles = StyleSheet.create({
   loadingRoot: {
     flex: 1,
     backgroundColor: colors.surfacePage,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   root: {
     flex: 1,
@@ -327,8 +357,8 @@ const styles = StyleSheet.create({
     gap: spacing.s3,
   },
   identityRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s4,
   },
   identityText: {
@@ -336,7 +366,7 @@ const styles = StyleSheet.create({
     gap: spacing.s1,
   },
   pencilBadge: {
-    position: 'absolute',
+    position: "absolute",
     left: -4,
     bottom: -2,
     width: 28,
@@ -345,15 +375,15 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surfaceCard,
     borderWidth: 1,
     borderColor: colors.borderDefault,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   pencilPressed: {
     opacity: 0.7,
   },
   nameRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
   },
   name: {
@@ -363,10 +393,10 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   statusPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s1,
-    alignSelf: 'flex-start',
+    alignSelf: "flex-start",
     backgroundColor: colors.status.done.bg,
     borderWidth: 1,
     borderColor: colors.status.done.border,
@@ -390,14 +420,14 @@ const styles = StyleSheet.create({
   statusPillText: {
     ...typography.caption,
     color: colors.status.done.fg,
-    fontWeight: '600',
+    fontWeight: "600",
   },
   statusPillTextDanger: {
     color: colors.textMuted,
   },
   phoneRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s1,
   },
   phoneText: {

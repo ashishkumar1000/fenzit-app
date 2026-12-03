@@ -22,10 +22,10 @@
  * done-glyph — reaching the final stage via intermediate steps is still
  * mid-completion-flow, i.e. Active.
  */
-import type { ApiNotification } from '../../services';
-import type { StatusKey } from '../../theme';
-import type { WorkflowTemplateStep } from '../../services/resources/jobs';
-import { isJobApprovalEvent } from './jobApprovalNotificationModel';
+import type { ApiNotification } from "../../services";
+import type { StatusKey } from "../../theme";
+import type { WorkflowTemplateStep } from "../../services/resources/jobs";
+import { isJobApprovalEvent } from "./jobApprovalNotificationModel";
 
 export type DisplayStageKey = string;
 
@@ -36,10 +36,10 @@ export interface DisplayStage {
 }
 
 /** Generic copy when the payload doesn't carry name + job number. */
-export const CARD_FALLBACK_TITLE = 'Job status updated';
+export const CARD_FALLBACK_TITLE = "Job status updated";
 
 /** The filter vocabulary of the chip row; `all` filters nothing. */
-export type NotificationFilter = 'all' | 'active' | 'completed';
+export type NotificationFilter = "all" | "active" | "completed";
 
 export interface CardStage {
   key: DisplayStageKey;
@@ -47,12 +47,12 @@ export interface CardStage {
   /** Earliest `createdAt` among the stage's member events; null = not reached. */
   reachedAt: string | null;
   /** done = behind the current stage · current = where the job is now · pending. */
-  state: 'done' | 'current' | 'pending';
+  state: "done" | "current" | "pending";
 }
 
 export interface NotificationCardData {
   /** Discriminant — report notifications (Epic 12) build `kind: 'report'` cards. */
-  kind: 'job';
+  kind: "job";
   /** FlatList key — the jobId (report cards key on their notification id). */
   key: string;
   jobId: string;
@@ -80,14 +80,17 @@ export interface NotificationCardData {
   templateSteps: WorkflowTemplateStep[] | null;
 }
 
-const isText = (v: unknown): v is string => typeof v === 'string' && v.length > 0;
+const isText = (v: unknown): v is string =>
+  typeof v === "string" && v.length > 0;
 
 /**
  * Build display stages from workflow template steps (Story 4.5 dynamic).
  * Each step in the template becomes a display stage with the step's label.
  */
-function buildDisplayStages(templateSteps: WorkflowTemplateStep[]): DisplayStage[] {
-  return templateSteps.map(step => ({
+function buildDisplayStages(
+  templateSteps: WorkflowTemplateStep[]
+): DisplayStage[] {
+  return templateSteps.map((step) => ({
     key: step.key,
     label: step.label,
     steps: [step.key],
@@ -95,9 +98,14 @@ function buildDisplayStages(templateSteps: WorkflowTemplateStep[]): DisplayStage
 }
 
 /** A job is finished only when its current step has sets_status = 'completed'. */
-function isTerminalStep(step: string | null, templateSteps: WorkflowTemplateStep[]): boolean {
+function isTerminalStep(
+  step: string | null,
+  templateSteps: WorkflowTemplateStep[]
+): boolean {
   if (step === null) return false;
-  return templateSteps.some(s => s.key === step && s.setsStatus === 'completed');
+  return templateSteps.some(
+    (s) => s.key === step && s.setsStatus === "completed"
+  );
 }
 
 /**
@@ -107,19 +115,19 @@ function isTerminalStep(step: string | null, templateSteps: WorkflowTemplateStep
  */
 export function stepStatusKey(
   step: string | null,
-  templateSteps: WorkflowTemplateStep[] | null,
+  templateSteps: WorkflowTemplateStep[] | null
 ): StatusKey {
-  if (step === null || !templateSteps) return 'neutral';
-  const templateStep = templateSteps.find(s => s.key === step);
-  if (!templateStep) return 'neutral';
+  if (step === null || !templateSteps) return "neutral";
+  const templateStep = templateSteps.find((s) => s.key === step);
+  if (!templateStep) return "neutral";
 
   switch (templateStep.setsStatus) {
-    case 'completed':
-      return 'done';
-    case 'in_progress':
-      return 'progress';
+    case "completed":
+      return "done";
+    case "in_progress":
+      return "progress";
     default:
-      return 'scheduled';
+      return "scheduled";
   }
 }
 
@@ -136,7 +144,7 @@ const stepOfEvent = (n: ApiNotification): string | null =>
  */
 export function groupNotificationsByJob(
   items: ApiNotification[],
-  getTemplate: (jobId: string) => WorkflowTemplateStep[] | null,
+  getTemplate: (jobId: string) => WorkflowTemplateStep[] | null
 ): NotificationCardData[] {
   const byJob = new Map<string, ApiNotification[]>();
   for (const n of items) {
@@ -150,7 +158,7 @@ export function groupNotificationsByJob(
     // a job id but is an ASSIGNMENT notice, not a workflow step — its card
     // is built separately (jobAssignedNotificationModel.ts) and it must
     // never appear as a stage on the job's timeline.
-    if (n.eventType === 'job.assigned') continue;
+    if (n.eventType === "job.assigned") continue;
     // Epic 22 — the approval-lifecycle rows also carry a job id but are
     // composed one-row cards (jobApprovalNotificationModel.ts), never
     // workflow-step stages on the job's timeline.
@@ -159,16 +167,18 @@ export function groupNotificationsByJob(
     if (group) group.push(n);
     else byJob.set(n.jobId, [n]);
   }
-  return [...byJob.entries()].map(([jobId, events]) => buildCard(jobId, events, getTemplate));
+  return [...byJob.entries()].map(([jobId, events]) =>
+    buildCard(jobId, events, getTemplate)
+  );
 }
 
 function buildCard(
   jobId: string,
   events: ApiNotification[],
-  getTemplate: (jobId: string) => WorkflowTemplateStep[] | null,
+  getTemplate: (jobId: string) => WorkflowTemplateStep[] | null
 ): NotificationCardData {
   const latest = events.reduce((a, b) =>
-    Date.parse(b.createdAt) > Date.parse(a.createdAt) ? b : a,
+    Date.parse(b.createdAt) > Date.parse(a.createdAt) ? b : a
   );
   const currentStep = stepOfEvent(latest);
 
@@ -179,11 +189,15 @@ function buildCard(
   // Completion: terminal step ('completed' setsStatus).
   const isCompleted =
     (templateSteps && isTerminalStep(currentStep, templateSteps)) ||
-    (templateSteps && events.some(e => isTerminalStep(stepOfEvent(e), templateSteps))) ||
+    (templateSteps &&
+      events.some((e) => isTerminalStep(stepOfEvent(e), templateSteps))) ||
     false;
 
-  const currentStageIndex = displayStages.findIndex(s => s.key === currentStep);
-  const earliest = (a: string, b: string) => (Date.parse(a) <= Date.parse(b) ? a : b);
+  const currentStageIndex = displayStages.findIndex(
+    (s) => s.key === currentStep
+  );
+  const earliest = (a: string, b: string) =>
+    Date.parse(a) <= Date.parse(b) ? a : b;
 
   const stages: CardStage[] = displayStages.map((stage, index) => {
     // Earliest `createdAt` for this step.
@@ -191,23 +205,27 @@ function buildCard(
     for (const event of events) {
       const step = stepOfEvent(event);
       if (step !== null && (stage.steps as readonly string[]).includes(step)) {
-        reachedAt = reachedAt === null ? event.createdAt : earliest(reachedAt, event.createdAt);
+        reachedAt =
+          reachedAt === null
+            ? event.createdAt
+            : earliest(reachedAt, event.createdAt);
       }
     }
 
     // State: pending if not reached or beyond current; done if behind; current if at.
-    const state: CardStage['state'] =
-      reachedAt === null || (currentStageIndex >= 0 && index > currentStageIndex)
-        ? 'pending'
+    const state: CardStage["state"] =
+      reachedAt === null ||
+      (currentStageIndex >= 0 && index > currentStageIndex)
+        ? "pending"
         : index === currentStageIndex
-          ? 'current'
-          : 'done';
+          ? "current"
+          : "done";
     return { key: stage.key, label: stage.label, reachedAt, state };
   });
 
   // Fallback: if no template, show generic "Job status updated".
   if (displayStages.length === 0) {
-    const unreadIds = events.filter(n => n.readAt === null).map(n => n.id);
+    const unreadIds = events.filter((n) => n.readAt === null).map((n) => n.id);
     const payloadField = (key: string): string | null => {
       for (const event of events) {
         const value = event.payload[key];
@@ -217,11 +235,11 @@ function buildCard(
     };
 
     return {
-      kind: 'job',
+      kind: "job",
       key: jobId,
       jobId,
-      jobNumber: payloadField('job_number'),
-      technicianName: payloadField('technician_name'),
+      jobNumber: payloadField("job_number"),
+      technicianName: payloadField("technician_name"),
       events,
       currentStep,
       currentStage: null,
@@ -241,15 +259,16 @@ function buildCard(
       const at = stages[i].reachedAt;
       if (
         at !== null &&
-        (latestReached < 0 || Date.parse(at) > Date.parse(stages[latestReached].reachedAt ?? ''))
+        (latestReached < 0 ||
+          Date.parse(at) > Date.parse(stages[latestReached].reachedAt ?? ""))
       ) {
         latestReached = i;
       }
     }
-    if (latestReached >= 0) stages[latestReached].state = 'current';
+    if (latestReached >= 0) stages[latestReached].state = "current";
   }
 
-  const unreadIds = events.filter(n => n.readAt === null).map(n => n.id);
+  const unreadIds = events.filter((n) => n.readAt === null).map((n) => n.id);
   const payloadField = (key: string): string | null => {
     for (const event of events) {
       const value = event.payload[key];
@@ -259,11 +278,11 @@ function buildCard(
   };
 
   return {
-    kind: 'job',
+    kind: "job",
     key: jobId,
     jobId,
-    jobNumber: payloadField('job_number'),
-    technicianName: payloadField('technician_name'),
+    jobNumber: payloadField("job_number"),
+    technicianName: payloadField("technician_name"),
     events,
     currentStep,
     currentStage: displayStages[currentStageIndex]?.key ?? null,
@@ -277,8 +296,11 @@ function buildCard(
 }
 
 /** The card's title line: "{technician_name} · {job_number}", or generic. */
-export function cardTitle(card: Pick<NotificationCardData, 'jobNumber' | 'technicianName'>): string {
-  if (card.jobNumber === null || card.technicianName === null) return CARD_FALLBACK_TITLE;
+export function cardTitle(
+  card: Pick<NotificationCardData, "jobNumber" | "technicianName">
+): string {
+  if (card.jobNumber === null || card.technicianName === null)
+    return CARD_FALLBACK_TITLE;
   return `${card.technicianName} · ${card.jobNumber}`;
 }
 
@@ -289,8 +311,10 @@ export function cardTitle(card: Pick<NotificationCardData, 'jobNumber' | 'techni
  */
 export function filterCards(
   cards: NotificationCardData[],
-  filter: NotificationFilter,
+  filter: NotificationFilter
 ): NotificationCardData[] {
-  if (filter === 'all') return cards;
-  return cards.filter(card => (filter === 'completed' ? card.isCompleted : !card.isCompleted));
+  if (filter === "all") return cards;
+  return cards.filter((card) =>
+    filter === "completed" ? card.isCompleted : !card.isCompleted
+  );
 }

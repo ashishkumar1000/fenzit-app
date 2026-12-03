@@ -16,22 +16,25 @@
  *    footer even when Save is disabled.
  *  - Edit mode never calls `impact` (the date is immutable on PATCH).
  */
-import type ReactTestRenderer from 'react-test-renderer';
-import { act, create } from 'react-test-renderer';
-import { Text } from 'react-native';
-import RNCDateTimePicker from 'react-native-ui-datepicker';
-import { ConfirmDialog, Sheet } from '../../../components/ui';
-import HolidayFormSheet from './HolidayFormSheet';
-import type { ApiError, Holiday } from '../../../services';
+import type ReactTestRenderer from "react-test-renderer";
+import { act, create } from "react-test-renderer";
+import { Text } from "react-native";
+import RNCDateTimePicker from "react-native-ui-datepicker";
+import { ConfirmDialog, Sheet } from "../../../components/ui";
+import HolidayFormSheet from "./HolidayFormSheet";
+import type { ApiError, Holiday } from "../../../services";
 
-const TODAY = '2026-09-27';
+const TODAY = "2026-09-27";
 
 type SheetProps = React.ComponentProps<typeof HolidayFormSheet>;
 
-const HOLIDAY: Holiday = { id: 'h1', date: '2026-10-20', name: 'Diwali' };
+const HOLIDAY: Holiday = { id: "h1", date: "2026-10-20", name: "Diwali" };
 
 function employees(...names: string[]) {
-  return names.map((name, i) => ({ employeeId: `e${i + 1}`, employeeName: name }));
+  return names.map((name, i) => ({
+    employeeId: `e${i + 1}`,
+    employeeName: name,
+  }));
 }
 
 function renderSheet(over: Partial<SheetProps> = {}) {
@@ -61,7 +64,9 @@ function renderSheet(over: Partial<SheetProps> = {}) {
         renderer.update(<HolidayFormSheet {...props} {...patch} />);
       });
     },
-    get root() { return renderer.root; },
+    get root() {
+      return renderer.root;
+    },
   };
 }
 
@@ -88,19 +93,21 @@ function hasText(root: ReactTestRenderer.ReactTestInstance, value: string) {
 /** Any Text whose copy contains `part` — the banner copy is one long line. */
 function textMatching(root: ReactTestRenderer.ReactTestInstance, part: string) {
   return root.findAll(
-    (n) => n.type === Text && typeof n.props.children === 'string'
-      && n.props.children.includes(part),
+    (n) =>
+      n.type === Text &&
+      typeof n.props.children === "string" &&
+      n.props.children.includes(part)
   );
 }
 
 function findButton(
   root: ReactTestRenderer.ReactTestInstance,
-  label: string,
+  label: string
 ): ReactTestRenderer.ReactTestInstance {
   for (const text of textNodes(root, label)) {
     let cur: ReactTestRenderer.ReactTestInstance | null = text.parent;
     while (cur) {
-      if (typeof cur.props.onPress === 'function') return cur;
+      if (typeof cur.props.onPress === "function") return cur;
       cur = cur.parent;
     }
   }
@@ -110,17 +117,17 @@ function findButton(
 function findNameInput(root: ReactTestRenderer.ReactTestInstance) {
   return root.findAll(
     (n) =>
-      n.props.placeholder === 'e.g. Diwali' &&
-      typeof n.props.onChangeText === 'function',
+      n.props.placeholder === "e.g. Diwali" &&
+      typeof n.props.onChangeText === "function"
   );
 }
 
 function findDateField(root: ReactTestRenderer.ReactTestInstance) {
   const fields = root.findAll(
     (n) =>
-      typeof n.props.accessibilityLabel === 'string' &&
-      n.props.accessibilityLabel.startsWith('Date:') &&
-      typeof n.props.onPress === 'function',
+      typeof n.props.accessibilityLabel === "string" &&
+      n.props.accessibilityLabel.startsWith("Date:") &&
+      typeof n.props.onPress === "function"
   );
   expect(fields.length).toBeGreaterThan(0);
   return fields[0];
@@ -134,11 +141,11 @@ afterEach(() => {
   jest.useRealTimers();
 });
 
-describe('HolidayFormSheet impact preview', () => {
+describe("HolidayFormSheet impact preview", () => {
   it('names up to 3 employees and suffixes "…, plus N more employees"', async () => {
     const impact = jest.fn().mockResolvedValue({
       date: TODAY,
-      affectedEmployees: employees('Ann', 'Ben', 'Cara', 'Dev', 'Eve'),
+      affectedEmployees: employees("Ann", "Ben", "Cara", "Dev", "Eve"),
     });
     const sheet = renderSheet({ impact });
 
@@ -147,7 +154,7 @@ describe('HolidayFormSheet impact preview', () => {
     await runImpact();
 
     expect(impact).toHaveBeenCalledWith(TODAY);
-    const banner = textMatching(sheet.root, 'This date overlaps');
+    const banner = textMatching(sheet.root, "This date overlaps");
     expect(banner.length).toBeGreaterThan(0);
     const copy = banner[0].props.children as string;
     // Three names maximum — Dev and Eve are counted, not listed. The named
@@ -155,61 +162,61 @@ describe('HolidayFormSheet impact preview', () => {
     // group-possessive rule), so the cap renders "Ann, Ben and Cara", and
     // the remainder is its own noun phrase (15-6 review iteration 1: the
     // old "+2 more employees'" dangled a possessive with no noun).
-    expect(copy).toContain('Ann, Ben and Cara, plus 2 more employees.');
-    expect(copy).not.toContain('Dev');
-    expect(copy).not.toContain('Eve');
+    expect(copy).toContain("Ann, Ben and Cara, plus 2 more employees.");
+    expect(copy).not.toContain("Dev");
+    expect(copy).not.toContain("Eve");
     expect(copy).not.toContain("more employees'");
-    expect(copy).toContain('It will no longer count as leave for them.');
+    expect(copy).toContain("It will no longer count as leave for them.");
     // The banner is informational — Save is not blocked by it.
-    expect(findButton(sheet.root, 'Save').props.disabled).toBe(true); // name empty
+    expect(findButton(sheet.root, "Save").props.disabled).toBe(true); // name empty
   });
 
-  it('lists every employee when 3 or fewer are affected (no suffix)', async () => {
+  it("lists every employee when 3 or fewer are affected (no suffix)", async () => {
     const impact = jest.fn().mockResolvedValue({
       date: TODAY,
-      affectedEmployees: employees('Ann', 'Ben', 'Cara'),
+      affectedEmployees: employees("Ann", "Ben", "Cara"),
     });
     const sheet = renderSheet({ impact });
     await runImpact();
 
-    const copy = textMatching(sheet.root, 'This date overlaps')[0]
-      .props.children as string;
+    const copy = textMatching(sheet.root, "This date overlaps")[0].props
+      .children as string;
     // The possessive hangs off the whole group, so the names are joined with
     // "and" before the last one — a bare comma list reads "Cara' approved".
     expect(copy).toContain("Ann, Ben and Cara's approved leave");
-    expect(copy).not.toContain('more employees');
+    expect(copy).not.toContain("more employees");
   });
 
   it('a single affected employee reads naturally ("Ann\'s approved leave")', async () => {
     const impact = jest.fn().mockResolvedValue({
       date: TODAY,
-      affectedEmployees: employees('Ann'),
+      affectedEmployees: employees("Ann"),
     });
     const sheet = renderSheet({ impact });
     await runImpact();
 
-    const copy = textMatching(sheet.root, 'This date overlaps')[0]
-      .props.children as string;
+    const copy = textMatching(sheet.root, "This date overlaps")[0].props
+      .children as string;
     expect(copy).toContain("Ann's approved leave");
     // No dangling conjunction for a lone name.
-    expect(copy).not.toContain(' and ');
+    expect(copy).not.toContain(" and ");
   });
 
   it('two affected employees read as a pair ("Ann and Ben\'s approved leave")', async () => {
     const impact = jest.fn().mockResolvedValue({
       date: TODAY,
-      affectedEmployees: employees('Ann', 'Ben'),
+      affectedEmployees: employees("Ann", "Ben"),
     });
     const sheet = renderSheet({ impact });
     await runImpact();
 
-    const copy = textMatching(sheet.root, 'This date overlaps')[0]
-      .props.children as string;
+    const copy = textMatching(sheet.root, "This date overlaps")[0].props
+      .children as string;
     expect(copy).toContain("Ann and Ben's approved leave");
-    expect(copy).not.toContain('more employees');
+    expect(copy).not.toContain("more employees");
   });
 
-  it('hides the banner entirely when nobody is affected', async () => {
+  it("hides the banner entirely when nobody is affected", async () => {
     const impact = jest
       .fn()
       .mockResolvedValue({ date: TODAY, affectedEmployees: [] });
@@ -217,56 +224,58 @@ describe('HolidayFormSheet impact preview', () => {
     await runImpact();
 
     expect(impact).toHaveBeenCalledTimes(1);
-    expect(textMatching(sheet.root, 'This date overlaps')).toHaveLength(0);
-    expect(textMatching(sheet.root, 'Checking impact')).toHaveLength(0);
+    expect(textMatching(sheet.root, "This date overlaps")).toHaveLength(0);
+    expect(textMatching(sheet.root, "Checking impact")).toHaveLength(0);
   });
 
-  it('never calls impact in edit mode (the date is immutable)', async () => {
+  it("never calls impact in edit mode (the date is immutable)", async () => {
     const impact = jest.fn().mockResolvedValue({
       date: HOLIDAY.date,
-      affectedEmployees: employees('Ann'),
+      affectedEmployees: employees("Ann"),
     });
     const sheet = renderSheet({ holiday: HOLIDAY, impact });
     await runImpact();
 
     expect(impact).not.toHaveBeenCalled();
-    expect(textMatching(sheet.root, 'This date overlaps')).toHaveLength(0);
+    expect(textMatching(sheet.root, "This date overlaps")).toHaveLength(0);
   });
 
-  it('a failed impact call shows no banner and does not block Save', async () => {
+  it("a failed impact call shows no banner and does not block Save", async () => {
     const impact = jest.fn().mockRejectedValue({ status: 500 });
     const sheet = renderSheet({ impact });
     await runImpact();
 
-    expect(textMatching(sheet.root, 'This date overlaps')).toHaveLength(0);
+    expect(textMatching(sheet.root, "This date overlaps")).toHaveLength(0);
 
     act(() => {
-      findNameInput(sheet.root)[0].props.onChangeText('Diwali');
+      findNameInput(sheet.root)[0].props.onChangeText("Diwali");
     });
-    expect(findButton(sheet.root, 'Save').props.disabled).toBe(false);
+    expect(findButton(sheet.root, "Save").props.disabled).toBe(false);
   });
 
-  it('a banner naming affected employees does NOT block Save once the name is valid', async () => {
+  it("a banner naming affected employees does NOT block Save once the name is valid", async () => {
     // Test gap: the "informational, not blocking" rule was only ever pinned
     // with an empty name (Save disabled for the wrong reason) — this pins
     // that the banner itself leaves Save enabled.
     const impact = jest.fn().mockResolvedValue({
       date: TODAY,
-      affectedEmployees: employees('Ann', 'Ben'),
+      affectedEmployees: employees("Ann", "Ben"),
     });
     const sheet = renderSheet({ impact });
     await runImpact();
-    expect(textMatching(sheet.root, 'This date overlaps').length).toBeGreaterThan(0);
+    expect(
+      textMatching(sheet.root, "This date overlaps").length
+    ).toBeGreaterThan(0);
 
     act(() => {
-      findNameInput(sheet.root)[0].props.onChangeText('Diwali');
+      findNameInput(sheet.root)[0].props.onChangeText("Diwali");
     });
-    expect(findButton(sheet.root, 'Save').props.disabled).toBe(false);
+    expect(findButton(sheet.root, "Save").props.disabled).toBe(false);
   });
 });
 
-describe('HolidayFormSheet date floor (FR-20 back-dating)', () => {
-  it('add mode hands the calendar no `minDate`, so past dates stay selectable', () => {
+describe("HolidayFormSheet date floor (FR-20 back-dating)", () => {
+  it("add mode hands the calendar no `minDate`, so past dates stay selectable", () => {
     const sheet = renderSheet();
     act(() => {
       findDateField(sheet.root).props.onPress();
@@ -281,7 +290,7 @@ describe('HolidayFormSheet date floor (FR-20 back-dating)', () => {
     expect(picker.props.minDate).toBeUndefined();
   });
 
-  it('a past date is accepted end-to-end: the field takes it and the POST carries it', async () => {
+  it("a past date is accepted end-to-end: the field takes it and the POST carries it", async () => {
     const create = jest.fn().mockResolvedValue(HOLIDAY);
     const sheet = renderSheet({ create });
     const labelBefore = findDateField(sheet.root).props
@@ -299,71 +308,74 @@ describe('HolidayFormSheet date floor (FR-20 back-dating)', () => {
     // The field now shows a chosen date rather than the "not selected"
     // placeholder — the past pick was not silently discarded.
     expect(findDateField(sheet.root).props.accessibilityLabel).not.toBe(
-      labelBefore,
+      labelBefore
     );
 
     act(() => {
-      findNameInput(sheet.root)[0].props.onChangeText('Onam');
+      findNameInput(sheet.root)[0].props.onChangeText("Onam");
     });
     await act(async () => {
-      await findButton(sheet.root, 'Save').props.onPress();
+      await findButton(sheet.root, "Save").props.onPress();
     });
 
     // The date reaches the wire unchanged — no client-side past-date clamp.
-    expect(create).toHaveBeenCalledWith({ date: '2026-09-20', name: 'Onam' });
+    expect(create).toHaveBeenCalledWith({ date: "2026-09-20", name: "Onam" });
   });
 
-  it('edit mode still shows the date read-only (PATCH is name-only)', () => {
+  it("edit mode still shows the date read-only (PATCH is name-only)", () => {
     const sheet = renderSheet({ holiday: HOLIDAY });
     // No calendar-bearing field: the immutable date renders as a plain
     // disabled input.
+    expect(sheet.root.findAllByType(RNCDateTimePicker)).toHaveLength(0);
     expect(
-      sheet.root.findAllByType(RNCDateTimePicker),
-    ).toHaveLength(0);
-    expect(hasText(sheet.root, "The date can't be changed. To use another date, delete this holiday and add a new one.")).toBe(true);
+      hasText(
+        sheet.root,
+        "The date can't be changed. To use another date, delete this holiday and add a new one."
+      )
+    ).toBe(true);
   });
 });
 
-describe('HolidayFormSheet save gating', () => {
-  it('Save is disabled until both fields are valid', () => {
+describe("HolidayFormSheet save gating", () => {
+  it("Save is disabled until both fields are valid", () => {
     const sheet = renderSheet();
-    expect(findButton(sheet.root, 'Save').props.disabled).toBe(true);
+    expect(findButton(sheet.root, "Save").props.disabled).toBe(true);
 
     act(() => {
-      findNameInput(sheet.root)[0].props.onChangeText('Diwali');
+      findNameInput(sheet.root)[0].props.onChangeText("Diwali");
     });
-    expect(findButton(sheet.root, 'Save').props.disabled).toBe(false);
+    expect(findButton(sheet.root, "Save").props.disabled).toBe(false);
 
     act(() => {
-      findNameInput(sheet.root)[0].props.onChangeText('   ');
+      findNameInput(sheet.root)[0].props.onChangeText("   ");
     });
-    expect(findButton(sheet.root, 'Save').props.disabled).toBe(true);
+    expect(findButton(sheet.root, "Save").props.disabled).toBe(true);
   });
 
-  it('add mode POSTs { date, name } (trimmed) and reports the save', async () => {
+  it("add mode POSTs { date, name } (trimmed) and reports the save", async () => {
     const createHoliday = jest.fn().mockResolvedValue(HOLIDAY);
     const onClose = jest.fn();
     const onSaved = jest.fn();
     const sheet = renderSheet({ create: createHoliday, onClose, onSaved });
 
     act(() => {
-      findNameInput(sheet.root)[0].props.onChangeText('  Diwali  ');
+      findNameInput(sheet.root)[0].props.onChangeText("  Diwali  ");
     });
     await act(async () => {
-      findButton(sheet.root, 'Save').props.onPress();
+      findButton(sheet.root, "Save").props.onPress();
       await flush();
     });
 
-    expect(createHoliday).toHaveBeenCalledWith({ date: TODAY, name: 'Diwali' });
-    expect(onSaved).toHaveBeenCalledWith('save');
+    expect(createHoliday).toHaveBeenCalledWith({ date: TODAY, name: "Diwali" });
+    expect(onSaved).toHaveBeenCalledWith("save");
     expect(onClose).toHaveBeenCalledTimes(1);
     // Saved after the write, so the parent can order banner-then-close.
     expect(onSaved.mock.invocationCallOrder[0]).toBeLessThan(
-      onClose.mock.invocationCallOrder[0],
+      onClose.mock.invocationCallOrder[0]
     );
   });
 
-  it('edit mode PATCHes the name only and reports the save', async () => {
+  it("edit mode PATCHes the name only and reports the save", async () => {
     const updateHoliday = jest.fn().mockResolvedValue(HOLIDAY);
     const onSaved = jest.fn();
     const sheet = renderSheet({
@@ -373,28 +385,28 @@ describe('HolidayFormSheet save gating', () => {
     });
 
     act(() => {
-      findNameInput(sheet.root)[0].props.onChangeText('Diwali (new)');
+      findNameInput(sheet.root)[0].props.onChangeText("Diwali (new)");
     });
     await act(async () => {
-      findButton(sheet.root, 'Save').props.onPress();
+      findButton(sheet.root, "Save").props.onPress();
       await flush();
     });
 
-    expect(updateHoliday).toHaveBeenCalledWith('h1', { name: 'Diwali (new)' });
-    expect(onSaved).toHaveBeenCalledWith('save');
+    expect(updateHoliday).toHaveBeenCalledWith("h1", { name: "Diwali (new)" });
+    expect(onSaved).toHaveBeenCalledWith("save");
   });
 
-  it('a failed save keeps the sheet open', async () => {
+  it("a failed save keeps the sheet open", async () => {
     const createHoliday = jest.fn().mockRejectedValue({ status: 500 });
     const onClose = jest.fn();
     const onSaved = jest.fn();
     const sheet = renderSheet({ create: createHoliday, onClose, onSaved });
 
     act(() => {
-      findNameInput(sheet.root)[0].props.onChangeText('Diwali');
+      findNameInput(sheet.root)[0].props.onChangeText("Diwali");
     });
     await act(async () => {
-      findButton(sheet.root, 'Save').props.onPress();
+      findButton(sheet.root, "Save").props.onPress();
       await flush();
     });
 
@@ -403,22 +415,22 @@ describe('HolidayFormSheet save gating', () => {
   });
 });
 
-describe('HolidayFormSheet 409 on a taken date (post-open arrival)', () => {
+describe("HolidayFormSheet 409 on a taken date (post-open arrival)", () => {
   const takenError: ApiError = {
     status: 409,
-    code: 'ATTENDANCE_HOLIDAY_TAKEN',
-    message: 'A holiday already exists on this date',
+    code: "ATTENDANCE_HOLIDAY_TAKEN",
+    message: "A holiday already exists on this date",
   };
 
   function openWithTypedName() {
     const sheet = renderSheet();
     act(() => {
-      findNameInput(sheet.root)[0].props.onChangeText('Diwali');
+      findNameInput(sheet.root)[0].props.onChangeText("Diwali");
     });
     return sheet;
   }
 
-  it('a fresh open is CLEAN: a saveError present at mount is a stale leftover', () => {
+  it("a fresh open is CLEAN: a saveError present at mount is a stale leftover", () => {
     // 15-6 review iteration 1 (P3): the OLD test mounted the sheet with a
     // 409 already in props and pinned "stale 409 blocks Save" — that was
     // wrong about the requirement. The sheet is conditionally mounted by
@@ -430,8 +442,10 @@ describe('HolidayFormSheet 409 on a taken date (post-open arrival)', () => {
     const sheet = openWithTypedName();
     sheet.updateWith({ saveError: takenError });
 
-    expect(hasText(sheet.root, 'A holiday already exists on this date.')).toBe(true);
-    expect(findButton(sheet.root, 'Save').props.disabled).toBe(true);
+    expect(hasText(sheet.root, "A holiday already exists on this date.")).toBe(
+      true
+    );
+    expect(findButton(sheet.root, "Save").props.disabled).toBe(true);
     // The date field itself carries the error (flips the field red).
     expect(findDateField(sheet.root)).toBeTruthy();
   });
@@ -441,31 +455,31 @@ describe('HolidayFormSheet 409 on a taken date (post-open arrival)', () => {
     sheet.updateWith({
       saveError: {
         status: 409,
-        code: 'CONFLICT',
-        message: 'A holiday already exists on this date',
+        code: "CONFLICT",
+        message: "A holiday already exists on this date",
       },
     });
-    expect(findButton(sheet.root, 'Save').props.disabled).toBe(true);
+    expect(findButton(sheet.root, "Save").props.disabled).toBe(true);
   });
 
-  it('an unrelated save error does not block Save', () => {
+  it("an unrelated save error does not block Save", () => {
     const serverError: ApiError = {
       status: 500,
-      code: 'INTERNAL_ERROR',
-      message: 'Server exploded',
+      code: "INTERNAL_ERROR",
+      message: "Server exploded",
     };
     const sheet = openWithTypedName();
     sheet.updateWith({ saveError: serverError });
-    expect(findButton(sheet.root, 'Save').props.disabled).toBe(false);
+    expect(findButton(sheet.root, "Save").props.disabled).toBe(false);
   });
 
-  it('the 409 clears the moment the form leaves the taken date (no re-save needed)', () => {
+  it("the 409 clears the moment the form leaves the taken date (no re-save needed)", () => {
     // 15-6 review iteration 1 test gap (the 409 lifecycle): the conflict is
     // keyed to the date it was raised for, so picking a different date
     // unblocks Save immediately.
     const sheet = openWithTypedName();
     sheet.updateWith({ saveError: takenError });
-    expect(findButton(sheet.root, 'Save').props.disabled).toBe(true);
+    expect(findButton(sheet.root, "Save").props.disabled).toBe(true);
 
     act(() => {
       findDateField(sheet.root).props.onPress();
@@ -476,13 +490,13 @@ describe('HolidayFormSheet 409 on a taken date (post-open arrival)', () => {
       });
     });
 
-    expect(
-      hasText(sheet.root, 'A holiday already exists on this date.'),
-    ).toBe(false);
-    expect(findButton(sheet.root, 'Save').props.disabled).toBe(false);
+    expect(hasText(sheet.root, "A holiday already exists on this date.")).toBe(
+      false
+    );
+    expect(findButton(sheet.root, "Save").props.disabled).toBe(false);
   });
 
-  it('cycling BACK to the taken date re-blocks Save', () => {
+  it("cycling BACK to the taken date re-blocks Save", () => {
     const sheet = openWithTypedName();
     sheet.updateWith({ saveError: takenError });
 
@@ -494,7 +508,7 @@ describe('HolidayFormSheet 409 on a taken date (post-open arrival)', () => {
         date: new Date(2026, 11, 25, 12, 0, 0),
       });
     });
-    expect(findButton(sheet.root, 'Save').props.disabled).toBe(false);
+    expect(findButton(sheet.root, "Save").props.disabled).toBe(false);
 
     // Back to TODAY — the date the 409 was raised for.
     act(() => {
@@ -505,13 +519,13 @@ describe('HolidayFormSheet 409 on a taken date (post-open arrival)', () => {
         date: new Date(2026, 8, 27, 12, 0, 0),
       });
     });
-    expect(
-      hasText(sheet.root, 'A holiday already exists on this date.'),
-    ).toBe(true);
-    expect(findButton(sheet.root, 'Save').props.disabled).toBe(true);
+    expect(hasText(sheet.root, "A holiday already exists on this date.")).toBe(
+      true
+    );
+    expect(findButton(sheet.root, "Save").props.disabled).toBe(true);
   });
 
-  it('the 409 is keyed to the date the save was ATTEMPTED for, not the live form date', async () => {
+  it("the 409 is keyed to the date the save was ATTEMPTED for, not the live form date", async () => {
     // 15-6 review iteration 1 (P4): the date stays interactive while the
     // POST is in flight. Change the date mid-request, THEN let the 409 for
     // the attempted date arrive — the new date must stay free and the
@@ -521,15 +535,15 @@ describe('HolidayFormSheet 409 on a taken date (post-open arrival)', () => {
       () =>
         new Promise<Holiday>((_, reject) => {
           rejectCreate = reject;
-        }),
+        })
     );
     const sheet = renderSheet({ create });
     act(() => {
-      findNameInput(sheet.root)[0].props.onChangeText('Diwali');
+      findNameInput(sheet.root)[0].props.onChangeText("Diwali");
     });
 
     await act(async () => {
-      findButton(sheet.root, 'Save').props.onPress(); // attempted for TODAY
+      findButton(sheet.root, "Save").props.onPress(); // attempted for TODAY
     });
     // Mid-flight date change.
     act(() => {
@@ -548,10 +562,10 @@ describe('HolidayFormSheet 409 on a taken date (post-open arrival)', () => {
     sheet.updateWith({ saveError: takenError });
 
     // TODAY is flagged; 25 Dec (the date now shown) is NOT.
-    expect(
-      hasText(sheet.root, 'A holiday already exists on this date.'),
-    ).toBe(false);
-    expect(findButton(sheet.root, 'Save').props.disabled).toBe(false);
+    expect(hasText(sheet.root, "A holiday already exists on this date.")).toBe(
+      false
+    );
+    expect(findButton(sheet.root, "Save").props.disabled).toBe(false);
 
     // Cycling back to the attempted date re-blocks.
     act(() => {
@@ -562,39 +576,39 @@ describe('HolidayFormSheet 409 on a taken date (post-open arrival)', () => {
         date: new Date(2026, 8, 27, 12, 0, 0),
       });
     });
-    expect(findButton(sheet.root, 'Save').props.disabled).toBe(true);
+    expect(findButton(sheet.root, "Save").props.disabled).toBe(true);
   });
 
-  it('a saveError renders in the footer even while Save is blocked', () => {
+  it("a saveError renders in the footer even while Save is blocked", () => {
     // Test gap: the footer's InlineError was never asserted — the banner is
     // the user's only explanation of WHY Save is disabled.
     const serverError: ApiError = {
       status: 500,
-      code: 'INTERNAL_ERROR',
-      message: 'Server exploded',
+      code: "INTERNAL_ERROR",
+      message: "Server exploded",
     };
     const sheet = openWithTypedName();
     sheet.updateWith({ saveError: serverError });
-    expect(hasText(sheet.root, 'Server exploded')).toBe(true);
+    expect(hasText(sheet.root, "Server exploded")).toBe(true);
   });
 
-  it('a double-tap on Save issues exactly one POST (submit latch)', async () => {
+  it("a double-tap on Save issues exactly one POST (submit latch)", async () => {
     // Test gap: the latch existed on the sheets but was never asserted here.
     let resolveCreate!: (v: Holiday) => void;
     const create = jest.fn(
       () =>
         new Promise<Holiday>((resolve) => {
           resolveCreate = resolve;
-        }),
+        })
     );
     const sheet = renderSheet({ create });
     act(() => {
-      findNameInput(sheet.root)[0].props.onChangeText('Diwali');
+      findNameInput(sheet.root)[0].props.onChangeText("Diwali");
     });
 
     await act(async () => {
-      findButton(sheet.root, 'Save').props.onPress();
-      findButton(sheet.root, 'Save').props.onPress(); // the race window
+      findButton(sheet.root, "Save").props.onPress();
+      findButton(sheet.root, "Save").props.onPress(); // the race window
     });
     expect(create).toHaveBeenCalledTimes(1);
 
@@ -604,19 +618,19 @@ describe('HolidayFormSheet 409 on a taken date (post-open arrival)', () => {
     });
   });
 
-  it('a double-confirm on Delete issues exactly one DELETE (delete latch)', async () => {
+  it("a double-confirm on Delete issues exactly one DELETE (delete latch)", async () => {
     let resolveRemove!: (v: undefined) => void;
     const remove = jest.fn(
       () =>
         new Promise<undefined>((resolve) => {
           resolveRemove = resolve;
-        }),
+        })
     );
     const sheet = renderSheet({ holiday: HOLIDAY, remove });
 
     // The ask presents FIRST.
     act(() => {
-      findButton(sheet.root, 'Delete holiday').props.onPress();
+      findButton(sheet.root, "Delete holiday").props.onPress();
     });
     const ask = sheet.root
       .findAllByType(ConfirmDialog)
@@ -641,33 +655,35 @@ describe('HolidayFormSheet 409 on a taken date (post-open arrival)', () => {
   });
 });
 
-describe('Name field error timing (UX finding 10)', () => {
+describe("Name field error timing (UX finding 10)", () => {
   const nameField = (root: ReactTestRenderer.ReactTestInstance) =>
-    root.findAll((n) => n.props.placeholder === 'e.g. Diwali' && 'error' in n.props)[0];
+    root.findAll(
+      (n) => n.props.placeholder === "e.g. Diwali" && "error" in n.props
+    )[0];
 
   it('a fresh Add sheet does not shout "Name is required." before the owner types', () => {
     const { root } = renderSheet();
     expect(nameField(root).props.error).toBeFalsy();
-    expect(findButton(root, 'Save').props.disabled).toBe(true);
+    expect(findButton(root, "Save").props.disabled).toBe(true);
   });
 
-  it('shows the error after the owner types and clears the name', () => {
+  it("shows the error after the owner types and clears the name", () => {
     const { root } = renderSheet();
-    act(() => nameField(root).props.onChangeText('Diwali'));
+    act(() => nameField(root).props.onChangeText("Diwali"));
     expect(nameField(root).props.error).toBeFalsy();
-    act(() => nameField(root).props.onChangeText(''));
+    act(() => nameField(root).props.onChangeText(""));
     expect(nameField(root).props.error).toMatch(/required/i);
   });
 
-  it('shows the error when the owner leaves the field empty (blur)', () => {
+  it("shows the error when the owner leaves the field empty (blur)", () => {
     const { root } = renderSheet();
     act(() => nameField(root).props.onBlur?.({}));
     expect(nameField(root).props.error).toMatch(/required/i);
   });
 
-  it('reopening the sheet starts quiet again', () => {
+  it("reopening the sheet starts quiet again", () => {
     const view = renderSheet();
-    act(() => nameField(view.root).props.onChangeText(''));
+    act(() => nameField(view.root).props.onChangeText(""));
     expect(nameField(view.root).props.error).toMatch(/required/i);
     view.updateWith({ visible: false });
     view.updateWith({ visible: true });
@@ -680,13 +696,13 @@ describe('Name field error timing (UX finding 10)', () => {
  * sheet, so a back press must not close it while the save or delete settles —
  * it would read as a silent success.
  */
-describe('HolidayFormSheet — back while a write is in flight', () => {
-  it('the sheet cannot be dismissed mid-save', () => {
+describe("HolidayFormSheet — back while a write is in flight", () => {
+  it("the sheet cannot be dismissed mid-save", () => {
     const { root } = renderSheet({ isSaving: true });
     expect(root.findByType(Sheet).props.dismissible).toBe(false);
   });
 
-  it('at rest it dismisses as usual', () => {
+  it("at rest it dismisses as usual", () => {
     const { root } = renderSheet();
     expect(root.findByType(Sheet).props.dismissible).toBe(true);
   });

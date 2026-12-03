@@ -10,16 +10,20 @@
  * Features never import a resource file directly — they go through the
  * top-level `@services` barrel, which re-exports everything from here.
  */
-export { attachmentService } from './attachments';
+export { attachmentService } from "./attachments";
 export type {
   AttachmentPresignBody,
   ConfirmResponse,
   PresignResponse,
-} from './attachments';
-export { technicianService } from './technicians';
-export { placesService } from './places';
-export type { PlaceSuggestion, ResolvedPlace, ReverseGeocodedAddress } from './places';
-export { officesService } from './offices';
+} from "./attachments";
+export { technicianService } from "./technicians";
+export { placesService } from "./places";
+export type {
+  PlaceSuggestion,
+  ResolvedPlace,
+  ReverseGeocodedAddress,
+} from "./places";
+export { officesService } from "./offices";
 export type {
   CreateOfficeRequest,
   Office,
@@ -28,47 +32,47 @@ export type {
   OfficeRule,
   PickedOfficeLocation,
   UpdateOfficeRequest,
-} from './offices';
-export { weeklyOffsService } from './weeklyOffs';
+} from "./offices";
+export { weeklyOffsService } from "./weeklyOffs";
 export type {
   IsoWeekday,
   SetWeeklyOffRequest,
   WeeklyOffDefaultResponse,
   WeeklyOffOverrideResponse,
   WeeklyOffView,
-} from './weeklyOffs';
-export { holidaysService } from './holidays';
+} from "./weeklyOffs";
+export { holidaysService } from "./holidays";
 export type {
   CreateHolidayRequest,
   Holiday,
   HolidayImpactResponse,
   UpdateHolidayRequest,
-} from './holidays';
-export { attendanceSetupService } from './attendanceSetup';
-export type { SetupState, SetupStep } from './attendanceSetup';
+} from "./holidays";
+export { attendanceSetupService } from "./attendanceSetup";
+export type { SetupState, SetupStep } from "./attendanceSetup";
 export {
   appModulesService,
   APP_MODULE_KEYS,
   APP_MODULE_DEFAULT,
   isAppModuleKey,
   normalizeModules,
-} from './appModules';
-export type { AppModuleKey, AppModuleMap } from './appModules';
-export { attendanceMeService } from './attendanceMe';
+} from "./appModules";
+export type { AppModuleKey, AppModuleMap } from "./appModules";
+export { attendanceMeService } from "./attendanceMe";
 export type {
   AttendanceAccess,
   AttendanceAccessState,
   AttendanceSummary,
-} from './attendanceMe';
-export { attendanceCheckInService } from './attendanceCheckIn';
+} from "./attendanceMe";
+export { attendanceCheckInService } from "./attendanceCheckIn";
 export type {
   CheckInResponse,
   CheckOutResponse,
   DayContextFlags,
-} from './attendanceCheckIn';
-export { enrolmentsService } from './enrolments';
-export type { EnrolmentOverview, EnrolmentWriteState } from './enrolments';
-export { attendanceLeaveService } from './attendanceLeave';
+} from "./attendanceCheckIn";
+export { enrolmentsService } from "./enrolments";
+export type { EnrolmentOverview, EnrolmentWriteState } from "./enrolments";
+export { attendanceLeaveService } from "./attendanceLeave";
 export type {
   ApplyLeaveBody,
   LeaveBalanceView,
@@ -80,8 +84,8 @@ export type {
   LeaveSummary,
   LeaveTypePatch,
   LeaveTypeView,
-} from './attendanceLeave';
-export { payslipsService } from './payrollPayslips';
+} from "./attendanceLeave";
+export { payslipsService } from "./payrollPayslips";
 export type {
   PayslipDeductionLine,
   PayslipEarningLine,
@@ -91,8 +95,12 @@ export type {
   PayslipPdfRequestStatus,
   PayslipPdfStatus,
   PayslipView,
-} from './payrollPayslips';
-export { fetchDayStatuses, fetchMyDayStatuses, monthRange } from './attendanceDayStatus';
+} from "./payrollPayslips";
+export {
+  fetchDayStatuses,
+  fetchMyDayStatuses,
+  monthRange,
+} from "./attendanceDayStatus";
 export type {
   AttendanceSource,
   CorrectionValue,
@@ -102,13 +110,16 @@ export type {
   DayStatusesResponse,
   LatestCorrectionView,
   MeDayStatusesResponse,
-} from './attendanceDayStatus';
-export { fetchCorrections, formatCorrectionValue } from './attendanceCorrections';
+} from "./attendanceDayStatus";
+export {
+  fetchCorrections,
+  formatCorrectionValue,
+} from "./attendanceCorrections";
 export type {
   CorrectionEntry,
   CorrectionsQuery,
-} from './attendanceCorrections';
-export { fetchDashboard } from './attendanceDashboard';
+} from "./attendanceCorrections";
+export { fetchDashboard } from "./attendanceDashboard";
 export type {
   AttendanceDashboardCounts,
   AttendanceDashboardData,
@@ -117,15 +128,19 @@ export type {
   CheckoutMissingRow,
   DashboardOfficeStat,
   FakeLocationRow,
-} from './attendanceDashboard';
-export { fetchMonthly, fetchMyMonthly, normalizeSummary } from './attendanceMonthly';
+} from "./attendanceDashboard";
+export {
+  fetchMonthly,
+  fetchMyMonthly,
+  normalizeSummary,
+} from "./attendanceMonthly";
 export type {
   AttendanceMonthlyData,
   EmployeeMonthlyRow,
   MeMonthlyData,
   MonthlyEmployeeSummary,
-} from './attendanceMonthly';
-export { customerService } from './customers';
+} from "./attendanceMonthly";
+export { customerService } from "./customers";
 export type {
   ApiCustomer,
   CreateCustomerRequest,
@@ -133,8 +148,8 @@ export type {
   CustomerDetail,
   JobHistoryItem,
   UpdateCustomerRequest,
-} from './customers';
-export { jobService } from './jobs';
+} from "./customers";
+export { jobService } from "./jobs";
 export type {
   ActivityLogEntry,
   ApiJob,
@@ -154,22 +169,22 @@ export type {
   UpdateJobRequest,
   WorkflowTemplate,
   WorkflowTemplateStep,
-} from './jobs';
-export { skillService } from './skills';
-export type { Skill, NewSkillInput } from './skills';
-export { notificationService } from './notifications';
-export type { ApiNotification, ListNotificationsQuery } from './notifications';
-export { reportService, TECHNICIAN_JOB_ACTIVITY_TYPE } from './reports';
+} from "./jobs";
+export { skillService } from "./skills";
+export type { Skill, NewSkillInput } from "./skills";
+export { notificationService } from "./notifications";
+export type { ApiNotification, ListNotificationsQuery } from "./notifications";
+export { reportService, TECHNICIAN_JOB_ACTIVITY_TYPE } from "./reports";
 export type {
   CreateReportRequest,
   CreateReportResponse,
   ReportListItem,
   ReportRequestStatus,
   ReportStatusResponse,
-} from './reports';
-export { approvalQueueService } from './approvalQueue';
-export type { ApprovalQueueItem } from './approvalQueue';
-export { membersService } from './members';
+} from "./reports";
+export { approvalQueueService } from "./approvalQueue";
+export type { ApprovalQueueItem } from "./approvalQueue";
+export { membersService } from "./members";
 export type {
   CompanyMember,
   MemberChainLink,
@@ -177,25 +192,32 @@ export type {
   MemberJobSettings,
   MemberJobSettingsResponse,
   MemberRole,
-} from './members';
-export type { DecisionReason, DecisionView } from './decision';
-export { jobReportService } from './jobReports';
+} from "./members";
+export type { DecisionReason, DecisionView } from "./decision";
+export { jobReportService } from "./jobReports";
 export type {
   EmployeeReportOutcomes,
   EmployeeReportRejection,
   EmployeeReportResponse,
   OwnerReportHeadline,
   OwnerReportSummary,
-} from './jobReports';
-export { deviceTokenService } from './deviceTokens';
-export type { DeviceTokenPlatform, RegisterDeviceTokenBody } from './deviceTokens';
-export { authApi } from './authApi';
-export { accountDeletionApi } from './accountDeletion';
-export type { RequestAccountDeletionResponse } from './accountDeletion';
-export { usersApi } from './users';
-export type { AvatarUploadTicket } from './users';
-export { companyApi } from './company';
-export type { BusinessType, CompanyDetails, UpdateCompanyBody } from './company';
+} from "./jobReports";
+export { deviceTokenService } from "./deviceTokens";
+export type {
+  DeviceTokenPlatform,
+  RegisterDeviceTokenBody,
+} from "./deviceTokens";
+export { authApi } from "./authApi";
+export { accountDeletionApi } from "./accountDeletion";
+export type { RequestAccountDeletionResponse } from "./accountDeletion";
+export { usersApi } from "./users";
+export type { AvatarUploadTicket } from "./users";
+export { companyApi } from "./company";
+export type {
+  BusinessType,
+  CompanyDetails,
+  UpdateCompanyBody,
+} from "./company";
 export type {
   MyProfile,
   ProfileTenant,
@@ -208,7 +230,7 @@ export type {
   TeamMember,
   TeamSummary,
   UserStatus,
-} from './users';
+} from "./users";
 export type {
   SendOtpRequest,
   SendOtpResponse,
@@ -220,5 +242,4 @@ export type {
   SetupCompanyRequest,
   SetupCompanyResponse,
   Tenant,
-} from './authApi';
-
+} from "./authApi";

@@ -13,7 +13,7 @@
  * subscribes via `navigation.addListener?.('focus', …)`, so the tests
  * simulate a focus by invoking the listener captured from the mock.
  */
-jest.mock('../../../services', () => ({
+jest.mock("../../../services", () => ({
   attendanceSetupService: {
     getSetup: jest.fn(),
   },
@@ -22,17 +22,17 @@ jest.mock('../../../services', () => ({
 // The real session is empty in this test, so the role hooks are pinned:
 // a company admin by default, a viewer where a test flips `mockCanWrite`.
 let mockCanWrite = true;
-jest.mock('../../auth/useRole', () => ({
-  ...jest.requireActual('../../auth/useRole'),
+jest.mock("../../auth/useRole", () => ({
+  ...jest.requireActual("../../auth/useRole"),
   useCanWrite: () => mockCanWrite,
-  useSessionRole: () => (mockCanWrite ? 'company_admin' : 'viewer'),
+  useSessionRole: () => (mockCanWrite ? "company_admin" : "viewer"),
 }));
 
-import type ReactTestRenderer from 'react-test-renderer';
-import { act, create } from 'react-test-renderer';
-import AttendanceHomeScreen from './AttendanceHomeScreen';
-import { attendanceSetupService } from '../../../services';
-import type { SetupState } from '../../../services';
+import type ReactTestRenderer from "react-test-renderer";
+import { act, create } from "react-test-renderer";
+import AttendanceHomeScreen from "./AttendanceHomeScreen";
+import { attendanceSetupService } from "../../../services";
+import type { SetupState } from "../../../services";
 
 const getSetup = attendanceSetupService.getSetup as jest.Mock;
 
@@ -68,7 +68,7 @@ function renderHome(canGoBack = true, params?: { justEnabled?: boolean }) {
       <AttendanceHomeScreen
         navigation={navigation as never}
         route={route as never}
-      />,
+      />
     );
   });
   return { renderer, navigation, addListener: navigation.addListener };
@@ -82,8 +82,8 @@ async function flush(times = 5) {
  *  it on mount focus and on every refocus). */
 function focusHandler(addListener: jest.Mock): () => void {
   const call = addListener.mock.calls.at(-1);
-  expect(call?.[0]).toBe('focus');
-  expect(typeof call?.[1]).toBe('function');
+  expect(call?.[0]).toBe("focus");
+  expect(typeof call?.[1]).toBe("function");
   return call?.[1] as () => void;
 }
 
@@ -103,40 +103,41 @@ async function fireFocus(addListener: jest.Mock) {
  */
 function findTile(
   renderer: ReactTestRenderer.ReactTestRenderer,
-  label: string,
+  label: string
 ): ReactTestRenderer.ReactTestInstance {
   const matches = renderer.root.findAll(
-    node => node.props.accessibilityLabel === label
-      && typeof node.props.onPress === 'function',
+    (node) =>
+      node.props.accessibilityLabel === label &&
+      typeof node.props.onPress === "function"
   );
   expect(matches).toHaveLength(1);
   return matches[0];
 }
 
-describe('AttendanceHomeScreen', () => {
+describe("AttendanceHomeScreen", () => {
   it('renders the set-up tiles only — the "Every day" tiles moved to the tab page (2026-10)', () => {
     const { renderer } = renderHome();
     const texts = renderer.root
-      .findAll(node => typeof node.props.children === 'string')
-      .map(node => node.props.children as string);
-    expect(texts).toContain('Offices');
-    expect(texts).toContain('Locations and timings');
-    expect(texts).toContain('Team attendance');
-    expect(texts).toContain('Who is enrolled');
-    expect(texts).toContain('Weekly off');
-    expect(texts).toContain('Company-wide or per person');
-    expect(texts).toContain('Holidays');
-    expect(texts).toContain('Company holiday list');
+      .findAll((node) => typeof node.props.children === "string")
+      .map((node) => node.props.children as string);
+    expect(texts).toContain("Offices");
+    expect(texts).toContain("Locations and timings");
+    expect(texts).toContain("Team attendance");
+    expect(texts).toContain("Who is enrolled");
+    expect(texts).toContain("Weekly off");
+    expect(texts).toContain("Company-wide or per person");
+    expect(texts).toContain("Holidays");
+    expect(texts).toContain("Company holiday list");
     // No section eyebrow (owner, 2026-10-23: every tile here IS setup), and
     // everything that left with the restructure stays gone.
-    expect(texts).not.toContain('Set up');
-    expect(texts).not.toContain('Every day');
-    expect(texts).not.toContain('Today');
-    expect(texts).not.toContain('Monthly');
-    expect(texts).not.toContain('Leave');
+    expect(texts).not.toContain("Set up");
+    expect(texts).not.toContain("Every day");
+    expect(texts).not.toContain("Today");
+    expect(texts).not.toContain("Monthly");
+    expect(texts).not.toContain("Leave");
   });
 
-  it('renders the full tappable inventory: the four set-up tiles + back', () => {
+  it("renders the full tappable inventory: the four set-up tiles + back", () => {
     const { renderer } = renderHome();
     // NO pre-filter: every button-role label on the screen, deduped (RTR
     // mirrors Pressables through host Views, so a raw findAll counts each
@@ -145,47 +146,50 @@ describe('AttendanceHomeScreen', () => {
     const labels = Array.from(
       new Set(
         renderer.root
-          .findAll(node => node.props.accessibilityRole === 'button')
-          .map(node => node.props.accessibilityLabel as string)
-          .filter(Boolean),
-      ),
+          .findAll((node) => node.props.accessibilityRole === "button")
+          .map((node) => node.props.accessibilityLabel as string)
+          .filter(Boolean)
+      )
     );
     expect(labels.sort()).toEqual([
-      'Go back',
-      'Holidays',
-      'Offices',
-      'Team attendance',
-      'Weekly off',
+      "Go back",
+      "Holidays",
+      "Offices",
+      "Team attendance",
+      "Weekly off",
     ]);
   });
 
   it('tapping "Offices" navigates to AttendanceOffices', () => {
     const { renderer, navigation } = renderHome();
-    const officesButton = findTile(renderer, 'Offices');
+    const officesButton = findTile(renderer, "Offices");
     act(() => {
       officesButton.props.onPress();
     });
-    expect(navigation.navigate).toHaveBeenCalledWith('AttendanceOffices');
+    expect(navigation.navigate).toHaveBeenCalledWith("AttendanceOffices");
   });
 
   it.each([
-    ['Team attendance', 'AttendanceEnrolments'],
-    ['Weekly off', 'AttendanceWeeklyOff'],
-    ['Holidays', 'AttendanceHolidays'],
-  ])('tapping "%s" goes straight to %s (no Settings detour)', (title, route) => {
-    const { renderer, navigation } = renderHome();
-    act(() => {
-      findTile(renderer, title).props.onPress();
-    });
-    expect(navigation.navigate).toHaveBeenCalledWith(route);
-  });
+    ["Team attendance", "AttendanceEnrolments"],
+    ["Weekly off", "AttendanceWeeklyOff"],
+    ["Holidays", "AttendanceHolidays"],
+  ])(
+    'tapping "%s" goes straight to %s (no Settings detour)',
+    (title, route) => {
+      const { renderer, navigation } = renderHome();
+      act(() => {
+        findTile(renderer, title).props.onPress();
+      });
+      expect(navigation.navigate).toHaveBeenCalledWith(route);
+    }
+  );
 
-  it('back goes back when there is a screen beneath (test gap)', () => {
+  it("back goes back when there is a screen beneath (test gap)", () => {
     const { renderer, navigation } = renderHome(true);
     const back = renderer.root.findAll(
       (node) =>
-        node.props.accessibilityLabel === 'Go back' &&
-        typeof node.props.onPress === 'function',
+        node.props.accessibilityLabel === "Go back" &&
+        typeof node.props.onPress === "function"
     );
     expect(back.length).toBeGreaterThan(0);
     act(() => {
@@ -195,32 +199,32 @@ describe('AttendanceHomeScreen', () => {
     expect(navigation.navigate).not.toHaveBeenCalled();
   });
 
-  it('back falls back to the tabs when the screen is the stack root (deep link)', () => {
+  it("back falls back to the tabs when the screen is the stack root (deep link)", () => {
     // 15-8's wizard may land here with nothing beneath — goBack would
     // strand the owner (the same both-branch contract the other attendance
     // screens pin).
     const { renderer, navigation } = renderHome(false);
     const back = renderer.root.findAll(
       (node) =>
-        node.props.accessibilityLabel === 'Go back' &&
-        typeof node.props.onPress === 'function',
+        node.props.accessibilityLabel === "Go back" &&
+        typeof node.props.onPress === "function"
     );
     act(() => {
       back[0].props.onPress();
     });
     expect(navigation.goBack).not.toHaveBeenCalled();
-    expect(navigation.navigate).toHaveBeenCalledWith('MainTabs');
+    expect(navigation.navigate).toHaveBeenCalledWith("MainTabs");
   });
 });
 
-describe('AttendanceHomeScreen — the 15-8 setup entry gate', () => {
+describe("AttendanceHomeScreen — the 15-8 setup entry gate", () => {
   beforeEach(() => {
     jest.clearAllMocks();
   });
 
-  it('a NEVER-STARTED setup replaces to the wizard (AC-1: the tile opens the wizard)', async () => {
+  it("a NEVER-STARTED setup replaces to the wizard (AC-1: the tile opens the wizard)", async () => {
     getSetup.mockResolvedValue(
-      setupState({ started: false, currentStep: null }),
+      setupState({ started: false, currentStep: null })
     );
     const { addListener, navigation } = renderHome();
 
@@ -228,27 +232,27 @@ describe('AttendanceHomeScreen — the 15-8 setup entry gate', () => {
 
     expect(getSetup).toHaveBeenCalledTimes(1);
     expect(navigation.replace).toHaveBeenCalledTimes(1);
-    expect(navigation.replace).toHaveBeenCalledWith('AttendanceSetupWizard');
+    expect(navigation.replace).toHaveBeenCalledWith("AttendanceSetupWizard");
     expect(navigation.navigate).not.toHaveBeenCalled();
   });
 
-  it('a started, INCOMPLETE setup also replaces to the wizard (resume path)', async () => {
-    getSetup.mockResolvedValue(setupState({ currentStep: 'weekly_off' }));
+  it("a started, INCOMPLETE setup also replaces to the wizard (resume path)", async () => {
+    getSetup.mockResolvedValue(setupState({ currentStep: "weekly_off" }));
     const { addListener, navigation } = renderHome();
 
     await fireFocus(addListener);
 
-    expect(navigation.replace).toHaveBeenCalledWith('AttendanceSetupWizard');
+    expect(navigation.replace).toHaveBeenCalledWith("AttendanceSetupWizard");
   });
 
-  it('a COMPLETED setup keeps the shim (no redirect, ever)', async () => {
+  it("a COMPLETED setup keeps the shim (no redirect, ever)", async () => {
     getSetup.mockResolvedValue(
       setupState({
         started: true,
         currentStep: null,
-        setupCompletedAt: '2026-09-28T10:00:00Z',
+        setupCompletedAt: "2026-09-28T10:00:00Z",
         enabled: true,
-      }),
+      })
     );
     const { addListener, navigation } = renderHome();
 
@@ -258,8 +262,8 @@ describe('AttendanceHomeScreen — the 15-8 setup entry gate', () => {
     expect(navigation.navigate).not.toHaveBeenCalled();
   });
 
-  it('a FAILED gate GET (network) never redirects — the shim renders as today', async () => {
-    getSetup.mockRejectedValue({ status: 0, code: 'NETWORK_ERROR' });
+  it("a FAILED gate GET (network) never redirects — the shim renders as today", async () => {
+    getSetup.mockRejectedValue({ status: 0, code: "NETWORK_ERROR" });
     const { addListener, navigation } = renderHome();
 
     await fireFocus(addListener);
@@ -268,11 +272,11 @@ describe('AttendanceHomeScreen — the 15-8 setup entry gate', () => {
     expect(navigation.navigate).not.toHaveBeenCalled();
   });
 
-  it('a FORBIDDEN gate GET (technician 403) never redirects', async () => {
+  it("a FORBIDDEN gate GET (technician 403) never redirects", async () => {
     getSetup.mockRejectedValue({
       status: 403,
-      code: 'FORBIDDEN',
-      message: 'owner only',
+      code: "FORBIDDEN",
+      message: "owner only",
     });
     const { addListener, navigation } = renderHome();
 
@@ -281,17 +285,17 @@ describe('AttendanceHomeScreen — the 15-8 setup entry gate', () => {
     expect(navigation.replace).not.toHaveBeenCalled();
   });
 
-  it('a slow STALE gate response cannot redirect after a newer focus decided', async () => {
+  it("a slow STALE gate response cannot redirect after a newer focus decided", async () => {
     // Focus 1 hangs; focus 2 sees a completed setup (no redirect); when
     // focus 1's stale "not completed" answer finally lands it must be
     // dropped — the latest-wins guard, not last-writer-wins.
     let resolveStale!: (v: SetupState) => void;
     getSetup
       .mockImplementationOnce(
-        () => new Promise<SetupState>((resolve) => (resolveStale = resolve)),
+        () => new Promise<SetupState>((resolve) => (resolveStale = resolve))
       )
       .mockResolvedValueOnce(
-        setupState({ setupCompletedAt: '2026-09-28T10:00:00Z', enabled: true }),
+        setupState({ setupCompletedAt: "2026-09-28T10:00:00Z", enabled: true })
       );
     const { addListener, navigation } = renderHome();
 
@@ -317,7 +321,7 @@ describe('AttendanceHomeScreen — the 15-8 setup entry gate', () => {
     expect(navigation.replace).not.toHaveBeenCalled();
   });
 
-  it('a LATE gate answer cannot replace the route under a pushed tile', async () => {
+  it("a LATE gate answer cannot replace the route under a pushed tile", async () => {
     // The gate GET hangs; the owner pushes a tile (AttendanceHome is no
     // longer the focused route); the answer then lands "not completed". A
     // screen-dispatched replace without target would act on the CURRENT
@@ -326,7 +330,7 @@ describe('AttendanceHomeScreen — the 15-8 setup entry gate', () => {
     // inescapable loop). The focused check must swallow the late answer.
     let resolveGate!: (v: SetupState) => void;
     getSetup.mockImplementationOnce(
-      () => new Promise<SetupState>((resolve) => (resolveGate = resolve)),
+      () => new Promise<SetupState>((resolve) => (resolveGate = resolve))
     );
     const { addListener, navigation } = renderHome();
 
@@ -341,7 +345,7 @@ describe('AttendanceHomeScreen — the 15-8 setup entry gate', () => {
 
     // The owner pushes a tile — this screen is no longer focused.
     act(() => {
-      navigation.navigate('AttendanceOffices');
+      navigation.navigate("AttendanceOffices");
     });
     navigation.isFocused.mockReturnValue(false);
 
@@ -356,17 +360,18 @@ describe('AttendanceHomeScreen — the 15-8 setup entry gate', () => {
     expect(navigation.replace).not.toHaveBeenCalled();
   });
 
-  it('unsubscribes from the focus listener on unmount', () => {
+  it("unsubscribes from the focus listener on unmount", () => {
     const rendered = renderHome();
     expect(rendered.addListener).toHaveBeenCalledWith(
-      'focus',
-      expect.any(Function),
+      "focus",
+      expect.any(Function)
     );
     // The mount-time addListener returned an unsubscribe; the screen's
     // effect cleanup must call it exactly once. (React 19 flushes passive
     // effect cleanups on unmount only inside act.)
-    const unsubscribe = rendered.addListener.mock.results[0]?.value as jest.Mock;
-    expect(typeof unsubscribe).toBe('function');
+    const unsubscribe = rendered.addListener.mock.results[0]
+      ?.value as jest.Mock;
+    expect(typeof unsubscribe).toBe("function");
     act(() => {
       rendered.renderer.unmount();
     });
@@ -375,41 +380,45 @@ describe('AttendanceHomeScreen — the 15-8 setup entry gate', () => {
 });
 
 describe('AttendanceHomeScreen — "Attendance is on" notice (UX finding 26)', () => {
-  const MESSAGE = 'Attendance is on. Employees you turned on can now check in.';
+  const MESSAGE = "Attendance is on. Employees you turned on can now check in.";
   const notices = (r: ReactTestRenderer.ReactTestRenderer) =>
     r.root.findAll((n) => n.props?.message === MESSAGE);
 
   beforeEach(() => {
     jest.useFakeTimers();
-    getSetup.mockResolvedValue(setupState({ setupCompletedAt: '2026-10-18T00:00:00Z', enabled: true }));
+    getSetup.mockResolvedValue(
+      setupState({ setupCompletedAt: "2026-10-18T00:00:00Z", enabled: true })
+    );
   });
   afterEach(() => {
     jest.useRealTimers();
   });
 
-  it('shows the success notice when the wizard just finished', () => {
+  it("shows the success notice when the wizard just finished", () => {
     const { renderer } = renderHome(true, { justEnabled: true });
     expect(notices(renderer).length).toBeGreaterThan(0);
-    expect(notices(renderer)[0].props.tone).toBe('success');
+    expect(notices(renderer)[0].props.tone).toBe("success");
   });
 
-  it('clears the param so a later refocus or rotation does not replay it', () => {
+  it("clears the param so a later refocus or rotation does not replay it", () => {
     const { navigation } = renderHome(true, { justEnabled: true });
-    expect(navigation.setParams).toHaveBeenCalledWith({ justEnabled: undefined });
+    expect(navigation.setParams).toHaveBeenCalledWith({
+      justEnabled: undefined,
+    });
   });
 
-  it('shows no notice on an ordinary visit', () => {
+  it("shows no notice on an ordinary visit", () => {
     const { renderer, navigation } = renderHome(true, undefined);
     expect(notices(renderer)).toHaveLength(0);
     expect(navigation.setParams).not.toHaveBeenCalled();
   });
 
-  it('ignores a non-true flag', () => {
+  it("ignores a non-true flag", () => {
     const { renderer } = renderHome(true, { justEnabled: false });
     expect(notices(renderer)).toHaveLength(0);
   });
 
-  it('hides the notice by itself after about five seconds', () => {
+  it("hides the notice by itself after about five seconds", () => {
     const { renderer } = renderHome(true, { justEnabled: true });
     expect(notices(renderer).length).toBeGreaterThan(0);
     act(() => {
@@ -423,7 +432,7 @@ beforeEach(() => {
   mockCanWrite = true;
 });
 
-describe('AttendanceHomeScreen — a viewer (read-only)', () => {
+describe("AttendanceHomeScreen — a viewer (read-only)", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockCanWrite = false;
@@ -431,28 +440,37 @@ describe('AttendanceHomeScreen — a viewer (read-only)', () => {
 
   const textsOf = (renderer: ReactTestRenderer.ReactTestRenderer) =>
     renderer.root
-      .findAll(node => typeof node.props.children === 'string')
-      .map(node => node.props.children as string);
+      .findAll((node) => typeof node.props.children === "string")
+      .map((node) => node.props.children as string);
 
-  it('is the view-only notice only — the reads (Today, Monthly) live on the tab page now', () => {
+  it("is the view-only notice only — the reads (Today, Monthly) live on the tab page now", () => {
     const { renderer } = renderHome();
     const texts = textsOf(renderer);
 
-    expect(texts).toContain('View-only access');
-    expect(texts).not.toContain('Today');
-    expect(texts).not.toContain('Monthly');
+    expect(texts).toContain("View-only access");
+    expect(texts).not.toContain("Today");
+    expect(texts).not.toContain("Monthly");
   });
 
-  it('hides every tile (a viewer cannot read leave or set anything up)', () => {
+  it("hides every tile (a viewer cannot read leave or set anything up)", () => {
     const { renderer } = renderHome();
     const texts = textsOf(renderer);
 
-    for (const hidden of ['Today', 'Monthly', 'Leave', 'Set up', 'Offices', 'Team attendance', 'Weekly off', 'Holidays']) {
+    for (const hidden of [
+      "Today",
+      "Monthly",
+      "Leave",
+      "Set up",
+      "Offices",
+      "Team attendance",
+      "Weekly off",
+      "Holidays",
+    ]) {
       expect(texts).not.toContain(hidden);
     }
   });
 
-  it('never asks the setup endpoint and never redirects into the setup wizard, even when setup is unfinished', async () => {
+  it("never asks the setup endpoint and never redirects into the setup wizard, even when setup is unfinished", async () => {
     getSetup.mockResolvedValue(setupState({ started: false }));
     const { addListener, navigation } = renderHome();
 
@@ -462,14 +480,14 @@ describe('AttendanceHomeScreen — a viewer (read-only)', () => {
     expect(navigation.replace).not.toHaveBeenCalled();
   });
 
-  it('the company admin still gets the set-up hub and the setup gate (control)', async () => {
+  it("the company admin still gets the set-up hub and the setup gate (control)", async () => {
     mockCanWrite = true;
     getSetup.mockResolvedValue(setupState({ started: false }));
     const { renderer, addListener, navigation } = renderHome();
 
     await fireFocus(addListener);
 
-    expect(textsOf(renderer)).toContain('Offices');
-    expect(navigation.replace).toHaveBeenCalledWith('AttendanceSetupWizard');
+    expect(textsOf(renderer)).toContain("Offices");
+    expect(navigation.replace).toHaveBeenCalledWith("AttendanceSetupWizard");
   });
 });

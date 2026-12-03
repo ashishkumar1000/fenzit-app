@@ -22,7 +22,7 @@
  * loaders are focus-throttled in their stores, so a focus refresh here costs
  * at most one request per window.
  */
-import { useCallback, useState } from 'react';
+import { useCallback, useState } from "react";
 import {
   ActivityIndicator,
   Pressable,
@@ -31,12 +31,12 @@ import {
   StyleSheet,
   Text,
   View,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { useFocusEffect } from '@react-navigation/native';
-import type { CompositeScreenProps } from '@react-navigation/native';
-import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useFocusEffect } from "@react-navigation/native";
+import type { CompositeScreenProps } from "@react-navigation/native";
+import type { BottomTabScreenProps } from "@react-navigation/bottom-tabs";
+import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import {
   Bell,
   Building2,
@@ -50,25 +50,37 @@ import {
   ScrollText,
   ShieldCheck,
   Users,
-} from 'lucide-react-native';
-import { Avatar, Badge, Card, ConfirmDialog, IconButton } from '../../components/ui';
-import { SettingsGroup } from '../../components/SettingsGroup';
-import { SettingsRow } from '../../components/SettingsRow';
-import { PRIVACY_POLICY_URL, TERMS_URL } from '../../config';
-import { colors, radius, spacing, touch, typography } from '../../theme';
-import { runAllResets } from '../../services';
-import { clearAuthToken } from '../../services/authToken';
-import { installedAppBuild, installedAppVersion } from '../../services/clientMetadata';
-import { openWebPage } from '../../utils/linking';
-import { useAuth, useCanWrite } from '../auth';
-import { formatPhone, formatRole, useMyProfile } from '../profile';
-import { bellBadgeLabel } from '../notifications/bellBadge';
-import { loadUnreadCount, useNotifications } from '../notifications';
-import { loadCustomers, useCustomers } from '../customers';
-import { DeleteAccountConfirm } from './components/DeleteAccountConfirm';
-import { hasTeam } from '../team/teamModel';
-import { useModuleVisible } from '../appModules';
-import type { MainTabParamList, RootStackParamList } from '../../navigation/types';
+} from "lucide-react-native";
+import {
+  Avatar,
+  Badge,
+  Card,
+  ConfirmDialog,
+  IconButton,
+} from "../../components/ui";
+import { SettingsGroup } from "../../components/SettingsGroup";
+import { SettingsRow } from "../../components/SettingsRow";
+import { PRIVACY_POLICY_URL, TERMS_URL } from "../../config";
+import { colors, radius, spacing, touch, typography } from "../../theme";
+import { runAllResets } from "../../services";
+import { clearAuthToken } from "../../services/authToken";
+import {
+  installedAppBuild,
+  installedAppVersion,
+} from "../../services/clientMetadata";
+import { openWebPage } from "../../utils/linking";
+import { useAuth, useCanWrite } from "../auth";
+import { formatPhone, formatRole, useMyProfile } from "../profile";
+import { bellBadgeLabel } from "../notifications/bellBadge";
+import { loadUnreadCount, useNotifications } from "../notifications";
+import { loadCustomers, useCustomers } from "../customers";
+import { DeleteAccountConfirm } from "./components/DeleteAccountConfirm";
+import { hasTeam } from "../team/teamModel";
+import { useModuleVisible } from "../appModules";
+import type {
+  MainTabParamList,
+  RootStackParamList,
+} from "../../navigation/types";
 
 /**
  * A tab screen that also pushes root-stack routes (Employees, Notifications,
@@ -76,7 +88,7 @@ import type { MainTabParamList, RootStackParamList } from '../../navigation/type
  * uses in mirror image.
  */
 type Props = CompositeScreenProps<
-  BottomTabScreenProps<MainTabParamList, 'More'>,
+  BottomTabScreenProps<MainTabParamList, "More">,
   NativeStackScreenProps<RootStackParamList>
 >;
 
@@ -86,9 +98,10 @@ export default function MoreScreen({ navigation }: Props) {
   const { profile, isLoading } = useMyProfile();
   // SPEC-employee-app-visibility: a viewer is an employee too — the standing
   // team door disappears when the owner turned Your team off.
-  const teamVisible = useModuleVisible('your_team');
+  const teamVisible = useModuleVisible("your_team");
   const { unreadCount } = useNotifications();
-  const { count: customerCount, hasLoaded: customersHasLoaded } = useCustomers();
+  const { count: customerCount, hasLoaded: customersHasLoaded } =
+    useCustomers();
   // The install identity for support: version name first, then the native
   // build number, which separates two store uploads that share a version name
   // (an iOS TestFlight iteration, a Play re-upload). `0` is
@@ -97,8 +110,10 @@ export default function MoreScreen({ navigation }: Props) {
   // Read here rather than hoisted to module scope so tests can pin the pair.
   const version = installedAppVersion();
   const build = installedAppBuild().trim();
-  const hasBuild = build.length > 0 && build !== '0';
-  const versionLabel = hasBuild ? `Version ${version} (${build})` : `Version ${version}`;
+  const hasBuild = build.length > 0 && build !== "0";
+  const versionLabel = hasBuild
+    ? `Version ${version} (${build})`
+    : `Version ${version}`;
   // Log out asks through the shared ConfirmDialog instead of a system Alert
   // (the 20-1 modal ask) — same wording, in-app styling.
   const [logOutOpen, setLogOutOpen] = useState(false);
@@ -117,9 +132,9 @@ export default function MoreScreen({ navigation }: Props) {
       // App's global bar is light-content on a dark-mode phone, and a bare
       // <StatusBar> here would leak dark icons onto the tabs behind this one
       // (Home's blue band). The entry is popped when the tab loses focus.
-      const bar = StatusBar.pushStackEntry({ barStyle: 'dark-content' });
+      const bar = StatusBar.pushStackEntry({ barStyle: "dark-content" });
       return () => StatusBar.popStackEntry(bar);
-    }, []),
+    }, [])
   );
 
   // Server truth (`technicianCount`), not the local invite store. The API has
@@ -128,11 +143,13 @@ export default function MoreScreen({ navigation }: Props) {
   // The customers count reads 0 while the first load is still in flight —
   // `hasLoaded` separates "no customers yet" from "not fetched", so the row
   // never states a count it does not have.
-  const customerTrailing = customersHasLoaded ? String(customerCount) : undefined;
+  const customerTrailing = customersHasLoaded
+    ? String(customerCount)
+    : undefined;
   // The unread badge rides the bell count, capped like the bells themselves.
   const unreadBadge =
     unreadCount !== null && unreadCount > 0
-      ? { text: bellBadgeLabel(unreadCount), tone: 'danger' as const }
+      ? { text: bellBadgeLabel(unreadCount), tone: "danger" as const }
       : undefined;
   // The owner's own open leave requests — stamped on the profile mirror, the
   // same fail-hidden count the Attendance tab's Leave badge uses. A viewer
@@ -143,7 +160,7 @@ export default function MoreScreen({ navigation }: Props) {
       : 0;
   const leaveBadge =
     pendingLeave > 0
-      ? { text: `${pendingLeave} to review`, tone: 'warning' as const }
+      ? { text: `${pendingLeave} to review`, tone: "warning" as const }
       : undefined;
 
   // The tab-root header's back chevron (the Attendance tab's idiom): leave
@@ -153,7 +170,7 @@ export default function MoreScreen({ navigation }: Props) {
     if (navigation.canGoBack()) {
       navigation.goBack();
     } else {
-      navigation.navigate('MainTabs');
+      navigation.navigate("MainTabs");
     }
   }, [navigation]);
 
@@ -178,29 +195,41 @@ export default function MoreScreen({ navigation }: Props) {
   // nothing is hardcoded, so hold the screen until the profile is in.
   if (isLoading || !profile) {
     return (
-      <SafeAreaView style={[styles.loadingRoot, styles.centered]} edges={['top']}>
+      <SafeAreaView
+        style={[styles.loadingRoot, styles.centered]}
+        edges={["top"]}
+      >
         <ActivityIndicator size="large" color={colors.primary} />
       </SafeAreaView>
     );
   }
 
   return (
-    <SafeAreaView style={styles.root} edges={['top']}>
+    <SafeAreaView style={styles.root} edges={["top"]}>
       <View style={styles.header}>
-        <IconButton variant="ghost" size="md" label="Go back" onPress={goBackSafely}>
+        <IconButton
+          variant="ghost"
+          size="md"
+          label="Go back"
+          onPress={goBackSafely}
+        >
           <ChevronLeft size={22} color={colors.textStrong} strokeWidth={2} />
         </IconButton>
         <Text style={styles.title}>Account</Text>
       </View>
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
         <Card
           padding="none"
           interactive
-          onPress={() => navigation.navigate('EditProfile')}
+          onPress={() => navigation.navigate("EditProfile")}
           accessibilityRole="button"
-          accessibilityLabel={`Edit profile, ${profile.name ?? 'your profile'}, ${formatRole(profile.role)}`}
-          style={styles.accountCard}>
+          accessibilityLabel={`Edit profile, ${profile.name ?? "your profile"}, ${formatRole(profile.role)}`}
+          style={styles.accountCard}
+        >
           <View style={styles.accountRow}>
             <Avatar
               name={profile.name ?? undefined}
@@ -216,7 +245,14 @@ export default function MoreScreen({ navigation }: Props) {
                 <Badge
                   status="neutral"
                   size="sm"
-                  icon={<ShieldCheck size={12} color={colors.textMuted} strokeWidth={2} />}>
+                  icon={
+                    <ShieldCheck
+                      size={12}
+                      color={colors.textMuted}
+                      strokeWidth={2}
+                    />
+                  }
+                >
                   {formatRole(profile.role)}
                 </Badge>
               </View>
@@ -233,34 +269,52 @@ export default function MoreScreen({ navigation }: Props) {
         <View style={styles.section}>
           <SettingsGroup>
             <SettingsRow
-              icon={<HardHat size={18} color={colors.status.progress.solid} strokeWidth={1.5} />}
+              icon={
+                <HardHat
+                  size={18}
+                  color={colors.status.progress.solid}
+                  strokeWidth={1.5}
+                />
+              }
               iconBg={colors.status.progress.bg}
               title="Employees"
               trailingText={String(technicianCount)}
-              accessibilityLabel={`Employees, ${technicianCount} ${technicianCount === 1 ? 'employee' : 'employees'}`}
-              onPress={() => navigation.navigate('Technicians')}
+              accessibilityLabel={`Employees, ${technicianCount} ${technicianCount === 1 ? "employee" : "employees"}`}
+              onPress={() => navigation.navigate("Technicians")}
             />
             <SettingsRow
-              icon={<Users size={18} color={colors.status.done.solid} strokeWidth={1.5} />}
+              icon={
+                <Users
+                  size={18}
+                  color={colors.status.done.solid}
+                  strokeWidth={1.5}
+                />
+              }
               iconBg={colors.status.done.bg}
               title="Customers"
               trailingText={customerTrailing}
               accessibilityLabel={
                 customersHasLoaded
-                  ? `Customers, ${customerCount} ${customerCount === 1 ? 'customer' : 'customers'}`
-                  : 'Customers'
+                  ? `Customers, ${customerCount} ${customerCount === 1 ? "customer" : "customers"}`
+                  : "Customers"
               }
-              onPress={() => navigation.navigate('Customers')}
+              onPress={() => navigation.navigate("Customers")}
             />
             {/* A viewer who manages people gets the team surface. The gate is
                 `team.headcount > 0` and non-admin, so the owner's console
                 never grows a second, narrower team view. */}
             {hasTeam(profile) && teamVisible ? (
               <SettingsRow
-                icon={<Users size={18} color={colors.status.progress.solid} strokeWidth={1.5} />}
+                icon={
+                  <Users
+                    size={18}
+                    color={colors.status.progress.solid}
+                    strokeWidth={1.5}
+                  />
+                }
                 iconBg={colors.status.progress.bg}
                 title="Your team"
-                onPress={() => navigation.navigate('YourTeam')}
+                onPress={() => navigation.navigate("YourTeam")}
               />
             ) : null}
           </SettingsGroup>
@@ -273,30 +327,48 @@ export default function MoreScreen({ navigation }: Props) {
                 navigation into the 15-8 wizard — so it must render before
                 attendance is enabled. */}
             <SettingsRow
-              icon={<Building2 size={18} color={colors.status.scheduled.solid} strokeWidth={1.5} />}
+              icon={
+                <Building2
+                  size={18}
+                  color={colors.status.scheduled.solid}
+                  strokeWidth={1.5}
+                />
+              }
               iconBg={colors.status.scheduled.bg}
               title="Attendance"
-              onPress={() => navigation.navigate('AttendanceHome')}
+              onPress={() => navigation.navigate("AttendanceHome")}
             />
             {/* The viewer guard lives inside the screen (a viewer taps into
                 the plain explanation). */}
             <SettingsRow
-              icon={<CalendarOff size={18} color={colors.status.leave.solid} strokeWidth={1.5} />}
+              icon={
+                <CalendarOff
+                  size={18}
+                  color={colors.status.leave.solid}
+                  strokeWidth={1.5}
+                />
+              }
               iconBg={colors.status.leave.bg}
               title="Leave"
               trailingBadge={leaveBadge}
               accessibilityLabel={
                 pendingLeave > 0
-                  ? `Leave, ${pendingLeave} ${pendingLeave === 1 ? 'request' : 'requests'} to review`
-                  : 'Leave'
+                  ? `Leave, ${pendingLeave} ${pendingLeave === 1 ? "request" : "requests"} to review`
+                  : "Leave"
               }
-              onPress={() => navigation.navigate('OwnerLeave')}
+              onPress={() => navigation.navigate("OwnerLeave")}
             />
             <SettingsRow
-              icon={<FileText size={18} color={colors.status.progress.solid} strokeWidth={1.5} />}
+              icon={
+                <FileText
+                  size={18}
+                  color={colors.status.progress.solid}
+                  strokeWidth={1.5}
+                />
+              }
               iconBg={colors.status.progress.bg}
               title="Reports"
-              onPress={() => navigation.navigate('Reports')}
+              onPress={() => navigation.navigate("Reports")}
             />
           </SettingsGroup>
         </View>
@@ -304,23 +376,41 @@ export default function MoreScreen({ navigation }: Props) {
         <View style={styles.section}>
           <SettingsGroup>
             <SettingsRow
-              icon={<Bell size={18} color={colors.status.scheduled.solid} strokeWidth={1.5} />}
+              icon={
+                <Bell
+                  size={18}
+                  color={colors.status.scheduled.solid}
+                  strokeWidth={1.5}
+                />
+              }
               iconBg={colors.status.scheduled.bg}
               title="Notifications"
               trailingBadge={unreadBadge}
-              onPress={() => navigation.navigate('Notifications')}
+              onPress={() => navigation.navigate("Notifications")}
             />
             {/* Play User Data policy — the privacy policy must be reachable
                 inside the app. Both rows open fenzit.com in the device
                 browser. */}
             <SettingsRow
-              icon={<ShieldCheck size={18} color={colors.status.done.solid} strokeWidth={1.5} />}
+              icon={
+                <ShieldCheck
+                  size={18}
+                  color={colors.status.done.solid}
+                  strokeWidth={1.5}
+                />
+              }
               iconBg={colors.status.done.bg}
               title="Privacy policy"
               onPress={() => void openWebPage(PRIVACY_POLICY_URL)}
             />
             <SettingsRow
-              icon={<ScrollText size={18} color={colors.status.progress.solid} strokeWidth={1.5} />}
+              icon={
+                <ScrollText
+                  size={18}
+                  color={colors.status.progress.solid}
+                  strokeWidth={1.5}
+                />
+              }
               iconBg={colors.status.progress.bg}
               title="Terms of service"
               onPress={() => void openWebPage(TERMS_URL)}
@@ -331,7 +421,9 @@ export default function MoreScreen({ navigation }: Props) {
         <View style={styles.footer}>
           <SettingsGroup>
             <SettingsRow
-              icon={<LogOut size={18} color={colors.textMuted} strokeWidth={2} />}
+              icon={
+                <LogOut size={18} color={colors.textMuted} strokeWidth={2} />
+              }
               iconBg={colors.surfaceSunken}
               title="Log out"
               onPress={handleLogOut}
@@ -346,7 +438,8 @@ export default function MoreScreen({ navigation }: Props) {
             accessibilityLabel="Delete account"
             accessibilityHint="Opens a confirmation"
             onPress={() => setDeleteOpen(true)}
-            style={styles.deleteLink}>
+            style={styles.deleteLink}
+          >
             <Text style={styles.deleteText}>Delete account</Text>
           </Pressable>
 
@@ -356,8 +449,11 @@ export default function MoreScreen({ navigation }: Props) {
           <Text
             style={styles.versionText}
             accessibilityLabel={
-              hasBuild ? `App version ${version}, build ${build}` : `App version ${version}`
-            }>
+              hasBuild
+                ? `App version ${version}, build ${build}`
+                : `App version ${version}`
+            }
+          >
             {versionLabel}
           </Text>
         </View>
@@ -391,8 +487,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surfacePage,
   },
   centered: {
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   root: {
     flex: 1,
@@ -402,8 +498,8 @@ const styles = StyleSheet.create({
   // Notifications): a dark title on the page, not a coloured band — the
   // primary band read as a second, heavier screen title next to them.
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
     paddingHorizontal: spacing.s4,
     paddingTop: spacing.s3,
@@ -432,8 +528,8 @@ const styles = StyleSheet.create({
     gap: 0,
   },
   accountRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s3,
     padding: spacing.s4,
   },
@@ -443,10 +539,10 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
   },
   nameRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
-    flexWrap: 'wrap',
+    flexWrap: "wrap",
   },
   rowInfo: {
     flex: 1,
@@ -465,14 +561,14 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
   },
   metaRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
   },
   deleteLink: {
     minHeight: touch.min,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     paddingVertical: spacing.s1,
   },
   deleteText: {
@@ -487,7 +583,7 @@ const styles = StyleSheet.create({
   versionText: {
     ...typography.caption,
     color: colors.textMuted,
-    textAlign: 'center',
+    textAlign: "center",
     marginTop: spacing.s2,
   },
 });

@@ -17,17 +17,14 @@
  *   read "stay Pending"; the literal "stay Approved" is NOT assumed.
  * - The plural rule is count 1 vs 2+ (stays/stay, day/days).
  */
-import type { LeaveActionPreview } from '../../../services/resources/attendanceLeave';
-import { formatLeaveRange } from './leaveStatusModel';
+import type { LeaveActionPreview } from "../../../services/resources/attendanceLeave";
+import { formatLeaveRange } from "./leaveStatusModel";
 
-export type LeaveSplitAction = 'revoke' | 'cancel';
+export type LeaveSplitAction = "revoke" | "cancel";
 
 /** The four hero shapes (D2): the two degenerate ones REPLACE the hero. */
 export type LeaveSplitShape =
-  | 'split'
-  | 'whole'
-  | 'nothing-actionable'
-  | 'already-handled';
+  "split" | "whole" | "nothing-actionable" | "already-handled";
 
 export interface LeaveSplitCopy {
   shape: LeaveSplitShape;
@@ -41,11 +38,11 @@ export interface LeaveSplitCopy {
   compositeLabel: string;
 }
 
-const PAST_PARENTHETICAL = ' (already started or past)';
-const TODAY_SUFFIX = ' (including today)';
+const PAST_PARENTHETICAL = " (already started or past)";
+const TODAY_SUFFIX = " (including today)";
 
 function verbOf(action: LeaveSplitAction): string {
-  return action === 'revoke' ? 'revoked' : 'cancelled';
+  return action === "revoke" ? "revoked" : "cancelled";
 }
 
 /** The "{summary}" range label — the shared grammar over first..last of
@@ -57,33 +54,30 @@ function rangeLabel(dates: string[]): string {
 
 /** day/days pluralisation for the composite's counts. */
 function countNoun(count: number): string {
-  return `${count} ${count === 1 ? 'day' : 'days'}`;
+  return `${count} ${count === 1 ? "day" : "days"}`;
 }
 
 function staysStay(count: number): string {
-  return count === 1 ? 'stays' : 'stay';
+  return count === 1 ? "stays" : "stay";
 }
 
 /** The state-aware stays-word — from the EARLIEST kept day (the first one
  *  already started), never from the action context. */
 function staysWord(preview: LeaveActionPreview): string {
   const sorted = [...preview.keepDates].sort((a, b) =>
-    a.date.localeCompare(b.date),
+    a.date.localeCompare(b.date)
   );
-  return sorted[0].state === 'approved' ? 'Approved' : 'Pending';
+  return sorted[0].state === "approved" ? "Approved" : "Pending";
 }
 
 /** Which of the four shapes this preview renders as (D2's two empty-set
  *  branches + whole vs split). */
 export function leaveSplitShape(preview: LeaveActionPreview): LeaveSplitShape {
-  if (
-    preview.actionDates.length === 0 &&
-    preview.keepDates.length === 0
-  ) {
-    return 'already-handled';
+  if (preview.actionDates.length === 0 && preview.keepDates.length === 0) {
+    return "already-handled";
   }
-  if (preview.actionDates.length === 0) return 'nothing-actionable';
-  return preview.keepDates.length === 0 ? 'whole' : 'split';
+  if (preview.actionDates.length === 0) return "nothing-actionable";
+  return preview.keepDates.length === 0 ? "whole" : "split";
 }
 
 /** The D5 nothing-actionable copy — the action is named, per shape. The
@@ -92,7 +86,7 @@ export function leaveSplitShape(preview: LeaveActionPreview): LeaveSplitShape {
  *  reason — the same covering words as the stays parenthetical
  *  (17-7 review). */
 export function leaveNothingActionableMessage(
-  action: LeaveSplitAction,
+  action: LeaveSplitAction
 ): string {
   return `Nothing can be ${verbOf(action)} — the remaining days are already started or past.`;
 }
@@ -103,30 +97,35 @@ export function leaveNothingActionableMessage(
  */
 export function buildLeaveSplitCopy(
   preview: LeaveActionPreview,
-  today: string,
+  today: string
 ): LeaveSplitCopy {
   const shape = leaveSplitShape(preview);
-  if (shape === 'already-handled') {
+  if (shape === "already-handled") {
     return {
       shape,
       staysLine: null,
       actionLine: null,
-      compositeLabel: 'This request was already handled',
+      compositeLabel: "This request was already handled",
     };
   }
-  if (shape === 'nothing-actionable') {
+  if (shape === "nothing-actionable") {
     const message = leaveNothingActionableMessage(preview.action);
-    return { shape, staysLine: null, actionLine: null, compositeLabel: message };
+    return {
+      shape,
+      staysLine: null,
+      actionLine: null,
+      compositeLabel: message,
+    };
   }
 
   const verb = verbOf(preview.action);
   const actionRange = rangeLabel(preview.actionDates);
   const includesToday = preview.actionDates.includes(today);
   const actionLine = `${actionRange} will be ${verb}${
-    includesToday ? TODAY_SUFFIX : ''
+    includesToday ? TODAY_SUFFIX : ""
   }`;
 
-  if (shape === 'whole') {
+  if (shape === "whole") {
     // The degenerate single-line form (D4): no stays group exists.
     return {
       shape,
@@ -137,13 +136,13 @@ export function buildLeaveSplitCopy(
   }
 
   const keepCount = preview.keepDates.length;
-  const staysLine = `${rangeLabel(preview.keepDates.map(k => k.date))} ${staysStay(
-    keepCount,
+  const staysLine = `${rangeLabel(preview.keepDates.map((k) => k.date))} ${staysStay(
+    keepCount
   )} ${staysWord(preview)}${PAST_PARENTHETICAL}`;
   const compositeLabel = `${countNoun(keepCount)} ${staysStay(keepCount)} ${staysWord(
-    preview,
-  )}, ${rangeLabel(preview.keepDates.map(k => k.date))}. ${countNoun(
-    preview.actionDates.length,
+    preview
+  )}, ${rangeLabel(preview.keepDates.map((k) => k.date))}. ${countNoun(
+    preview.actionDates.length
   )} will be ${verb}, ${actionRange}.`;
   return { shape, staysLine, actionLine, compositeLabel };
 }
@@ -152,9 +151,9 @@ export function buildLeaveSplitCopy(
  *  request ("Revoke leave"), 'split' names the consequence ("Revoke
  *  remaining days"). */
 export function leaveConfirmContext(
-  preview: LeaveActionPreview,
-): 'whole' | 'split' {
-  return preview.keepDates.length === 0 ? 'whole' : 'split';
+  preview: LeaveActionPreview
+): "whole" | "split" {
+  return preview.keepDates.length === 0 ? "whole" : "split";
 }
 
 /** The per-day chip block's data — 17-6's block, split-only: rendered when
@@ -163,23 +162,23 @@ export function leaveConfirmContext(
  *  moment). Returns the FULL per-day list (the block shows the whole
  *  arithmetic) or an empty array for no block. */
 export function leavePerDayBlockDates(
-  preview: LeaveActionPreview,
+  preview: LeaveActionPreview
 ): { date: string; state: string }[] {
   const covered = new Set<string>([
     ...preview.actionDates,
-    ...preview.keepDates.map(k => k.date),
+    ...preview.keepDates.map((k) => k.date),
   ]);
-  const uncovered = preview.request.dates.filter(d => !covered.has(d.date));
+  const uncovered = preview.request.dates.filter((d) => !covered.has(d.date));
   return uncovered.length > 0 ? preview.request.dates : [];
 }
 
 /** The confirm label per action + context (the D5 table, verbatim). */
 export function leaveConfirmLabel(
   action: LeaveSplitAction,
-  context: 'whole' | 'split',
+  context: "whole" | "split"
 ): string {
-  if (action === 'revoke') {
-    return context === 'whole' ? 'Revoke leave' : 'Revoke remaining days';
+  if (action === "revoke") {
+    return context === "whole" ? "Revoke leave" : "Revoke remaining days";
   }
-  return context === 'whole' ? 'Cancel request' : 'Cancel remaining days';
+  return context === "whole" ? "Cancel request" : "Cancel remaining days";
 }

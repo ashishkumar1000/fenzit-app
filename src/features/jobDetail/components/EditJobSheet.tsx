@@ -21,23 +21,36 @@
  * the detail, which shows why); a vanished technician refreshes the roster; a
  * 422 renders the server's message. All of that lives in `resolveSaveError`.
  */
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Button, Input, SectionHead, Sheet } from '../../../components/ui';
-import { Info } from 'lucide-react-native';
-import { TechnicianPicker } from '../../../components/TechnicianPicker';
-import { DateTimeFields } from '../../newJob/components/DateTimeFields';
-import { colors, palette, radius, spacing, touch, typography } from '../../../theme';
-import { jobService } from '../../../services';
-import type { ApiError, ApiJob, JobDetail, JobPriority, ProfileTechnician } from '../../../services';
-import { loadMyProfile } from '../../profile';
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Button, Input, SectionHead, Sheet } from "../../../components/ui";
+import { Info } from "lucide-react-native";
+import { TechnicianPicker } from "../../../components/TechnicianPicker";
+import { DateTimeFields } from "../../newJob/components/DateTimeFields";
+import {
+  colors,
+  palette,
+  radius,
+  spacing,
+  touch,
+  typography,
+} from "../../../theme";
+import { jobService } from "../../../services";
+import type {
+  ApiError,
+  ApiJob,
+  JobDetail,
+  JobPriority,
+  ProfileTechnician,
+} from "../../../services";
+import { loadMyProfile } from "../../profile";
 import {
   buildPatch,
   pastSlotError,
   resolveSaveError,
   scheduleWindowError,
   type EditJobDraft,
-} from '../editJobModel';
+} from "../editJobModel";
 
 /**
  * How long the "job already started" message stays visible before the sheet
@@ -68,19 +81,25 @@ type Props = {
 };
 
 const PRIORITIES: Array<{ value: JobPriority; label: string }> = [
-  { value: 'normal', label: 'Normal' },
-  { value: 'urgent', label: 'Urgent' },
+  { value: "normal", label: "Normal" },
+  { value: "urgent", label: "Urgent" },
 ];
 
-export function EditJobSheet({ visible, job, technicians, onClose, onSaved }: Props) {
-  const [description, setDescription] = useState('');
+export function EditJobSheet({
+  visible,
+  job,
+  technicians,
+  onClose,
+  onSaved,
+}: Props) {
+  const [description, setDescription] = useState("");
   const [scheduledAt, setScheduledAt] = useState(() => new Date());
-  const [notes, setNotes] = useState('');
-  const [priority, setPriority] = useState<JobPriority>('normal');
+  const [notes, setNotes] = useState("");
+  const [priority, setPriority] = useState<JobPriority>("normal");
   const [technicianId, setTechnicianId] = useState<string | null>(null);
 
   const [submitting, setSubmitting] = useState(false);
-  const [formError, setFormError] = useState('');
+  const [formError, setFormError] = useState("");
   /**
    * Measured height of the pinned footer — pads the scrolled content so its
    * last fields can't end up hidden behind the floating footer when fully
@@ -108,8 +127,8 @@ export function EditJobSheet({ visible, job, technicians, onClose, onSaved }: Pr
   // as a reassign target (the tiles variant marks them instead; on the edit
   // sheet they simply have no business being options).
   const assignableTechnicians = useMemo(
-    () => technicians.filter(t => t.status !== 'invited'),
-    [technicians],
+    () => technicians.filter((t) => t.status !== "invited"),
+    [technicians]
   );
 
   useEffect(() => {
@@ -120,12 +139,12 @@ export function EditJobSheet({ visible, job, technicians, onClose, onSaved }: Pr
     if (wasVisibleRef.current) return;
     wasVisibleRef.current = true;
 
-    setDescription(job.description ?? '');
+    setDescription(job.description ?? "");
     setScheduledAt(new Date(job.scheduledStart));
-    setNotes(job.notesForTechnician ?? '');
+    setNotes(job.notesForTechnician ?? "");
     setPriority(job.priority);
     setTechnicianId(job.technicianId);
-    setFormError('');
+    setFormError("");
     setIsAutoClosing(false);
     if (closeTimerRef.current) {
       clearTimeout(closeTimerRef.current);
@@ -151,7 +170,8 @@ export function EditJobSheet({ visible, job, technicians, onClose, onSaved }: Pr
   // Clearance under the scrolled content: the measured footer height plus a
   // small buffer, so the last field clears the floating footer when fully
   // scrolled (falls back to a plain gap until the footer lays out).
-  const footerClearance = footerHeight > 0 ? footerHeight + spacing.s32 : spacing.s32;
+  const footerClearance =
+    footerHeight > 0 ? footerHeight + spacing.s32 : spacing.s32;
 
   // Hints for edits the API would silently drop — shown only while they apply.
   // The text-field test mirrors `buildPatch`'s drop rule exactly (`textChanged`:
@@ -161,11 +181,13 @@ export function EditJobSheet({ visible, job, technicians, onClose, onSaved }: Pr
   // because in every case the user's typed text never reaches the wire.
   const textDropped = (draft: string, saved: string | null): boolean => {
     const trimmed = draft.trim();
-    return trimmed === '' || trimmed === (saved ?? '');
+    return trimmed === "" || trimmed === (saved ?? "");
   };
   const droppedHints = [
-    (textDropped(description, job.description) && description !== (job.description ?? '')) ||
-    (textDropped(notes, job.notesForTechnician) && notes !== (job.notesForTechnician ?? ''))
+    (textDropped(description, job.description) &&
+      description !== (job.description ?? "")) ||
+    (textDropped(notes, job.notesForTechnician) &&
+      notes !== (job.notesForTechnician ?? ""))
       ? DROPPED_TEXT_HINT
       : null,
     job.technicianId !== null && technicianId === null ? UNASSIGN_HINT : null,
@@ -201,7 +223,7 @@ export function EditJobSheet({ visible, job, technicians, onClose, onSaved }: Pr
     }
 
     setSubmitting(true);
-    setFormError('');
+    setFormError("");
     try {
       const updated = await jobService.update(job.id, patch);
       onSaved(updated);
@@ -240,8 +262,9 @@ export function EditJobSheet({ visible, job, technicians, onClose, onSaved }: Pr
   const footer = (
     <View
       style={styles.footer}
-      onLayout={event => setFooterHeight(event.nativeEvent.layout.height)}>
-      {droppedHints.map(hint => (
+      onLayout={(event) => setFooterHeight(event.nativeEvent.layout.height)}
+    >
+      {droppedHints.map((hint) => (
         <View key={hint} style={styles.hintRow}>
           <Info
             size={16}
@@ -265,8 +288,9 @@ export function EditJobSheet({ visible, job, technicians, onClose, onSaved }: Pr
         fullWidth
         testID="edit-job-save"
         disabled={!patch || submitting || isAutoClosing}
-        onPress={handleSave}>
-        {submitting ? 'Saving…' : 'Save changes'}
+        onPress={handleSave}
+      >
+        {submitting ? "Saving…" : "Save changes"}
       </Button>
     </View>
   );
@@ -283,9 +307,14 @@ export function EditJobSheet({ visible, job, technicians, onClose, onSaved }: Pr
       title="Edit job"
       // Epic 22 (CAP-5) — the sheet also opens on a pending employee job;
       // the old static line contradicted the action being performed.
-      subtitle={job.status === 'pending_approval' ? 'Approve the job when the changes look right.' : 'Only scheduled jobs can be edited.'}
+      subtitle={
+        job.status === "pending_approval"
+          ? "Approve the job when the changes look right."
+          : "Only scheduled jobs can be edited."
+      }
       detents={[0.85]}
-      scrollable>
+      scrollable
+    >
       {/* The native sheet stretches this ScrollView over the whole content
           area, so it always scrolls — even when the form is short. Drags hand
           off to the native gesture via the `scrollable` sheet. The footer
@@ -293,14 +322,18 @@ export function EditJobSheet({ visible, job, technicians, onClose, onSaved }: Pr
           a bottom clearance equal to the footer's measured height — otherwise
           the last fields could hide behind the floating Save button. */}
       <ScrollView
-        contentContainerStyle={[styles.form, { paddingBottom: footerClearance }]}
+        contentContainerStyle={[
+          styles.form,
+          { paddingBottom: footerClearance },
+        ]}
         keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}>
+        showsVerticalScrollIndicator={false}
+      >
         <Input
           label="Description"
           value={description}
-          onChangeText={text => {
-            setFormError('');
+          onChangeText={(text) => {
+            setFormError("");
             setDescription(text);
           }}
           placeholder="What needs doing?"
@@ -312,8 +345,8 @@ export function EditJobSheet({ visible, job, technicians, onClose, onSaved }: Pr
           <SectionHead title="Schedule" />
           <DateTimeFields
             value={scheduledAt}
-            onChange={next => {
-              setFormError('');
+            onChange={(next) => {
+              setFormError("");
               setScheduledAt(next);
             }}
           />
@@ -322,8 +355,8 @@ export function EditJobSheet({ visible, job, technicians, onClose, onSaved }: Pr
         <Input
           label="Notes for employee"
           value={notes}
-          onChangeText={text => {
-            setFormError('');
+          onChangeText={(text) => {
+            setFormError("");
             setNotes(text);
           }}
           placeholder="Any special instructions..."
@@ -334,7 +367,7 @@ export function EditJobSheet({ visible, job, technicians, onClose, onSaved }: Pr
         <View style={styles.section}>
           <SectionHead title="Priority" />
           <View style={styles.pillRow}>
-            {PRIORITIES.map(option => {
+            {PRIORITIES.map((option) => {
               const isSelected = option.value === priority;
               return (
                 <Pressable
@@ -343,15 +376,17 @@ export function EditJobSheet({ visible, job, technicians, onClose, onSaved }: Pr
                   accessibilityRole="button"
                   accessibilityState={{ selected: isSelected }}
                   onPress={() => {
-                    setFormError('');
+                    setFormError("");
                     setPriority(option.value);
                   }}
-                  style={[styles.pill, isSelected && styles.pillSelected]}>
+                  style={[styles.pill, isSelected && styles.pillSelected]}
+                >
                   <Text
                     style={[
                       styles.pillLabel,
                       isSelected && styles.pillLabelSelected,
-                    ]}>
+                    ]}
+                  >
                     {option.label}
                   </Text>
                 </Pressable>
@@ -366,8 +401,8 @@ export function EditJobSheet({ visible, job, technicians, onClose, onSaved }: Pr
             variant="rows"
             technicians={assignableTechnicians}
             selectedId={technicianId}
-            onSelect={id => {
-              setFormError('');
+            onSelect={(id) => {
+              setFormError("");
               setTechnicianId(id);
             }}
           />
@@ -384,8 +419,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   hintRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
+    flexDirection: "row",
+    alignItems: "flex-start",
     padding: spacing.s2,
     backgroundColor: palette.gray50,
   },
@@ -408,14 +443,14 @@ const styles = StyleSheet.create({
     gap: spacing.s3,
   },
   pillRow: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: spacing.s2,
   },
   pill: {
     flex: 1,
     height: touch.min,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     borderWidth: 1,
     borderColor: colors.borderDefault,
     borderRadius: radius.md,

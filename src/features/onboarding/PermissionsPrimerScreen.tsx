@@ -9,7 +9,7 @@
  * too (third row); the Home, Today, Jobs and inbox cards still re-ask later
  * if the person says no.
  */
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from "react";
 import {
   Linking,
   PermissionsAndroid,
@@ -18,25 +18,43 @@ import {
   StyleSheet,
   Text,
   View,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
   withDelay,
   withSpring,
   withTiming,
-} from 'react-native-reanimated';
-import { checkPermission, requestPermission } from 'react-native-nitro-geolocation';
-import { Check, Info } from 'lucide-react-native';
-import { Button } from '../../components/ui';
-import { colors, palette, radius, shadow, spacing, typography, fontSize, weight, leading } from '../../theme';
-import type { UserRole } from '../../services';
-import { BellArt, CameraArt, LocationArt, ShieldArt } from './components/artwork';
+} from "react-native-reanimated";
+import {
+  checkPermission,
+  requestPermission,
+} from "react-native-nitro-geolocation";
+import { Check, Info } from "lucide-react-native";
+import { Button } from "../../components/ui";
+import {
+  colors,
+  palette,
+  radius,
+  shadow,
+  spacing,
+  typography,
+  fontSize,
+  weight,
+  leading,
+} from "../../theme";
+import type { UserRole } from "../../services";
+import {
+  BellArt,
+  CameraArt,
+  LocationArt,
+  ShieldArt,
+} from "./components/artwork";
 import {
   notificationPermissionState,
   requestNotificationPermission,
-} from '../push/notificationPermission';
+} from "../push/notificationPermission";
 
 type Props = {
   role: UserRole | null;
@@ -59,38 +77,47 @@ type Row = {
 
 /** The primer's per-row permission state. 'unknown' = JS cannot read it
  *  (iOS camera) — the row keeps the ask-at-first-use path. */
-type PermState = 'checking' | 'granted' | 'denied' | 'unknown';
+type PermState = "checking" | "granted" | "denied" | "unknown";
 
-type PermKey = 'location' | 'camera' | 'notifications';
+type PermKey = "location" | "camera" | "notifications";
 
-export default function PermissionsPrimerScreen({ role, notice, onContinue }: Props) {
-  const isStaff = role === 'employee';
+export default function PermissionsPrimerScreen({
+  role,
+  notice,
+  onContinue,
+}: Props) {
+  const isStaff = role === "employee";
 
   // Live OS state per row, probed on mount and refreshed after every Allow.
   const [perms, setPerms] = useState<Record<PermKey, PermState>>(() => ({
-    location: 'checking',
-    camera: Platform.OS === 'ios' ? 'unknown' : 'checking',
-    notifications: 'checking',
+    location: "checking",
+    camera: Platform.OS === "ios" ? "unknown" : "checking",
+    notifications: "checking",
   }));
 
   const probe = async () => {
     try {
-      if (Platform.OS === 'android') {
+      if (Platform.OS === "android") {
         const [location, camera] = await Promise.all([
-          PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION),
+          PermissionsAndroid.check(
+            PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION
+          ),
           PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.CAMERA),
         ]);
-        setPerms(p => ({
+        setPerms((p) => ({
           ...p,
-          location: location ? 'granted' : 'denied',
-          camera: camera ? 'granted' : 'denied',
+          location: location ? "granted" : "denied",
+          camera: camera ? "granted" : "denied",
         }));
       } else {
         const status = (await checkPermission()) as string;
-        setPerms(p => ({ ...p, location: status === 'granted' ? 'granted' : 'denied' }));
+        setPerms((p) => ({
+          ...p,
+          location: status === "granted" ? "granted" : "denied",
+        }));
       }
       const notifications = await notificationPermissionState();
-      setPerms(p => ({ ...p, notifications }));
+      setPerms((p) => ({ ...p, notifications }));
     } catch (err) {
       // Fail to 'denied' — the row then offers Allow, and tapping it runs
       // the real request (the attendance probe's fail-open rule). Leaving
@@ -102,16 +129,16 @@ export default function PermissionsPrimerScreen({ role, notice, onContinue }: Pr
       // iOS camera's 'unknown' stays unknown (the JS-cannot-read state
       // keeps its ask-at-first-use path; flipping it to 'denied' would
       // render an Allow pill whose iOS request is a no-op).
-      console.error('[PermissionsPrimer] probe failed:', err);
-      setPerms(p => ({
-        location: p.location === 'granted' ? 'granted' : 'denied',
+      console.error("[PermissionsPrimer] probe failed:", err);
+      setPerms((p) => ({
+        location: p.location === "granted" ? "granted" : "denied",
         camera:
-          p.camera === 'granted'
-            ? 'granted'
-            : p.camera === 'unknown'
-              ? 'unknown'
-              : 'denied',
-        notifications: p.notifications === 'granted' ? 'granted' : 'denied',
+          p.camera === "granted"
+            ? "granted"
+            : p.camera === "unknown"
+              ? "unknown"
+              : "denied",
+        notifications: p.notifications === "granted" ? "granted" : "denied",
       }));
     }
   };
@@ -130,9 +157,9 @@ export default function PermissionsPrimerScreen({ role, notice, onContinue }: Pr
   const handleContinue = async () => {
     setAsking(true);
     try {
-      if (perms.location === 'denied') await allow('location');
-      if (perms.camera === 'denied') await allow('camera');
-      if (perms.notifications === 'denied') await allow('notifications');
+      if (perms.location === "denied") await allow("location");
+      if (perms.camera === "denied") await allow("camera");
+      if (perms.notifications === "denied") await allow("notifications");
     } finally {
       setAsking(false);
     }
@@ -141,16 +168,17 @@ export default function PermissionsPrimerScreen({ role, notice, onContinue }: Pr
 
   const allow = async (perm: PermKey) => {
     try {
-      if (perm === 'location') {
-        if (Platform.OS === 'android') {
+      if (perm === "location") {
+        if (Platform.OS === "android") {
           const result = await PermissionsAndroid.request(
             PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
             {
-              title: 'Location Permission',
-              message: 'Allow Fenzit to use your location for check-in and job steps.',
-              buttonPositive: 'Allow',
-              buttonNegative: 'Cancel',
-            },
+              title: "Location Permission",
+              message:
+                "Allow Fenzit to use your location for check-in and job steps.",
+              buttonPositive: "Allow",
+              buttonNegative: "Cancel",
+            }
           );
           if (result === PermissionsAndroid.RESULTS.NEVER_ASK_AGAIN) {
             await Linking.openSettings();
@@ -159,18 +187,18 @@ export default function PermissionsPrimerScreen({ role, notice, onContinue }: Pr
           // iOS: the prompt shows for a never-asked user; an already-denied
           // one gets no dialog, so Settings is the honest next step.
           const status = (await requestPermission()) as string;
-          if (status !== 'granted') await Linking.openSettings();
+          if (status !== "granted") await Linking.openSettings();
         }
-      } else if (perm === 'camera') {
-        if (Platform.OS === 'android') {
+      } else if (perm === "camera") {
+        if (Platform.OS === "android") {
           const result = await PermissionsAndroid.request(
             PermissionsAndroid.PERMISSIONS.CAMERA,
             {
-              title: 'Camera Permission',
-              message: 'Allow Fenzit to use your camera for job photo proof.',
-              buttonPositive: 'Allow',
-              buttonNegative: 'Cancel',
-            },
+              title: "Camera Permission",
+              message: "Allow Fenzit to use your camera for job photo proof.",
+              buttonPositive: "Allow",
+              buttonNegative: "Cancel",
+            }
           );
           if (result === PermissionsAndroid.RESULTS.NEVER_ASK_AGAIN) {
             await Linking.openSettings();
@@ -180,54 +208,57 @@ export default function PermissionsPrimerScreen({ role, notice, onContinue }: Pr
         // Notifications: the OS prompt on Android 13+; 'never_ask' means the
         // OS will not prompt again, so Settings is the way back.
         const result = await requestNotificationPermission();
-        if (result === 'never_ask') await Linking.openSettings();
+        if (result === "never_ask") await Linking.openSettings();
       }
     } catch (err) {
-      console.error('[PermissionsPrimer] request failed:', err);
+      console.error("[PermissionsPrimer] request failed:", err);
     }
     await probe();
   };
 
   const rows: Row[] = [
     {
-      key: 'location',
-      perm: 'location',
+      key: "location",
+      perm: "location",
       art: <LocationArt />,
-      title: 'Location',
-      badge: 'REQUIRED',
+      title: "Location",
+      badge: "REQUIRED",
       badgeFg: colors.primary,
       body: isStaff
-        ? 'Only at check-in and job steps, never in the background.'
-        : 'At check-in and job steps only, never in the background.',
+        ? "Only at check-in and job steps, never in the background."
+        : "At check-in and job steps only, never in the background.",
     },
     {
-      key: 'camera',
-      perm: 'camera',
+      key: "camera",
+      perm: "camera",
       art: <CameraArt />,
-      title: 'Camera',
-      badge: 'FOR PROOF',
+      title: "Camera",
+      badge: "FOR PROOF",
       badgeFg: colors.status.done.fg,
       body: isStaff
-        ? 'Photo proof when a job step asks for it.'
-        : 'Photo proof that the work is done.',
+        ? "Photo proof when a job step asks for it."
+        : "Photo proof that the work is done.",
     },
     {
-      key: 'notifications',
-      perm: 'notifications',
+      key: "notifications",
+      perm: "notifications",
       art: <BellArt />,
-      title: 'Notifications',
-      badge: 'ALERTS',
+      title: "Notifications",
+      badge: "ALERTS",
       badgeFg: colors.primary,
       body: isStaff
-        ? 'Job and attendance alerts, even when app is closed.'
-        : 'New job and leave alerts, even when app is closed.',
+        ? "Job and attendance alerts, even when app is closed."
+        : "New job and leave alerts, even when app is closed.",
     },
   ];
 
   const headerScale = useSharedValue(0);
 
   useEffect(() => {
-    headerScale.value = withDelay(120, withSpring(1, { damping: 11, stiffness: 160 }));
+    headerScale.value = withDelay(
+      120,
+      withSpring(1, { damping: 11, stiffness: 160 })
+    );
   }, [headerScale]);
 
   const headerStyle = useAnimatedStyle(() => ({
@@ -235,14 +266,16 @@ export default function PermissionsPrimerScreen({ role, notice, onContinue }: Pr
   }));
 
   return (
-    <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
+    <SafeAreaView style={styles.root} edges={["top", "bottom"]}>
       <View style={styles.body}>
         <View style={styles.headerRow}>
           <Animated.View style={[styles.badgeWrap, headerStyle]}>
             <ShieldArt size={52} />
           </Animated.View>
           <Text style={styles.title}>
-            {isStaff ? 'Permissions that protect you' : 'Permissions that protect your team'}
+            {isStaff
+              ? "Permissions that protect you"
+              : "Permissions that protect your team"}
           </Text>
         </View>
         {notice ? (
@@ -252,7 +285,7 @@ export default function PermissionsPrimerScreen({ role, notice, onContinue }: Pr
           </View>
         ) : null}
         <Text style={styles.subtitle}>
-          {'We ask only for what the job needs, so we never stop you mid-job.'}
+          {"We ask only for what the job needs, so we never stop you mid-job."}
         </Text>
 
         {rows.map((row, i) => (
@@ -268,15 +301,18 @@ export default function PermissionsPrimerScreen({ role, notice, onContinue }: Pr
 
       <View style={styles.footer}>
         <Text style={styles.footnote}>
-          {'Tap Continue. When the phone asks, tap Allow. You can change this later in settings.'}
+          {
+            "Tap Continue. When the phone asks, tap Allow. You can change this later in settings."
+          }
         </Text>
         <Button
           variant="primary"
           size="lg"
           fullWidth
           disabled={asking}
-          onPress={handleContinue}>
-          {asking ? 'Please wait…' : 'Continue'}
+          onPress={handleContinue}
+        >
+          {asking ? "Please wait…" : "Continue"}
         </Button>
       </View>
     </SafeAreaView>
@@ -302,7 +338,10 @@ function PrimerRow({
     const base = 220 + index * 150;
     y.value = withDelay(base, withSpring(0, { damping: 16, stiffness: 130 }));
     opacity.value = withDelay(base, withTiming(1, { duration: 300 }));
-    check.value = withDelay(base + 180, withSpring(1, { damping: 10, stiffness: 210 }));
+    check.value = withDelay(
+      base + 180,
+      withSpring(1, { damping: 10, stiffness: 210 })
+    );
   }, [index, y, opacity, check]);
 
   const enter = useAnimatedStyle(() => ({
@@ -319,17 +358,25 @@ function PrimerRow({
       <View style={styles.rowText}>
         <View style={styles.titleRow}>
           <Text style={styles.rowTitle}>{row.title}</Text>
-          <View style={[styles.badgeChip, { backgroundColor: colors.surfaceSunken }]}>
-            <Text style={[styles.badgeText, { color: row.badgeFg }]}>{row.badge}</Text>
+          <View
+            style={[
+              styles.badgeChip,
+              { backgroundColor: colors.surfaceSunken },
+            ]}
+          >
+            <Text style={[styles.badgeText, { color: row.badgeFg }]}>
+              {row.badge}
+            </Text>
           </View>
         </View>
         <Text style={styles.rowBody}>{row.body}</Text>
       </View>
-      {state === 'denied' ? (
+      {state === "denied" ? (
         <Pressable
           onPress={onAllow}
           style={styles.allowBtn}
-          accessibilityLabel={`Allow ${row.title}`}>
+          accessibilityLabel={`Allow ${row.title}`}
+        >
           <Text style={styles.allowText}>Allow</Text>
         </Pressable>
       ) : (
@@ -338,7 +385,9 @@ function PrimerRow({
         <Animated.View style={[styles.rowCheck, checkStyle]}>
           <Check
             size={14}
-            color={state === 'granted' ? colors.status.done.fg : palette.gray300}
+            color={
+              state === "granted" ? colors.status.done.fg : palette.gray300
+            }
             strokeWidth={3.5}
           />
         </Animated.View>
@@ -358,17 +407,17 @@ const styles = StyleSheet.create({
     paddingTop: spacing.s8,
   },
   headerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s3,
     marginBottom: spacing.s3,
   },
   badgeWrap: {
-    alignSelf: 'center',
+    alignSelf: "center",
   },
   notice: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
     marginBottom: spacing.s4,
     paddingVertical: spacing.s2,
@@ -395,8 +444,8 @@ const styles = StyleSheet.create({
     marginBottom: spacing.s6,
   },
   row: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
+    flexDirection: "row",
+    alignItems: "flex-start",
     gap: spacing.s3,
     padding: spacing.s4,
     borderRadius: radius.lg,
@@ -408,16 +457,16 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: radius.lg,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     backgroundColor: colors.primarySoft,
   },
   rowText: {
     flex: 1,
   },
   titleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
     marginBottom: 3,
   },
@@ -446,8 +495,8 @@ const styles = StyleSheet.create({
     height: 32,
     borderRadius: 16,
     backgroundColor: colors.primarySoft,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     paddingHorizontal: spacing.s3,
   },
   allowText: {
@@ -459,8 +508,8 @@ const styles = StyleSheet.create({
     width: 22,
     height: 22,
     borderRadius: 11,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     backgroundColor: colors.status.done.bg,
   },
   footer: {
@@ -472,6 +521,6 @@ const styles = StyleSheet.create({
     fontSize: fontSize.sm,
     lineHeight: Math.round(fontSize.sm * leading.normal),
     color: palette.gray500,
-    textAlign: 'center',
+    textAlign: "center",
   },
 });

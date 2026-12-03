@@ -18,8 +18,8 @@
  * inserted, so without an announcement a screen-reader user never learns a
  * save succeeded. Announcing here means every consumer screen gets it.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo } from 'react-native';
+import { useCallback, useEffect, useRef, useState } from "react";
+import { AccessibilityInfo } from "react-native";
 
 /** How long a flash message stays on screen. */
 export const FLASH_MESSAGE_MS = 1500;
@@ -34,7 +34,7 @@ export interface UseFlashMessageResult {
 }
 
 export function useFlashMessage(
-  durationMs: number = FLASH_MESSAGE_MS,
+  durationMs: number = FLASH_MESSAGE_MS
 ): UseFlashMessageResult {
   const [message, setMessage] = useState<string | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -56,7 +56,7 @@ export function useFlashMessage(
       // action worth hearing about).
       AccessibilityInfo.announceForAccessibility(next);
     },
-    [clearTimer, durationMs],
+    [clearTimer, durationMs]
   );
 
   const dismiss = useCallback(() => {

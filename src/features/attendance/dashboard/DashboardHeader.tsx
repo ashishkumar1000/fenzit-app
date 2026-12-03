@@ -7,9 +7,15 @@
  * left out (no realtime feed → no "LIVE"; no date parameter → no calendar
  * pill — the screen IS today).
  */
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
-import { ChevronLeft, RefreshCw } from 'lucide-react-native';
-import { colors, radius, spacing, typography } from '../../../theme';
+import {
+  ActivityIndicator,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import { ChevronLeft, RefreshCw } from "lucide-react-native";
+import { colors, radius, spacing, typography } from "../../../theme";
 
 export function DashboardHeader({
   onBack,
@@ -27,7 +33,11 @@ export function DashboardHeader({
           accessibilityRole="button"
           accessibilityLabel="Go back"
           onPress={onBack}
-          style={({ pressed }) => [styles.backChip, pressed && { opacity: 0.7 }]}>
+          style={({ pressed }) => [
+            styles.backChip,
+            pressed && { opacity: 0.7 },
+          ]}
+        >
           <ChevronLeft size={22} color={colors.textStrong} strokeWidth={2.2} />
         </Pressable>
         <Text style={styles.title}>Today</Text>
@@ -42,7 +52,8 @@ export function DashboardHeader({
           styles.refresh,
           pressed && { opacity: 0.7 },
           refreshing && { opacity: 0.5 },
-        ]}>
+        ]}
+      >
         {/* A real spinner while the pull runs — a press with unchanged
             numbers must visibly work (device-feedback finding). */}
         {refreshing ? (
@@ -59,16 +70,16 @@ const CHIP = 44;
 
 const styles = StyleSheet.create({
   bar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     paddingHorizontal: spacing.s4,
     paddingTop: spacing.s2,
     paddingBottom: spacing.s3,
   },
   left: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s3,
   },
   backChip: {
@@ -76,8 +87,8 @@ const styles = StyleSheet.create({
     height: CHIP,
     borderRadius: 16,
     backgroundColor: colors.surfaceSunken,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   title: {
     ...typography.title,
@@ -91,7 +102,7 @@ const styles = StyleSheet.create({
     borderColor: colors.borderSubtle,
     backgroundColor: colors.surfaceCard,
     // CHIP (44) is already touch.min — no dead minHeight alongside it.
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
 });

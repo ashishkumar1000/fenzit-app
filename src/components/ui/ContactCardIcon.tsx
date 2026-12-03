@@ -3,7 +3,7 @@
  * inside. Drawn in-house so the picker icon matches the Fenzit look (outline,
  * round caps) without relying on a general icon set.
  */
-import Svg, { Circle, Path, Rect } from 'react-native-svg';
+import Svg, { Circle, Path, Rect } from "react-native-svg";
 
 type Props = {
   size?: number;
@@ -32,7 +32,13 @@ export function ContactCardIcon({ size = 22, color, strokeWidth = 2 }: Props) {
         strokeLinecap="round"
       />
       {/* Person: head */}
-      <Circle cx={12} cy={10.5} r={2.5} stroke={color} strokeWidth={strokeWidth} />
+      <Circle
+        cx={12}
+        cy={10.5}
+        r={2.5}
+        stroke={color}
+        strokeWidth={strokeWidth}
+      />
       {/* Person: shoulders */}
       <Path
         d="M7.5 17.5c0-2.5 2-4 4.5-4s4.5 1.5 4.5 4"

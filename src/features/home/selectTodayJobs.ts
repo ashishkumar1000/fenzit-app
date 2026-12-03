@@ -9,14 +9,16 @@
  * to `scheduled`/`in_progress` here rather than asking the server to
  * pre-filter.
  */
-import type { ProfileJob } from '../../services';
+import type { ProfileJob } from "../../services";
 
 export function selectTodayJobs(jobs: ProfileJob[]): ProfileJob[] {
   return jobs
-    .filter(job => job.status === 'scheduled' || job.status === 'in_progress')
+    .filter((job) => job.status === "scheduled" || job.status === "in_progress")
     .slice()
     .sort((a, b) => {
-      const byStart = new Date(a.scheduledStart).getTime() - new Date(b.scheduledStart).getTime();
+      const byStart =
+        new Date(a.scheduledStart).getTime() -
+        new Date(b.scheduledStart).getTime();
       // A malformed `scheduledStart` parses to NaN, an invalid comparator
       // result (engine-dependent sort behaviour) — treat it as a tie rather
       // than let it escape as NaN.

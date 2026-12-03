@@ -19,16 +19,16 @@
  *   technician, so dropping it is a decision the caller must react to;
  * - the back arrow is a plain goBack that discards the pending state.
  */
-jest.mock('../profile', () => ({
+jest.mock("../profile", () => ({
   useMyProfile: jest.fn(),
 }));
 
-import type ReactTestRenderer from 'react-test-renderer';
-import React from 'react';
-import { act, create } from 'react-test-renderer';
-import { ActivityIndicator, Text } from 'react-native';
-import SelectTechniciansScreen from './SelectTechniciansScreen';
-import { useMyProfile } from '../profile';
+import type ReactTestRenderer from "react-test-renderer";
+import React from "react";
+import { act, create } from "react-test-renderer";
+import { ActivityIndicator, Text } from "react-native";
+import SelectTechniciansScreen from "./SelectTechniciansScreen";
+import { useMyProfile } from "../profile";
 
 const useMyProfileMock = useMyProfile as jest.Mock;
 
@@ -41,25 +41,25 @@ type MockProfileState = {
 
 const TECHNICIANS = [
   {
-    id: 't-1',
-    name: 'Aarav Kumar',
-    countryCode: '+91',
-    phoneNumber: '9000000001',
-    employeeCode: 'EMP-104',
-    status: 'active',
-    skills: ['Plumbing'],
-    skillIds: ['s-1'],
-    createdAt: '2026-09-01T10:00:00Z',
+    id: "t-1",
+    name: "Aarav Kumar",
+    countryCode: "+91",
+    phoneNumber: "9000000001",
+    employeeCode: "EMP-104",
+    status: "active",
+    skills: ["Plumbing"],
+    skillIds: ["s-1"],
+    createdAt: "2026-09-01T10:00:00Z",
   },
   {
-    id: 't-2',
-    name: 'Anita Sharma',
-    countryCode: '+91',
-    phoneNumber: '9000000002',
-    status: 'active',
-    skills: ['Electrical', 'AC repair'],
-    skillIds: ['s-2', 's-3'],
-    createdAt: '2026-09-02T10:00:00Z',
+    id: "t-2",
+    name: "Anita Sharma",
+    countryCode: "+91",
+    phoneNumber: "9000000002",
+    status: "active",
+    skills: ["Electrical", "AC repair"],
+    skillIds: ["s-2", "s-3"],
+    createdAt: "2026-09-02T10:00:00Z",
   },
 ];
 
@@ -81,7 +81,7 @@ function renderScreen(
   // Typed wide on purpose: route params are plain strings at runtime, and
   // the allowlist-fallback test below passes a value outside the union.
   returnTo?: string,
-  activeOnly?: boolean,
+  activeOnly?: boolean
 ) {
   const navigation: NavigationSpy = {
     goBack: jest.fn(),
@@ -110,7 +110,7 @@ function renderScreen(
       <SelectTechniciansScreen
         navigation={navigation as never}
         route={route as never}
-      />,
+      />
     );
   });
   mountedRenderers.push(renderer);
@@ -130,26 +130,26 @@ afterEach(() => {
  * (nested host views get an auto-injected all-undefined accessibilityState). */
 function rows(root: ReactTestRenderer.ReactTestInstance) {
   return root
-    .findAllByProps({ accessibilityRole: 'button' })
+    .findAllByProps({ accessibilityRole: "button" })
     .filter(
-      t =>
-        typeof t.props.onPress === 'function' &&
-        t.props.accessibilityState !== undefined,
+      (t) =>
+        typeof t.props.onPress === "function" &&
+        t.props.accessibilityState !== undefined
     );
 }
 
 /** Joins a Text node's children — JSX interpolation yields arrays. */
 function nodeText(children: unknown): string {
-  if (typeof children === 'string' || typeof children === 'number')
+  if (typeof children === "string" || typeof children === "number")
     return String(children);
-  if (Array.isArray(children)) return children.map(nodeText).join('');
-  return '';
+  if (Array.isArray(children)) return children.map(nodeText).join("");
+  return "";
 }
 
 function hasText(root: ReactTestRenderer.ReactTestInstance, text: string) {
   return root
     .findAllByType(Text)
-    .some(t => nodeText(t.props.children) === text);
+    .some((t) => nodeText(t.props.children) === text);
 }
 
 /**
@@ -159,16 +159,16 @@ function hasText(root: ReactTestRenderer.ReactTestInstance, text: string) {
  */
 function applyButton(root: ReactTestRenderer.ReactTestInstance) {
   return root
-    .findAll(node => typeof node.props.onPress === 'function')
-    .find(node =>
+    .findAll((node) => typeof node.props.onPress === "function")
+    .find((node) =>
       node
         .findAllByType(Text)
-        .some(t => t.props.children === 'Apply selection'),
+        .some((t) => t.props.children === "Apply selection")
     );
 }
 
 function clearButton(root: ReactTestRenderer.ReactTestInstance) {
-  return root.findAllByProps({ accessibilityLabel: 'Clear selection' })[0];
+  return root.findAllByProps({ accessibilityLabel: "Clear selection" })[0];
 }
 
 beforeEach(() => {
@@ -180,46 +180,43 @@ beforeEach(() => {
   } satisfies MockProfileState as never);
 });
 
-it('renders every roster row with name, skills and phone, and the total chip', () => {
+it("renders every roster row with name, skills and phone, and the total chip", () => {
   const { root } = renderScreen();
-  expect(hasText(root, '2 total')).toBe(true);
-  expect(hasText(root, 'Aarav Kumar')).toBe(true);
-  expect(hasText(root, 'Plumbing')).toBe(true);
+  expect(hasText(root, "2 total")).toBe(true);
+  expect(hasText(root, "Aarav Kumar")).toBe(true);
+  expect(hasText(root, "Plumbing")).toBe(true);
   // The code and the phone share one meta line, code first.
-  expect(hasText(root, 'EMP-104 · +91 9000000001')).toBe(true);
-  expect(hasText(root, 'Anita Sharma')).toBe(true);
-  expect(hasText(root, 'Electrical, AC repair')).toBe(true);
-  expect(hasText(root, '+91 9000000002')).toBe(true);
+  expect(hasText(root, "EMP-104 · +91 9000000001")).toBe(true);
+  expect(hasText(root, "Anita Sharma")).toBe(true);
+  expect(hasText(root, "Electrical, AC repair")).toBe(true);
+  expect(hasText(root, "+91 9000000002")).toBe(true);
 });
 
-it('pre-selects the id the caller arrived with', () => {
-  const { root } = renderScreen('t-2');
-  expect(rows(root).map(r => r.props.accessibilityState)).toEqual([
+it("pre-selects the id the caller arrived with", () => {
+  const { root } = renderScreen("t-2");
+  expect(rows(root).map((r) => r.props.accessibilityState)).toEqual([
     { selected: false },
     { selected: true },
   ]);
 });
 
-it('marks rows that carry the caller skill without filtering by it', () => {
+it("marks rows that carry the caller skill without filtering by it", () => {
   // skillId is read-only context: every row stays listed, matching ones get
   // the advisory pill — the screen must never hide a technician.
-  const { root } = renderScreen(undefined, 's-1');
-  expect(hasText(root, '2 total')).toBe(true);
-  expect(hasText(root, 'Matches skill')).toBe(true);
+  const { root } = renderScreen(undefined, "s-1");
+  expect(hasText(root, "2 total")).toBe(true);
+  expect(hasText(root, "Matches skill")).toBe(true);
   expect(rows(root)).toHaveLength(2);
 
   // No skill handed over → no pill anywhere.
   const plain = renderScreen();
-  expect(hasText(plain.root, 'Matches skill')).toBe(false);
+  expect(hasText(plain.root, "Matches skill")).toBe(false);
 });
 
-it('shows the Invited caption for a technician still awaiting install', () => {
+it("shows the Invited caption for a technician still awaiting install", () => {
   useMyProfileMock.mockReturnValue({
     profile: {
-      technicians: [
-        { ...TECHNICIANS[0], status: 'invited' },
-        TECHNICIANS[1],
-      ],
+      technicians: [{ ...TECHNICIANS[0], status: "invited" }, TECHNICIANS[1]],
     },
     isLoading: false,
     error: null,
@@ -227,44 +224,44 @@ it('shows the Invited caption for a technician still awaiting install', () => {
   } satisfies MockProfileState as never);
 
   const { root } = renderScreen();
-  expect(hasText(root, 'Invited')).toBe(true);
+  expect(hasText(root, "Invited")).toBe(true);
 });
 
-it('filters rows on search and shows a no-match message', () => {
+it("filters rows on search and shows a no-match message", () => {
   const { root } = renderScreen();
-  const input = root.findAllByProps({ placeholder: 'Search employees' })[0];
+  const input = root.findAllByProps({ placeholder: "Search employees" })[0];
 
   act(() => {
-    input.props.onChangeText('anita');
+    input.props.onChangeText("anita");
   });
-  expect(hasText(root, 'Aarav Kumar')).toBe(false);
-  expect(hasText(root, 'Anita Sharma')).toBe(true);
+  expect(hasText(root, "Aarav Kumar")).toBe(false);
+  expect(hasText(root, "Anita Sharma")).toBe(true);
 
   act(() => {
-    input.props.onChangeText('zzz-none');
+    input.props.onChangeText("zzz-none");
   });
-  expect(hasText(root, 'Anita Sharma')).toBe(false);
+  expect(hasText(root, "Anita Sharma")).toBe(false);
   expect(
     root
       .findAllByType(Text)
-      .some(t => nodeText(t.props.children).includes('No employees match')),
+      .some((t) => nodeText(t.props.children).includes("No employees match"))
   ).toBe(true);
 });
 
-it('matches a phone-digit search', () => {
+it("matches a phone-digit search", () => {
   // Same semantics as the customers picker — digits of the query against the
   // stored bare number.
   const { root } = renderScreen();
-  const input = root.findAllByProps({ placeholder: 'Search employees' })[0];
+  const input = root.findAllByProps({ placeholder: "Search employees" })[0];
 
   act(() => {
-    input.props.onChangeText('9000000002');
+    input.props.onChangeText("9000000002");
   });
-  expect(hasText(root, 'Anita Sharma')).toBe(true);
-  expect(hasText(root, 'Aarav Kumar')).toBe(false);
+  expect(hasText(root, "Anita Sharma")).toBe(true);
+  expect(hasText(root, "Aarav Kumar")).toBe(false);
 });
 
-it('replaces the pending selection when another row is tapped (single-select)', () => {
+it("replaces the pending selection when another row is tapped (single-select)", () => {
   const { root } = renderScreen();
   act(() => {
     rows(root)[0].props.onPress();
@@ -272,20 +269,20 @@ it('replaces the pending selection when another row is tapped (single-select)', 
   act(() => {
     rows(root)[1].props.onPress();
   });
-  expect(rows(root).map(r => r.props.accessibilityState)).toEqual([
+  expect(rows(root).map((r) => r.props.accessibilityState)).toEqual([
     { selected: false },
     { selected: true },
   ]);
 });
 
-it('keeps the selection when the already-selected row is tapped again', () => {
+it("keeps the selection when the already-selected row is tapped again", () => {
   // Re-tapping the current pick must stay a plain id set — the screen holds
   // the pending id, so Apply still returns exactly what was selected.
-  const { root, navigation } = renderScreen('t-2');
+  const { root, navigation } = renderScreen("t-2");
   act(() => {
     rows(root)[1].props.onPress();
   });
-  expect(rows(root).map(r => r.props.accessibilityState)).toEqual([
+  expect(rows(root).map((r) => r.props.accessibilityState)).toEqual([
     { selected: false },
     { selected: true },
   ]);
@@ -294,20 +291,20 @@ it('keeps the selection when the already-selected row is tapped again', () => {
     applyButton(root)?.props.onPress();
   });
   expect(navigation.popTo).toHaveBeenCalledWith(
-    'NewJob',
-    { selectedTechnicianId: 't-2' },
-    { merge: true },
+    "NewJob",
+    { selectedTechnicianId: "t-2" },
+    { merge: true }
   );
 });
 
-it('starts with Apply disabled while nothing is pending', () => {
+it("starts with Apply disabled while nothing is pending", () => {
   const { root } = renderScreen();
   // Calling onPress directly would bypass Pressable's disabled gating — the
   // disabled flag itself is the contract under test here.
   expect(applyButton(root)?.props.disabled).toBe(true);
 });
 
-it('enables Apply once a row is picked and pops back with the pending id', () => {
+it("enables Apply once a row is picked and pops back with the pending id", () => {
   const { root, navigation } = renderScreen();
   act(() => {
     rows(root)[0].props.onPress();
@@ -319,14 +316,14 @@ it('enables Apply once a row is picked and pops back with the pending id', () =>
   });
   // popTo, not navigate — v7's navigate pushes a duplicate NewJob.
   expect(navigation.popTo).toHaveBeenCalledWith(
-    'NewJob',
-    { selectedTechnicianId: 't-1' },
-    { merge: true },
+    "NewJob",
+    { selectedTechnicianId: "t-1" },
+    { merge: true }
   );
   expect(navigation.goBack).not.toHaveBeenCalled();
 });
 
-it('keeps Clear disabled until a selection exists, then pops back with null', () => {
+it("keeps Clear disabled until a selection exists, then pops back with null", () => {
   const { root, navigation } = renderScreen();
   expect(clearButton(root).props.disabled).toBe(true);
 
@@ -339,17 +336,21 @@ it('keeps Clear disabled until a selection exists, then pops back with null', ()
     clearButton(root).props.onPress();
   });
   expect(navigation.popTo).toHaveBeenCalledWith(
-    'NewJob',
+    "NewJob",
     { selectedTechnicianId: null },
-    { merge: true },
+    { merge: true }
   );
 });
 
-it('pops back to returnTo (AttendanceWeeklyOff) when the caller passes one', () => {
+it("pops back to returnTo (AttendanceWeeklyOff) when the caller passes one", () => {
   // Story 15-6 reuses this picker for the per-employee override flow.
   // Apply must pop back to the override sheet's host (AttendanceWeeklyOff)
   // and write `selectedTechnicianId` onto its params — never to NewJob.
-  const { root, navigation } = renderScreen(undefined, undefined, 'AttendanceWeeklyOff');
+  const { root, navigation } = renderScreen(
+    undefined,
+    undefined,
+    "AttendanceWeeklyOff"
+  );
   act(() => {
     rows(root)[0].props.onPress();
   });
@@ -357,13 +358,13 @@ it('pops back to returnTo (AttendanceWeeklyOff) when the caller passes one', () 
     applyButton(root)?.props.onPress();
   });
   expect(navigation.popTo).toHaveBeenCalledWith(
-    'AttendanceWeeklyOff',
-    { selectedTechnicianId: 't-1' },
-    { merge: true },
+    "AttendanceWeeklyOff",
+    { selectedTechnicianId: "t-1" },
+    { merge: true }
   );
 });
 
-it('an out-of-allowlist returnTo falls back to a plain goBack (never popTo)', () => {
+it("an out-of-allowlist returnTo falls back to a plain goBack (never popTo)", () => {
   // 15-6 review iteration 1: `popTo` with a target NOT beneath this screen
   // makes StackRouter REPLACE the picker with a fresh instance of the
   // target, stranding the flow — the old "falls back to the new-job caller"
@@ -373,7 +374,7 @@ it('an out-of-allowlist returnTo falls back to a plain goBack (never popTo)', ()
   const { root, navigation } = renderScreen(
     undefined,
     undefined,
-    'AttendanceHolidays',
+    "AttendanceHolidays"
   );
   act(() => {
     rows(root)[0].props.onPress();
@@ -385,16 +386,13 @@ it('an out-of-allowlist returnTo falls back to a plain goBack (never popTo)', ()
   expect(navigation.popTo).not.toHaveBeenCalled();
 });
 
-it('activeOnly offers ONLY active employees (the override flow)', () => {
+it("activeOnly offers ONLY active employees (the override flow)", () => {
   // 15-6 review iteration 1: the hook filtered to active employees, but the
   // picker listed everyone — picking an invited employee handed back an id
   // the capture effect could not resolve, and the pick was silently dropped.
   useMyProfileMock.mockReturnValue({
     profile: {
-      technicians: [
-        { ...TECHNICIANS[0], status: 'invited' },
-        TECHNICIANS[1],
-      ],
+      technicians: [{ ...TECHNICIANS[0], status: "invited" }, TECHNICIANS[1]],
     },
     isLoading: false,
     error: null,
@@ -403,16 +401,16 @@ it('activeOnly offers ONLY active employees (the override flow)', () => {
 
   const { root } = renderScreen(undefined, undefined, undefined, true);
   expect(rows(root)).toHaveLength(1);
-  expect(hasText(root, 'Anita Sharma')).toBe(true);
-  expect(hasText(root, 'Aarav Kumar')).toBe(false);
+  expect(hasText(root, "Anita Sharma")).toBe(true);
+  expect(hasText(root, "Aarav Kumar")).toBe(false);
   // The count chip tells the truth about the filtered pool.
-  expect(hasText(root, '1 total')).toBe(true);
+  expect(hasText(root, "1 total")).toBe(true);
 });
 
-it('activeOnly with nobody active explains the active-only roster (not the job copy)', () => {
+it("activeOnly with nobody active explains the active-only roster (not the job copy)", () => {
   useMyProfileMock.mockReturnValue({
     profile: {
-      technicians: [{ ...TECHNICIANS[0], status: 'invited' }],
+      technicians: [{ ...TECHNICIANS[0], status: "invited" }],
     },
     isLoading: false,
     error: null,
@@ -423,44 +421,44 @@ it('activeOnly with nobody active explains the active-only roster (not the job c
   expect(
     hasText(
       root,
-      'No active employees yet. Employees appear here once they accept their invite.',
-    ),
+      "No active employees yet. Employees appear here once they accept their invite."
+    )
   ).toBe(true);
   expect(
     hasText(
       root,
-      'No employees yet. A job has to be assigned to someone, so add an employee before creating one.',
-    ),
+      "No employees yet. A job has to be assigned to someone, so add an employee before creating one."
+    )
   ).toBe(false);
 });
 
-it('Clear in the override flow pops back to AttendanceWeeklyOff with null', () => {
+it("Clear in the override flow pops back to AttendanceWeeklyOff with null", () => {
   const { root, navigation } = renderScreen(
-    't-2',
+    "t-2",
     undefined,
-    'AttendanceWeeklyOff',
+    "AttendanceWeeklyOff"
   );
   expect(clearButton(root).props.disabled).toBe(false);
   act(() => {
     clearButton(root).props.onPress();
   });
   expect(navigation.popTo).toHaveBeenCalledWith(
-    'AttendanceWeeklyOff',
+    "AttendanceWeeklyOff",
     { selectedTechnicianId: null },
-    { merge: true },
+    { merge: true }
   );
 });
 
-it('back arrow discards the pending selection with a plain goBack', () => {
-  const { root, navigation } = renderScreen('t-1');
+it("back arrow discards the pending selection with a plain goBack", () => {
+  const { root, navigation } = renderScreen("t-1");
   act(() => {
-    root.findAllByProps({ accessibilityLabel: 'Go back' })[0].props.onPress();
+    root.findAllByProps({ accessibilityLabel: "Go back" })[0].props.onPress();
   });
   expect(navigation.goBack).toHaveBeenCalledTimes(1);
   expect(navigation.popTo).not.toHaveBeenCalled();
 });
 
-it('shows a spinner on the first load instead of an empty list', () => {
+it("shows a spinner on the first load instead of an empty list", () => {
   useMyProfileMock.mockReturnValue({
     profile: null,
     isLoading: true,
@@ -472,11 +470,11 @@ it('shows a spinner on the first load instead of an empty list', () => {
   expect(root.findAllByType(ActivityIndicator).length).toBeGreaterThan(0);
   // Neither the empty-roster copy nor the search-failure copy may preempt
   // the load.
-  expect(hasText(root, 'No employees yet')).toBe(false);
-  expect(hasText(root, 'No employees match')).toBe(false);
+  expect(hasText(root, "No employees yet")).toBe(false);
+  expect(hasText(root, "No employees match")).toBe(false);
 });
 
-it('shows the empty-roster copy when the owner has no technicians', () => {
+it("shows the empty-roster copy when the owner has no technicians", () => {
   useMyProfileMock.mockReturnValue({
     profile: { technicians: [] },
     isLoading: false,
@@ -491,28 +489,28 @@ it('shows the empty-roster copy when the owner has no technicians', () => {
   expect(
     hasText(
       root,
-      'No employees yet. A job has to be assigned to someone, so add an employee before creating one.',
-    ),
+      "No employees yet. A job has to be assigned to someone, so add an employee before creating one."
+    )
   ).toBe(true);
-  expect(hasText(root, 'No employees match')).toBe(false);
+  expect(hasText(root, "No employees match")).toBe(false);
 });
 
-it('shows the error with a retry while the store failed to load', () => {
+it("shows the error with a retry while the store failed to load", () => {
   const refresh = jest.fn();
   useMyProfileMock.mockReturnValue({
     profile: null,
     isLoading: false,
-    error: 'Network error',
+    error: "Network error",
     refresh,
   } satisfies MockProfileState as never);
   const { root } = renderScreen();
 
-  expect(hasText(root, 'Network error')).toBe(true);
+  expect(hasText(root, "Network error")).toBe(true);
   // DS Button exposes no accessibilityRole — match on the label instead.
   const retry = root
-    .findAll(node => typeof node.props.onPress === 'function')
-    .find(node =>
-      node.findAllByType(Text).some(t => t.props.children === 'Try again'),
+    .findAll((node) => typeof node.props.onPress === "function")
+    .find((node) =>
+      node.findAllByType(Text).some((t) => t.props.children === "Try again")
     );
   act(() => {
     retry?.props.onPress();

@@ -12,10 +12,10 @@
  * real `useTechnicianJobs` store runs behind a probe component so the subset
  * write can be asserted.
  */
-import React from 'react';
-import ReactTestRenderer from 'react-test-renderer';
-import { ActivityIndicator, ScrollView, Text } from 'react-native';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
+import React from "react";
+import ReactTestRenderer from "react-test-renderer";
+import { ActivityIndicator, ScrollView, Text } from "react-native";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 
 const mockGoBack = jest.fn();
 const mockNavigate = jest.fn();
@@ -30,7 +30,7 @@ let mockFocusCbs: Array<() => void> = [];
 // to simulate a refocus (returning from Signature).
 let mockFocusFired = false;
 
-jest.mock('@react-navigation/native', () => ({
+jest.mock("@react-navigation/native", () => ({
   useNavigation: () => ({
     goBack: mockGoBack,
     canGoBack: mockCanGoBack,
@@ -40,7 +40,7 @@ jest.mock('@react-navigation/native', () => ({
       return jest.fn();
     },
   }),
-  useRoute: () => ({ params: { jobId: 'j-1' } }),
+  useRoute: () => ({ params: { jobId: "j-1" } }),
   // Captured focus callbacks — a test simulates "returning to the screen"
   // (e.g. from the Signature screen) by invoking the captured callback.
   useFocusEffect: (cb: () => void) => {
@@ -52,7 +52,7 @@ jest.mock('@react-navigation/native', () => ({
   },
 }));
 
-jest.mock('../src/services', () => ({
+jest.mock("../src/services", () => ({
   jobService: {
     getById: jest.fn(),
     list: jest.fn(),
@@ -62,28 +62,27 @@ jest.mock('../src/services', () => ({
   // The REAL merge helper, not a stub: the advance flow applies the response
   // through it. Its module is type-import-only (no api client/MMKV chain),
   // so requireActual stays noise-free here.
-  mergeJobIntoDetail:
-    jest.requireActual('../src/services/jobDetailMerge')
-      .mergeJobIntoDetail,
+  mergeJobIntoDetail: jest.requireActual("../src/services/jobDetailMerge")
+    .mergeJobIntoDetail,
 }));
 
 // The screen mints a fresh idempotency key per advance; pin it so the
 // advanceWorkflow call can be asserted verbatim.
-jest.mock('../src/utils/idempotency', () => ({
-  generateIdempotencyKey: () => 'key-fixed-0001',
+jest.mock("../src/utils/idempotency", () => ({
+  generateIdempotencyKey: () => "key-fixed-0001",
 }));
 
 // formatPhone pulls the profile feature (a services consumer) — it's a
 // formatting detail here, so stub it.
-jest.mock('../src/features/profile', () => ({
-  formatPhone: () => '+91 90000 00000',
+jest.mock("../src/features/profile", () => ({
+  formatPhone: () => "+91 90000 00000",
 }));
 
 // Epic 24 — the screen reads its own id from the profile store snapshot
 // (deep import; the barrel above is stubbed). Null keeps the historical
 // "unknown reader" branch that every earlier test runs.
 let mockMyId: string | null = null;
-jest.mock('../src/features/profile/useMyProfile', () => ({
+jest.mock("../src/features/profile/useMyProfile", () => ({
   useMyProfileSnapshot: () => (mockMyId == null ? null : { id: mockMyId }),
 }));
 
@@ -96,23 +95,27 @@ let mockLastPhotoProps: {
   readOnly: boolean;
   onConfirmed?: () => void;
 } | null = null;
-jest.mock('../src/features/technicianApp/components/PhotoSection', () => ({
-  PhotoSection: (props: { photos: Array<{ id: string }>; readOnly: boolean; onConfirmed?: () => void }) => {
+jest.mock("../src/features/technicianApp/components/PhotoSection", () => ({
+  PhotoSection: (props: {
+    photos: Array<{ id: string }>;
+    readOnly: boolean;
+    onConfirmed?: () => void;
+  }) => {
     mockLastPhotoProps = props;
     return null;
   },
 }));
 
-import TechJobDetailScreen from '../src/features/technicianApp/TechJobDetailScreen';
-import { WorkflowActionBar } from '../src/features/technicianApp/components/WorkflowActionBar';
-import { jobService } from '../src/services';
+import TechJobDetailScreen from "../src/features/technicianApp/TechJobDetailScreen";
+import { WorkflowActionBar } from "../src/features/technicianApp/components/WorkflowActionBar";
+import { jobService } from "../src/services";
 import {
   clearTechnicianJobs,
   loadToday,
   useTechnicianJobs,
-} from '../src/features/technicianApp/useTechnicianJobs';
-import { Button } from '../src/components/ui';
-import type { ApiJob, JobDetail, Paginated } from '../src/services';
+} from "../src/features/technicianApp/useTechnicianJobs";
+import { Button } from "../src/components/ui";
+import type { ApiJob, JobDetail, Paginated } from "../src/services";
 
 const getById = jobService.getById as jest.Mock;
 const list = jobService.list as jest.Mock;
@@ -120,12 +123,60 @@ const list = jobService.list as jest.Mock;
 const defaultTemplate = {
   version: 1,
   steps: [
-    { key: 'on_my_way', label: 'On my way', requiresPhoto: false, requiresSignature: false, requiresLocation: false, setsStatus: null, advancesOn: null },
-    { key: 'arrived', label: 'Arrived', requiresPhoto: false, requiresSignature: false, requiresLocation: false, setsStatus: null, advancesOn: null },
-    { key: 'in_progress', label: 'Start work', requiresPhoto: false, requiresSignature: false, requiresLocation: false, setsStatus: 'in_progress', advancesOn: null },
-    { key: 'photos_uploaded', label: 'Upload photos', requiresPhoto: true, requiresSignature: false, requiresLocation: false, setsStatus: null, advancesOn: 'photo_confirm' },
-    { key: 'signature_captured', label: 'Capture signature', requiresPhoto: false, requiresSignature: true, requiresLocation: false, setsStatus: null, advancesOn: null },
-    { key: 'completed', label: 'Mark complete', requiresPhoto: false, requiresSignature: false, requiresLocation: false, setsStatus: 'completed', advancesOn: null },
+    {
+      key: "on_my_way",
+      label: "On my way",
+      requiresPhoto: false,
+      requiresSignature: false,
+      requiresLocation: false,
+      setsStatus: null,
+      advancesOn: null,
+    },
+    {
+      key: "arrived",
+      label: "Arrived",
+      requiresPhoto: false,
+      requiresSignature: false,
+      requiresLocation: false,
+      setsStatus: null,
+      advancesOn: null,
+    },
+    {
+      key: "in_progress",
+      label: "Start work",
+      requiresPhoto: false,
+      requiresSignature: false,
+      requiresLocation: false,
+      setsStatus: "in_progress",
+      advancesOn: null,
+    },
+    {
+      key: "photos_uploaded",
+      label: "Upload photos",
+      requiresPhoto: true,
+      requiresSignature: false,
+      requiresLocation: false,
+      setsStatus: null,
+      advancesOn: "photo_confirm",
+    },
+    {
+      key: "signature_captured",
+      label: "Capture signature",
+      requiresPhoto: false,
+      requiresSignature: true,
+      requiresLocation: false,
+      setsStatus: null,
+      advancesOn: null,
+    },
+    {
+      key: "completed",
+      label: "Mark complete",
+      requiresPhoto: false,
+      requiresSignature: false,
+      requiresLocation: false,
+      setsStatus: "completed",
+      advancesOn: null,
+    },
   ],
 };
 
@@ -133,49 +184,51 @@ function makeDetail(overrides: Partial<JobDetail> = {}): JobDetail {
   // Map currentStep to currentStepIndex for convenience in tests
   let currentStepIndex: number | null = overrides.currentStepIndex ?? null;
   if (overrides.currentStep && overrides.currentStepIndex === undefined) {
-    currentStepIndex = defaultTemplate.steps.findIndex(s => s.key === overrides.currentStep) || null;
+    currentStepIndex =
+      defaultTemplate.steps.findIndex((s) => s.key === overrides.currentStep) ||
+      null;
   }
 
   return {
-    id: 'j-1',
-    jobNumber: 'JB-2026-0007',
-    tenantId: 't1',
-    customerId: 'c-1',
-    technicianId: 'tech-1',
-    serviceLocation: '12 Anna Nagar',
-    skill: { id: 's-1', name: 'plumbing' },
-    scheduledStart: '2026-09-04T10:00:00Z',
-    scheduledEnd: '2026-09-04T11:00:00Z',
-    status: 'scheduled',
+    id: "j-1",
+    jobNumber: "JB-2026-0007",
+    tenantId: "t1",
+    customerId: "c-1",
+    technicianId: "tech-1",
+    serviceLocation: "12 Anna Nagar",
+    skill: { id: "s-1", name: "plumbing" },
+    scheduledStart: "2026-09-04T10:00:00Z",
+    scheduledEnd: "2026-09-04T11:00:00Z",
+    status: "scheduled",
     completedAt: null,
     currentStep: null,
-    priority: 'normal',
+    priority: "normal",
     requireCompletionPhoto: true,
     requireCompletionSignature: true,
-    description: 'Leaking tap',
-    notesForTechnician: 'Gate code 1234',
-    createdAt: '2026-09-01T09:00:00Z',
-    updatedAt: '2026-09-01T09:00:00Z',
+    description: "Leaking tap",
+    notesForTechnician: "Gate code 1234",
+    createdAt: "2026-09-01T09:00:00Z",
+    updatedAt: "2026-09-01T09:00:00Z",
     workflowTemplate: defaultTemplate,
     currentStepIndex: currentStepIndex ?? null,
     technician: {
-      id: 'tech-1',
-      name: 'Anil',
-      countryCode: '+91',
-      phoneNumber: '9000000001',
+      id: "tech-1",
+      name: "Anil",
+      countryCode: "+91",
+      phoneNumber: "9000000001",
       skills: [],
     },
     customer: {
-      id: 'c-1',
-      name: 'Ravi Kumar',
-      countryCode: '+91',
-      phoneNumber: '9000000002',
-      address: '12 Anna Nagar',
-      city: 'Chennai',
+      id: "c-1",
+      name: "Ravi Kumar",
+      countryCode: "+91",
+      phoneNumber: "9000000002",
+      address: "12 Anna Nagar",
+      city: "Chennai",
       latitude: null,
       longitude: null,
       addressDetails: null,
-  formattedAddress: null,
+      formattedAddress: null,
     },
     activityLog: [],
     attachments: [],
@@ -185,25 +238,25 @@ function makeDetail(overrides: Partial<JobDetail> = {}): JobDetail {
 
 /** A bare list row — what the store is allowed to hold. */
 const listRow: ApiJob = {
-  id: 'j-1',
-  jobNumber: 'JB-2026-0007',
-  tenantId: 't1',
-  customerId: 'c-1',
-  technicianId: 'tech-1',
-  serviceLocation: '12 Anna Nagar',
-  skill: { id: 's-1', name: 'plumbing' },
-  scheduledStart: '2026-09-04T10:00:00Z',
-  scheduledEnd: '2026-09-04T11:00:00Z',
-  status: 'scheduled',
+  id: "j-1",
+  jobNumber: "JB-2026-0007",
+  tenantId: "t1",
+  customerId: "c-1",
+  technicianId: "tech-1",
+  serviceLocation: "12 Anna Nagar",
+  skill: { id: "s-1", name: "plumbing" },
+  scheduledStart: "2026-09-04T10:00:00Z",
+  scheduledEnd: "2026-09-04T11:00:00Z",
+  status: "scheduled",
   completedAt: null,
   currentStep: null,
-  priority: 'normal',
+  priority: "normal",
   requireCompletionPhoto: true,
   requireCompletionSignature: true,
   description: null,
   notesForTechnician: null,
-  createdAt: '2026-09-01T09:00:00Z',
-  updatedAt: '2026-09-01T09:00:00Z',
+  createdAt: "2026-09-01T09:00:00Z",
+  updatedAt: "2026-09-01T09:00:00Z",
 };
 
 type Renderer = ReactTestRenderer.ReactTestRenderer;
@@ -218,19 +271,19 @@ function StoreProbe() {
 function renderedText(renderer: Renderer): string {
   return renderer.root
     .findAllByType(Text)
-    .map(node =>
+    .map((node) =>
       Array.isArray(node.props.children)
-        ? node.props.children.filter(c => typeof c === 'string').join(' ')
-        : String(node.props.children),
+        ? node.props.children.filter((c) => typeof c === "string").join(" ")
+        : String(node.props.children)
     )
-    .join('\n');
+    .join("\n");
 }
 
 /** Walks up from a text node to the nearest ancestor with an onPress. */
 function pressableAncestor(node: ReactTestRenderer.ReactTestInstance) {
   let current: ReactTestRenderer.ReactTestInstance | null = node;
   while (current) {
-    if (typeof current.props.onPress === 'function') return current;
+    if (typeof current.props.onPress === "function") return current;
     current = current.parent;
   }
   return null;
@@ -243,7 +296,11 @@ const SAFE_METRICS = {
 };
 
 function withProvider(children: React.ReactElement): React.ReactElement {
-  return <SafeAreaProvider initialMetrics={SAFE_METRICS}>{children}</SafeAreaProvider>;
+  return (
+    <SafeAreaProvider initialMetrics={SAFE_METRICS}>
+      {children}
+    </SafeAreaProvider>
+  );
 }
 
 async function mountScreen(): Promise<Renderer> {
@@ -253,7 +310,7 @@ async function mountScreen(): Promise<Renderer> {
       <>
         {withProvider(<TechJobDetailScreen />)}
         <StoreProbe />
-      </>,
+      </>
     );
   });
   return renderer;
@@ -271,111 +328,129 @@ afterEach(() => {
   jest.clearAllMocks();
 });
 
-it('spinner while the first load is in flight, then the §8 cards (AC 1)', async () => {
+it("spinner while the first load is in flight, then the §8 cards (AC 1)", async () => {
   let release!: () => void;
   getById.mockImplementationOnce(
     () =>
-      new Promise<JobDetail>(res => {
+      new Promise<JobDetail>((res) => {
         release = () => res(makeDetail());
-      }),
+      })
   );
   try {
     let renderer!: Renderer;
     await ReactTestRenderer.act(async () => {
-      renderer = ReactTestRenderer.create(withProvider(<TechJobDetailScreen />));
+      renderer = ReactTestRenderer.create(
+        withProvider(<TechJobDetailScreen />)
+      );
     });
-    expect(renderer.root.findAllByType(ActivityIndicator).length).toBeGreaterThan(0);
+    expect(
+      renderer.root.findAllByType(ActivityIndicator).length
+    ).toBeGreaterThan(0);
 
     await ReactTestRenderer.act(async () => {
       release();
     });
 
     const text = renderedText(renderer);
-    expect(text).toContain('JB-2026-0007'); // header title
-    expect(text).toContain('Progress');
-    expect(text).toContain('0 of 6');
-    expect(text).toContain('On my way'); // stepper's next row
-    expect(text).toContain('Up next');
-    expect(text).toContain('Customer');
-    expect(text).toContain('Ravi Kumar');
-    expect(text).toContain('Job details');
-    expect(text).toContain('Leaking tap');
-    expect(text).toContain('Notes from owner');
-    expect(text).toContain('Gate code 1234');
-    expect(text).toContain('Photos');
-    expect(text).toContain('Customer signature');
-    expect(text).toContain('History');
-    expect(getById).toHaveBeenCalledWith('j-1', expect.anything());
+    expect(text).toContain("JB-2026-0007"); // header title
+    expect(text).toContain("Progress");
+    expect(text).toContain("0 of 6");
+    expect(text).toContain("On my way"); // stepper's next row
+    expect(text).toContain("Up next");
+    expect(text).toContain("Customer");
+    expect(text).toContain("Ravi Kumar");
+    expect(text).toContain("Job details");
+    expect(text).toContain("Leaking tap");
+    expect(text).toContain("Notes from owner");
+    expect(text).toContain("Gate code 1234");
+    expect(text).toContain("Photos");
+    expect(text).toContain("Customer signature");
+    expect(text).toContain("History");
+    expect(getById).toHaveBeenCalledWith("j-1", expect.anything());
   } finally {
     release();
   }
 });
 
-it('403 on the first load → the unassigned view (AC 5)', async () => {
+it("403 on the first load → the unassigned view (AC 5)", async () => {
   getById.mockRejectedValueOnce(
-    Object.assign(new Error('Forbidden'), { status: 403, code: 'JOB_NOT_ASSIGNED' }),
+    Object.assign(new Error("Forbidden"), {
+      status: 403,
+      code: "JOB_NOT_ASSIGNED",
+    })
   );
   const renderer = await mountScreen();
 
   const text = renderedText(renderer);
-  expect(text).toContain('This job is no longer assigned to you');
-  expect(text).toContain('It may have been reassigned.');
-  expect(text).toContain('Go back');
-  expect(text).not.toContain('Progress');
+  expect(text).toContain("This job is no longer assigned to you");
+  expect(text).toContain("It may have been reassigned.");
+  expect(text).toContain("Go back");
+  expect(text).not.toContain("Progress");
 });
 
-it('403 on a pull-to-refresh → the unassigned view too (AC 5)', async () => {
+it("403 on a pull-to-refresh → the unassigned view too (AC 5)", async () => {
   getById.mockResolvedValueOnce(makeDetail()).mockRejectedValueOnce(
-    Object.assign(new Error('Forbidden'), { status: 403, code: 'JOB_NOT_ASSIGNED' }),
+    Object.assign(new Error("Forbidden"), {
+      status: 403,
+      code: "JOB_NOT_ASSIGNED",
+    })
   );
   const renderer = await mountScreen();
-  expect(renderedText(renderer)).toContain('Progress');
+  expect(renderedText(renderer)).toContain("Progress");
 
   await ReactTestRenderer.act(async () => {
-    renderer.root
-      .findByType(ScrollView)
-      .props.refreshControl.props.onRefresh();
+    renderer.root.findByType(ScrollView).props.refreshControl.props.onRefresh();
   });
 
   const text = renderedText(renderer);
-  expect(text).toContain('This job is no longer assigned to you');
-  expect(text).not.toContain('Progress');
+  expect(text).toContain("This job is no longer assigned to you");
+  expect(text).not.toContain("Progress");
 });
 
-it('404 → the not-available view (AC 5)', async () => {
+it("404 → the not-available view (AC 5)", async () => {
   getById.mockRejectedValueOnce(
-    Object.assign(new Error('Not found'), { status: 404, code: 'JOB_NOT_FOUND' }),
+    Object.assign(new Error("Not found"), {
+      status: 404,
+      code: "JOB_NOT_FOUND",
+    })
   );
   const renderer = await mountScreen();
 
   const text = renderedText(renderer);
   expect(text).toContain("This job isn't available");
-  expect(text).not.toContain('This job is no longer assigned to you');
+  expect(text).not.toContain("This job is no longer assigned to you");
 });
 
-it('other failures → inline error + Retry that refetches (AC 5)', async () => {
+it("other failures → inline error + Retry that refetches (AC 5)", async () => {
   getById
-    .mockRejectedValueOnce(Object.assign(new Error('Network offline')))
+    .mockRejectedValueOnce(Object.assign(new Error("Network offline")))
     .mockResolvedValueOnce(makeDetail());
   const renderer = await mountScreen();
 
-  expect(renderedText(renderer)).toContain('Network offline');
-  expect(renderedText(renderer)).toContain('Retry');
+  expect(renderedText(renderer)).toContain("Network offline");
+  expect(renderedText(renderer)).toContain("Retry");
 
   const retry = renderer.root.find(
-    node => node.type === Text && node.props.children === 'Retry',
+    (node) => node.type === Text && node.props.children === "Retry"
   );
   await ReactTestRenderer.act(async () => {
     pressableAncestor(retry)!.props.onPress();
   });
-  expect(renderedText(renderer)).toContain('Progress');
+  expect(renderedText(renderer)).toContain("Progress");
   expect(getById).toHaveBeenCalledTimes(2);
 });
 
-it('a 403 leaving refetches Today with force (AC 5)', async () => {
-  list.mockResolvedValue({ data: [], nextCursor: null, hasMore: false } satisfies Paginated<ApiJob>);
+it("a 403 leaving refetches Today with force (AC 5)", async () => {
+  list.mockResolvedValue({
+    data: [],
+    nextCursor: null,
+    hasMore: false,
+  } satisfies Paginated<ApiJob>);
   getById.mockRejectedValueOnce(
-    Object.assign(new Error('Forbidden'), { status: 403, code: 'JOB_NOT_ASSIGNED' }),
+    Object.assign(new Error("Forbidden"), {
+      status: 403,
+      code: "JOB_NOT_ASSIGNED",
+    })
   );
   await mountScreen();
 
@@ -386,85 +461,93 @@ it('a 403 leaving refetches Today with force (AC 5)', async () => {
   expect(list).toHaveBeenCalledTimes(1);
 });
 
-it('a terminal job renders no signature card (AC 6, revised 2026-09-05)', async () => {
+it("a terminal job renders no signature card (AC 6, revised 2026-09-05)", async () => {
   getById.mockResolvedValueOnce(
-    makeDetail({ status: 'cancelled', currentStep: 'arrived' as JobDetail['currentStep'] }),
+    makeDetail({
+      status: "cancelled",
+      currentStep: "arrived" as JobDetail["currentStep"],
+    })
   );
   const renderer = await mountScreen();
 
   const text = renderedText(renderer);
-  expect(text).not.toContain('Customer signature');
-  expect(text).not.toContain('Captured at the signature step.');
+  expect(text).not.toContain("Customer signature");
+  expect(text).not.toContain("Captured at the signature step.");
   // Terminal + no photos → the photos card stays hidden (the stepper's
   // "Photos uploaded" label may still exist, so match the card title only).
   const photosCardTitle = renderer.root.findAll(
-    node => node.type === Text && node.props.children === 'Photos',
+    (node) => node.type === Text && node.props.children === "Photos"
   );
   expect(photosCardTitle).toHaveLength(0);
 });
 
-it('a captured signature renders the tile, not the placeholder', async () => {
+it("a captured signature renders the tile, not the placeholder", async () => {
   getById.mockResolvedValueOnce(
     makeDetail({
       attachments: [
-        { id: 'sig-1', type: 'signature', url: 'https://r2/signature', createdAt: '2026-09-04T10:30:00Z' },
+        {
+          id: "sig-1",
+          type: "signature",
+          url: "https://r2/signature",
+          createdAt: "2026-09-04T10:30:00Z",
+        },
       ],
-    }),
+    })
   );
   const renderer = await mountScreen();
 
   const text = renderedText(renderer);
-  expect(text).toContain('Customer signature');
-  expect(text).not.toContain('Captured at the signature step.');
+  expect(text).toContain("Customer signature");
+  expect(text).not.toContain("Captured at the signature step.");
 });
 
-it('pushes only the ApiJob subset into the store — never the presigned URLs', async () => {
+it("pushes only the ApiJob subset into the store — never the presigned URLs", async () => {
   list.mockResolvedValue({ data: [listRow], nextCursor: null, hasMore: false });
   await loadToday({ force: true });
 
   getById.mockResolvedValueOnce(makeDetail());
   await mountScreen();
 
-  const row = storeSnapshot!.today.find(j => j.id === 'j-1');
+  const row = storeSnapshot!.today.find((j) => j.id === "j-1");
   expect(row).toBeDefined();
-  expect(row!.jobNumber).toBe('JB-2026-0007');
+  expect(row!.jobNumber).toBe("JB-2026-0007");
   // The detail-only fields (and their 1-hour presigned URLs) must not persist.
-  expect('attachments' in row!).toBe(false);
-  expect('activityLog' in row!).toBe(false);
-  expect('technician' in row!).toBe(false);
-  expect('customer' in row!).toBe(false);
+  expect("attachments" in row!).toBe(false);
+  expect("activityLog" in row!).toBe(false);
+  expect("technician" in row!).toBe(false);
+  expect("customer" in row!).toBe(false);
 });
 
-it('the history disclosure expands into the timeline and collapses back', async () => {
+it("the history disclosure expands into the timeline and collapses back", async () => {
   getById.mockResolvedValueOnce(
     makeDetail({
       activityLog: [
         {
-          id: 'e-1',
-          eventType: 'job_created',
+          id: "e-1",
+          eventType: "job_created",
           actorId: null,
           metadata: null,
-          createdAt: '2026-09-01T09:00:00Z',
+          createdAt: "2026-09-01T09:00:00Z",
         },
       ],
-    }),
+    })
   );
   const renderer = await mountScreen();
 
-  expect(renderedText(renderer)).not.toContain('Job created'); // collapsed
+  expect(renderedText(renderer)).not.toContain("Job created"); // collapsed
 
   const historyHeader = renderer.root.find(
-    node => node.type === Text && node.props.children === 'History',
+    (node) => node.type === Text && node.props.children === "History"
   );
   await ReactTestRenderer.act(async () => {
     pressableAncestor(historyHeader)!.props.onPress();
   });
-  expect(renderedText(renderer)).toContain('Job created'); // timeline entry
+  expect(renderedText(renderer)).toContain("Job created"); // timeline entry
 
   await ReactTestRenderer.act(async () => {
     pressableAncestor(historyHeader)!.props.onPress();
   });
-  expect(renderedText(renderer)).not.toContain('Job created');
+  expect(renderedText(renderer)).not.toContain("Job created");
 });
 
 /* ————— 3.3: workflow advance (ACs 2, 3, 4, 6) ————— */
@@ -474,11 +557,14 @@ const advanceWorkflow = jobService.advanceWorkflow as jest.Mock;
 /** The bar's live Pressable (the duplicate-fiber entries lack onPress). */
 function advanceButton(renderer: Renderer) {
   return renderer.root
-    .findAllByProps({ testID: 'workflow-advance-button' })
-    .filter((n: ReactTestRenderer.ReactTestInstance) => typeof n.props.onPress === 'function');
+    .findAllByProps({ testID: "workflow-advance-button" })
+    .filter(
+      (n: ReactTestRenderer.ReactTestInstance) =>
+        typeof n.props.onPress === "function"
+    );
 }
 
-it('advancing posts the next step with a fresh idempotency key and merges the response (AC2)', async () => {
+it("advancing posts the next step with a fresh idempotency key and merges the response (AC2)", async () => {
   // Seed the store so upsertTechnicianJob's replace-in-place has the row.
   list.mockResolvedValue({ data: [listRow], nextCursor: null, hasMore: false });
   await loadToday({ force: true });
@@ -486,30 +572,36 @@ it('advancing posts the next step with a fresh idempotency key and merges the re
   // after success (server truth — activity log timestamps — arrives here).
   getById
     .mockResolvedValueOnce(makeDetail())
-    .mockResolvedValueOnce(makeDetail({ status: 'in_progress', currentStep: 'on_my_way' }));
+    .mockResolvedValueOnce(
+      makeDetail({ status: "in_progress", currentStep: "on_my_way" })
+    );
   advanceWorkflow.mockResolvedValueOnce({
     ...listRow,
-    status: 'in_progress',
-    currentStep: 'on_my_way',
-    updatedAt: '2026-09-04T10:05:00Z',
+    status: "in_progress",
+    currentStep: "on_my_way",
+    updatedAt: "2026-09-04T10:05:00Z",
   });
   const renderer = await mountScreen();
-  expect(renderedText(renderer)).toContain('On my way'); // bar button
+  expect(renderedText(renderer)).toContain("On my way"); // bar button
 
   await ReactTestRenderer.act(async () => {
     advanceButton(renderer)[0].props.onPress();
   });
 
-  expect(advanceWorkflow).toHaveBeenCalledWith('j-1', 'on_my_way', 'key-fixed-0001');
+  expect(advanceWorkflow).toHaveBeenCalledWith(
+    "j-1",
+    "on_my_way",
+    "key-fixed-0001"
+  );
   // Post-advance ApiJob merged in: the bar re-derives to the next step…
-  expect(renderedText(renderer)).toContain('Arrived');
+  expect(renderedText(renderer)).toContain("Arrived");
   // …and the shared store row is updated for the list badges.
-  const row = storeSnapshot!.today.find(j => j.id === 'j-1');
-  expect(row!.status).toBe('in_progress');
-  expect(row!.currentStep).toBe('on_my_way');
+  const row = storeSnapshot!.today.find((j) => j.id === "j-1");
+  expect(row!.status).toBe("in_progress");
+  expect(row!.currentStep).toBe("on_my_way");
 });
 
-it('a thin-embed advance response must not clobber the detail profiles (Crashlytics 2026-11)', async () => {
+it("a thin-embed advance response must not clobber the detail profiles (Crashlytics 2026-11)", async () => {
   // Epic 23 advance responses carry the thin `{ id, name }` embeds. If the
   // advance merge ever reverts to a bare spread, the customer embed loses
   // address/city and this test fails where the embed-less fixtures above
@@ -523,14 +615,14 @@ it('a thin-embed advance response must not clobber the detail profiles (Crashlyt
     .mockImplementationOnce(() => new Promise(() => {}));
   advanceWorkflow.mockResolvedValueOnce({
     ...listRow,
-    status: 'in_progress',
-    currentStep: 'on_my_way',
-    updatedAt: '2026-09-04T10:05:00Z',
-    technician: { id: 'tech-1', name: 'Anil' },
-    customer: { id: 'c-1', name: 'Ravi Kumar' },
+    status: "in_progress",
+    currentStep: "on_my_way",
+    updatedAt: "2026-09-04T10:05:00Z",
+    technician: { id: "tech-1", name: "Anil" },
+    customer: { id: "c-1", name: "Ravi Kumar" },
   });
   const renderer = await mountScreen();
-  expect(renderedText(renderer)).toContain('On my way');
+  expect(renderedText(renderer)).toContain("On my way");
 
   await ReactTestRenderer.act(async () => {
     advanceButton(renderer)[0].props.onPress();
@@ -540,23 +632,23 @@ it('a thin-embed advance response must not clobber the detail profiles (Crashlyt
   // Between the merge and the (pending) resync the FULL customer profile
   // survives: the address line renders from the detail embed (a bare spread
   // blanked it until the resync, the same crash class the owner screen hit).
-  expect(renderedText(renderer)).toContain('12 Anna Nagar');
+  expect(renderedText(renderer)).toContain("12 Anna Nagar");
 });
 
-it('advancing the signature step navigates to Signature — it never POSTs (3.5)', async () => {
+it("advancing the signature step navigates to Signature — it never POSTs (3.5)", async () => {
   list.mockResolvedValue({ data: [listRow], nextCursor: null, hasMore: false });
   await loadToday({ force: true });
   // A signature-required job whose photos are done: the effective chain's
   // next step is signature_captured — the bar's "Capture signature".
   getById.mockResolvedValueOnce(
     makeDetail({
-      status: 'in_progress',
-      currentStep: 'photos_uploaded',
+      status: "in_progress",
+      currentStep: "photos_uploaded",
       requireCompletionSignature: true,
-    }),
+    })
   );
   const renderer = await mountScreen();
-  expect(renderedText(renderer)).toContain('Capture signature'); // bar button
+  expect(renderedText(renderer)).toContain("Capture signature"); // bar button
 
   await ReactTestRenderer.act(async () => {
     advanceButton(renderer)[0].props.onPress();
@@ -565,31 +657,35 @@ it('advancing the signature step navigates to Signature — it never POSTs (3.5)
   // The capture screen owns upload → advance; the hook must only navigate.
   // Story 5.2 deferred: now passes stepKey and steps for template-driven signature capture.
   const navigateCall = mockNavigate.mock.calls[0];
-  expect(navigateCall[0]).toBe('Signature');
-  expect(navigateCall[1].jobId).toBe('j-1');
-  expect(navigateCall[1].stepKey).toBe('signature_captured');
+  expect(navigateCall[0]).toBe("Signature");
+  expect(navigateCall[1].jobId).toBe("j-1");
+  expect(navigateCall[1].stepKey).toBe("signature_captured");
   expect(navigateCall[1].steps).toBeDefined();
   expect(Array.isArray(navigateCall[1].steps)).toBe(true);
   expect(navigateCall[1].steps.length).toBeGreaterThan(0);
   // Validate: stepKey must exist in the passed steps array
-  expect(navigateCall[1].steps.some((s: any) => s.key === 'signature_captured')).toBe(true);
+  expect(
+    navigateCall[1].steps.some((s: any) => s.key === "signature_captured")
+  ).toBe(true);
   expect(advanceWorkflow).not.toHaveBeenCalled();
 });
 
-it('422 step race reconciles silently — step patched locally and in the store, no error copy (AC5)', async () => {
+it("422 step race reconciles silently — step patched locally and in the store, no error copy (AC5)", async () => {
   list.mockResolvedValue({ data: [listRow], nextCursor: null, hasMore: false });
   await loadToday({ force: true });
   // Mount, then the silent resync chained after the reconcile — the server
   // already knows the race's winner (currentStep 'arrived').
   getById
     .mockResolvedValueOnce(makeDetail())
-    .mockResolvedValueOnce(makeDetail({ status: 'in_progress', currentStep: 'arrived' }));
+    .mockResolvedValueOnce(
+      makeDetail({ status: "in_progress", currentStep: "arrived" })
+    );
   advanceWorkflow.mockRejectedValueOnce(
-    Object.assign(new Error('Invalid workflow step transition'), {
+    Object.assign(new Error("Invalid workflow step transition"), {
       status: 422,
-      code: 'INVALID_WORKFLOW_STEP',
-      details: { currentStep: 'arrived' },
-    }),
+      code: "INVALID_WORKFLOW_STEP",
+      details: { currentStep: "arrived" },
+    })
   );
   const renderer = await mountScreen();
 
@@ -599,17 +695,24 @@ it('422 step race reconciles silently — step patched locally and in the store,
 
   // Silent reconcile: the server's step is adopted, so the bar's next is
   // 'in_progress' ("Start work") — and NO inline error copy appears.
-  expect(renderedText(renderer)).toContain('Start work');
-  expect(renderedText(renderer)).not.toContain('This job can no longer be updated');
-  expect(renderedText(renderer)).not.toContain('Invalid workflow step transition');
-  const row = storeSnapshot!.today.find(j => j.id === 'j-1');
-  expect(row!.currentStep).toBe('arrived');
+  expect(renderedText(renderer)).toContain("Start work");
+  expect(renderedText(renderer)).not.toContain(
+    "This job can no longer be updated"
+  );
+  expect(renderedText(renderer)).not.toContain(
+    "Invalid workflow step transition"
+  );
+  const row = storeSnapshot!.today.find((j) => j.id === "j-1");
+  expect(row!.currentStep).toBe("arrived");
 });
 
-it('409 locked — fixed copy (never the raw backend message) plus a full refetch (AC6)', async () => {
+it("409 locked — fixed copy (never the raw backend message) plus a full refetch (AC6)", async () => {
   getById.mockResolvedValue(makeDetail());
   advanceWorkflow.mockRejectedValueOnce(
-    Object.assign(new Error('Job not modifiable'), { status: 409, code: 'JOB_NOT_MODIFIABLE' }),
+    Object.assign(new Error("Job not modifiable"), {
+      status: 409,
+      code: "JOB_NOT_MODIFIABLE",
+    })
   );
   const renderer = await mountScreen();
 
@@ -617,16 +720,19 @@ it('409 locked — fixed copy (never the raw backend message) plus a full refetc
     advanceButton(renderer)[0].props.onPress();
   });
 
-  expect(renderedText(renderer)).toContain('This job can no longer be updated');
-  expect(renderedText(renderer)).not.toContain('Job not modifiable');
+  expect(renderedText(renderer)).toContain("This job can no longer be updated");
+  expect(renderedText(renderer)).not.toContain("Job not modifiable");
   // The 409's full refetch is the second getById call.
   expect(getById).toHaveBeenCalledTimes(2);
 });
 
-it('offline advance — inline error, the button stays as the retry (AC6)', async () => {
+it("offline advance — inline error, the button stays as the retry (AC6)", async () => {
   getById.mockResolvedValueOnce(makeDetail());
   advanceWorkflow.mockRejectedValueOnce(
-    Object.assign(new Error('No connection'), { status: 0, code: 'NETWORK_ERROR' }),
+    Object.assign(new Error("No connection"), {
+      status: 0,
+      code: "NETWORK_ERROR",
+    })
   );
   const renderer = await mountScreen();
 
@@ -634,43 +740,49 @@ it('offline advance — inline error, the button stays as the retry (AC6)', asyn
     advanceButton(renderer)[0].props.onPress();
   });
 
-  expect(renderedText(renderer)).toContain('No connection');
+  expect(renderedText(renderer)).toContain("No connection");
   expect(advanceButton(renderer).length).toBeGreaterThan(0); // retry affordance
 });
 
 it('completed job — the bar shows the static "Job completed" row, no button (AC2)', async () => {
   getById.mockResolvedValueOnce(
-    makeDetail({ status: 'completed', currentStep: 'completed' as JobDetail['currentStep'] }),
+    makeDetail({
+      status: "completed",
+      currentStep: "completed" as JobDetail["currentStep"],
+    })
   );
   const renderer = await mountScreen();
 
   expect(advanceButton(renderer)).toHaveLength(0);
-  expect(renderedText(renderer)).toContain('Job completed');
+  expect(renderedText(renderer)).toContain("Job completed");
 });
 
-it('cancelled job — no bar at all', async () => {
+it("cancelled job — no bar at all", async () => {
   getById.mockResolvedValueOnce(
-    makeDetail({ status: 'cancelled', currentStep: 'arrived' as JobDetail['currentStep'] }),
+    makeDetail({
+      status: "cancelled",
+      currentStep: "arrived" as JobDetail["currentStep"],
+    })
   );
   const renderer = await mountScreen();
 
   expect(advanceButton(renderer)).toHaveLength(0);
-  expect(renderedText(renderer)).not.toContain('Job completed');
+  expect(renderedText(renderer)).not.toContain("Job completed");
 });
 
 /* ————— 3.4: photos (AC 6) ————— */
 
 const shot = (id: string) => ({
   id,
-  type: 'photo' as const,
+  type: "photo" as const,
   url: `https://r2/read-${id}`,
-  createdAt: '2026-09-04T10:30:00Z',
+  createdAt: "2026-09-04T10:30:00Z",
 });
 
-it('a photo confirm refetches the detail and re-renders the grid from server truth (AC 6)', async () => {
+it("a photo confirm refetches the detail and re-renders the grid from server truth (AC 6)", async () => {
   getById
     .mockResolvedValueOnce(makeDetail()) // the mount
-    .mockResolvedValueOnce(makeDetail({ attachments: [shot('att-9')] })); // post-confirm
+    .mockResolvedValueOnce(makeDetail({ attachments: [shot("att-9")] })); // post-confirm
   await mountScreen();
   expect(mockLastPhotoProps!.photos).toHaveLength(0);
   expect(mockLastPhotoProps!.readOnly).toBe(false);
@@ -683,23 +795,23 @@ it('a photo confirm refetches the detail and re-renders the grid from server tru
   // the server's confirmed photo (fresh read URL included).
   expect(getById).toHaveBeenCalledTimes(2);
   expect(mockLastPhotoProps!.photos).toHaveLength(1);
-  expect(mockLastPhotoProps!.photos[0].id).toBe('att-9');
+  expect(mockLastPhotoProps!.photos[0].id).toBe("att-9");
 });
 
-it('a terminal job with photos renders the grid read-only (AC 6)', async () => {
+it("a terminal job with photos renders the grid read-only (AC 6)", async () => {
   getById.mockResolvedValueOnce(
     makeDetail({
-      status: 'completed',
-      currentStep: 'completed' as JobDetail['currentStep'],
-      attachments: [shot('att-1')],
-    }),
+      status: "completed",
+      currentStep: "completed" as JobDetail["currentStep"],
+      attachments: [shot("att-1")],
+    })
   );
   await mountScreen();
 
   expect(mockLastPhotoProps!.readOnly).toBe(true);
   expect(mockLastPhotoProps!.photos).toHaveLength(1);
 });
-it('refocusing (returning from Signature) silently refetches the detail', async () => {
+it("refocusing (returning from Signature) silently refetches the detail", async () => {
   getById.mockResolvedValueOnce(makeDetail());
   await mountScreen();
   expect(getById).toHaveBeenCalledTimes(1);
@@ -717,76 +829,83 @@ it('refocusing (returning from Signature) silently refetches the detail', async 
 
 const decidePending = jobService.decidePending as jest.Mock;
 
-it('a decidable pending job shows the manager bar and approves inline (24-5)', async () => {
+it("a decidable pending job shows the manager bar and approves inline (24-5)", async () => {
   const pending = makeDetail({
-    status: 'pending_approval',
+    status: "pending_approval",
     currentStep: null,
     decision: { canDecide: true, reason: null },
   });
   getById.mockResolvedValue(pending);
-  decidePending.mockResolvedValue({ ...pending, status: 'scheduled' });
+  decidePending.mockResolvedValue({ ...pending, status: "scheduled" });
 
   const renderer = await mountScreen();
   const text = renderedText(renderer);
-  expect(text).toContain('Approve it to schedule it like any other job.');
+  expect(text).toContain("Approve it to schedule it like any other job.");
   // A pending job has no workflow bar to advance.
-  expect(text).not.toContain('Up next');
+  expect(text).not.toContain("Up next");
 
   const approve = renderer.root.findAll(
-    node => node.type === Button && String(node.props.children) === 'Approve',
+    (node) => node.type === Button && String(node.props.children) === "Approve"
   );
   expect(approve.length).toBeGreaterThan(0);
   await ReactTestRenderer.act(async () => {
     approve[approve.length - 1]!.props.onPress();
   });
 
-  expect(decidePending).toHaveBeenCalledWith('j-1', 'approve', undefined);
+  expect(decidePending).toHaveBeenCalledWith("j-1", "approve", undefined);
   // Success re-reads the detail (the decision changed the status).
   expect(getById).toHaveBeenCalledTimes(2);
 });
 
-it('a pending job someone closer owns shows the quiet reason, never buttons (24-5)', async () => {
+it("a pending job someone closer owns shows the quiet reason, never buttons (24-5)", async () => {
   getById.mockResolvedValue(
     makeDetail({
-      status: 'pending_approval',
-      decision: { canDecide: false, reason: 'higher_manager' },
-    }),
+      status: "pending_approval",
+      decision: { canDecide: false, reason: "higher_manager" },
+    })
   );
 
   const renderer = await mountScreen();
   const text = renderedText(renderer);
-  expect(text).toContain('Someone closer to Anil decides this job.');
+  expect(text).toContain("Someone closer to Anil decides this job.");
   expect(
-    renderer.root.findAll(node => node.type === Button && String(node.props.children) === 'Approve'),
+    renderer.root.findAll(
+      (node) =>
+        node.type === Button && String(node.props.children) === "Approve"
+    )
   ).toHaveLength(0);
 });
 
-it('a pending job with no approver says so, and a legacy row shows nothing (24-5)', async () => {
+it("a pending job with no approver says so, and a legacy row shows nothing (24-5)", async () => {
   getById.mockResolvedValue(
     makeDetail({
-      status: 'pending_approval',
-      decision: { canDecide: false, reason: 'unresolved' },
-    }),
+      status: "pending_approval",
+      decision: { canDecide: false, reason: "unresolved" },
+    })
   );
   let renderer = await mountScreen();
-  expect(renderedText(renderer)).toContain('No approver is set up for this job. Ask your admin.');
+  expect(renderedText(renderer)).toContain(
+    "No approver is set up for this job. Ask your admin."
+  );
 
-  getById.mockResolvedValue(makeDetail({ status: 'pending_approval', decision: undefined }));
+  getById.mockResolvedValue(
+    makeDetail({ status: "pending_approval", decision: undefined })
+  );
   renderer = await mountScreen();
   const text = renderedText(renderer);
-  expect(text).not.toContain('Approve it to schedule it');
-  expect(text).not.toContain('Someone closer to');
+  expect(text).not.toContain("Approve it to schedule it");
+  expect(text).not.toContain("Someone closer to");
 });
 
 describe("a manager reading a report's job (Epic 24)", () => {
-  it('sees the record but no advance, no photo capture and no shared-store write', async () => {
-    mockMyId = 'mgr-1';
+  it("sees the record but no advance, no photo capture and no shared-store write", async () => {
+    mockMyId = "mgr-1";
     getById.mockResolvedValue(
       makeDetail({
-        status: 'scheduled',
-        technicianId: 'tech-1',
-        currentStep: 'on_my_way',
-      }),
+        status: "scheduled",
+        technicianId: "tech-1",
+        currentStep: "on_my_way",
+      })
     );
 
     const renderer = await mountScreen();
@@ -796,24 +915,24 @@ describe("a manager reading a report's job (Epic 24)", () => {
     expect(renderer.root.findAllByType(WorkflowActionBar)).toHaveLength(0);
     expect(mockLastPhotoProps?.readOnly).toBe(true);
     // The report's job never lands in the manager's own Today list.
-    expect(storeSnapshot!.today.some(job => job.id === 'j-1')).toBe(false);
+    expect(storeSnapshot!.today.some((job) => job.id === "j-1")).toBe(false);
   });
 
-  it('does get the decision bar on a pending job they can decide', async () => {
-    mockMyId = 'mgr-1';
+  it("does get the decision bar on a pending job they can decide", async () => {
+    mockMyId = "mgr-1";
     getById.mockResolvedValue(
       makeDetail({
-        status: 'pending_approval',
-        technicianId: 'tech-1',
+        status: "pending_approval",
+        technicianId: "tech-1",
         currentStep: null,
         decision: { canDecide: true, reason: null },
-      }),
+      })
     );
 
     const renderer = await mountScreen();
     const approve = renderer.root
       .findAllByType(Button)
-      .find(button => button.props.children === 'Approve');
+      .find((button) => button.props.children === "Approve");
 
     expect(approve).toBeDefined();
   });

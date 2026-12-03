@@ -33,7 +33,7 @@
  * to `Today` in the same update — unmounting the focused tab screen must
  * never strand the user on a blank content area (spec finding #9).
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   AccessibilityInfo,
   RefreshControl,
@@ -41,35 +41,38 @@ import {
   StyleSheet,
   Text,
   View,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { useFocusEffect, type CompositeScreenProps } from '@react-navigation/native';
-import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { CalendarDays, CalendarPlus } from 'lucide-react-native';
-import { Button, Skeleton } from '../../../components/ui';
-import { colors, fontSize, spacing, typography } from '../../../theme';
-import { formatLongDate } from '../../../utils';
-import { BannerCard } from './BannerCard';
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import {
+  useFocusEffect,
+  type CompositeScreenProps,
+} from "@react-navigation/native";
+import type { BottomTabScreenProps } from "@react-navigation/bottom-tabs";
+import type { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { CalendarDays, CalendarPlus } from "lucide-react-native";
+import { Button, Skeleton } from "../../../components/ui";
+import { colors, fontSize, spacing, typography } from "../../../theme";
+import { formatLongDate } from "../../../utils";
+import { BannerCard } from "./BannerCard";
 import {
   formatTodaySubtitle,
   formatStartsOnCopy,
   monthChipName,
   shouldShowIntro,
-} from './attendanceMeModel';
+} from "./attendanceMeModel";
 import {
   refreshAttendanceAccessNow,
   refreshAttendanceAccessOnFocus,
   useAttendanceAccess,
-} from './attendanceAccessStore';
-import { useAttendanceSummary } from './useAttendanceSummary';
-import { AttendanceSummaryView } from './AttendanceSummaryView';
-import { AttendanceLeaveSection } from './AttendanceLeaveSection';
-import { useModuleVisible } from '../../appModules';
-import type { TechnicianTabParamList } from '../../../navigation/types';
-import type { TechnicianRootStackParamList } from '../../../navigation/types';
+} from "./attendanceAccessStore";
+import { useAttendanceSummary } from "./useAttendanceSummary";
+import { AttendanceSummaryView } from "./AttendanceSummaryView";
+import { AttendanceLeaveSection } from "./AttendanceLeaveSection";
+import { useModuleVisible } from "../../appModules";
+import type { TechnicianTabParamList } from "../../../navigation/types";
+import type { TechnicianRootStackParamList } from "../../../navigation/types";
 
-type TabsProps = BottomTabScreenProps<TechnicianTabParamList, 'Attendance'>;
+type TabsProps = BottomTabScreenProps<TechnicianTabParamList, "Attendance">;
 type Props = CompositeScreenProps<
   TabsProps,
   NativeStackScreenProps<TechnicianRootStackParamList>
@@ -78,16 +81,19 @@ type Props = CompositeScreenProps<
 export default function AttendanceTabScreen({ navigation }: Props) {
   const { status, access } = useAttendanceAccess();
   const accessState = access?.attendanceAccess ?? null;
-  const summaryEnabled = accessState === 'active' || accessState === 'upcoming';
-  const { state: summaryState, refresh: refreshSummary, refreshNow: refreshSummaryNow } =
-    useAttendanceSummary(summaryEnabled);
+  const summaryEnabled = accessState === "active" || accessState === "upcoming";
+  const {
+    state: summaryState,
+    refresh: refreshSummary,
+    refreshNow: refreshSummaryNow,
+  } = useAttendanceSummary(summaryEnabled);
 
   // Focus: the store's min-gap decides whether a refetch actually fires.
   useFocusEffect(
     useCallback(() => {
       refreshAttendanceAccessOnFocus();
       return undefined;
-    }, []),
+    }, [])
   );
 
   // FR-4 intro gate: active/upcoming and never onboarded → the intro pushes
@@ -101,9 +107,9 @@ export default function AttendanceTabScreen({ navigation }: Props) {
   // (BMAD-review HIGH, probe-verified against v7; device-found class).
   const introLatch = useRef(false);
   useEffect(() => {
-    return navigation.addListener('state', e => {
+    return navigation.addListener("state", (e) => {
       const current = e.data.state.routes[e.data.state.index].name;
-      if (current !== 'Attendance') {
+      if (current !== "Attendance") {
         introLatch.current = false;
       }
     });
@@ -115,15 +121,15 @@ export default function AttendanceTabScreen({ navigation }: Props) {
     useCallback(() => {
       if (shouldShowIntro(accessRef.current) && !introLatch.current) {
         introLatch.current = true;
-        navigation.navigate('AttendanceIntro');
+        navigation.navigate("AttendanceIntro");
       }
-    }, [navigation]),
+    }, [navigation])
   );
 
   /** The upcoming screen's early-onboarding CTA — same push, same latch. */
   const openIntro = useCallback(() => {
     introLatch.current = true;
-    navigation.navigate('AttendanceIntro');
+    navigation.navigate("AttendanceIntro");
   }, [navigation]);
 
   // 17-5 — the Leave section's entry row. `today` is the server's date
@@ -131,7 +137,7 @@ export default function AttendanceTabScreen({ navigation }: Props) {
   // the upcoming state), null upstream; the form never derives it.
   const summaryToday = summaryState.summary?.today?.date ?? null;
   const openLeave = useCallback(() => {
-    navigation.navigate('LeaveApply', { today: summaryToday });
+    navigation.navigate("LeaveApply", { today: summaryToday });
   }, [navigation, summaryToday]);
 
   // 19-6 — the check-in BRIDGE's fingerprint: today's date plus the
@@ -141,15 +147,15 @@ export default function AttendanceTabScreen({ navigation }: Props) {
   // tracked" seconds after the card above says "Checked in". It now
   // travels INTO the pushed My month screen as a route param (2026-10).
   const todaySignal = summaryState.summary?.today
-    ? `${summaryState.summary.today.date}|${summaryState.summary.todayRecord?.checkinAt ?? ''}|${summaryState.summary.todayRecord?.checkoutAt ?? ''}`
+    ? `${summaryState.summary.today.date}|${summaryState.summary.todayRecord?.checkinAt ?? ""}|${summaryState.summary.todayRecord?.checkoutAt ?? ""}`
     : null;
 
   /** The My month banner's push — the posture pieces snapshot per push. */
   const openMyMonth = useCallback(() => {
-    navigation.navigate('AttendanceMyMonth', {
+    navigation.navigate("AttendanceMyMonth", {
       attendanceEndedOn: access?.attendanceEndedOn ?? null,
-      historyOnly: accessState === 'history_only',
-      todaySignal: accessState === 'active' ? todaySignal : null,
+      historyOnly: accessState === "history_only",
+      todaySignal: accessState === "active" ? todaySignal : null,
     });
   }, [navigation, access, accessState, todaySignal]);
 
@@ -158,12 +164,16 @@ export default function AttendanceTabScreen({ navigation }: Props) {
   // in the same update (spec finding #9).
   const wasNonNone = useRef(false);
   useEffect(() => {
-    if (accessState !== null && accessState !== 'none') {
+    if (accessState !== null && accessState !== "none") {
       wasNonNone.current = true;
     }
-    if (accessState === 'none' && wasNonNone.current && navigation.isFocused()) {
+    if (
+      accessState === "none" &&
+      wasNonNone.current &&
+      navigation.isFocused()
+    ) {
       wasNonNone.current = false;
-      navigation.navigate('Today');
+      navigation.navigate("Today");
     }
   }, [accessState, navigation]);
 
@@ -179,7 +189,7 @@ export default function AttendanceTabScreen({ navigation }: Props) {
     if (tabRefreshingRef.current) return;
     tabRefreshingRef.current = true;
     setTabRefreshing(true);
-    AccessibilityInfo.announceForAccessibility('Refreshing attendance');
+    AccessibilityInfo.announceForAccessibility("Refreshing attendance");
     refreshAttendanceAccessNow();
     refreshSummaryNow()
       .catch(() => undefined)
@@ -195,15 +205,15 @@ export default function AttendanceTabScreen({ navigation }: Props) {
   // the device clock.
   // SPEC-employee-app-visibility — the four components this tab can show.
   // Absence, not disablement: a hidden piece renders nothing at all.
-  const applyVisible = useModuleVisible('apply_leave');
-  const policyVisible = useModuleVisible('shift_location_policy');
-  const monthVisible = useModuleVisible('my_month');
-  const historyVisible = useModuleVisible('leave_history');
+  const applyVisible = useModuleVisible("apply_leave");
+  const policyVisible = useModuleVisible("shift_location_policy");
+  const monthVisible = useModuleVisible("my_month");
+  const historyVisible = useModuleVisible("leave_history");
   const headerTodayLine = formatTodaySubtitle(summaryToday);
   const monthChip = monthChipName(summaryToday);
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
+    <SafeAreaView style={styles.safe} edges={["top"]}>
       <View style={styles.header}>
         <Text style={styles.headerTitle} accessibilityRole="header">
           Attendance
@@ -214,12 +224,12 @@ export default function AttendanceTabScreen({ navigation }: Props) {
           </Text>
         ) : null}
       </View>
-      {status === 'unknown' || accessState === null ? (
+      {status === "unknown" || accessState === null ? (
         // The access-unknown shimmer, labelled (the 19-5 idiom).
         <View style={styles.skeleton} accessibilityLabel="Loading attendance">
           <Skeleton rows={5} height={56} />
         </View>
-      ) : accessState === 'none' ? (
+      ) : accessState === "none" ? (
         <View style={styles.center} />
       ) : (
         <ScrollView
@@ -232,8 +242,9 @@ export default function AttendanceTabScreen({ navigation }: Props) {
               colors={[colors.primary]}
               tintColor={colors.primary}
             />
-          }>
-          {accessState === 'history_only' ? (
+          }
+        >
+          {accessState === "history_only" ? (
             <>
               {/* 19-6 D6 — the dated ended note (the {date} is the wire's
                   attendanceEndedOn; a null date — an older BE — degrades
@@ -242,7 +253,7 @@ export default function AttendanceTabScreen({ navigation }: Props) {
                 <Text style={styles.endedHeadline} accessibilityRole="header">
                   {access?.attendanceEndedOn
                     ? `Attendance tracking ended on ${formatLongDate(access.attendanceEndedOn)}`
-                    : 'Attendance tracking has ended'}
+                    : "Attendance tracking has ended"}
                 </Text>
                 <Text style={styles.endedBody}>
                   You can no longer check in or out, and nothing new is being
@@ -272,11 +283,14 @@ export default function AttendanceTabScreen({ navigation }: Props) {
             </>
           ) : (
             <>
-              {accessState === 'upcoming' && (
+              {accessState === "upcoming" && (
                 <View style={styles.upcomingWrap}>
-                  <Text style={styles.upcomingHeadline} accessibilityRole="header">
+                  <Text
+                    style={styles.upcomingHeadline}
+                    accessibilityRole="header"
+                  >
                     {formatStartsOnCopy(access?.attendanceStartDate ?? null) ??
-                      'Attendance start scheduled'}
+                      "Attendance start scheduled"}
                   </Text>
                   <Text style={styles.upcomingBody}>
                     Here's what's already set up for you.
@@ -286,7 +300,7 @@ export default function AttendanceTabScreen({ navigation }: Props) {
               {/* The punch section moved to the Today tab (20-3) — this
                   tab keeps the record's read surfaces: summary card, My
                   month, Leave. No check-in control renders here any more. */}
-              {accessState === 'active' && applyVisible && (
+              {accessState === "active" && applyVisible && (
                 <BannerCard
                   tone="success"
                   icon={CalendarPlus}
@@ -297,13 +311,16 @@ export default function AttendanceTabScreen({ navigation }: Props) {
                 />
               )}
               {policyVisible ? (
-                <AttendanceSummaryView state={summaryState} onRetry={onRetrySummary} />
+                <AttendanceSummaryView
+                  state={summaryState}
+                  onRetry={onRetrySummary}
+                />
               ) : null}
               {/* 2026-10 — My month is the banner → the FULL SCREEN
                   (calendar + summary + upcoming holidays + legend live
                   there now); active only, upcoming hides it entirely
                   (an all-zero render would lie). */}
-              {accessState === 'active' && monthVisible && (
+              {accessState === "active" && monthVisible && (
                 <BannerCard
                   tone="primary"
                   icon={CalendarDays}
@@ -321,10 +338,10 @@ export default function AttendanceTabScreen({ navigation }: Props) {
               <AttendanceLeaveSection
                 applyable={applyVisible}
                 onApply={openLeave}
-                showApplyRow={accessState !== 'active'}
+                showApplyRow={accessState !== "active"}
                 historyVisible={historyVisible}
               />
-              {accessState === 'upcoming' && shouldShowIntro(access) && (
+              {accessState === "upcoming" && shouldShowIntro(access) && (
                 <Button variant="secondary" size="md" onPress={openIntro}>
                   Finish the intro now
                 </Button>
@@ -351,7 +368,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     fontSize: fontSize.xl,
-    fontWeight: '700',
+    fontWeight: "700",
     color: colors.textStrong,
   },
   headerSubtitle: {
@@ -375,7 +392,7 @@ const styles = StyleSheet.create({
   },
   upcomingHeadline: {
     fontSize: fontSize.xl,
-    fontWeight: '700',
+    fontWeight: "700",
     color: colors.textStrong,
   },
   upcomingBody: {
@@ -388,7 +405,7 @@ const styles = StyleSheet.create({
   },
   endedHeadline: {
     fontSize: fontSize.xl,
-    fontWeight: '700',
+    fontWeight: "700",
     color: colors.textStrong,
   },
   endedBody: {

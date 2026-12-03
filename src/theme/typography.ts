@@ -11,28 +11,28 @@
  * individual properties (fontFamily, fontSize, fontWeight, lineHeight)
  * that you spread onto a <Text> style.
  */
-import { fontFamily } from './fonts';
+import { fontFamily } from "./fonts";
 
 // Numeric weights kept for places that accept fontWeight directly.
 export const weight = {
-  regular: '400',
-  medium: '500',
-  semibold: '600',
-  bold: '700',
-  extra: '800',
+  regular: "400",
+  medium: "500",
+  semibold: "600",
+  bold: "700",
+  extra: "800",
 } as const;
 
 // Type scale (px — RN uses density-independent pixels, not rem)
 export const fontSize = {
-  '2xs': 11,
+  "2xs": 11,
   xs: 12,
   sm: 14,
   base: 16,
   lg: 18,
   xl: 22,
-  '2xl': 28,
-  '3xl': 36,
-  '4xl': 48,
+  "2xl": 28,
+  "3xl": 36,
+  "4xl": 48,
 } as const;
 
 // Line heights as multipliers (kept for reference / manual math)
@@ -60,15 +60,15 @@ export const letterSpacing = {
 export const typography = {
   display: {
     fontFamily: fontFamily.extra,
-    fontSize: fontSize['4xl'],
+    fontSize: fontSize["4xl"],
     fontWeight: weight.extra,
-    lineHeight: Math.round(fontSize['4xl'] * leading.tight),
+    lineHeight: Math.round(fontSize["4xl"] * leading.tight),
   },
   title: {
     fontFamily: fontFamily.bold,
-    fontSize: fontSize['2xl'],
+    fontSize: fontSize["2xl"],
     fontWeight: weight.bold,
-    lineHeight: Math.round(fontSize['2xl'] * leading.tight),
+    lineHeight: Math.round(fontSize["2xl"] * leading.tight),
   },
   heading: {
     fontFamily: fontFamily.semibold,

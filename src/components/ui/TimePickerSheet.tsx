@@ -20,14 +20,21 @@
  * A chip sets the wheels (they scroll to it); it is highlighted while the
  * wheels show exactly that time.
  */
-import { useEffect, useRef, useState, type ComponentRef } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Check, X } from 'lucide-react-native';
-import { Button } from './Button';
-import { IconButton } from './IconButton';
-import { TimeWheel, WHEEL_ROW_H, WHEEL_VISIBLE_ROWS } from './TimeWheel';
-import { colors, radius, shadow, spacing, typography } from '../../theme';
+import { useEffect, useRef, useState, type ComponentRef } from "react";
+import {
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Check, X } from "lucide-react-native";
+import { Button } from "./Button";
+import { IconButton } from "./IconButton";
+import { TimeWheel, WHEEL_ROW_H, WHEEL_VISIBLE_ROWS } from "./TimeWheel";
+import { colors, radius, shadow, spacing, typography } from "../../theme";
 
 type Props = {
   visible: boolean;
@@ -43,29 +50,33 @@ type Props = {
   onDone: (hhmm: string) => void;
 };
 
-const HOURS = Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, '0'));
-const MINUTES = Array.from({ length: 60 }, (_, i) => String(i).padStart(2, '0'));
-const PERIODS = ['AM', 'PM'] as const;
+const HOURS = Array.from({ length: 12 }, (_, i) =>
+  String(i + 1).padStart(2, "0")
+);
+const MINUTES = Array.from({ length: 60 }, (_, i) =>
+  String(i).padStart(2, "0")
+);
+const PERIODS = ["AM", "PM"] as const;
 const WHEELS_TOP = ((WHEEL_VISIBLE_ROWS - 1) / 2) * WHEEL_ROW_H;
 
 type Draft = { hourIdx: number; minute: number; pm: boolean };
 
 /** 24-hour "HH:mm" → wheel positions (hour wheel index 0 = "01"). */
 export function toDraft(hhmm: string): Draft {
-  const [h, m] = hhmm.split(':').map(Number);
+  const [h, m] = hhmm.split(":").map(Number);
   return { hourIdx: (h % 12 || 12) - 1, minute: m, pm: h >= 12 };
 }
 
 /** Wheel positions → zero-padded 24-hour "HH:mm". */
 export function toHHMM({ hourIdx, minute, pm }: Draft): string {
   const h24 = ((hourIdx + 1) % 12) + (pm ? 12 : 0);
-  return `${String(h24).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+  return `${String(h24).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
 }
 
 /** "09:00" → "09:00 AM" — how the chips read, matching the wheels. */
 function chipLabel(hhmm: string): string {
   const { hourIdx, minute, pm } = toDraft(hhmm);
-  return `${HOURS[hourIdx]}:${MINUTES[minute]} ${pm ? 'PM' : 'AM'}`;
+  return `${HOURS[hourIdx]}:${MINUTES[minute]} ${pm ? "PM" : "AM"}`;
 }
 
 export function TimePickerSheet({
@@ -89,8 +100,12 @@ export function TimePickerSheet({
     setDraft(toDraft(initial));
     const x = chipX.current[initial];
     const timer = setTimeout(
-      () => chipsRef.current?.scrollTo({ x: Math.max(0, (x ?? 0) - spacing.s5), animated: false }),
-      50,
+      () =>
+        chipsRef.current?.scrollTo({
+          x: Math.max(0, (x ?? 0) - spacing.s5),
+          animated: false,
+        }),
+      50
     );
     return () => clearTimeout(timer);
   }, [visible, initial]);
@@ -104,7 +119,8 @@ export function TimePickerSheet({
       animationType="slide"
       statusBarTranslucent
       navigationBarTranslucent
-      onRequestClose={onClose}>
+      onRequestClose={onClose}
+    >
       <View style={styles.backdrop}>
         <Pressable
           style={styles.scrim}
@@ -112,13 +128,25 @@ export function TimePickerSheet({
           accessibilityRole="button"
           accessibilityLabel="Close"
         />
-        <View style={[styles.card, { marginBottom: Math.max(insets.bottom, spacing.s3) }]}>
+        <View
+          style={[
+            styles.card,
+            { marginBottom: Math.max(insets.bottom, spacing.s3) },
+          ]}
+        >
           <View style={styles.header}>
             <View style={styles.headerText}>
               <Text style={styles.title}>{title}</Text>
-              {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
+              {subtitle ? (
+                <Text style={styles.subtitle}>{subtitle}</Text>
+              ) : null}
             </View>
-            <IconButton label="Close" size="sm" variant="soft" onPress={onClose}>
+            <IconButton
+              label="Close"
+              size="sm"
+              variant="soft"
+              onPress={onClose}
+            >
               <X size={18} color={colors.textBody} strokeWidth={2} />
             </IconButton>
           </View>
@@ -130,7 +158,7 @@ export function TimePickerSheet({
               label="Hour"
               items={HOURS}
               index={draft.hourIdx}
-              onChange={hourIdx => setDraft(d => ({ ...d, hourIdx }))}
+              onChange={(hourIdx) => setDraft((d) => ({ ...d, hourIdx }))}
               loop
               width={72}
             />
@@ -141,7 +169,7 @@ export function TimePickerSheet({
               label="Minute"
               items={MINUTES}
               index={draft.minute}
-              onChange={minute => setDraft(d => ({ ...d, minute }))}
+              onChange={(minute) => setDraft((d) => ({ ...d, minute }))}
               loop
               width={88}
             />
@@ -149,7 +177,7 @@ export function TimePickerSheet({
               label="AM or PM"
               items={PERIODS}
               index={draft.pm ? 1 : 0}
-              onChange={i => setDraft(d => ({ ...d, pm: i === 1 }))}
+              onChange={(i) => setDraft((d) => ({ ...d, pm: i === 1 }))}
               width={80}
               accent
             />
@@ -162,8 +190,9 @@ export function TimePickerSheet({
                 ref={chipsRef}
                 horizontal
                 showsHorizontalScrollIndicator={false}
-                contentContainerStyle={styles.chips}>
-                {presets.map(preset => {
+                contentContainerStyle={styles.chips}
+              >
+                {presets.map((preset) => {
                   const active = preset === current;
                   const label = chipLabel(preset);
                   return (
@@ -173,18 +202,28 @@ export function TimePickerSheet({
                       accessibilityLabel={`Set ${title} to ${label}`}
                       accessibilityState={{ selected: active }}
                       onPress={() => setDraft(toDraft(preset))}
-                      onLayout={e => {
+                      onLayout={(e) => {
                         chipX.current[preset] = e.nativeEvent.layout.x;
                       }}
                       style={({ pressed }) => [
                         styles.chip,
                         active && styles.chipActive,
                         pressed && styles.pressed,
-                      ]}>
+                      ]}
+                    >
                       {active ? (
-                        <Check size={14} color={colors.primary} strokeWidth={2.5} />
+                        <Check
+                          size={14}
+                          color={colors.primary}
+                          strokeWidth={2.5}
+                        />
                       ) : null}
-                      <Text style={[styles.chipText, active && styles.chipTextActive]}>
+                      <Text
+                        style={[
+                          styles.chipText,
+                          active && styles.chipTextActive,
+                        ]}
+                      >
                         {label}
                       </Text>
                     </Pressable>
@@ -206,10 +245,10 @@ export function TimePickerSheet({
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    justifyContent: 'flex-end',
+    justifyContent: "flex-end",
   },
   scrim: {
-    position: 'absolute',
+    position: "absolute",
     top: 0,
     left: 0,
     right: 0,
@@ -226,9 +265,9 @@ const styles = StyleSheet.create({
     ...shadow.sheet,
   },
   header: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "flex-start",
+    justifyContent: "space-between",
     gap: spacing.s3,
   },
   headerText: {
@@ -245,12 +284,12 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
   },
   wheels: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    justifyContent: 'center',
+    flexDirection: "row",
+    alignItems: "flex-start",
+    justifyContent: "center",
   },
   band: {
-    position: 'absolute',
+    position: "absolute",
     left: 0,
     right: 0,
     top: WHEELS_TOP,
@@ -264,8 +303,8 @@ const styles = StyleSheet.create({
     width: 24,
     height: WHEEL_ROW_H,
     marginTop: WHEELS_TOP,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   colonText: {
     ...typography.title,
@@ -282,8 +321,8 @@ const styles = StyleSheet.create({
     gap: spacing.s2,
   },
   chip: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s1,
     minHeight: 44,
     paddingHorizontal: spacing.s4,

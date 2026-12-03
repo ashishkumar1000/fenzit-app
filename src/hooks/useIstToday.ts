@@ -20,9 +20,9 @@
  * re-render, so a screen using it re-renders once a day rather than once a
  * minute.
  */
-import { useEffect, useState } from 'react';
-import { AppState } from 'react-native';
-import { istTodayDate } from '../utils';
+import { useEffect, useState } from "react";
+import { AppState } from "react-native";
+import { istTodayDate } from "../utils";
 
 /**
  * How often the date is re-checked. Only the midnight crossing can change the
@@ -42,12 +42,12 @@ export function useIstToday(): string {
       // React skips the re-render. A tick only costs anything on the one
       // crossing per day; the identity of `today` is therefore stable, which
       // also keeps downstream `useMemo`s keyed on it from recomputing.
-      setToday(prev => (prev === next ? prev : next));
+      setToday((prev) => (prev === next ? prev : next));
     };
 
     const id = setInterval(sync, TICK_MS);
-    const subscription = AppState.addEventListener('change', state => {
-      if (state === 'active') sync();
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state === "active") sync();
     });
     return () => {
       clearInterval(id);

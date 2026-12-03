@@ -10,11 +10,16 @@
  * upcoming holiday" card (`festive`) and the Offices "Add office" banner
  * (`map`) — same gradient, a pattern each.
  */
-import { useId, useState, type ReactNode } from 'react';
-import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
-import { FestivePattern, MapPattern, PulsePattern, type SurfacePattern } from './surfacePatterns';
-import { colors, radius } from '../../theme';
+import { useId, useState, type ReactNode } from "react";
+import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
+import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
+import {
+  FestivePattern,
+  MapPattern,
+  PulsePattern,
+  type SurfacePattern,
+} from "./surfacePatterns";
+import { colors, radius } from "../../theme";
 
 type Props = {
   children: ReactNode;
@@ -23,26 +28,35 @@ type Props = {
   pattern?: SurfacePattern;
 };
 
-export function GradientSurface({ children, style, pattern = 'pulse' }: Props) {
+export function GradientSurface({ children, style, pattern = "pulse" }: Props) {
   // The SVG needs pixel sizes — measure the surface, draw to fit.
   const [size, setSize] = useState({ width: 0, height: 0 });
   // SVG ids are document-wide: two surfaces on one screen must not share one.
-  const gradientId = `surfaceBg${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
+  const gradientId = `surfaceBg${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   return (
     <View
-      onLayout={e => setSize(e.nativeEvent.layout)}
-      style={[styles.surface, style]}>
-      <Svg style={StyleSheet.absoluteFill} width={size.width} height={size.height}>
+      onLayout={(e) => setSize(e.nativeEvent.layout)}
+      style={[styles.surface, style]}
+    >
+      <Svg
+        style={StyleSheet.absoluteFill}
+        width={size.width}
+        height={size.height}
+      >
         <Defs>
           <LinearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
             <Stop offset="0" stopColor={colors.primaryGradientStart} />
             <Stop offset="1" stopColor={colors.primaryGradientEnd} />
           </LinearGradient>
         </Defs>
-        <Rect width={size.width} height={size.height} fill={`url(#${gradientId})`} />
-        {pattern === 'festive' ? (
+        <Rect
+          width={size.width}
+          height={size.height}
+          fill={`url(#${gradientId})`}
+        />
+        {pattern === "festive" ? (
           <FestivePattern width={size.width} height={size.height} />
-        ) : pattern === 'map' ? (
+        ) : pattern === "map" ? (
           <MapPattern width={size.width} height={size.height} />
         ) : (
           <PulsePattern width={size.width} height={size.height} />
@@ -57,6 +71,6 @@ const styles = StyleSheet.create({
   surface: {
     backgroundColor: colors.primary,
     borderRadius: radius.xl,
-    overflow: 'hidden',
+    overflow: "hidden",
   },
 });

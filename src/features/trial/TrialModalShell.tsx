@@ -1,6 +1,6 @@
-import type { ReactNode } from 'react';
-import { Modal, ScrollView, StyleSheet, View } from 'react-native';
-import { colors, radius, shadow, spacing } from '../../theme';
+import type { ReactNode } from "react";
+import { Modal, ScrollView, StyleSheet, View } from "react-native";
+import { colors, radius, shadow, spacing } from "../../theme";
 
 interface TrialModalShellProps {
   children: ReactNode;
@@ -14,7 +14,11 @@ interface TrialModalShellProps {
  * every row reachable on a short phone while the card stays centred on a tall
  * one. The native modal also stops touches reaching the app behind it.
  */
-export function TrialModalShell({ children, testID, onRequestClose }: TrialModalShellProps) {
+export function TrialModalShell({
+  children,
+  testID,
+  onRequestClose,
+}: TrialModalShellProps) {
   return (
     <Modal
       visible
@@ -22,13 +26,15 @@ export function TrialModalShell({ children, testID, onRequestClose }: TrialModal
       animationType="fade"
       statusBarTranslucent
       accessibilityViewIsModal
-      onRequestClose={onRequestClose}>
+      onRequestClose={onRequestClose}
+    >
       <View style={styles.scrim} testID={testID}>
         <ScrollView
           style={styles.scroll}
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
-          bounces={false}>
+          bounces={false}
+        >
           <View style={styles.card}>{children}</View>
         </ScrollView>
       </View>
@@ -46,15 +52,15 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     flexGrow: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
     paddingHorizontal: spacing.s4,
     paddingVertical: spacing.s6,
   },
   card: {
-    width: '100%',
+    width: "100%",
     maxWidth: 360,
-    borderRadius: radius['2xl'],
+    borderRadius: radius["2xl"],
     backgroundColor: colors.surfaceCard,
     padding: spacing.s6,
     ...shadow.lg,

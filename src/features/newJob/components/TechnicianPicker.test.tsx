@@ -26,40 +26,40 @@
  * `filterTechnicians` / `Avatar` run here (they have their own coverage);
  * tile internals beyond selection state and labels are not asserted.
  */
-import type ReactTestRenderer from 'react-test-renderer';
-import React from 'react';
-import { act, create } from 'react-test-renderer';
-import { Text, TextInput } from 'react-native';
-import { TechnicianPicker } from './TechnicianPicker';
-import type { ProfileTechnician } from '../../../services';
+import type ReactTestRenderer from "react-test-renderer";
+import React from "react";
+import { act, create } from "react-test-renderer";
+import { Text, TextInput } from "react-native";
+import { TechnicianPicker } from "./TechnicianPicker";
+import type { ProfileTechnician } from "../../../services";
 
 const make = (overrides: Partial<ProfileTechnician>): ProfileTechnician => ({
-  id: 't-1',
-  name: 'Ravi Kumar',
-  countryCode: '+91',
-  phoneNumber: '9000000001',
-  status: 'invited',
-  skills: ['Plumbing'],
-  skillIds: ['s-1'],
-  createdAt: '2026-09-01T10:00:00Z',
+  id: "t-1",
+  name: "Ravi Kumar",
+  countryCode: "+91",
+  phoneNumber: "9000000001",
+  status: "invited",
+  skills: ["Plumbing"],
+  skillIds: ["s-1"],
+  createdAt: "2026-09-01T10:00:00Z",
   ...overrides,
 });
 
 const TECHNICIANS: ProfileTechnician[] = [
-  make({ id: 't-1', name: 'Ravi Kumar', status: 'active' }),
+  make({ id: "t-1", name: "Ravi Kumar", status: "active" }),
   // The only row left on `invited` — and within the first two, so the
   // "Invited" caption tests can see it on the idle grid.
-  make({ id: 't-2', name: 'Anita Sharma' }),
-  make({ id: 't-3', name: 'Gopal Menon', status: 'active' }),
+  make({ id: "t-2", name: "Anita Sharma" }),
+  make({ id: "t-3", name: "Gopal Menon", status: "active" }),
 ];
 
 /** Seven rows so the two-tile cap and the "+N more" tile both engage. */
 const SEVEN: ProfileTechnician[] = [
   ...TECHNICIANS,
-  make({ id: 't-4', name: 'Divya Iyer', status: 'active' }),
-  make({ id: 't-5', name: 'Bala Singh', status: 'active' }),
-  make({ id: 't-6', name: 'Meera Nair', status: 'active' }),
-  make({ id: 't-7', name: 'Zoya Khan', status: 'active' }),
+  make({ id: "t-4", name: "Divya Iyer", status: "active" }),
+  make({ id: "t-5", name: "Bala Singh", status: "active" }),
+  make({ id: "t-6", name: "Meera Nair", status: "active" }),
+  make({ id: "t-7", name: "Zoya Khan", status: "active" }),
 ];
 
 function renderPicker(
@@ -67,7 +67,7 @@ function renderPicker(
   onChange: (id: string | null) => void,
   onBrowseAll: () => void = () => {},
   options: ProfileTechnician[] = TECHNICIANS,
-  title?: string,
+  title?: string
 ) {
   let renderer!: ReactTestRenderer.ReactTestRenderer;
   act(() => {
@@ -78,7 +78,7 @@ function renderPicker(
         onChange={onChange}
         onBrowseAll={onBrowseAll}
         title={title}
-      />,
+      />
     );
   });
   return renderer.root;
@@ -92,33 +92,33 @@ function renderPicker(
  */
 function tiles(root: ReactTestRenderer.ReactTestInstance) {
   return root
-    .findAllByProps({ accessibilityRole: 'button' })
+    .findAllByProps({ accessibilityRole: "button" })
     .filter(
-      t =>
-        typeof t.props.onPress === 'function' &&
-        t.props.accessibilityState !== undefined,
+      (t) =>
+        typeof t.props.onPress === "function" &&
+        t.props.accessibilityState !== undefined
     );
 }
 
 /** Joins a Text node's children — JSX interpolation yields arrays. */
 function nodeText(children: unknown): string {
-  if (typeof children === 'string' || typeof children === 'number')
+  if (typeof children === "string" || typeof children === "number")
     return String(children);
-  if (Array.isArray(children)) return children.map(nodeText).join('');
-  return '';
+  if (Array.isArray(children)) return children.map(nodeText).join("");
+  return "";
 }
 
 function tileLabels(root: ReactTestRenderer.ReactTestInstance) {
-  return root.findAllByType(Text).map(t => nodeText(t.props.children));
+  return root.findAllByType(Text).map((t) => nodeText(t.props.children));
 }
 
 function hasText(root: ReactTestRenderer.ReactTestInstance, text: string) {
-  return tileLabels(root).some(label => label === text);
+  return tileLabels(root).some((label) => label === text);
 }
 
 function typeIntoSearch(
   root: ReactTestRenderer.ReactTestInstance,
-  text: string,
+  text: string
 ) {
   const input = root.findAllByType(TextInput)[0];
   act(() => {
@@ -128,7 +128,7 @@ function typeIntoSearch(
 
 function pressLabelled(
   root: ReactTestRenderer.ReactTestInstance,
-  label: string,
+  label: string
 ) {
   const target = root.findAllByProps({ accessibilityLabel: label })[0];
   act(() => {
@@ -136,28 +136,28 @@ function pressLabelled(
   });
 }
 
-it('renders the offered technicians as tiles, with the name as the label', () => {
+it("renders the offered technicians as tiles, with the name as the label", () => {
   const root = renderPicker(null, () => {});
   const labels = tileLabels(root);
-  expect(labels).toContain('Ravi Kumar');
-  expect(labels).toContain('Anita Sharma');
+  expect(labels).toContain("Ravi Kumar");
+  expect(labels).toContain("Anita Sharma");
   // The idle grid caps at two tiles — the third offered technician sits
   // behind the "+N more" tile.
-  expect(labels).not.toContain('Gopal Menon');
-  expect(labels).toContain('+1');
-  expect(labels).toContain('More employees');
+  expect(labels).not.toContain("Gopal Menon");
+  expect(labels).toContain("+1");
+  expect(labels).toContain("More employees");
 });
 
-it('marks the selected technician via accessibilityState', () => {
+it("marks the selected technician via accessibilityState", () => {
   // No reordering here: the idle grid is the offered roster's order, as-is.
-  const root = renderPicker('t-2', () => {});
-  expect(tiles(root).map(t => t.props.accessibilityState)).toEqual([
+  const root = renderPicker("t-2", () => {});
+  expect(tiles(root).map((t) => t.props.accessibilityState)).toEqual([
     { selected: false },
     { selected: true },
   ]);
 });
 
-it('fires onChange with the tapped technician id', () => {
+it("fires onChange with the tapped technician id", () => {
   const onChange = jest.fn();
   const root = renderPicker(null, onChange);
   const t = tiles(root);
@@ -165,16 +165,16 @@ it('fires onChange with the tapped technician id', () => {
     t[0].props.onPress();
   });
   expect(onChange).toHaveBeenCalledTimes(1);
-  expect(onChange).toHaveBeenCalledWith('t-1');
+  expect(onChange).toHaveBeenCalledWith("t-1");
 });
 
-it('fires onChange(null) when the selected tile is tapped again (toggle-to-clear)', () => {
+it("fires onChange(null) when the selected tile is tapped again (toggle-to-clear)", () => {
   // Carried from the old sheet-variant picker: the draft allows an
   // unassigned state, so the selected tile's tap must offer a way out —
   // unlike the customer tiles, where the tap simply re-sends the id.
   const onChange = jest.fn();
-  const root = renderPicker('t-2', onChange);
-  const selected = tiles(root).find(t => t.props.accessibilityState.selected);
+  const root = renderPicker("t-2", onChange);
+  const selected = tiles(root).find((t) => t.props.accessibilityState.selected);
 
   act(() => {
     selected?.props.onPress();
@@ -183,22 +183,33 @@ it('fires onChange(null) when the selected tile is tapped again (toggle-to-clear
   expect(onChange).toHaveBeenCalledWith(null);
 });
 
-it('shows the count chip, the inline title, and fires onBrowseAll from the Browse all link', () => {
+it("shows the count chip, the inline title, and fires onBrowseAll from the Browse all link", () => {
   const onBrowseAll = jest.fn();
-  const root = renderPicker(null, () => {}, onBrowseAll, TECHNICIANS, 'Technician');
+  const root = renderPicker(
+    null,
+    () => {},
+    onBrowseAll,
+    TECHNICIANS,
+    "Technician"
+  );
 
-  expect(hasText(root, '3 employees')).toBe(true);
-  expect(hasText(root, 'Technician')).toBe(true);
+  expect(hasText(root, "3 employees")).toBe(true);
+  expect(hasText(root, "Technician")).toBe(true);
 
-  pressLabelled(root, 'Browse all employees');
+  pressLabelled(root, "Browse all employees");
   expect(onBrowseAll).toHaveBeenCalledTimes(1);
 });
 
-it('singularises the count chip for a single technician', () => {
-  const root = renderPicker(null, () => {}, () => {}, [TECHNICIANS[0]]);
+it("singularises the count chip for a single technician", () => {
+  const root = renderPicker(
+    null,
+    () => {},
+    () => {},
+    [TECHNICIANS[0]]
+  );
 
-  expect(hasText(root, '1 employee')).toBe(true);
-  expect(hasText(root, '1 employees')).toBe(false);
+  expect(hasText(root, "1 employee")).toBe(true);
+  expect(hasText(root, "1 employees")).toBe(false);
 });
 
 it('caps the idle grid at two tiles in offered order and routes the rest through the "+N More employees" tile', () => {
@@ -208,103 +219,143 @@ it('caps the idle grid at two tiles in offered order and routes the rest through
   const labels = tileLabels(root);
   // Offered order, untouched: the first two ids in, the first two out —
   // rank 3 (Gopal) onward must NOT leak onto the idle grid.
-  expect(labels).toContain('Ravi Kumar');
-  expect(labels).toContain('Anita Sharma');
-  expect(labels).not.toContain('Gopal Menon');
-  expect(labels).not.toContain('Divya Iyer');
-  expect(labels).not.toContain('Zoya Khan');
-  expect(labels).toContain('+5');
-  expect(labels).toContain('More employees');
+  expect(labels).toContain("Ravi Kumar");
+  expect(labels).toContain("Anita Sharma");
+  expect(labels).not.toContain("Gopal Menon");
+  expect(labels).not.toContain("Divya Iyer");
+  expect(labels).not.toContain("Zoya Khan");
+  expect(labels).toContain("+5");
+  expect(labels).toContain("More employees");
 
-  pressLabelled(root, 'More employees — 5 more available');
+  pressLabelled(root, "More employees — 5 more available");
   expect(onBrowseAll).toHaveBeenCalledTimes(1);
 });
 
 it('shows no "+N more" tile while a search is active', () => {
-  const root = renderPicker(null, () => {}, () => {}, SEVEN);
-  typeIntoSearch(root, 'zoya');
-  expect(tileLabels(root)).not.toContain('More employees');
-  expect(tileLabels(root)).toContain('Zoya Khan');
+  const root = renderPicker(
+    null,
+    () => {},
+    () => {},
+    SEVEN
+  );
+  typeIntoSearch(root, "zoya");
+  expect(tileLabels(root)).not.toContain("More employees");
+  expect(tileLabels(root)).toContain("Zoya Khan");
 });
 
-it('searches the whole offered roster, not just the idle tiles', () => {
-  const root = renderPicker(null, () => {}, () => {}, SEVEN);
-  typeIntoSearch(root, 'zoya');
+it("searches the whole offered roster, not just the idle tiles", () => {
+  const root = renderPicker(
+    null,
+    () => {},
+    () => {},
+    SEVEN
+  );
+  typeIntoSearch(root, "zoya");
   const labels = tileLabels(root);
-  expect(labels).toContain('Zoya Khan');
-  expect(labels).not.toContain('Ravi Kumar');
+  expect(labels).toContain("Zoya Khan");
+  expect(labels).not.toContain("Ravi Kumar");
 });
 
-it('matches on phone digits too, and says so when nothing fits', () => {
-  const root = renderPicker(null, () => {}, () => {}, SEVEN);
+it("matches on phone digits too, and says so when nothing fits", () => {
+  const root = renderPicker(
+    null,
+    () => {},
+    () => {},
+    SEVEN
+  );
 
-  typeIntoSearch(root, '9000');
-  expect(tileLabels(root)).toContain('Ravi Kumar');
+  typeIntoSearch(root, "9000");
+  expect(tileLabels(root)).toContain("Ravi Kumar");
 
-  typeIntoSearch(root, 'zzz-no-such-technician');
-  expect(tileLabels(root)).not.toContain('Ravi Kumar');
+  typeIntoSearch(root, "zzz-no-such-technician");
+  expect(tileLabels(root)).not.toContain("Ravi Kumar");
   expect(
-    tileLabels(root).some(label => label.includes('No employees match')),
+    tileLabels(root).some((label) => label.includes("No employees match"))
   ).toBe(true);
 });
 
-it('pins a selection made beyond the first two onto the idle grid', () => {
+it("pins a selection made beyond the first two onto the idle grid", () => {
   // Chosen via "Browse all" or an invite, the selection would otherwise be
   // invisible on the default surface — the section would show no answer to
   // "who will do this job?".
-  const root = renderPicker('t-7', () => {}, () => {}, SEVEN);
+  const root = renderPicker(
+    "t-7",
+    () => {},
+    () => {},
+    SEVEN
+  );
   const labels = tileLabels(root);
 
-  expect(labels).toContain('Zoya Khan');
-  expect(labels).not.toContain('Anita Sharma'); // the displaced second tile
+  expect(labels).toContain("Zoya Khan");
+  expect(labels).not.toContain("Anita Sharma"); // the displaced second tile
   expect(
-    tiles(root).find(t => t.props.accessibilityState.selected),
+    tiles(root).find((t) => t.props.accessibilityState.selected)
   ).toBeDefined();
   // Still exactly two tiles — the pin replaces, never adds a third.
   expect(tiles(root)).toHaveLength(2);
 });
 
-it('keeps the selection visible when a search matches it', () => {
-  const root = renderPicker('t-7', () => {}, () => {}, SEVEN);
-  typeIntoSearch(root, 'zoya');
+it("keeps the selection visible when a search matches it", () => {
+  const root = renderPicker(
+    "t-7",
+    () => {},
+    () => {},
+    SEVEN
+  );
+  typeIntoSearch(root, "zoya");
 
-  expect(tileLabels(root)).toContain('Zoya Khan');
+  expect(tileLabels(root)).toContain("Zoya Khan");
   expect(
-    tiles(root).find(t => t.props.accessibilityState.selected),
+    tiles(root).find((t) => t.props.accessibilityState.selected)
   ).toBeDefined();
 });
 
-it('shows the Invited caption for a technician still awaiting install', () => {
+it("shows the Invited caption for a technician still awaiting install", () => {
   // t-2 is the only row left on `invited`, and it sits inside the idle grid —
   // the caption marks a just-invited technician so they don't look identical
   // to an installed one.
-  const root = renderPicker(null, () => {}, () => {}, TECHNICIANS);
-  expect(hasText(root, 'Invited')).toBe(true);
+  const root = renderPicker(
+    null,
+    () => {},
+    () => {},
+    TECHNICIANS
+  );
+  expect(hasText(root, "Invited")).toBe(true);
 
   const installed = renderPicker(
     null,
     () => {},
     () => {},
-    TECHNICIANS.filter(t => t.status !== 'invited'),
+    TECHNICIANS.filter((t) => t.status !== "invited")
   );
-  expect(hasText(installed, 'Invited')).toBe(false);
+  expect(hasText(installed, "Invited")).toBe(false);
 });
 
-it('shows the employee code as a tile caption and finds a technician by it', () => {
+it("shows the employee code as a tile caption and finds a technician by it", () => {
   const CODED: ProfileTechnician[] = [
-    make({ id: 't-1', name: 'Ravi Kumar', status: 'active', employeeCode: 'EMP-104' }),
-    make({ id: 't-2', name: 'Anita Sharma' }),
+    make({
+      id: "t-1",
+      name: "Ravi Kumar",
+      status: "active",
+      employeeCode: "EMP-104",
+    }),
+    make({ id: "t-2", name: "Anita Sharma" }),
   ];
-  const root = renderPicker(null, () => {}, () => {}, CODED);
+  const root = renderPicker(
+    null,
+    () => {},
+    () => {},
+    CODED
+  );
 
   // The code rides on the tile as its own caption…
-  expect(hasText(root, 'EMP-104')).toBe(true);
+  expect(hasText(root, "EMP-104")).toBe(true);
   // …and any spelling of it searches — the shared filter's digits-only
   // contract ("104", "EMP-104", "emp104" all reduce to 104).
-  for (const q of ['104', 'EMP-104', 'emp104']) {
+  for (const q of ["104", "EMP-104", "emp104"]) {
     typeIntoSearch(root, q);
     const labels = tileLabels(root);
-    expect(labels).toContain('Ravi Kumar');
-    expect(labels).not.toContain('Anita Sharma');
+    expect(labels).toContain("Ravi Kumar");
+    expect(labels).not.toContain("Anita Sharma");
   }
 });

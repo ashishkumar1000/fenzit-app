@@ -21,26 +21,29 @@
  *     standing — the tab never toggles off while a refetch is in flight.
  *   - 401/epoch reset slams everything back to unknown and unregisters.
  */
-import { AppState, type AppStateStatus } from 'react-native';
-import { useEffect, useSyncExternalStore } from 'react';
-import { attendanceMeService } from '../../../services';
-import type { AttendanceAccess } from '../../../services';
+import { AppState, type AppStateStatus } from "react-native";
+import { useEffect, useSyncExternalStore } from "react";
+import { attendanceMeService } from "../../../services";
+import type { AttendanceAccess } from "../../../services";
 import {
   registerAttendanceAccessRefresh,
   setAttendanceReachable,
-} from '../../../services/attendanceAccessEvents';
-import { registerReset } from '../../../services/resetRegistry';
+} from "../../../services/attendanceAccessEvents";
+import { registerReset } from "../../../services/resetRegistry";
 
 /** Min-gap shared by every refetch path (foreground, notification, focus). */
 export const ACCESS_REFRESH_MIN_GAP_MS = 30_000;
 
 export interface AttendanceAccessStateSnapshot {
   /** 'unknown' until the first me/access read lands (tab hidden until then). */
-  status: 'unknown' | 'ready';
+  status: "unknown" | "ready";
   access: AttendanceAccess | null;
 }
 
-const INITIAL: AttendanceAccessStateSnapshot = { status: 'unknown', access: null };
+const INITIAL: AttendanceAccessStateSnapshot = {
+  status: "unknown",
+  access: null,
+};
 
 const subscribers = new Set<() => void>();
 let state: AttendanceAccessStateSnapshot = INITIAL;
@@ -63,11 +66,13 @@ let unregisterSeam: (() => void) | null = null;
 
 function setState(next: AttendanceAccessStateSnapshot) {
   state = next;
-  subscribers.forEach(notify => notify());
+  subscribers.forEach((notify) => notify());
   // The seam's reachability mirrors the tab's existence for the
   // notifications screen's card-tap guard.
   setAttendanceReachable(
-    next.status === 'ready' && next.access !== null && next.access.attendanceAccess !== 'none',
+    next.status === "ready" &&
+      next.access !== null &&
+      next.access.attendanceAccess !== "none"
   );
 }
 
@@ -86,7 +91,7 @@ async function fetchAccess(): Promise<void> {
   // A reset landed mid-flight — the response is the previous session's
   // truth. Drop it entirely: no repaint, no min-gap stamp.
   if (gen !== generation) return;
-  setState({ status: 'ready', access });
+  setState({ status: "ready", access });
 }
 
 /**
@@ -141,24 +146,30 @@ function refreshAccess(force = false): Promise<void> {
  * overrides a resolved state: `me/access` is the only refresher after the
  * seed.
  */
-export function seedAccessFromProfile(profile: {
-  attendance?: {
-    attendanceEnabled?: boolean;
-    attendanceAccess?: string;
-    attendanceStartDate?: string | null;
-    onboardedAt?: string | null;
-  } | null;
-} | null | undefined): void {
-  if (state.status === 'ready' || !profile) return;
+export function seedAccessFromProfile(
+  profile:
+    | {
+        attendance?: {
+          attendanceEnabled?: boolean;
+          attendanceAccess?: string;
+          attendanceStartDate?: string | null;
+          onboardedAt?: string | null;
+        } | null;
+      }
+    | null
+    | undefined
+): void {
+  if (state.status === "ready" || !profile) return;
   const mirror = profile.attendance;
   if (!mirror) return;
-  const valid = ['none', 'upcoming', 'active', 'history_only'];
-  if (!valid.includes(mirror.attendanceAccess ?? '')) return;
+  const valid = ["none", "upcoming", "active", "history_only"];
+  if (!valid.includes(mirror.attendanceAccess ?? "")) return;
   setState({
-    status: 'ready',
+    status: "ready",
     access: {
       attendanceEnabled: mirror.attendanceEnabled === true,
-      attendanceAccess: mirror.attendanceAccess as AttendanceAccess['attendanceAccess'],
+      attendanceAccess:
+        mirror.attendanceAccess as AttendanceAccess["attendanceAccess"],
       attendanceStartDate: mirror.attendanceStartDate ?? null,
       // 19-6: the mirror is the tab-gating vocabulary (four frozen fields)
       // — it never carries the ended date; the seed answers null and the
@@ -174,8 +185,8 @@ export function seedAccessFromProfile(profile: {
 
 /** The intro recorded onboarding — update locally (no refetch round trip). */
 export function applyOnboardedAt(onboardedAt: string | null): void {
-  if (state.status !== 'ready' || !state.access) return;
-  setState({ status: 'ready', access: { ...state.access, onboardedAt } });
+  if (state.status !== "ready" || !state.access) return;
+  setState({ status: "ready", access: { ...state.access, onboardedAt } });
 }
 
 /** Idempotent boot: registers the 401 reset + the notification seam, then
@@ -227,9 +238,9 @@ export function useAttendanceAccessLifecycle(): void {
   useEffect(() => {
     ensureAttendanceAccessInitialised();
     const onAppStateChange = (next: AppStateStatus) => {
-      if (next === 'active') void refreshAccess();
+      if (next === "active") void refreshAccess();
     };
-    const subscription = AppState.addEventListener('change', onAppStateChange);
+    const subscription = AppState.addEventListener("change", onAppStateChange);
     return () => subscription.remove();
   }, []);
 }

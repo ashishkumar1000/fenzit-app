@@ -9,17 +9,17 @@
  * "not happening" without the red-alert urgency of an error glyph.
  */
 
-import { Svg, Path, Mask, G } from 'react-native-svg';
+import { Svg, Path, Mask, G } from "react-native-svg";
 
 const STAMP_BODY =
-  'M6 4.5 H18 A3.5 3.5 0 0 1 21.5 8 V16 A3.5 3.5 0 0 1 18 19.5 H6 A3.5 3.5 0 0 1 2.5 16 V8 A3.5 3.5 0 0 1 6 4.5 Z';
+  "M6 4.5 H18 A3.5 3.5 0 0 1 21.5 8 V16 A3.5 3.5 0 0 1 18 19.5 H6 A3.5 3.5 0 0 1 2.5 16 V8 A3.5 3.5 0 0 1 6 4.5 Z";
 
 const FRAME =
-  'M6 6 H18 A2 2 0 0 1 20 8 V16 A2 2 0 0 1 18 18 H6 A2 2 0 0 1 4 16 V8 A2 2 0 0 1 6 6 Z';
+  "M6 6 H18 A2 2 0 0 1 20 8 V16 A2 2 0 0 1 18 18 H6 A2 2 0 0 1 4 16 V8 A2 2 0 0 1 6 6 Z";
 
 export function CircleXIcon({
   size = 24,
-  color = '#111827',
+  color = "#111827",
   strokeWidth = 2,
 }: {
   size?: number;

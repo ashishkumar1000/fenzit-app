@@ -22,11 +22,11 @@
  * directly — when Epic 4 lands it defines the offline path for both stores.)
  * Screens import the hook only — never `jobService`.
  */
-import { useCallback, useSyncExternalStore } from 'react';
-import { jobService } from '../../services';
-import { registerReset } from '../../services/resetRegistry';
-import type { ApiError, ApiJob, JobDetail, Paginated } from '../../services';
-import { FOCUS_REFRESH_TTL_MS } from '../../constants';
+import { useCallback, useSyncExternalStore } from "react";
+import { jobService } from "../../services";
+import { registerReset } from "../../services/resetRegistry";
+import type { ApiError, ApiJob, JobDetail, Paginated } from "../../services";
+import { FOCUS_REFRESH_TTL_MS } from "../../constants";
 
 export interface TechnicianJobsState {
   today: ApiJob[];
@@ -53,7 +53,7 @@ let state: TechnicianJobsState = INITIAL;
 
 function setState(next: Partial<TechnicianJobsState>) {
   state = { ...state, ...next };
-  subscribers.forEach(notify => notify());
+  subscribers.forEach((notify) => notify());
 }
 
 function subscribe(callback: () => void) {
@@ -123,7 +123,11 @@ export function loadToday(opts: { force?: boolean } = {}): Promise<void> {
   if (todayInFlight) {
     return todayInFlight.then(() => loadToday(opts));
   }
-  if (!opts.force && isThrottled(state.lastLoadedAtToday) && state.hasLoadedToday) {
+  if (
+    !opts.force &&
+    isThrottled(state.lastLoadedAtToday) &&
+    state.hasLoadedToday
+  ) {
     return Promise.resolve();
   }
   // Clearing `errorToday` here makes every attempt transition the error
@@ -132,7 +136,7 @@ export function loadToday(opts: { force?: boolean } = {}): Promise<void> {
   const gen = resetGen;
   const dataGenAtStart = dataGen;
   todayInFlight = hydrateToday()
-    .then(page => {
+    .then((page) => {
       // Store cleared (resetGen) or a local mutation landed while we were
       // away (dataGen): the response predates the store's current truth.
       if (gen !== resetGen || dataGen !== dataGenAtStart) return;
@@ -146,7 +150,7 @@ export function loadToday(opts: { force?: boolean } = {}): Promise<void> {
     })
     .catch((error: ApiError) => {
       if (gen !== resetGen) return;
-      console.warn('[useTechnicianJobs] GET /jobs (today) failed →', error);
+      console.warn("[useTechnicianJobs] GET /jobs (today) failed →", error);
       setState({ isLoadingToday: false, errorToday: error.message });
     })
     .finally(() => {
@@ -192,10 +196,10 @@ export function apiJobOf(detail: JobDetail): ApiJob {
  * optimistic row.
  */
 export function upsertTechnicianJob(job: ApiJob): void {
-  const inToday = state.today.some(j => j.id === job.id);
+  const inToday = state.today.some((j) => j.id === job.id);
   if (!inToday) return;
   dataGen += 1;
-  setState({ today: state.today.map(j => (j.id === job.id ? job : j)) });
+  setState({ today: state.today.map((j) => (j.id === job.id ? job : j)) });
 }
 
 /** Reset to the pre-login state. Call on technician logout. */

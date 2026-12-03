@@ -8,7 +8,7 @@ export {
   loadMyProfile,
   setProfileFromServer,
   getMyProfileSnapshot,
-} from './useMyProfile';
-export { EditNameSheet } from './components/EditNameSheet';
-export type { MyProfileState } from './useMyProfile';
-export { firstName, formatPhone, formatRole } from './format';
+} from "./useMyProfile";
+export { EditNameSheet } from "./components/EditNameSheet";
+export type { MyProfileState } from "./useMyProfile";
+export { firstName, formatPhone, formatRole } from "./format";

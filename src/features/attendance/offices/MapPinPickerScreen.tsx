@@ -39,27 +39,31 @@
  * failure or "no address here" the label falls back to the raw
  * coordinates; it never blocks Confirm.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { PermissionsAndroid, Platform, StyleSheet } from 'react-native';
-import MapView, { type Details, type LatLng, type Region } from 'react-native-maps';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import AddressPickerSheet from '../../addressPicker/AddressPickerSheet';
-import type { ManualAddressEntry } from '../../addressPicker';
-import { colors } from '../../../theme';
-import { getCurrentPosition } from '../../technicianApp/geolocation';
-import type { ResolvedPlace } from '../../../services';
-import PickerBottomCard from './PickerBottomCard';
-import PickerMapArea from './PickerMapArea';
-import ScreenHeader from './ScreenHeader';
-import { buildCustomerPick, sameCentre } from './buildCustomerPick';
-import { usePickerLocate } from './usePickerLocate';
-import { pickerAddressLabel, stripPlusCode } from './pickerAddressLabel';
-import { useReverseAddress } from './useReverseAddress';
+import { useCallback, useEffect, useRef, useState } from "react";
+import { PermissionsAndroid, Platform, StyleSheet } from "react-native";
+import MapView, {
+  type Details,
+  type LatLng,
+  type Region,
+} from "react-native-maps";
+import { SafeAreaView } from "react-native-safe-area-context";
+import type { NativeStackScreenProps } from "@react-navigation/native-stack";
+import AddressPickerSheet from "../../addressPicker/AddressPickerSheet";
+import type { ManualAddressEntry } from "../../addressPicker";
+import { colors } from "../../../theme";
+import { getCurrentPosition } from "../../technicianApp/geolocation";
+import type { ResolvedPlace } from "../../../services";
+import PickerBottomCard from "./PickerBottomCard";
+import PickerMapArea from "./PickerMapArea";
+import ScreenHeader from "./ScreenHeader";
+import { buildCustomerPick, sameCentre } from "./buildCustomerPick";
+import { usePickerLocate } from "./usePickerLocate";
+import { pickerAddressLabel, stripPlusCode } from "./pickerAddressLabel";
+import { useReverseAddress } from "./useReverseAddress";
 import type {
   RootStackParamList,
   TechnicianRootStackParamList,
-} from '../../../navigation/types';
+} from "../../../navigation/types";
 
 /** Bengaluru centre — the India-bounded default when there is no initial
  *  pin and no silent current-location fix. */
@@ -74,7 +78,7 @@ const DEFAULT_REGION: LatLng = { latitude: 12.9716, longitude: 77.5946 };
  */
 type Props = NativeStackScreenProps<
   RootStackParamList & TechnicianRootStackParamList,
-  'MapPinPicker'
+  "MapPinPicker"
 >;
 
 export default function MapPinPickerScreen({ navigation, route }: Props) {
@@ -82,17 +86,21 @@ export default function MapPinPickerScreen({ navigation, route }: Props) {
   // mode union); `mode` is required in the params and defaults to office
   // only to keep the original flow behavior-safe if the params object is
   // ever absent.
-  const { initialLatitude, initialLongitude, radiusM: initialRadiusM, mode = 'office' } =
-    (route.params ?? {}) as NonNullable<
-      (RootStackParamList & TechnicianRootStackParamList)['MapPinPicker']
-    >;
-  const isCustomer = mode === 'customer';
+  const {
+    initialLatitude,
+    initialLongitude,
+    radiusM: initialRadiusM,
+    mode = "office",
+  } = (route.params ?? {}) as NonNullable<
+    (RootStackParamList & TechnicianRootStackParamList)["MapPinPicker"]
+  >;
+  const isCustomer = mode === "customer";
   const mapRef = useRef<MapView | null>(null);
 
   const [pin, setPin] = useState<LatLng>(
     initialLatitude != null && initialLongitude != null
       ? { latitude: initialLatitude, longitude: initialLongitude }
-      : DEFAULT_REGION,
+      : DEFAULT_REGION
   );
   // The settled coordinate reverse geocode fires for (latest-wins).
   const [settled, setSettled] = useState<LatLng>(pin);
@@ -109,14 +117,19 @@ export default function MapPinPickerScreen({ navigation, route }: Props) {
   // The pin counts as placed once it comes from a saved office, a device fix,
   // a search result or the owner's own pan. Until then it is only the
   // India default centre, which must not be saved as the office location.
-  const [placed, setPlaced] = useState(initialLatitude != null && initialLongitude != null);
+  const [placed, setPlaced] = useState(
+    initialLatitude != null && initialLongitude != null
+  );
   const [placeHint, setPlaceHint] = useState(false);
 
-  const { addressText, addressLoading, reverseResult } = useReverseAddress(settled);
+  const { addressText, addressLoading, reverseResult } =
+    useReverseAddress(settled);
   // The last resolved search place and where it moved the pin — a Confirm
   // still on those coordinates returns the place's structured fields
   // (placeId included) instead of a reverse geocode of the same point.
-  const resolvedRef = useRef<{ centre: LatLng; place: ResolvedPlace } | null>(null);
+  const resolvedRef = useRef<{ centre: LatLng; place: ResolvedPlace } | null>(
+    null
+  );
 
   // "Map unavailable" detection: react-native-maps 1.29.8 exposes no error
   // event, so a failed tile load is detected as "onMapLoaded never fired"
@@ -149,7 +162,10 @@ export default function MapPinPickerScreen({ navigation, route }: Props) {
     setPlaced(true);
     setPlaceHint(false);
     lastFixRef.current = loc;
-    mapRef.current?.animateToRegion({ ...loc, latitudeDelta: 0.01, longitudeDelta: 0.01 }, 400);
+    mapRef.current?.animateToRegion(
+      { ...loc, latitudeDelta: 0.01, longitudeDelta: 0.01 },
+      400
+    );
   }, []);
 
   const {
@@ -172,11 +188,11 @@ export default function MapPinPickerScreen({ navigation, route }: Props) {
   // even a check-then-fix pair triggers the CoreLocation prompt at map
   // open, exactly what this path documents against.
   useEffect(() => {
-    if (Platform.OS !== 'android' || initialLatitude != null) return;
+    if (Platform.OS !== "android" || initialLatitude != null) return;
     const load = async () => {
       try {
         const granted = await PermissionsAndroid.check(
-          PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
+          PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION
         );
         if (!granted) return;
         const pos = await getCurrentPosition();
@@ -195,20 +211,26 @@ export default function MapPinPickerScreen({ navigation, route }: Props) {
     setPin({ latitude: region.latitude, longitude: region.longitude });
   }, []);
 
-  const onRegionChangeComplete = useCallback((region: Region, details?: Details) => {
-    const centre: LatLng = { latitude: region.latitude, longitude: region.longitude };
-    setPin(centre);
-    setSettled(centre);
-    setIsPanning(false);
-    // Only the owner's own gesture changes provenance. A pinch-zoom about
-    // the fix leaves the pin where it was, so it stays verified.
-    if (details?.isGesture) {
-      setPlaced(true);
-      setPlaceHint(false);
-      const fix = lastFixRef.current;
-      if (!fix || !sameCentre(fix, centre)) setGpsVerified(false);
-    }
-  }, []);
+  const onRegionChangeComplete = useCallback(
+    (region: Region, details?: Details) => {
+      const centre: LatLng = {
+        latitude: region.latitude,
+        longitude: region.longitude,
+      };
+      setPin(centre);
+      setSettled(centre);
+      setIsPanning(false);
+      // Only the owner's own gesture changes provenance. A pinch-zoom about
+      // the fix leaves the pin where it was, so it stays verified.
+      if (details?.isGesture) {
+        setPlaced(true);
+        setPlaceHint(false);
+        const fix = lastFixRef.current;
+        if (!fix || !sameCentre(fix, centre)) setGpsVerified(false);
+      }
+    },
+    []
+  );
 
   const handleResolvedPlace = useCallback(
     (place: ResolvedPlace) => {
@@ -222,9 +244,12 @@ export default function MapPinPickerScreen({ navigation, route }: Props) {
       lastFixRef.current = null;
       setSearchVisible(false);
       resolvedRef.current = { centre: loc, place };
-      mapRef.current?.animateToRegion({ ...loc, latitudeDelta: 0.01, longitudeDelta: 0.01 }, 400);
+      mapRef.current?.animateToRegion(
+        { ...loc, latitudeDelta: 0.01, longitudeDelta: 0.01 },
+        400
+      );
     },
-    [discardPendingFix],
+    [discardPendingFix]
   );
 
   const handleConfirm = useCallback(() => {
@@ -243,11 +268,14 @@ export default function MapPinPickerScreen({ navigation, route }: Props) {
     if (!isCustomer) {
       // Display-only street address (a stale lookup for an earlier centre is
       // ignored by buildCustomerPick's centre match); none → form shows coordinates.
-      const formatted =
-        buildCustomerPick(centre, resolvedRef.current, reverseResult).snapshot.formattedAddress;
+      const formatted = buildCustomerPick(
+        centre,
+        resolvedRef.current,
+        reverseResult
+      ).snapshot.formattedAddress;
       const address = formatted ? stripPlusCode(formatted) || null : null;
       navigation.popTo(
-        'OfficeForm',
+        "OfficeForm",
         {
           pickedLocation: {
             latitude: centre.latitude,
@@ -257,7 +285,7 @@ export default function MapPinPickerScreen({ navigation, route }: Props) {
             address: address ?? undefined,
           },
         },
-        { merge: true },
+        { merge: true }
       );
       return;
     }
@@ -265,11 +293,27 @@ export default function MapPinPickerScreen({ navigation, route }: Props) {
     // One reverse geocode still in flight contributes nothing rather than
     // blocking — the form keeps the coordinates either way.
     navigation.popTo(
-      'AddCustomer',
-      { pickedAddress: buildCustomerPick(centre, resolvedRef.current, reverseResult) },
-      { merge: true },
+      "AddCustomer",
+      {
+        pickedAddress: buildCustomerPick(
+          centre,
+          resolvedRef.current,
+          reverseResult
+        ),
+      },
+      { merge: true }
     );
-  }, [navigation, settled, pin, isPanning, radiusM, gpsVerified, isCustomer, placed, reverseResult]);
+  }, [
+    navigation,
+    settled,
+    pin,
+    isPanning,
+    radiusM,
+    gpsVerified,
+    isCustomer,
+    placed,
+    reverseResult,
+  ]);
 
   // Customer mode only — a hand-typed address returns with a null snapshot
   // (no coordinates), exactly like the form's own manual path.
@@ -278,18 +322,18 @@ export default function MapPinPickerScreen({ navigation, route }: Props) {
       discardPendingFix();
       setSearchVisible(false);
       navigation.popTo(
-        'AddCustomer',
+        "AddCustomer",
         {
           pickedAddress: {
             addressLine: entry.addressLine,
-            city: entry.city ?? '',
+            city: entry.city ?? "",
             snapshot: null,
           },
         },
-        { merge: true },
+        { merge: true }
       );
     },
-    [navigation, discardPendingFix],
+    [navigation, discardPendingFix]
   );
 
   // The card shows a spinner while a reverse geocode is in flight; before
@@ -298,13 +342,13 @@ export default function MapPinPickerScreen({ navigation, route }: Props) {
   const { label: addressLabel, fromSearch } = pickerAddressLabel(
     pin,
     resolvedRef.current,
-    addressText,
+    addressText
   );
 
   return (
-    <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
+    <SafeAreaView style={styles.root} edges={["top", "bottom"]}>
       <ScreenHeader
-        title={isCustomer ? 'Set customer location' : 'Place office pin'}
+        title={isCustomer ? "Set customer location" : "Place office pin"}
         onBack={() => navigation.goBack()}
       />
 
@@ -337,7 +381,11 @@ export default function MapPinPickerScreen({ navigation, route }: Props) {
         radiusM={isCustomer ? undefined : radiusM}
         onRadiusChange={isCustomer ? undefined : setRadiusM}
         onConfirm={handleConfirm}
-        notice={placeHint ? 'Move the map or search for an address to place the pin.' : undefined}
+        notice={
+          placeHint
+            ? "Move the map or search for an address to place the pin."
+            : undefined
+        }
       />
 
       <AddressPickerSheet

@@ -28,14 +28,14 @@
 // Flip to true once the Inter .ttf files are added and linked.
 export const INTER_LINKED = false;
 
-type FontWeightName = 'regular' | 'medium' | 'semibold' | 'bold' | 'extra';
+type FontWeightName = "regular" | "medium" | "semibold" | "bold" | "extra";
 
 const interFamilies: Record<FontWeightName, string> = {
-  regular: 'Inter-Regular',
-  medium: 'Inter-Medium',
-  semibold: 'Inter-SemiBold',
-  bold: 'Inter-Bold',
-  extra: 'Inter-ExtraBold',
+  regular: "Inter-Regular",
+  medium: "Inter-Medium",
+  semibold: "Inter-SemiBold",
+  bold: "Inter-Bold",
+  extra: "Inter-ExtraBold",
 };
 
 /**
@@ -43,19 +43,20 @@ const interFamilies: Record<FontWeightName, string> = {
  * false these are `undefined`, which tells RN to use the system font while
  * still honoring the numeric fontWeight set alongside it.
  */
-export const fontFamily: Record<FontWeightName, string | undefined> = INTER_LINKED
-  ? interFamilies
-  : {
-      regular: undefined,
-      medium: undefined,
-      semibold: undefined,
-      bold: undefined,
-      extra: undefined,
-    };
+export const fontFamily: Record<FontWeightName, string | undefined> =
+  INTER_LINKED
+    ? interFamilies
+    : {
+        regular: undefined,
+        medium: undefined,
+        semibold: undefined,
+        bold: undefined,
+        extra: undefined,
+      };
 
 /**
  * Monospace family (for tabular/code contexts — the DS exposes --font-mono).
  * RN maps to the platform default monospace face: "Menlo" on iOS, "monospace"
  * on Android. Use Platform.select at the call site if you need this.
  */
-export const monoFamily = 'monospace';
+export const monoFamily = "monospace";

@@ -10,7 +10,7 @@
  * roster of name chips doesn't scale to 100 employees); the age filter is a
  * three-chip row. They combine.
  */
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
@@ -19,20 +19,27 @@ import {
   StyleSheet,
   Text,
   View,
-} from 'react-native';
-import { Button, EmptyState, InlineError } from '../../../components/ui';
-import { ClockIcon, UsersIcon } from '../icons';
-import { colors, fontSize, radius, spacing, touch, weight } from '../../../theme';
-import { ApprovalQueueCard } from './ApprovalQueueCard';
-import { EmployeeFilterSheet } from './EmployeeFilterSheet';
-import { setQueueFilter, useApprovalQueue } from '../useApprovalQueue';
-import { useMyProfile } from '../../profile';
+} from "react-native";
+import { Button, EmptyState, InlineError } from "../../../components/ui";
+import { ClockIcon, UsersIcon } from "../icons";
+import {
+  colors,
+  fontSize,
+  radius,
+  spacing,
+  touch,
+  weight,
+} from "../../../theme";
+import { ApprovalQueueCard } from "./ApprovalQueueCard";
+import { EmployeeFilterSheet } from "./EmployeeFilterSheet";
+import { setQueueFilter, useApprovalQueue } from "../useApprovalQueue";
+import { useMyProfile } from "../../profile";
 
 /** The age cut-offs the chip row offers (the endpoint accepts 1–8760). */
 const AGE_OPTIONS: { label: string; hours: number | null }[] = [
-  { label: 'Any age', hours: null },
-  { label: 'Over 24 hours', hours: 24 },
-  { label: 'Over 3 days', hours: 72 },
+  { label: "Any age", hours: null },
+  { label: "Over 24 hours", hours: 24 },
+  { label: "Over 3 days", hours: 72 },
 ];
 
 type Props = {
@@ -65,7 +72,8 @@ function FilterChip({
         styles.chip,
         active ? styles.chipActive : null,
         pressed && !disabled ? styles.chipPressed : null,
-      ]}>
+      ]}
+    >
       {icon}
       <Text style={[styles.chipLabel, active ? styles.chipLabelActive : null]}>
         {label}
@@ -92,12 +100,12 @@ export function PendingQueue({ onOpenJob }: Props) {
   // Amit having created one).
   const { profile } = useMyProfile();
   const technicians = useMemo(
-    () => (profile?.technicians ?? []).filter(t => t.status !== 'invited'),
-    [profile],
+    () => (profile?.technicians ?? []).filter((t) => t.status !== "invited"),
+    [profile]
   );
   const selectedTechnician = useMemo(
-    () => technicians.find(t => t.id === employeeId) ?? null,
-    [technicians, employeeId],
+    () => technicians.find((t) => t.id === employeeId) ?? null,
+    [technicians, employeeId]
   );
   const [filterSheetOpen, setFilterSheetOpen] = useState(false);
 
@@ -136,7 +144,7 @@ export function PendingQueue({ onOpenJob }: Props) {
       setFilterSheetOpen(false);
       void setQueueFilter(id, olderThanHours);
     },
-    [olderThanHours],
+    [olderThanHours]
   );
 
   const filterHeader = (
@@ -155,20 +163,22 @@ export function PendingQueue({ onOpenJob }: Props) {
             selectedTechnician
               ? selectedTechnician.name
               : employeeId !== null
-                ? 'Filtered employee'
-                : 'All employees'
+                ? "Filtered employee"
+                : "All employees"
           }
           active={employeeId !== null}
           disabled={isLoading}
           icon={
             <UsersIcon
               size={15}
-              color={employeeId !== null ? colors.primaryHover : colors.textMuted}
+              color={
+                employeeId !== null ? colors.primaryHover : colors.textMuted
+              }
             />
           }
           onPress={() => setFilterSheetOpen(true)}
         />
-        {AGE_OPTIONS.map(o => (
+        {AGE_OPTIONS.map((o) => (
           <FilterChip
             key={o.label}
             label={o.label}
@@ -182,7 +192,7 @@ export function PendingQueue({ onOpenJob }: Props) {
       {showBanner ? (
         <View style={styles.bannerWrap}>
           <InlineError
-            message={error ?? ''}
+            message={error ?? ""}
             onDismiss={() => setErrorDismissed(true)}
           />
         </View>
@@ -212,7 +222,7 @@ export function PendingQueue({ onOpenJob }: Props) {
           {/* No onDismiss: with nothing on screen an X would only hide the
               message while the store still holds the error — Retry is the way
               out (the jobs list's banner rule). */}
-          <InlineError message={error ?? 'Something went wrong'} />
+          <InlineError message={error ?? "Something went wrong"} />
           <Button variant="secondary" size="md" onPress={() => void refresh()}>
             Retry
           </Button>
@@ -226,7 +236,7 @@ export function PendingQueue({ onOpenJob }: Props) {
       {filterHeader}
       <FlatList
         data={items}
-        keyExtractor={item => item.id}
+        keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
           <ApprovalQueueCard item={item} onPress={onOpenJob} />
         )}
@@ -258,7 +268,9 @@ export function PendingQueue({ onOpenJob }: Props) {
             // "nothing waiting" is false when the owner just applied a
             // filter — nothing matches THIS filter.
             <EmptyState
-              icon={<ClockIcon size={36} color={colors.primary} strokeWidth={1.5} />}
+              icon={
+                <ClockIcon size={36} color={colors.primary} strokeWidth={1.5} />
+              }
               title="Nothing matches this filter"
               description="No pending job fits the employee or age you picked."
               ctaLabel="Clear filters"
@@ -267,7 +279,9 @@ export function PendingQueue({ onOpenJob }: Props) {
             />
           ) : (
             <EmptyState
-              icon={<ClockIcon size={36} color={colors.primary} strokeWidth={1.5} />}
+              icon={
+                <ClockIcon size={36} color={colors.primary} strokeWidth={1.5} />
+              }
               title="Nothing waiting for approval"
               description="Jobs your employees create wait here until you approve or reject them."
             />
@@ -288,8 +302,8 @@ export function PendingQueue({ onOpenJob }: Props) {
 
 const styles = StyleSheet.create({
   filterRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+    flexDirection: "row",
+    flexWrap: "wrap",
     gap: spacing.s2,
     paddingHorizontal: spacing.s4,
     paddingTop: spacing.s3,
@@ -298,8 +312,8 @@ const styles = StyleSheet.create({
     // touch.min, not a smaller "designed" height — this row is the densest
     // tap surface in the feature and the DS floor for tap targets is 44px.
     height: touch.min,
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
     paddingHorizontal: spacing.s4,
     borderRadius: radius.pill,
@@ -324,8 +338,8 @@ const styles = StyleSheet.create({
   },
   centered: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     gap: spacing.s3,
     paddingHorizontal: spacing.s4,
   },

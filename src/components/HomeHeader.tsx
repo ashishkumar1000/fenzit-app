@@ -1,10 +1,17 @@
-import { View, Text, StyleSheet, Pressable, StatusBar, useWindowDimensions } from 'react-native';
-import { Calendar, CalendarClock } from 'lucide-react-native';
-import { Card } from './ui';
-import NotificationBell from './NotificationBell';
-import { colors, palette, radius, spacing, typography } from '../theme';
-import { greetingForNow } from '../utils';
-import type { JobCounts, JobScope } from '../services';
+import {
+  View,
+  Text,
+  StyleSheet,
+  Pressable,
+  StatusBar,
+  useWindowDimensions,
+} from "react-native";
+import { Calendar, CalendarClock } from "lucide-react-native";
+import { Card } from "./ui";
+import NotificationBell from "./NotificationBell";
+import { colors, palette, radius, spacing, typography } from "../theme";
+import { greetingForNow } from "../utils";
+import type { JobCounts, JobScope } from "../services";
 
 interface StatCardProps {
   icon: React.ReactNode;
@@ -27,7 +34,14 @@ interface StatCardProps {
  * product feedback 2026-09-20: overdue already surfaces in the "Today &
  * needs attention" section's strip, and the technician count had no action.
  */
-function StatCard({ icon, bgColor, title, subtitle, size, onPress }: StatCardProps) {
+function StatCard({
+  icon,
+  bgColor,
+  title,
+  subtitle,
+  size,
+  onPress,
+}: StatCardProps) {
   return (
     <Pressable
       accessibilityRole="button"
@@ -38,16 +52,21 @@ function StatCard({ icon, bgColor, title, subtitle, size, onPress }: StatCardPro
       disabled={!onPress}
       // Pressed dim (0.8, same as the app's chip rows) — these are Home's
       // primary tap targets, so a tap must feel responsive.
-      style={({ pressed }) => [{ width: size, opacity: pressed ? 0.8 : 1 }]}>
+      style={({ pressed }) => [{ width: size, opacity: pressed ? 0.8 : 1 }]}
+    >
       <Card padding="sm" style={styles.statCard}>
         <View style={styles.statLabelRow}>
           <View style={[styles.statIconChip, { backgroundColor: bgColor }]}>
             {icon}
           </View>
-          <Text style={styles.statSubtitle} numberOfLines={1}>{subtitle}</Text>
+          <Text style={styles.statSubtitle} numberOfLines={1}>
+            {subtitle}
+          </Text>
         </View>
 
-        <Text style={styles.statTitle} numberOfLines={1}>{title}</Text>
+        <Text style={styles.statTitle} numberOfLines={1}>
+          {title}
+        </Text>
       </Card>
     </Pressable>
   );
@@ -105,7 +124,9 @@ export default function HomeHeader({
           <View style={styles.headerContent}>
             <View style={styles.greetingSection}>
               <Text style={styles.greetingText}>
-                {ownerName ? `${greetingForNow()}, ${ownerName}` : greetingForNow()}
+                {ownerName
+                  ? `${greetingForNow()}, ${ownerName}`
+                  : greetingForNow()}
               </Text>
               <Text style={styles.serviceText}>{businessName}</Text>
             </View>
@@ -127,21 +148,29 @@ export default function HomeHeader({
         <View style={styles.statsGrid}>
           <Card padding="none" elevated={false} style={styles.statsRow}>
             <StatCard
-                icon={<Calendar color={colors.primary} size={16} strokeWidth={1.75} />}
-                bgColor={colors.primarySoft}
-                title={String(jobCounts.today)}
-                subtitle="Today"
-                size={cardSize}
-                onPress={() => onTilePress('today')}
+              icon={
+                <Calendar color={colors.primary} size={16} strokeWidth={1.75} />
+              }
+              bgColor={colors.primarySoft}
+              title={String(jobCounts.today)}
+              subtitle="Today"
+              size={cardSize}
+              onPress={() => onTilePress("today")}
             />
 
             <StatCard
-                icon={<CalendarClock color={colors.status.scheduled.solid} size={16} strokeWidth={1.75} />}
-                bgColor={colors.status.scheduled.bg}
-                title={String(jobCounts.upcoming)}
-                subtitle="Upcoming"
-                size={cardSize}
-                onPress={() => onTilePress('upcoming')}
+              icon={
+                <CalendarClock
+                  color={colors.status.scheduled.solid}
+                  size={16}
+                  strokeWidth={1.75}
+                />
+              }
+              bgColor={colors.status.scheduled.bg}
+              title={String(jobCounts.upcoming)}
+              subtitle="Upcoming"
+              size={cardSize}
+              onPress={() => onTilePress("upcoming")}
             />
           </Card>
         </View>
@@ -161,9 +190,9 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.s6,
   },
   headerContent: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     marginBottom: spacing.s16,
     marginTop: spacing.s10,
   },
@@ -174,7 +203,7 @@ const styles = StyleSheet.create({
     ...typography.title,
     color: colors.surfaceCard,
     fontSize: 28,
-    fontWeight: '600',
+    fontWeight: "600",
     marginBottom: spacing.s1,
   },
   serviceText: {
@@ -188,35 +217,35 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.s4,
   },
   statsRow: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: spacing.s3,
     // The cardholder for the row is invisible: no surface, no border.
-    backgroundColor: 'transparent',
+    backgroundColor: "transparent",
     borderWidth: 0,
   },
   // The Pressable owns the width (passed via `size`) so the split stays even;
   // the Card fills it. Tap area: the card's height clears the 44px DS floor.
   statCard: {
     gap: spacing.s1,
-    overflow: 'hidden',
+    overflow: "hidden",
   },
   statLabelRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
   },
   statIconChip: {
     width: 24,
     height: 24,
     borderRadius: radius.pill,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
   },
   statTitle: {
     ...typography.heading,
     color: colors.textStrong,
     fontSize: 24,
-    fontWeight: '700',
+    fontWeight: "700",
   },
   statSubtitle: {
     ...typography.label,

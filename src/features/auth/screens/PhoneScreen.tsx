@@ -7,21 +7,16 @@
  * static — India is the only country the backend sends SMS to, so there is
  * no picker to fake with a chevron.
  */
-import { useState } from 'react';
-import {
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
-import Svg, { Circle, G, Rect } from 'react-native-svg';
-import { ArrowLeftRight, ArrowRight, Check } from 'lucide-react-native';
-import { Button, InlineError } from '../../../components/ui';
-import { PRIVACY_POLICY_URL, TERMS_URL } from '../../../config';
-import { openWebPage } from '../../../utils/linking';
-import { colors, palette, radius, spacing, typography } from '../../../theme';
-import { AuthScaffold } from '../components/AuthScaffold';
-import { DIAL_CODE, PHONE_LENGTH } from '../constants';
+import { useState } from "react";
+import { StyleSheet, Text, TextInput, View } from "react-native";
+import Svg, { Circle, G, Rect } from "react-native-svg";
+import { ArrowLeftRight, ArrowRight, Check } from "lucide-react-native";
+import { Button, InlineError } from "../../../components/ui";
+import { PRIVACY_POLICY_URL, TERMS_URL } from "../../../config";
+import { openWebPage } from "../../../utils/linking";
+import { colors, palette, radius, spacing, typography } from "../../../theme";
+import { AuthScaffold } from "../components/AuthScaffold";
+import { DIAL_CODE, PHONE_LENGTH } from "../constants";
 
 /** Hand-drawn India tricolour — saffron/white/green with the chakra as a
  *  navy ring + hub (spokes vanish at 22px). */
@@ -43,8 +38,10 @@ function DialPadArt({ size = 18 }: { size?: number }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <G fill={palette.gray400}>
-        {[4, 12, 20].map(y =>
-          [4, 12, 20].map(x => <Circle key={`${x}-${y}`} cx={x} cy={y} r={2.1} />),
+        {[4, 12, 20].map((y) =>
+          [4, 12, 20].map((x) => (
+            <Circle key={`${x}-${y}`} cx={x} cy={y} r={2.1} />
+          ))
         )}
       </G>
     </Svg>
@@ -76,8 +73,8 @@ type Props = {
 };
 
 const UNIFIED_PANEL = [
-  'Staff & employees — attendance and job updates',
-  'Owners — assign jobs and track work',
+  "Staff & employees — attendance and job updates",
+  "Owners — assign jobs and track work",
 ] as const;
 
 export function PhoneScreen({
@@ -85,17 +82,17 @@ export function PhoneScreen({
   onChangePhone,
   onContinue,
   sending = false,
-  serverError = '',
+  serverError = "",
   sessionExpired = false,
   onDismissSessionExpired,
   returningUser = false,
 }: Props) {
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
   const [fieldFocused, setFieldFocused] = useState(false);
 
   const handleChange = (text: string) => {
-    setError('');
-    onChangePhone(text.replace(/[^0-9]/g, '').slice(0, PHONE_LENGTH));
+    setError("");
+    onChangePhone(text.replace(/[^0-9]/g, "").slice(0, PHONE_LENGTH));
   };
 
   const handleSubmit = () => {
@@ -110,12 +107,12 @@ export function PhoneScreen({
     <AuthScaffold>
       <View style={styles.intro}>
         <Text style={styles.introTitle}>
-          {returningUser ? 'Welcome back' : 'Login/Signup'}
+          {returningUser ? "Welcome back" : "Login/Signup"}
         </Text>
         <Text style={styles.introSub}>
           {returningUser
-            ? 'Enter your mobile number to login.'
-            : 'Enter your mobile number to get started.'}
+            ? "Enter your mobile number to login."
+            : "Enter your mobile number to get started."}
         </Text>
       </View>
 
@@ -144,7 +141,8 @@ export function PhoneScreen({
               styles.numberField,
               fieldFocused ? styles.numberFieldFocus : null,
               error || serverError ? styles.numberFieldError : null,
-            ]}>
+            ]}
+          >
             <TextInput
               value={value}
               onChangeText={handleChange}
@@ -172,31 +170,39 @@ export function PhoneScreen({
           onPress={handleSubmit}
           trailingIcon={
             sending ? undefined : (
-              <ArrowRight size={20} color={colors.onPrimary} strokeWidth={2.5} />
+              <ArrowRight
+                size={20}
+                color={colors.onPrimary}
+                strokeWidth={2.5}
+              />
             )
           }
-          style={styles.cta}>
-          {sending ? 'Sending…' : 'Get OTP'}
+          style={styles.cta}
+        >
+          {sending ? "Sending…" : "Get OTP"}
         </Button>
 
         {/* Play User Data policy — the policy must be reachable in-app. These
             are the consent point, so the phrases open the live pages (openWebPage
             guards the open; a dead browser must not crash the screen). */}
         <Text style={styles.terms}>
-          By continuing, you agree to Fenzit's{' '}
+          By continuing, you agree to Fenzit's{" "}
           <Text
             style={styles.termsEm}
             accessibilityRole="link"
-            onPress={() => void openWebPage(TERMS_URL)}>
+            onPress={() => void openWebPage(TERMS_URL)}
+          >
             Terms of Service
-          </Text>{' '}
-          and{' '}
+          </Text>{" "}
+          and{" "}
           <Text
             style={styles.termsEm}
             accessibilityRole="link"
-            onPress={() => void openWebPage(PRIVACY_POLICY_URL)}>
+            onPress={() => void openWebPage(PRIVACY_POLICY_URL)}
+          >
             Privacy Policy
-          </Text>.
+          </Text>
+          .
         </Text>
       </View>
 
@@ -207,11 +213,15 @@ export function PhoneScreen({
       <View style={styles.card}>
         <View style={styles.panelHead}>
           <View style={styles.panelBadge}>
-            <ArrowLeftRight size={18} color={colors.primary} strokeWidth={2.2} />
+            <ArrowLeftRight
+              size={18}
+              color={colors.primary}
+              strokeWidth={2.2}
+            />
           </View>
           <Text style={styles.panelTitle}>One app for everyone</Text>
         </View>
-        {UNIFIED_PANEL.map(line => (
+        {UNIFIED_PANEL.map((line) => (
           <View key={line} style={styles.bullet}>
             <View style={styles.bulletCheck}>
               <Check size={13} color={colors.onPrimary} strokeWidth={3.2} />
@@ -226,15 +236,15 @@ export function PhoneScreen({
 
 const styles = StyleSheet.create({
   card: {
-    width: '100%',
+    width: "100%",
     backgroundColor: colors.surfaceCard,
     borderRadius: radius.xl,
     padding: spacing.s6,
     marginBottom: spacing.s4,
   },
   intro: {
-    width: '100%',
-    alignItems: 'center',
+    width: "100%",
+    alignItems: "center",
     paddingVertical: spacing.s5,
   },
   introTitle: {
@@ -243,22 +253,22 @@ const styles = StyleSheet.create({
     lineHeight: 38,
     letterSpacing: -0.5,
     color: colors.textStrong,
-    textAlign: 'center',
+    textAlign: "center",
   },
   introSub: {
     ...typography.body,
     color: colors.textBody,
     marginTop: spacing.s3,
     lineHeight: 24,
-    textAlign: 'center',
+    textAlign: "center",
   },
   notice: {
     marginBottom: spacing.s4,
   },
   numberRow: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: spacing.s3,
-    alignItems: 'stretch',
+    alignItems: "stretch",
     marginTop: spacing.s3,
   },
   dialPill: {
@@ -266,15 +276,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.s4,
     borderRadius: radius.md,
     backgroundColor: colors.surfaceSunken,
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
   },
   dialCode: {
     ...typography.body,
     fontSize: 18,
     color: colors.textStrong,
-    fontWeight: '700',
+    fontWeight: "700",
   },
   numberField: {
     flex: 1,
@@ -283,8 +293,8 @@ const styles = StyleSheet.create({
     borderColor: colors.borderDefault,
     borderRadius: radius.md,
     backgroundColor: colors.surfaceCard,
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s3,
     paddingLeft: spacing.s4,
     paddingRight: spacing.s3,
@@ -310,8 +320,8 @@ const styles = StyleSheet.create({
     marginTop: spacing.s5,
   },
   panelHead: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s3,
   },
   panelBadge: {
@@ -319,8 +329,8 @@ const styles = StyleSheet.create({
     height: 36,
     borderRadius: 18,
     backgroundColor: colors.primarySoft,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   panelTitle: {
     ...typography.heading,
@@ -333,8 +343,8 @@ const styles = StyleSheet.create({
     minHeight: spacing.s6,
   },
   bullet: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s3,
     marginTop: spacing.s3,
   },
@@ -343,8 +353,8 @@ const styles = StyleSheet.create({
     height: 22,
     borderRadius: 11,
     backgroundColor: colors.success,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   bulletLine: {
     ...typography.bodySm,
@@ -354,13 +364,13 @@ const styles = StyleSheet.create({
   terms: {
     ...typography.bodySm,
     color: colors.textMuted,
-    textAlign: 'center',
+    textAlign: "center",
     marginTop: spacing.s4,
     lineHeight: 21,
   },
   termsEm: {
-    fontWeight: '600',
+    fontWeight: "600",
     color: colors.textStrong,
-    textDecorationLine: 'underline',
+    textDecorationLine: "underline",
   },
 });

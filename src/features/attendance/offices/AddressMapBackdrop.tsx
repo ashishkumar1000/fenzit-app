@@ -7,10 +7,10 @@
  * its contrast; purely decorative, so it takes no touches and is hidden from
  * screen readers.
  */
-import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
-import Svg, { Line, Rect } from 'react-native-svg';
-import { colors, radius } from '../../../theme';
+import { useState } from "react";
+import { StyleSheet, View } from "react-native";
+import Svg, { Line, Rect } from "react-native-svg";
+import { colors, radius } from "../../../theme";
 
 const STREET_GAP_X = 46;
 const STREET_GAP_Y = 30;
@@ -24,8 +24,9 @@ export default function AddressMapBackdrop() {
       pointerEvents="none"
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      onLayout={e => setSize(e.nativeEvent.layout)}
-      style={styles.clip}>
+      onLayout={(e) => setSize(e.nativeEvent.layout)}
+      style={styles.clip}
+    >
       {width > 0 && height > 0 ? (
         <Svg style={StyleSheet.absoluteFill} width={width} height={height}>
           {/* Park patch, lower middle. */}
@@ -39,30 +40,36 @@ export default function AddressMapBackdrop() {
             fillOpacity={0.045}
           />
           {/* Side streets: an even grid, shifted per column so it reads as a town, not graph paper. */}
-          {Array.from({ length: Math.ceil(width / STREET_GAP_X) + 1 }, (_, i) => (
-            <Line
-              key={`v${i}`}
-              x1={i * STREET_GAP_X + (i % 2) * 7}
-              y1={0}
-              x2={i * STREET_GAP_X + (i % 2) * 7}
-              y2={height}
-              stroke={colors.primary}
-              strokeOpacity={0.04}
-              strokeWidth={1}
-            />
-          ))}
-          {Array.from({ length: Math.ceil(height / STREET_GAP_Y) + 1 }, (_, i) => (
-            <Line
-              key={`h${i}`}
-              x1={0}
-              y1={i * STREET_GAP_Y + 9}
-              x2={width}
-              y2={i * STREET_GAP_Y + 9}
-              stroke={colors.primary}
-              strokeOpacity={0.04}
-              strokeWidth={1}
-            />
-          ))}
+          {Array.from(
+            { length: Math.ceil(width / STREET_GAP_X) + 1 },
+            (_, i) => (
+              <Line
+                key={`v${i}`}
+                x1={i * STREET_GAP_X + (i % 2) * 7}
+                y1={0}
+                x2={i * STREET_GAP_X + (i % 2) * 7}
+                y2={height}
+                stroke={colors.primary}
+                strokeOpacity={0.04}
+                strokeWidth={1}
+              />
+            )
+          )}
+          {Array.from(
+            { length: Math.ceil(height / STREET_GAP_Y) + 1 },
+            (_, i) => (
+              <Line
+                key={`h${i}`}
+                x1={0}
+                y1={i * STREET_GAP_Y + 9}
+                x2={width}
+                y2={i * STREET_GAP_Y + 9}
+                stroke={colors.primary}
+                strokeOpacity={0.04}
+                strokeWidth={1}
+              />
+            )
+          )}
           {/* Two avenues crossing: white road, dashed centre line. */}
           {[
             [0, height * 0.9, width * 0.62, -height * 0.1],
@@ -106,6 +113,6 @@ const styles = StyleSheet.create({
   clip: {
     ...StyleSheet.absoluteFill,
     borderRadius: radius.md,
-    overflow: 'hidden',
+    overflow: "hidden",
   },
 });

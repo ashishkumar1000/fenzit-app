@@ -6,12 +6,16 @@
  * so the list never gates on the pdf state (a month listed by the BE is
  * always worth opening).
  */
-import { StyleSheet, Text, View } from 'react-native';
-import { Badge, Card } from '../../components/ui';
-import { colors, spacing, typography } from '../../theme';
-import type { PayslipView } from '../../services';
-import { formatRupee } from '../../utils/formatRupee';
-import { formatMonthLong, payslipDaysCopy, payslipPdfBadge } from './payslipModel';
+import { StyleSheet, Text, View } from "react-native";
+import { Badge, Card } from "../../components/ui";
+import { colors, spacing, typography } from "../../theme";
+import type { PayslipView } from "../../services";
+import { formatRupee } from "../../utils/formatRupee";
+import {
+  formatMonthLong,
+  payslipDaysCopy,
+  payslipPdfBadge,
+} from "./payslipModel";
 
 type Props = {
   item: PayslipView;
@@ -52,8 +56,8 @@ const styles = StyleSheet.create({
     gap: spacing.s1,
   },
   topRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
+    flexDirection: "row",
+    alignItems: "flex-start",
     gap: spacing.s3,
   },
   titleWrap: {
@@ -69,7 +73,7 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
   },
   right: {
-    alignItems: 'flex-end',
+    alignItems: "flex-end",
     gap: spacing.s1,
   },
   amount: {

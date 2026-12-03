@@ -25,46 +25,48 @@
  * card and attachment block are deliberately NOT built — the wire carries
  * no balances and no attachment field (the render-never-invent rule).
  */
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from "react";
 import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
   StyleSheet,
   View,
-} from 'react-native';
-import { Info } from 'lucide-react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+} from "react-native";
+import { Info } from "lucide-react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import {
   Button,
   IconButton,
   InlineError,
   Sheet,
   Skeleton,
-} from '../../../components/ui';
-import { colors, spacing } from '../../../theme';
-import { attendanceMeService } from '../../../services';
-import type { AttendanceSummary } from '../../../services';
-import ScreenHeader from '../offices/ScreenHeader';
-import { AttendanceSummaryView } from '../me/AttendanceSummaryView';
-import type { TechnicianRootStackParamList } from '../../../navigation/types';
-import { LeaveApplyFields } from './LeaveApplyFields';
-import { LeaveBalancesCard } from './LeaveBalancesCard';
-import { LeaveTypePickerSheet } from './LeaveTypePickerSheet';
-import { useLeaveApply } from './useLeaveApply';
-import { useModuleVisible } from '../../appModules';
+} from "../../../components/ui";
+import { colors, spacing } from "../../../theme";
+import { attendanceMeService } from "../../../services";
+import type { AttendanceSummary } from "../../../services";
+import ScreenHeader from "../offices/ScreenHeader";
+import { AttendanceSummaryView } from "../me/AttendanceSummaryView";
+import type { TechnicianRootStackParamList } from "../../../navigation/types";
+import { LeaveApplyFields } from "./LeaveApplyFields";
+import { LeaveBalancesCard } from "./LeaveBalancesCard";
+import { LeaveTypePickerSheet } from "./LeaveTypePickerSheet";
+import { useLeaveApply } from "./useLeaveApply";
+import { useModuleVisible } from "../../appModules";
 
-type Props = NativeStackScreenProps<TechnicianRootStackParamList, 'LeaveApply'>;
+type Props = NativeStackScreenProps<TechnicianRootStackParamList, "LeaveApply">;
 
 export default function LeaveApplyScreen({ navigation, route }: Props) {
   const leave = useLeaveApply({ navigation, route });
 
-  const policyVisible = useModuleVisible('shift_location_policy');
+  const policyVisible = useModuleVisible("shift_location_policy");
   // The policy sheet's one-shot fetch (lazy — the first ⓘ open pays the
   // GET; retries re-fetch; a failed refetch over loaded rows keeps them).
   const [policyOpen, setPolicyOpen] = useState(false);
-  const [policySummary, setPolicySummary] = useState<AttendanceSummary | null>(null);
+  const [policySummary, setPolicySummary] = useState<AttendanceSummary | null>(
+    null
+  );
   const [policyLoading, setPolicyLoading] = useState(false);
   const [policyError, setPolicyError] = useState<string | null>(null);
   const policyLoaded = useRef(false);
@@ -77,7 +79,7 @@ export default function LeaveApplyScreen({ navigation, route }: Props) {
     setPolicyLoading(true);
     attendanceMeService
       .getSummary()
-      .then(summary => {
+      .then((summary) => {
         policyLoaded.current = true;
         setPolicySummary(summary);
         setPolicyError(null);
@@ -85,7 +87,7 @@ export default function LeaveApplyScreen({ navigation, route }: Props) {
       .catch((err: { message?: string }) => {
         setPolicyError(
           err?.message ??
-            'We could not load the attendance rules. Check your connection and try again.',
+            "We could not load the attendance rules. Check your connection and try again."
         );
       })
       .finally(() => {
@@ -100,7 +102,7 @@ export default function LeaveApplyScreen({ navigation, route }: Props) {
   }, [openPolicy]);
 
   return (
-    <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
+    <SafeAreaView style={styles.root} edges={["top", "bottom"]}>
       <ScreenHeader
         title="Apply for leave"
         onBack={() => navigation.goBack()}
@@ -112,7 +114,8 @@ export default function LeaveApplyScreen({ navigation, route }: Props) {
               variant="ghost"
               size="md"
               label="View attendance rules"
-              onPress={openPolicy}>
+              onPress={openPolicy}
+            >
               <Info size={20} color={colors.textBody} strokeWidth={2} />
             </IconButton>
           ) : undefined
@@ -120,11 +123,13 @@ export default function LeaveApplyScreen({ navigation, route }: Props) {
       />
       <KeyboardAvoidingView
         style={styles.flex}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+      >
         <ScrollView
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}>
+          showsVerticalScrollIndicator={false}
+        >
           <LeaveApplyFields
             typeOptions={leave.typeOptions}
             part={leave.part}
@@ -158,13 +163,16 @@ export default function LeaveApplyScreen({ navigation, route }: Props) {
         </ScrollView>
 
         <View style={styles.footer}>
-          {leave.footerError ? <InlineError message={leave.footerError} /> : null}
+          {leave.footerError ? (
+            <InlineError message={leave.footerError} />
+          ) : null}
           <Button
             onPress={leave.submit}
             disabled={!leave.canSubmit}
             loading={leave.submitting}
             size="lg"
-            fullWidth>
+            fullWidth
+          >
             Submit for approval
           </Button>
         </View>
@@ -174,7 +182,8 @@ export default function LeaveApplyScreen({ navigation, route }: Props) {
         visible={policyOpen}
         onClose={() => setPolicyOpen(false)}
         title="Your attendance rules"
-        detents={['auto']}>
+        detents={["auto"]}
+      >
         <AttendanceSummaryView
           embedded
           state={{
@@ -192,7 +201,7 @@ export default function LeaveApplyScreen({ navigation, route }: Props) {
         onClose={leave.closeTypePicker}
         options={leave.leaveTypePickerOptions}
         selectedId={leave.selectedTypeId}
-        onSelect={id => {
+        onSelect={(id) => {
           leave.pickLeaveType(id);
           leave.closeTypePicker();
         }}

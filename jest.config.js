@@ -1,8 +1,8 @@
 module.exports = {
   // Named directly (RN's own `react-native/jest-preset` is just a shim that
   // re-exports this package — the dependency is the real requirement).
-  preset: '@react-native/jest-preset',
-  setupFiles: ['./jest.setup.js'],
+  preset: "@react-native/jest-preset",
+  setupFiles: ["./jest.setup.js"],
   // Watchman can't be relied on in sandboxed environments (its state dir sits
   // outside the repo and mkdirs fail) — use jest's own crawler instead.
   watchman: false,
@@ -32,9 +32,9 @@ module.exports = {
   // .js/.ts/.tsx, so .mjs files match NO transformer and load raw. This extra
   // entry routes them through babel-jest.
   transform: {
-    '^.+\\.mjs$': 'babel-jest',
+    "^.+\\.mjs$": "babel-jest",
   },
   transformIgnorePatterns: [
-    'node_modules/(?!(react-native|@react-native|@react-navigation|react-native-safe-area-context|react-native-reanimated|react-native-worklets|@react-native-community/datetimepicker|react-native-image-picker|react-native-signature-canvas|react-native-webview|@lodev09|react-native-url-polyfill|react-native-image-viewing|react-native-nitro-geolocation|lucide-react-native|react-native-ui-datepicker)/)',
+    "node_modules/(?!(react-native|@react-native|@react-navigation|react-native-safe-area-context|react-native-reanimated|react-native-worklets|@react-native-community/datetimepicker|react-native-image-picker|react-native-signature-canvas|react-native-webview|@lodev09|react-native-url-polyfill|react-native-image-viewing|react-native-nitro-geolocation|lucide-react-native|react-native-ui-datepicker)/)",
   ],
 };

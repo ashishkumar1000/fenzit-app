@@ -9,31 +9,28 @@
  * This file also exports LeaveStatusBadge — the D6 chip rendering shared
  * by the detail sheet and the split block.
  */
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import {
   CalendarX,
   CheckCircle2,
   Clock,
   Undo2,
   XCircle,
-} from 'lucide-react-native';
-import { Badge } from '../../../components/ui';
-import { colors, spacing, touch, typography } from '../../../theme';
-import type { LeaveRequestRow as LeaveRequestRowData } from '../../../services/resources/attendanceLeave';
+} from "lucide-react-native";
+import { Badge } from "../../../components/ui";
+import { colors, spacing, touch, typography } from "../../../theme";
+import type { LeaveRequestRow as LeaveRequestRowData } from "../../../services/resources/attendanceLeave";
 import {
   formatLeaveRange,
   requestStatusChip,
   splitDaySummary,
   workingDaysCopy,
   type LeaveStatusIconName,
-} from './leaveStatusModel';
+} from "./leaveStatusModel";
 
 /** The D6 glyph map — one rendering for every chip site (rows, sheet,
  *  split block). */
-const CHIP_ICONS: Record<
-  LeaveStatusIconName,
-  typeof Clock
-> = {
+const CHIP_ICONS: Record<LeaveStatusIconName, typeof Clock> = {
   Clock,
   CheckCircle2,
   XCircle,
@@ -43,15 +40,22 @@ const CHIP_ICONS: Record<
 
 export function LeaveStatusBadge({
   status,
-  size = 'md',
+  size = "md",
 }: {
   status: string;
-  size?: 'sm' | 'md';
+  size?: "sm" | "md";
 }) {
   const chip = requestStatusChip(status);
   const Icon = CHIP_ICONS[chip.icon];
   return (
-    <Badge status={chip.badge} tone="soft" size={size} icon={<Icon size={12} color={colors.status[chip.badge].fg} strokeWidth={2} />}>
+    <Badge
+      status={chip.badge}
+      tone="soft"
+      size={size}
+      icon={
+        <Icon size={12} color={colors.status[chip.badge].fg} strokeWidth={2} />
+      }
+    >
       {chip.label}
     </Badge>
   );
@@ -63,23 +67,24 @@ export function LeaveRequestRow(input: {
 }) {
   const { request, onPress } = input;
   const partNote =
-    request.part === 'first_half'
-      ? ' · First half'
-      : request.part === 'second_half'
-        ? ' · Second half'
-        : '';
+    request.part === "first_half"
+      ? " · First half"
+      : request.part === "second_half"
+        ? " · Second half"
+        : "";
   const split = splitDaySummary(request.dates);
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`Leave request, ${formatLeaveRange(
         request.startDate,
-        request.endDate,
+        request.endDate
       )}, ${workingDaysCopy(request.workingDays)}, ${
         requestStatusChip(request.status).label
       }`}
       onPress={onPress}
-      style={({ pressed }) => [styles.compact, pressed && styles.pressed]}>
+      style={({ pressed }) => [styles.compact, pressed && styles.pressed]}
+    >
       <View style={styles.compactTexts}>
         <Text style={styles.compactDates}>
           {formatLeaveRange(request.startDate, request.endDate)}
@@ -87,7 +92,7 @@ export function LeaveRequestRow(input: {
         <Text style={styles.compactCaption}>
           {workingDaysCopy(request.workingDays)}
           {partNote}
-          {split ? ` · ${split.label}` : ''}
+          {split ? ` · ${split.label}` : ""}
         </Text>
       </View>
       <LeaveStatusBadge status={request.status} size="sm" />
@@ -100,8 +105,8 @@ const styles = StyleSheet.create({
     opacity: 0.85,
   },
   compact: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s3,
     minHeight: touch.comfort,
     paddingVertical: spacing.s1,

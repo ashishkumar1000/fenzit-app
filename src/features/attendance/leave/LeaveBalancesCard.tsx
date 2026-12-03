@@ -16,12 +16,15 @@
  * not a gate), and an empty list omits the card entirely (the caller
  * decides via `balances.length === 0 && !loading && !error`).
  */
-import { StyleSheet, Text, View } from 'react-native';
-import type { ReactNode } from 'react';
-import { Badge, InlineNotice, Skeleton } from '../../../components/ui';
-import { colors, radius, spacing, typography } from '../../../theme';
-import type { LeaveBalanceView } from '../../../services';
-import { balanceCaption, balanceRemainingCopy } from '../../payslips/payslipModel';
+import { StyleSheet, Text, View } from "react-native";
+import type { ReactNode } from "react";
+import { Badge, InlineNotice, Skeleton } from "../../../components/ui";
+import { colors, radius, spacing, typography } from "../../../theme";
+import type { LeaveBalanceView } from "../../../services";
+import {
+  balanceCaption,
+  balanceRemainingCopy,
+} from "../../payslips/payslipModel";
 
 type Props = {
   balances: LeaveBalanceView[];
@@ -44,7 +47,7 @@ export function LeaveBalancesCard({
   error,
   highlightTypeId = null,
   compact = false,
-  title = 'Your leave balances',
+  title = "Your leave balances",
 }: Props) {
   if (loading) {
     return (
@@ -65,7 +68,7 @@ export function LeaveBalancesCard({
   }
   return (
     <CardShell title={title}>
-      {balances.map(balance => {
+      {balances.map((balance) => {
         const muted = !balance.enabled;
         const highlighted = highlightTypeId === balance.typeId && !muted;
         return (
@@ -75,11 +78,15 @@ export function LeaveBalancesCard({
               styles.row,
               highlighted ? styles.rowHighlighted : null,
               compact ? styles.rowCompact : null,
-            ]}>
-            <View style={[styles.nameWrap, compact ? styles.nameWrapCompact : null]}>
+            ]}
+          >
+            <View
+              style={[styles.nameWrap, compact ? styles.nameWrapCompact : null]}
+            >
               <Text
                 style={[styles.name, muted ? styles.nameMuted : null]}
-                numberOfLines={1}>
+                numberOfLines={1}
+              >
                 {balance.name}
               </Text>
               {muted ? (
@@ -96,13 +103,18 @@ export function LeaveBalancesCard({
                 style={[
                   styles.remaining,
                   balance.remaining < 0 ? styles.remainingOverdrawn : null,
-                ]}>
+                ]}
+              >
                 {balanceRemainingCopy(balance.remaining)}
               </Text>
             ) : null}
             {!compact && !muted ? (
               <Text style={styles.caption}>
-                {balanceCaption(balance.accrued, balance.consumed, balance.carryForward)}
+                {balanceCaption(
+                  balance.accrued,
+                  balance.consumed,
+                  balance.carryForward
+                )}
               </Text>
             ) : null}
           </View>
@@ -113,7 +125,13 @@ export function LeaveBalancesCard({
 }
 
 /** The card's outer shell — a soft card with the section title. */
-function CardShell({ title, children }: { title: string; children: ReactNode }) {
+function CardShell({
+  title,
+  children,
+}: {
+  title: string;
+  children: ReactNode;
+}) {
   return (
     <View style={styles.card}>
       <Text style={styles.title}>{title}</Text>
@@ -147,15 +165,15 @@ const styles = StyleSheet.create({
   rowCompact: {
     // The apply-form compaction: ONE line per type (name left, remaining
     // right) — the stacked caption is dropped with `compact`.
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
     paddingVertical: spacing.s1 + 2,
     paddingHorizontal: spacing.s2,
   },
   nameWrap: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
   },
   nameWrapCompact: {

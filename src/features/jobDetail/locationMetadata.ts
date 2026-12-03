@@ -10,29 +10,29 @@
 
 export type StepLocation =
   | {
-      kind: 'captured';
+      kind: "captured";
       latitude: number;
       longitude: number;
       accuracy: number | null;
       flagged: boolean;
     }
-  | { kind: 'missed'; reason: string | null }
-  | { kind: 'none' };
+  | { kind: "missed"; reason: string | null }
+  | { kind: "none" };
 
-const NONE: StepLocation = { kind: 'none' };
+const NONE: StepLocation = { kind: "none" };
 
 /** Finite number within [min, max], or null — no fabrication, no half-used values. */
 function toCoord(value: unknown, min: number, max: number): number | null {
-  if (typeof value !== 'number' || !Number.isFinite(value)) return null;
+  if (typeof value !== "number" || !Number.isFinite(value)) return null;
   if (value < min || value > max) return null;
   return value;
 }
 
 /** Classify one activity-log entry's metadata per the RPC's write branches. */
 export function parseStepLocation(
-  metadata: Record<string, unknown> | null,
+  metadata: Record<string, unknown> | null
 ): StepLocation {
-  if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata)) {
+  if (!metadata || typeof metadata !== "object" || Array.isArray(metadata)) {
     return NONE;
   }
 
@@ -43,11 +43,12 @@ export function parseStepLocation(
   // no coordinates, falling through to the missed-capture branch.
   if (latitude !== null && longitude !== null) {
     const accuracy =
-      typeof metadata.accuracy === 'number' && Number.isFinite(metadata.accuracy)
+      typeof metadata.accuracy === "number" &&
+      Number.isFinite(metadata.accuracy)
         ? metadata.accuracy
         : null;
     return {
-      kind: 'captured',
+      kind: "captured",
       latitude,
       longitude,
       accuracy,
@@ -57,8 +58,11 @@ export function parseStepLocation(
 
   if (metadata.locationCaptured === false) {
     return {
-      kind: 'missed',
-      reason: typeof metadata.reason === 'string' && metadata.reason ? metadata.reason : null,
+      kind: "missed",
+      reason:
+        typeof metadata.reason === "string" && metadata.reason
+          ? metadata.reason
+          : null,
     };
   }
 
@@ -91,12 +95,12 @@ export function jobSiteCoords(customer: {
  * navigating somewhere stale or fabricated.
  */
 export function lastKnownTechnicianLocation(
-  entries: { eventType: string; metadata: Record<string, unknown> | null }[],
+  entries: { eventType: string; metadata: Record<string, unknown> | null }[]
 ): { latitude: number; longitude: number } | null {
   for (let i = entries.length - 1; i >= 0; i--) {
-    if (!entries[i].eventType?.startsWith('step_')) continue;
+    if (!entries[i].eventType?.startsWith("step_")) continue;
     const location = parseStepLocation(entries[i].metadata);
-    if (location.kind === 'captured') {
+    if (location.kind === "captured") {
       return { latitude: location.latitude, longitude: location.longitude };
     }
   }

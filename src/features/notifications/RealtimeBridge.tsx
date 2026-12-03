@@ -17,10 +17,10 @@
  *      toast's mirror — 4s, Realtime path only). The hook decides what it
  *      raises per role; this component only renders it.
  */
-import { useAuth } from '../auth/useAuth';
-import { hasCompanyAccess } from '../auth/useRole';
-import { useRealtimeNotifications } from './useRealtimeNotifications';
-import { StatusBanner } from '../../components/StatusBanner';
+import { useAuth } from "../auth/useAuth";
+import { hasCompanyAccess } from "../auth/useRole";
+import { useRealtimeNotifications } from "./useRealtimeNotifications";
+import { StatusBanner } from "../../components/StatusBanner";
 
 export function RealtimeBridge() {
   const { session } = useAuth();

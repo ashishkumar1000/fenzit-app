@@ -13,23 +13,23 @@
  * The BE's branched 404 copy renders verbatim (not run / not locked /
  * not yours) — this screen never rewords a server reason.
  */
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { useFocusEffect } from '@react-navigation/native';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { useCallback } from 'react';
+import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useFocusEffect } from "@react-navigation/native";
+import type { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { useCallback } from "react";
 import {
   Button,
   Card,
   InlineError,
   InlineNotice,
   Skeleton,
-} from '../../components/ui';
-import { colors, spacing, typography } from '../../theme';
-import type { TechnicianRootStackParamList } from '../../navigation/types';
-import ScreenHeader from '../attendance/offices/ScreenHeader';
-import { formatRupee } from '../../utils/formatRupee';
-import { usePayslipDetail } from './usePayslipDetail';
+} from "../../components/ui";
+import { colors, spacing, typography } from "../../theme";
+import type { TechnicianRootStackParamList } from "../../navigation/types";
+import ScreenHeader from "../attendance/offices/ScreenHeader";
+import { formatRupee } from "../../utils/formatRupee";
+import { usePayslipDetail } from "./usePayslipDetail";
 import {
   balanceCaption,
   balanceRemainingCopy,
@@ -37,15 +37,29 @@ import {
   formatDayMonthLong,
   formatDays,
   formatMonthLong,
-} from './payslipModel';
+} from "./payslipModel";
 
-type Props = NativeStackScreenProps<TechnicianRootStackParamList, 'MyPayslipDetail'>;
+type Props = NativeStackScreenProps<
+  TechnicianRootStackParamList,
+  "MyPayslipDetail"
+>;
 
 /** One money line row (name + right-aligned amount). */
-function MoneyRow({ label, amount, strong }: { label: string; amount: number; strong?: boolean }) {
+function MoneyRow({
+  label,
+  amount,
+  strong,
+}: {
+  label: string;
+  amount: number;
+  strong?: boolean;
+}) {
   return (
     <View style={styles.moneyRow}>
-      <Text style={[styles.moneyLabel, strong ? styles.moneyStrong : null]} numberOfLines={1}>
+      <Text
+        style={[styles.moneyLabel, strong ? styles.moneyStrong : null]}
+        numberOfLines={1}
+      >
         {label}
       </Text>
       <Text style={[styles.moneyValue, strong ? styles.moneyStrong : null]}>
@@ -65,26 +79,29 @@ export default function PayslipDetailScreen({ navigation, route }: Props) {
     useCallback(() => {
       void detail.loadDetail();
       // eslint-disable-next-line react-hooks/exhaustive-deps -- the hook is month-stable
-    }, [detail.loadDetail]),
+    }, [detail.loadDetail])
   );
 
   const payslip = detail.payslip;
 
   // The button's posture follows the live pdf status (the hook's
   // three-state tap owns what a tap does).
-  const pdfStatus = payslip?.pdf.status ?? 'none';
+  const pdfStatus = payslip?.pdf.status ?? "none";
   const pdfLabel =
-    detail.pdfBusy && (pdfStatus === 'queued' || pdfStatus === 'running')
-      ? 'Preparing PDF…'
-      : pdfStatus === 'ready'
-        ? 'Open PDF'
-        : pdfStatus === 'failed'
-          ? 'Try again'
-          : 'Download PDF';
+    detail.pdfBusy && (pdfStatus === "queued" || pdfStatus === "running")
+      ? "Preparing PDF…"
+      : pdfStatus === "ready"
+        ? "Open PDF"
+        : pdfStatus === "failed"
+          ? "Try again"
+          : "Download PDF";
 
   return (
-    <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
-      <ScreenHeader title={formatMonthLong(month)} onBack={() => navigation.goBack()} />
+    <SafeAreaView style={styles.root} edges={["top", "bottom"]}>
+      <ScreenHeader
+        title={formatMonthLong(month)}
+        onBack={() => navigation.goBack()}
+      />
       {detail.isLoading ? (
         <View style={styles.body}>
           <Skeleton rows={4} />
@@ -107,39 +124,58 @@ export default function PayslipDetailScreen({ navigation, route }: Props) {
           <ScrollView
             style={styles.flex}
             contentContainerStyle={styles.scroll}
-            showsVerticalScrollIndicator={false}>
+            showsVerticalScrollIndicator={false}
+          >
             <Card style={styles.hero}>
-              <Text style={styles.heroMonth}>{formatMonthLong(payslip.month)}</Text>
+              <Text style={styles.heroMonth}>
+                {formatMonthLong(payslip.month)}
+              </Text>
               <Text style={styles.heroSlip}>Slip {payslip.slipNumber}</Text>
-              <Text style={styles.heroAmount}>{formatRupee(payslip.netWages)}</Text>
+              <Text style={styles.heroAmount}>
+                {formatRupee(payslip.netWages)}
+              </Text>
               <Text style={styles.heroNet}>Net pay</Text>
               <Text style={styles.heroDays}>
                 {formatDays(payslip.paidDays)} paid days
-                {payslip.lopDays > 0 ? ` · ${formatDays(payslip.lopDays)} LOP` : ''}
+                {payslip.lopDays > 0
+                  ? ` · ${formatDays(payslip.lopDays)} LOP`
+                  : ""}
                 {payslip.wagePeriodStart && payslip.wagePeriodEnd
                   ? ` · ${formatDayMonthLong(payslip.wagePeriodStart)} – ${formatDayMonthLong(payslip.wagePeriodEnd)}`
-                  : ''}
+                  : ""}
               </Text>
             </Card>
 
             {payslip.warnings.length > 0
-              ? payslip.warnings.map(warning => (
-                  <InlineNotice key={warning} message={warning} tone="neutral" />
+              ? payslip.warnings.map((warning) => (
+                  <InlineNotice
+                    key={warning}
+                    message={warning}
+                    tone="neutral"
+                  />
                 ))
               : null}
 
             <Card style={styles.section}>
               <Text style={styles.sectionTitle}>Earnings</Text>
-              {payslip.earningLines.map(line => (
-                <MoneyRow key={line.name} label={line.name} amount={line.amount} />
+              {payslip.earningLines.map((line) => (
+                <MoneyRow
+                  key={line.name}
+                  label={line.name}
+                  amount={line.amount}
+                />
               ))}
-              <MoneyRow label="Gross earnings" amount={payslip.grossEarnings} strong />
+              <MoneyRow
+                label="Gross earnings"
+                amount={payslip.grossEarnings}
+                strong
+              />
             </Card>
 
             <Card style={styles.section}>
               <Text style={styles.sectionTitle}>Deductions</Text>
               {payslip.deductionLines.length > 0 ? (
-                payslip.deductionLines.map(line => (
+                payslip.deductionLines.map((line) => (
                   <MoneyRow
                     key={`${line.source}:${line.amount}`}
                     label={deductionLabel(line.source)}
@@ -149,13 +185,19 @@ export default function PayslipDetailScreen({ navigation, route }: Props) {
               ) : (
                 <Text style={styles.emptyLines}>No deductions this month.</Text>
               )}
-              <MoneyRow label="Total deductions" amount={payslip.totalDeductions} strong />
+              <MoneyRow
+                label="Total deductions"
+                amount={payslip.totalDeductions}
+                strong
+              />
             </Card>
 
             {payslip.leaveBalances.length > 0 ? (
               <Card style={styles.section}>
-                <Text style={styles.sectionTitle}>Leave balances (as of month end)</Text>
-                {payslip.leaveBalances.map(balance => (
+                <Text style={styles.sectionTitle}>
+                  Leave balances (as of month end)
+                </Text>
+                {payslip.leaveBalances.map((balance) => (
                   <View key={balance.code} style={styles.balanceRow}>
                     <View style={styles.balanceHead}>
                       <Text style={styles.balanceName} numberOfLines={1}>
@@ -166,7 +208,11 @@ export default function PayslipDetailScreen({ navigation, route }: Props) {
                       </Text>
                     </View>
                     <Text style={styles.balanceCaption}>
-                      {balanceCaption(balance.accrued, balance.availed, balance.carryForward)}
+                      {balanceCaption(
+                        balance.accrued,
+                        balance.availed,
+                        balance.carryForward
+                      )}
                     </Text>
                   </View>
                 ))}
@@ -175,14 +221,19 @@ export default function PayslipDetailScreen({ navigation, route }: Props) {
           </ScrollView>
 
           <View style={styles.footer}>
-            {detail.openError ? <InlineError message={detail.openError} /> : null}
-            {detail.pdfNotice ? <InlineNotice message={detail.pdfNotice} tone="neutral" /> : null}
+            {detail.openError ? (
+              <InlineError message={detail.openError} />
+            ) : null}
+            {detail.pdfNotice ? (
+              <InlineNotice message={detail.pdfNotice} tone="neutral" />
+            ) : null}
             <Button
               size="lg"
               fullWidth
               loading={detail.isOpening || detail.pdfBusy}
               disabled={detail.isOpening || detail.pdfBusy}
-              onPress={detail.downloadPdf}>
+              onPress={detail.downloadPdf}
+            >
               {pdfLabel}
             </Button>
           </View>
@@ -242,8 +293,8 @@ const styles = StyleSheet.create({
     color: colors.textStrong,
   },
   moneyRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s3,
   },
   moneyLabel: {
@@ -267,8 +318,8 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   balanceHead: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s3,
   },
   balanceName: {

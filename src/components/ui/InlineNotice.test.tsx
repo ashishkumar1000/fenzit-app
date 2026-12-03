@@ -7,16 +7,16 @@
  *  - The optional dismiss button renders only when `onDismiss` is provided
  *    and fires `onDismiss` on tap.
  */
-import type ReactTestRenderer from 'react-test-renderer';
-import type { StyleProp, ViewStyle } from 'react-native';
-import { StyleSheet } from 'react-native';
-import { act, create } from 'react-test-renderer';
-import { Text } from 'react-native';
-import { InlineNotice } from './InlineNotice';
-import { colors, touch } from '../../theme';
+import type ReactTestRenderer from "react-test-renderer";
+import type { StyleProp, ViewStyle } from "react-native";
+import { StyleSheet } from "react-native";
+import { act, create } from "react-test-renderer";
+import { Text } from "react-native";
+import { InlineNotice } from "./InlineNotice";
+import { colors, touch } from "../../theme";
 
 function renderNotice(
-  props: React.ComponentProps<typeof InlineNotice>,
+  props: React.ComponentProps<typeof InlineNotice>
 ): ReactTestRenderer.ReactTestRenderer {
   let renderer!: ReactTestRenderer.ReactTestRenderer;
   act(() => {
@@ -26,7 +26,7 @@ function renderNotice(
 }
 
 function alertContainer(renderer: ReactTestRenderer.ReactTestRenderer) {
-  return renderer.root.findByProps({ accessibilityRole: 'alert' });
+  return renderer.root.findByProps({ accessibilityRole: "alert" });
 }
 
 function messageText(renderer: ReactTestRenderer.ReactTestRenderer) {
@@ -41,26 +41,30 @@ function flatStyle(node: { props: { style?: StyleProp<ViewStyle> } }) {
 /** The IconButton wraps a Pressable with `accessibilityLabel="Dismiss"`. */
 function findDismissButton(renderer: ReactTestRenderer.ReactTestRenderer) {
   return renderer.root.findByProps({
-    accessibilityRole: 'button',
-    accessibilityLabel: 'Dismiss',
+    accessibilityRole: "button",
+    accessibilityLabel: "Dismiss",
   });
 }
 
-describe('InlineNotice', () => {
-  it('renders the message in an alert container', () => {
-    const renderer = renderNotice({ message: 'Saved' });
-    expect(messageText(renderer).props.children).toBe('Saved');
+describe("InlineNotice", () => {
+  it("renders the message in an alert container", () => {
+    const renderer = renderNotice({ message: "Saved" });
+    expect(messageText(renderer).props.children).toBe("Saved");
     expect(alertContainer(renderer)).toBeDefined();
   });
 
-  it('no dismiss button when onDismiss is omitted', () => {
-    const renderer = renderNotice({ message: 'Info' });
+  it("no dismiss button when onDismiss is omitted", () => {
+    const renderer = renderNotice({ message: "Info" });
     expect(() => findDismissButton(renderer)).toThrow();
   });
 
-  it('renders a dismiss button when onDismiss is given; tapping it fires the handler', () => {
+  it("renders a dismiss button when onDismiss is given; tapping it fires the handler", () => {
     const onDismiss = jest.fn();
-    const renderer = renderNotice({ message: 'Saved', tone: 'success', onDismiss });
+    const renderer = renderNotice({
+      message: "Saved",
+      tone: "success",
+      onDismiss,
+    });
     const btn = findDismissButton(renderer);
     expect(btn).toBeDefined();
 
@@ -70,8 +74,8 @@ describe('InlineNotice', () => {
     expect(onDismiss).toHaveBeenCalledTimes(1);
   });
 
-  it('info tone uses the scheduled (amber) palette', () => {
-    const renderer = renderNotice({ message: 'i', tone: 'info' });
+  it("info tone uses the scheduled (amber) palette", () => {
+    const renderer = renderNotice({ message: "i", tone: "info" });
     const style = flatStyle(alertContainer(renderer)) as Record<string, string>;
     expect(style.backgroundColor).toBe(colors.status.scheduled.bg);
     expect(style.borderColor).toBe(colors.status.scheduled.border);
@@ -80,23 +84,23 @@ describe('InlineNotice', () => {
   // The services-off recovery block renders through `warning` — a
   // device-toggle state is a recoverable warning, never danger red. It
   // shares the scheduled amber triad (no separate warning tokens exist).
-  it('warning tone uses the scheduled (amber) palette — not the danger red', () => {
-    const renderer = renderNotice({ message: 'w', tone: 'warning' });
+  it("warning tone uses the scheduled (amber) palette — not the danger red", () => {
+    const renderer = renderNotice({ message: "w", tone: "warning" });
     const style = flatStyle(alertContainer(renderer)) as Record<string, string>;
     expect(style.backgroundColor).toBe(colors.status.scheduled.bg);
     expect(style.borderColor).toBe(colors.status.scheduled.border);
     expect(style.backgroundColor).not.toBe(colors.status.cancelled.bg);
   });
 
-  it('success tone uses the done (green) palette', () => {
-    const renderer = renderNotice({ message: 's', tone: 'success' });
+  it("success tone uses the done (green) palette", () => {
+    const renderer = renderNotice({ message: "s", tone: "success" });
     const style = flatStyle(alertContainer(renderer)) as Record<string, string>;
     expect(style.backgroundColor).toBe(colors.status.done.bg);
     expect(style.borderColor).toBe(colors.status.done.border);
   });
 
-  it('neutral tone uses the surfaceSunken + borderSubtle palette', () => {
-    const renderer = renderNotice({ message: 'n', tone: 'neutral' });
+  it("neutral tone uses the surfaceSunken + borderSubtle palette", () => {
+    const renderer = renderNotice({ message: "n", tone: "neutral" });
     const style = flatStyle(alertContainer(renderer)) as Record<string, string>;
     expect(style.backgroundColor).toBe(colors.surfaceSunken);
     expect(style.borderColor).toBe(colors.borderSubtle);
@@ -106,19 +110,21 @@ describe('InlineNotice', () => {
   // content (TrueSheet) an unfloored text row mis-measured on device and
   // dropped its text entirely. If this floor regresses, the sheet-hosted
   // notices render as icon-only slivers again — see InlineError's root note.
-  it('floors the banner at the touch minimum', () => {
-    const renderer = renderNotice({ message: 'floor' });
+  it("floors the banner at the touch minimum", () => {
+    const renderer = renderNotice({ message: "floor" });
     const style = flatStyle(alertContainer(renderer));
     expect(style?.minHeight).toBe(touch.min);
   });
 
-  it('the three tones use distinct backgrounds (no palette drift)', () => {
-    const info = renderNotice({ message: 'i', tone: 'info' });
-    const success = renderNotice({ message: 's', tone: 'success' });
-    const neutral = renderNotice({ message: 'n', tone: 'neutral' });
+  it("the three tones use distinct backgrounds (no palette drift)", () => {
+    const info = renderNotice({ message: "i", tone: "info" });
+    const success = renderNotice({ message: "s", tone: "success" });
+    const neutral = renderNotice({ message: "n", tone: "neutral" });
     const infoBg = flatStyle(alertContainer(info))?.backgroundColor as string;
-    const successBg = flatStyle(alertContainer(success))?.backgroundColor as string;
-    const neutralBg = flatStyle(alertContainer(neutral))?.backgroundColor as string;
+    const successBg = flatStyle(alertContainer(success))
+      ?.backgroundColor as string;
+    const neutralBg = flatStyle(alertContainer(neutral))
+      ?.backgroundColor as string;
     expect(new Set([infoBg, successBg, neutralBg]).size).toBe(3);
   });
 });

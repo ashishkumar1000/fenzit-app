@@ -18,8 +18,8 @@
  *   check-out { workDate, checkinAt, checkoutAt, workedMinutes,
  *               earlyCheckout, earlyCheckoutMinutes, dayContext }
  */
-import { apiClient } from '../api/apiClient';
-import type { AttendanceLocationFix } from '../location/attendanceLocation';
+import { apiClient } from "../api/apiClient";
+import type { AttendanceLocationFix } from "../location/attendanceLocation";
 
 export interface DayContextFlags {
   isWeeklyOff: boolean;
@@ -47,26 +47,30 @@ export interface CheckOutResponse {
 }
 
 async function postCheck(
-  path: '/attendance/me/check-in' | '/attendance/me/check-out',
+  path: "/attendance/me/check-in" | "/attendance/me/check-out",
   fix: AttendanceLocationFix,
   idempotencyKey: string,
-  confirmLeaveCancel?: boolean,
+  confirmLeaveCancel?: boolean
 ): Promise<CheckInResponse | CheckOutResponse> {
-  const res = await apiClient.post<CheckInResponse | CheckOutResponse>(path, {
-    latitude: fix.latitude,
-    longitude: fix.longitude,
-    accuracyM: fix.accuracyM,
-    mocked: fix.mocked,
-    provider: fix.provider,
-    fixAgeMs: fix.fixAgeMs,
-    // confirmLeaveCancel (17-8 D3) rides ONLY the leave-dialog Continue
-    // path — the caller (useCheckInOut) passes it exclusively from there;
-    // the BE DTO accepts-and-ignores it unless its gate holds. Absent
-    // stays absent on the wire (the 16-4 body shape, byte-identical).
-    ...(confirmLeaveCancel !== undefined ? { confirmLeaveCancel } : {}),
-  }, {
-    headers: { 'X-Idempotency-Key': idempotencyKey },
-  });
+  const res = await apiClient.post<CheckInResponse | CheckOutResponse>(
+    path,
+    {
+      latitude: fix.latitude,
+      longitude: fix.longitude,
+      accuracyM: fix.accuracyM,
+      mocked: fix.mocked,
+      provider: fix.provider,
+      fixAgeMs: fix.fixAgeMs,
+      // confirmLeaveCancel (17-8 D3) rides ONLY the leave-dialog Continue
+      // path — the caller (useCheckInOut) passes it exclusively from there;
+      // the BE DTO accepts-and-ignores it unless its gate holds. Absent
+      // stays absent on the wire (the 16-4 body shape, byte-identical).
+      ...(confirmLeaveCancel !== undefined ? { confirmLeaveCancel } : {}),
+    },
+    {
+      headers: { "X-Idempotency-Key": idempotencyKey },
+    }
+  );
   return res.data;
 }
 
@@ -74,9 +78,21 @@ export const attendanceCheckInService = {
   checkIn: (
     fix: AttendanceLocationFix,
     idempotencyKey: string,
-    confirmLeaveCancel?: boolean,
+    confirmLeaveCancel?: boolean
   ): Promise<CheckInResponse> =>
-    postCheck('/attendance/me/check-in', fix, idempotencyKey, confirmLeaveCancel) as Promise<CheckInResponse>,
-  checkOut: (fix: AttendanceLocationFix, idempotencyKey: string): Promise<CheckOutResponse> =>
-    postCheck('/attendance/me/check-out', fix, idempotencyKey) as Promise<CheckOutResponse>,
+    postCheck(
+      "/attendance/me/check-in",
+      fix,
+      idempotencyKey,
+      confirmLeaveCancel
+    ) as Promise<CheckInResponse>,
+  checkOut: (
+    fix: AttendanceLocationFix,
+    idempotencyKey: string
+  ): Promise<CheckOutResponse> =>
+    postCheck(
+      "/attendance/me/check-out",
+      fix,
+      idempotencyKey
+    ) as Promise<CheckOutResponse>,
 };

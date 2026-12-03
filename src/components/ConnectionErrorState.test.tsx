@@ -4,21 +4,21 @@
  * second may say "No internet connection", so the copy is pinned here rather
  * than left to a caller to guess.
  */
-import React from 'react';
-import type ReactTestRenderer from 'react-test-renderer';
-import { act, create } from 'react-test-renderer';
-import { Text } from 'react-native';
+import React from "react";
+import type ReactTestRenderer from "react-test-renderer";
+import { act, create } from "react-test-renderer";
+import { Text } from "react-native";
 import {
   // @ts-expect-error — mock-only named exports (the root __mocks__ module)
   __setNetInfoState,
   // @ts-expect-error — mock-only named exports
   __resetNetInfoMock,
-} from '@react-native-community/netinfo';
-import { Button } from './ui';
-import { ConnectionErrorState } from './ConnectionErrorState';
+} from "@react-native-community/netinfo";
+import { Button } from "./ui";
+import { ConnectionErrorState } from "./ConnectionErrorState";
 
 const offlineState = {
-  type: 'none',
+  type: "none",
   isConnected: false,
   isInternetReachable: false,
   details: { isConnectionExpensive: false },
@@ -26,16 +26,21 @@ const offlineState = {
 
 function texts(root: ReactTestRenderer.ReactTestInstance): string[] {
   return root
-    .findAll(n => n.type === Text)
-    .map(n => (typeof n.props.children === 'string' ? n.props.children : ''))
+    .findAll((n) => n.type === Text)
+    .map((n) => (typeof n.props.children === "string" ? n.props.children : ""))
     .filter(Boolean);
 }
 
-async function renderState(onRetry: () => void): Promise<ReactTestRenderer.ReactTestInstance> {
+async function renderState(
+  onRetry: () => void
+): Promise<ReactTestRenderer.ReactTestInstance> {
   let renderer!: ReactTestRenderer.ReactTestRenderer;
   await act(async () => {
     renderer = create(
-      <ConnectionErrorState title="We could not load today's details." onRetry={onRetry} />,
+      <ConnectionErrorState
+        title="We could not load today's details."
+        onRetry={onRetry}
+      />
     );
   });
   mounted.push(renderer);
@@ -52,14 +57,16 @@ afterEach(() => {
   __resetNetInfoMock();
 });
 
-describe('ConnectionErrorState', () => {
-  it('a failed load names the screen, not the connection', async () => {
+describe("ConnectionErrorState", () => {
+  it("a failed load names the screen, not the connection", async () => {
     const onRetry = jest.fn();
     const root = await renderState(onRetry);
 
     expect(texts(root)).toContain("We could not load today's details.");
-    expect(texts(root)).toContain('Something went wrong. Please try again in a moment.');
-    expect(texts(root)).not.toContain('No internet connection');
+    expect(texts(root)).toContain(
+      "Something went wrong. Please try again in a moment."
+    );
+    expect(texts(root)).not.toContain("No internet connection");
 
     act(() => {
       root.findByType(Button).props.onPress();
@@ -75,23 +82,25 @@ describe('ConnectionErrorState', () => {
       __setNetInfoState(offlineState as never);
     });
 
-    expect(texts(root)).toContain('No internet connection');
-    expect(texts(root)).toContain('Check your mobile data or Wi-Fi, then try again.');
+    expect(texts(root)).toContain("No internet connection");
+    expect(texts(root)).toContain(
+      "Check your mobile data or Wi-Fi, then try again."
+    );
     expect(texts(root)).not.toContain("We could not load today's details.");
   });
 });
 
-  it('an unknown connectivity answer stays a failed load, never "No internet connection"', async () => {
-    const root = await renderState(jest.fn());
-    act(() => {
-      __setNetInfoState({
-        type: 'unknown',
-        isConnected: null,
-        isInternetReachable: null,
-        details: null,
-      } as never);
-    });
-
-    expect(texts(root)).toContain("We could not load today's details.");
-    expect(texts(root)).not.toContain('No internet connection');
+it('an unknown connectivity answer stays a failed load, never "No internet connection"', async () => {
+  const root = await renderState(jest.fn());
+  act(() => {
+    __setNetInfoState({
+      type: "unknown",
+      isConnected: null,
+      isInternetReachable: null,
+      details: null,
+    } as never);
   });
+
+  expect(texts(root)).toContain("We could not load today's details.");
+  expect(texts(root)).not.toContain("No internet connection");
+});

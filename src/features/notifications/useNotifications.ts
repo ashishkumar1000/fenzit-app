@@ -21,12 +21,12 @@
  * back; an unknown outcome (`ApiError.status === 0` — offline, timeout) does
  * NOT, because the POST may have landed: the server is re-asked instead.
  */
-import { useCallback, useEffect, useSyncExternalStore } from 'react';
-import { notificationService } from '../../services';
-import { registerReset } from '../../services/resetRegistry';
-import type { ApiError } from '../../services';
-import { FOCUS_REFRESH_TTL_MS } from '../../constants';
-import type { ApiNotification } from '../../services';
+import { useCallback, useEffect, useSyncExternalStore } from "react";
+import { notificationService } from "../../services";
+import { registerReset } from "../../services/resetRegistry";
+import type { ApiError } from "../../services";
+import { FOCUS_REFRESH_TTL_MS } from "../../constants";
+import type { ApiNotification } from "../../services";
 
 interface NotificationsState {
   /** Newest first — the server's sort; the client never re-sorts. */
@@ -82,7 +82,7 @@ let resetGen = 0;
 
 function setState(next: Partial<NotificationsState>) {
   state = { ...state, ...next };
-  subscribers.forEach(notify => notify());
+  subscribers.forEach((notify) => notify());
 }
 
 function subscribe(callback: () => void) {
@@ -115,8 +115,12 @@ let listSeq = 0;
  * `opts.force` (pull-to-refresh) — the same throttle discipline as
  * `loadJobs`, with the shared TTL constant instead of a copied literal.
  */
-export function loadNotifications(opts: { force?: boolean } = {}): Promise<void> {
-  const fresh = state.lastLoadedAt && Date.now() - state.lastLoadedAt < FOCUS_REFRESH_TTL_MS;
+export function loadNotifications(
+  opts: { force?: boolean } = {}
+): Promise<void> {
+  const fresh =
+    state.lastLoadedAt &&
+    Date.now() - state.lastLoadedAt < FOCUS_REFRESH_TTL_MS;
   if (!opts.force) {
     // A FORCED refresh never shares the in-flight slot: with a page-2 GET
     // in flight, returning that promise would resolve a pull-to-refresh
@@ -131,7 +135,7 @@ export function loadNotifications(opts: { force?: boolean } = {}): Promise<void>
   setState({ isLoading: !state.hasLoaded, error: null });
   const request: Promise<void> = notificationService
     .list()
-    .then(page => {
+    .then((page) => {
       if (gen !== resetGen || seq !== listSeq) return; // cleared, or superseded
       setState({
         items: page.data,
@@ -147,7 +151,7 @@ export function loadNotifications(opts: { force?: boolean } = {}): Promise<void>
     })
     .catch((error: ApiError) => {
       if (gen !== resetGen || seq !== listSeq) return;
-      console.warn('[useNotifications] GET /notifications failed →', error);
+      console.warn("[useNotifications] GET /notifications failed →", error);
       // Keep prior rows on screen: a failed refresh must not empty the list.
       setState({ isLoading: false, error: error.message });
     })
@@ -165,7 +169,12 @@ export function loadNotifications(opts: { force?: boolean } = {}): Promise<void>
  * against double-taps, missing cursors and rows that moved between pages.
  */
 export function loadMoreNotifications(): Promise<void> {
-  if (listInFlight || state.isLoadingMore || !state.hasMore || !state.nextCursor) {
+  if (
+    listInFlight ||
+    state.isLoadingMore ||
+    !state.hasMore ||
+    !state.nextCursor
+  ) {
     return Promise.resolve();
   }
   const gen = resetGen;
@@ -173,10 +182,10 @@ export function loadMoreNotifications(): Promise<void> {
   setState({ isLoadingMore: true, error: null });
   const request: Promise<void> = notificationService
     .list({ cursor: state.nextCursor })
-    .then(page => {
+    .then((page) => {
       if (gen !== resetGen || seq !== listSeq) return; // cleared, or superseded
-      const existingIds = new Set(state.items.map(n => n.id));
-      const appended = page.data.filter(n => !existingIds.has(n.id));
+      const existingIds = new Set(state.items.map((n) => n.id));
+      const appended = page.data.filter((n) => !existingIds.has(n.id));
       setState({
         items: [...state.items, ...appended],
         nextCursor: page.nextCursor,
@@ -188,7 +197,10 @@ export function loadMoreNotifications(): Promise<void> {
     })
     .catch((error: ApiError) => {
       if (gen !== resetGen || seq !== listSeq) return;
-      console.warn('[useNotifications] GET /notifications (page 2+) failed →', error);
+      console.warn(
+        "[useNotifications] GET /notifications (page 2+) failed →",
+        error
+      );
       setState({ isLoadingMore: false, error: error.message });
     })
     .finally(() => {
@@ -210,7 +222,9 @@ let countInFlight: Promise<void> | null = null;
  */
 export function loadUnreadCount(opts: { force?: boolean } = {}): Promise<void> {
   if (countInFlight) return countInFlight;
-  const fresh = state.lastCountedAt && Date.now() - state.lastCountedAt < FOCUS_REFRESH_TTL_MS;
+  const fresh =
+    state.lastCountedAt &&
+    Date.now() - state.lastCountedAt < FOCUS_REFRESH_TTL_MS;
   if (!opts.force && fresh) return Promise.resolve();
   const gen = resetGen;
   const request: Promise<void> = notificationService
@@ -223,7 +237,10 @@ export function loadUnreadCount(opts: { force?: boolean } = {}): Promise<void> {
       if (gen !== resetGen) return;
       // The badge is cosmetic — a failed count keeps the last value and
       // stays log-only; the next focus retries. Never an on-screen error.
-      console.warn('[useNotifications] GET /notifications/unread-count failed →', error);
+      console.warn(
+        "[useNotifications] GET /notifications/unread-count failed →",
+        error
+      );
     })
     .finally(() => {
       // Clear the slot only if it still holds THIS request — see the list
@@ -244,7 +261,7 @@ export function loadUnreadCount(opts: { force?: boolean } = {}): Promise<void> {
  * just doesn't spend a POST.
  */
 export function markNotificationRead(id: string): Promise<void> {
-  const row = state.items.find(n => n.id === id);
+  const row = state.items.find((n) => n.id === id);
   if (!row || row.readAt) return Promise.resolve();
 
   const gen = resetGen;
@@ -252,8 +269,11 @@ export function markNotificationRead(id: string): Promise<void> {
   // re-pair it (by id) against whatever rows are live when the POST lands.
   const previous = { ...row };
   setState({
-    items: state.items.map(n => (n.id === id ? { ...n, readAt: n.readAt ?? new Date().toISOString() } : n)),
-    unreadCount: state.unreadCount === null ? null : Math.max(0, state.unreadCount - 1),
+    items: state.items.map((n) =>
+      n.id === id ? { ...n, readAt: n.readAt ?? new Date().toISOString() } : n
+    ),
+    unreadCount:
+      state.unreadCount === null ? null : Math.max(0, state.unreadCount - 1),
     mutationError: null,
   });
 
@@ -296,14 +316,15 @@ export function markNotificationRead(id: string): Promise<void> {
  * a skipped one strands rows).
  */
 export function markAllNotificationsRead(): Promise<void> {
-  if (state.items.length === 0 && state.unreadCount === 0) return Promise.resolve();
+  if (state.items.length === 0 && state.unreadCount === 0)
+    return Promise.resolve();
 
   const gen = resetGen;
   // Snapshot the rows (the badge needs no snapshot — see the rollbacks).
-  const previous = state.items.map(n => ({ ...n }));
+  const previous = state.items.map((n) => ({ ...n }));
   const readStamp = new Date().toISOString();
   setState({
-    items: state.items.map(n => ({ ...n, readAt: n.readAt ?? readStamp })),
+    items: state.items.map((n) => ({ ...n, readAt: n.readAt ?? readStamp })),
     unreadCount: 0,
     mutationError: null,
   });
@@ -337,7 +358,7 @@ export function markAllNotificationsRead(): Promise<void> {
  */
 function rollbackMarkRead(previous: ApiNotification): void {
   setState({
-    items: state.items.map(n => (n.id === previous.id ? previous : n)),
+    items: state.items.map((n) => (n.id === previous.id ? previous : n)),
   });
 }
 
@@ -347,9 +368,9 @@ function rollbackMarkAll(previous: ApiNotification[]): void {
   // NOTE: `readAt: null` (unread) is a real value here, so the lookup must
   // branch on presence — `?? readAt` would treat the snapshot's nulls as
   // missing and keep the optimistic read stamp.
-  const readStateById = new Map(previous.map(n => [n.id, n.readAt]));
+  const readStateById = new Map(previous.map((n) => [n.id, n.readAt]));
   setState({
-    items: state.items.map(n => {
+    items: state.items.map((n) => {
       if (!readStateById.has(n.id)) return n;
       return { ...n, readAt: readStateById.get(n.id) ?? null };
     }),

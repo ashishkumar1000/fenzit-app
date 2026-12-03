@@ -9,24 +9,24 @@
  *
  * Extracted so `WeeklyOffScreen.tsx` stays under the ~300-line file limit.
  */
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useFocusEffect } from '@react-navigation/native';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useFocusEffect } from "@react-navigation/native";
+import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type {
   ProfileTechnician,
   WeeklyOffOverrideResponse,
-} from '../../../services';
-import type { RootStackParamList } from '../../../navigation/types';
-import { loadMyProfile, useMyProfile } from '../../profile/useMyProfile';
+} from "../../../services";
+import type { RootStackParamList } from "../../../navigation/types";
+import { loadMyProfile, useMyProfile } from "../../profile/useMyProfile";
 
 type ScreenProps = NativeStackScreenProps<
   RootStackParamList,
-  'AttendanceWeeklyOff'
+  "AttendanceWeeklyOff"
 >;
 
 export type OverrideSheetState =
-  | { kind: 'edit'; override: WeeklyOffOverrideResponse }
-  | { kind: 'add'; picked?: ProfileTechnician }
+  | { kind: "edit"; override: WeeklyOffOverrideResponse }
+  | { kind: "add"; picked?: ProfileTechnician }
   | null;
 
 export interface UseOverrideSheetResult {
@@ -51,7 +51,7 @@ export function useOverrideSheet({
   navigation,
   route,
   onOpen,
-}: Pick<ScreenProps, 'navigation' | 'route'> & {
+}: Pick<ScreenProps, "navigation" | "route"> & {
   /**
    * Runs on EVERY path that opens the sheet — the Add CTA, an Edit tap and
    * the picker round-trip (15-6 review iteration 1). The screen drops a
@@ -73,7 +73,7 @@ export function useOverrideSheet({
   useFocusEffect(
     useCallback(() => {
       void loadMyProfile({ force: true });
-    }, []),
+    }, [])
   );
   // Active technicians only (15-6 review): `status` flips from 'invited' to
   // 'active' at first login, and an override for someone who never activated
@@ -82,8 +82,8 @@ export function useOverrideSheet({
   // the backend is known to publish for a usable technician.
   const technicians = useMemo(() => profile?.technicians ?? [], [profile]);
   const employees = useMemo(
-    () => technicians.filter((t) => t.status === 'active'),
-    [technicians],
+    () => technicians.filter((t) => t.status === "active"),
+    [technicians]
   );
 
   // The disabled CTA always carries its reason: a greyed "Set weekly off"
@@ -91,26 +91,26 @@ export function useOverrideSheet({
   // owner's roster was all-invited and nothing on screen said why the CTA
   // was dead).
   const addDisabledReason = useMemo(() => {
-    if (isProfileLoading && !profile) return 'Loading your team…';
+    if (isProfileLoading && !profile) return "Loading your team…";
     if (technicians.length === 0) {
-      return 'No employees yet. Add an employee first, then set their weekly off here.';
+      return "No employees yet. Add an employee first, then set their weekly off here.";
     }
     if (employees.length === 0) {
-      return 'No active employees yet. Employees become active after they sign in to the app for the first time — then you can set their weekly off here.';
+      return "No active employees yet. Employees become active after they sign in to the app for the first time — then you can set their weekly off here.";
     }
     return null;
   }, [isProfileLoading, profile, technicians, employees]);
 
   const openAddOverride = useCallback(() => {
     onOpen?.();
-    setOpenSheetFor({ kind: 'add' });
+    setOpenSheetFor({ kind: "add" });
   }, [onOpen]);
   const openEditOverride = useCallback(
     (override: WeeklyOffOverrideResponse) => {
       onOpen?.();
-      setOpenSheetFor({ kind: 'edit', override });
+      setOpenSheetFor({ kind: "edit", override });
     },
-    [onOpen],
+    [onOpen]
   );
 
   // Push the existing technician picker; it returns the picked id via
@@ -128,8 +128,8 @@ export function useOverrideSheet({
     // while an employee activated (R-24). The picker reads the same store,
     // so the list updates live if the response lands after it mounts.
     void loadMyProfile({ force: true });
-    navigation.navigate('SelectTechnicians', {
-      returnTo: 'AttendanceWeeklyOff',
+    navigation.navigate("SelectTechnicians", {
+      returnTo: "AttendanceWeeklyOff",
       activeOnly: true,
     });
   }, [navigation]);
@@ -146,7 +146,7 @@ export function useOverrideSheet({
     const employee = employees.find((e) => e.id === pickedId);
     if (employee) {
       onOpen?.();
-      setOpenSheetFor({ kind: 'add', picked: employee });
+      setOpenSheetFor({ kind: "add", picked: employee });
     }
     setParams({ selectedTechnicianId: undefined });
   }, [pickedId, employees, setParams, onOpen]);

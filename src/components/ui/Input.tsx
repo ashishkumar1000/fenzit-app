@@ -6,7 +6,7 @@
  * comfortable touch target on native). Focus shows a soft-blue border;
  * errors turn the border red and swap helper text for the message.
  */
-import { forwardRef, useState, type ReactNode } from 'react';
+import { forwardRef, useState, type ReactNode } from "react";
 import {
   Pressable,
   StyleSheet,
@@ -17,10 +17,17 @@ import {
   type TextInputInstance,
   type TextInputProps,
   type ViewStyle,
-} from 'react-native';
-import {colors, fontSize, radius, typography, touch, spacing} from '../../theme';
-import { X } from 'lucide-react-native';
-import { FloatingLabel } from './FloatingLabel';
+} from "react-native";
+import {
+  colors,
+  fontSize,
+  radius,
+  typography,
+  touch,
+  spacing,
+} from "../../theme";
+import { X } from "lucide-react-native";
+import { FloatingLabel } from "./FloatingLabel";
 
 export type InputProps = {
   label?: string;
@@ -53,32 +60,45 @@ export type InputProps = {
   style?: StyleProp<ViewStyle>;
 } & Pick<
   TextInputProps,
-  'keyboardType' | 'autoCapitalize' | 'autoCorrect' | 'secureTextEntry' | 'maxLength' | 'onBlur' | 'onFocus' | 'multiline' | 'numberOfLines' | 'autoFocus' | 'accessibilityLabel'
+  | "keyboardType"
+  | "autoCapitalize"
+  | "autoCorrect"
+  | "secureTextEntry"
+  | "maxLength"
+  | "onBlur"
+  | "onFocus"
+  | "multiline"
+  | "numberOfLines"
+  | "autoFocus"
+  | "accessibilityLabel"
 >;
 
 /** Ref forwards to the underlying `TextInput` (e.g. to focus it
  *  programmatically when a native sheet finishes presenting). RN 0.87 types
  *  the instance as `TextInputInstance` (a ReactNativeElement — focus() lives
  *  there), no longer the component's props type. */
-export const Input = forwardRef<TextInputInstance, InputProps>(function Input({
-  label,
-  value,
-  onChangeText,
-  placeholder,
-  leadingIcon = null,
-  trailingAdornment = null,
-  helper = '',
-  error = '',
-  disabled = false,
-  required = false,
-  editable = true,
-  floatingLabel = true,
-  clearable = false,
-  style,
-  onFocus,
-  onBlur,
-  ...rest
-}, ref) {
+export const Input = forwardRef<TextInputInstance, InputProps>(function Input(
+  {
+    label,
+    value,
+    onChangeText,
+    placeholder,
+    leadingIcon = null,
+    trailingAdornment = null,
+    helper = "",
+    error = "",
+    disabled = false,
+    required = false,
+    editable = true,
+    floatingLabel = true,
+    clearable = false,
+    style,
+    onFocus,
+    onBlur,
+    ...rest
+  },
+  ref
+) {
   const [focused, setFocused] = useState(false);
   const invalid = Boolean(error);
   const fieldBg = disabled ? colors.surfaceSunken : colors.surfaceCard;
@@ -86,8 +106,8 @@ export const Input = forwardRef<TextInputInstance, InputProps>(function Input({
   const borderColor = invalid
     ? colors.danger
     : focused
-    ? colors.borderFocus
-    : colors.borderDefault;
+      ? colors.borderFocus
+      : colors.borderDefault;
 
   return (
     <View style={[styles.wrap, style]}>
@@ -103,14 +123,17 @@ export const Input = forwardRef<TextInputInstance, InputProps>(function Input({
           styles.field,
           {
             borderColor,
-            backgroundColor: disabled ? colors.surfaceSunken : colors.surfaceCard,
+            backgroundColor: disabled
+              ? colors.surfaceSunken
+              : colors.surfaceCard,
           },
           // Only a field that actually shows a notched label needs the
           // taller box — an unlabelled search field stays 48px.
           floatingLabel && label ? styles.fieldLarge : null,
           rest.multiline ? styles.fieldMultiline : null,
           focused && !invalid ? styles.fieldFocused : null,
-        ]}>
+        ]}
+      >
         {leadingIcon ? <View style={styles.leading}>{leadingIcon}</View> : null}
         <TextInput
           ref={ref}
@@ -123,7 +146,7 @@ export const Input = forwardRef<TextInputInstance, InputProps>(function Input({
           // tap-to-open-picker field, not real text entry) — without this,
           // the `TextInput` can still capture the touch on some platform
           // versions instead of bubbling it up to that wrapper.
-          pointerEvents={!disabled && editable ? 'auto' : 'none'}
+          pointerEvents={!disabled && editable ? "auto" : "none"}
           onFocus={(e) => {
             setFocused(true);
             onFocus?.(e);
@@ -145,14 +168,19 @@ export const Input = forwardRef<TextInputInstance, InputProps>(function Input({
           ]}
           {...rest}
         />
-        {trailingAdornment ? <View style={styles.trailing}>{trailingAdornment}</View> : null}
+        {trailingAdornment ? (
+          <View style={styles.trailing}>{trailingAdornment}</View>
+        ) : null}
         {clearable && value && editable && !disabled ? (
           <Pressable
-            onPress={() => onChangeText?.('')}
+            onPress={() => onChangeText?.("")}
             accessibilityRole="button"
-            accessibilityLabel={label ? `Clear ${label.toLowerCase()}` : 'Clear'}
+            accessibilityLabel={
+              label ? `Clear ${label.toLowerCase()}` : "Clear"
+            }
             hitSlop={8}
-            style={styles.clearHit}>
+            style={styles.clearHit}
+          >
             <View style={styles.clearCircle}>
               <X size={14} color={colors.surfaceCard} strokeWidth={3} />
             </View>
@@ -180,7 +208,7 @@ export const Input = forwardRef<TextInputInstance, InputProps>(function Input({
 const styles = StyleSheet.create({
   wrap: {
     gap: 6,
-    width: '100%',
+    width: "100%",
   },
   label: {
     ...typography.label,
@@ -190,8 +218,8 @@ const styles = StyleSheet.create({
     color: colors.danger,
   },
   field: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 10,
     height: touch.comfort,
     paddingHorizontal: 14,
@@ -218,14 +246,14 @@ const styles = StyleSheet.create({
   fieldMultiline: {
     height: undefined,
     minHeight: 96,
-    alignItems: 'flex-start',
+    alignItems: "flex-start",
     paddingVertical: spacing.s3,
   },
   leading: {
-    justifyContent: 'center',
+    justifyContent: "center",
   },
   trailing: {
-    justifyContent: 'center',
+    justifyContent: "center",
   },
   input: {
     flex: 1,
@@ -236,11 +264,11 @@ const styles = StyleSheet.create({
     // Centre the text box in the row so it lines up with the leading icon and
     // the placeholder. (A marginBottom nudge here pushed the text above the
     // icon's centre line.) Android also needs this to vertically centre text.
-    textAlignVertical: 'center',
+    textAlignVertical: "center",
   },
   inputMultiline: {
-    alignSelf: 'stretch',
-    textAlignVertical: 'top',
+    alignSelf: "stretch",
+    textAlignVertical: "top",
   },
   helper: {
     ...typography.caption,
@@ -249,20 +277,19 @@ const styles = StyleSheet.create({
   clearHit: {
     width: 44,
     height: 44,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     marginRight: -10,
   },
   clearCircle: {
     width: 24,
     height: 24,
     borderRadius: 12,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     backgroundColor: colors.textMuted,
   },
   helperError: {
     color: colors.danger,
   },
 });
-

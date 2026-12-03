@@ -15,13 +15,13 @@
  * `loadJobs()` again, which is throttled (skipped within 15s of a success) so
  * tab-hopping doesn't hammer the endpoint. Filter changes bypass the throttle.
  */
-import { useCallback, useEffect, useSyncExternalStore } from 'react';
-import { jobService } from '../../services';
-import { registerReset } from '../../services/resetRegistry';
-import type { ApiError, ApiJob } from '../../services';
-import { isSameIstDay } from '../../utils';
-import { filterForScope } from './scopeFilters';
-import type { JobFilter, JobScope } from './types';
+import { useCallback, useEffect, useSyncExternalStore } from "react";
+import { jobService } from "../../services";
+import { registerReset } from "../../services/resetRegistry";
+import type { ApiError, ApiJob } from "../../services";
+import { isSameIstDay } from "../../utils";
+import { filterForScope } from "./scopeFilters";
+import type { JobFilter, JobScope } from "./types";
 
 interface JobsState {
   jobs: ApiJob[];
@@ -44,8 +44,8 @@ interface JobsState {
 
 const INITIAL: JobsState = {
   jobs: [],
-  scope: 'today',
-  filter: 'all',
+  scope: "today",
+  filter: "all",
   isLoading: true,
   isLoadingMore: false,
   error: null,
@@ -66,9 +66,9 @@ let state: JobsState = INITIAL;
  * refresh queues behind instead of being swallowed (see `loadJobs`).
  */
 let inFlight: Promise<void> | null = null;
-let inFlightKind: 'load' | 'more' = 'load';
-let inFlightScope: JobScope = 'today';
-let inFlightFilter: JobFilter = 'all';
+let inFlightKind: "load" | "more" = "load";
+let inFlightScope: JobScope = "today";
+let inFlightFilter: JobFilter = "all";
 
 /**
  * Bumped by `clearJobs`. Any response that lands after a bump is stale —
@@ -79,7 +79,7 @@ let resetGen = 0;
 
 function setState(next: Partial<JobsState>) {
   state = { ...state, ...next };
-  subscribers.forEach(notify => notify());
+  subscribers.forEach((notify) => notify());
 }
 
 function subscribe(callback: () => void) {
@@ -97,7 +97,7 @@ function getSnapshot() {
  * Filter chip → API status values. `all` sends no status param, which the
  * server treats as every status in the day window.
  */
-const filterToStatuses = (f: JobFilter) => (f === 'all' ? undefined : [f]);
+const filterToStatuses = (f: JobFilter) => (f === "all" ? undefined : [f]);
 
 /**
  * Loads page 1 for `scope` + `filter` (defaults: whatever is on screen).
@@ -126,16 +126,27 @@ const filterToStatuses = (f: JobFilter) => (f === 'all' ? undefined : [f]);
 export function loadJobs(
   scope: JobScope = state.scope,
   filter: JobFilter = state.filter,
-  opts: { force?: boolean } = {},
+  opts: { force?: boolean } = {}
 ): Promise<void> {
   if (inFlight) {
-    if (inFlightKind === 'load' && scope === inFlightScope && filter === inFlightFilter && !opts.force) {
+    if (
+      inFlightKind === "load" &&
+      scope === inFlightScope &&
+      filter === inFlightFilter &&
+      !opts.force
+    ) {
       return inFlight;
     }
     return inFlight.then(() => loadJobs(scope, filter, opts));
   }
   const fresh = state.lastLoadedAt && Date.now() - state.lastLoadedAt < 15_000;
-  if (!opts.force && fresh && scope === state.scope && filter === state.filter && state.hasLoaded) {
+  if (
+    !opts.force &&
+    fresh &&
+    scope === state.scope &&
+    filter === state.filter &&
+    state.hasLoaded
+  ) {
     return Promise.resolve();
   }
   const changedScope = scope !== state.scope;
@@ -146,13 +157,18 @@ export function loadJobs(
   // just changed) — a refresh over existing rows must not blank them out.
   // Clearing `error` here also makes every attempt transition the error
   // through null, so a repeat failure re-shows a dismissed banner.
-  setState({ scope, filter, isLoading: !state.hasLoaded || changedQuery, error: null });
-  inFlightKind = 'load';
+  setState({
+    scope,
+    filter,
+    isLoading: !state.hasLoaded || changedQuery,
+    error: null,
+  });
+  inFlightKind = "load";
   inFlightScope = scope;
   inFlightFilter = filter;
   inFlight = jobService
     .list({ scope, status: filterToStatuses(filter) })
-    .then(page => {
+    .then((page) => {
       if (gen !== resetGen) return; // store was cleared while we were away
       setState({
         jobs: page.data,
@@ -166,7 +182,7 @@ export function loadJobs(
     })
     .catch((error: ApiError) => {
       if (gen !== resetGen) return;
-      console.warn('[useJobs] GET /jobs failed →', error);
+      console.warn("[useJobs] GET /jobs failed →", error);
       // Keep prior rows on screen: a failed refresh must not empty the list.
       // But a failed *scope/filter change* must not show the old query's rows
       // under the new one — drop them and surface the full error view.
@@ -192,15 +208,19 @@ export function loadMoreJobs(): Promise<void> {
   }
   const gen = resetGen;
   setState({ isLoadingMore: true, error: null });
-  inFlightKind = 'more';
+  inFlightKind = "more";
   inFlightScope = state.scope;
   inFlightFilter = state.filter;
   inFlight = jobService
-    .list({ scope: state.scope, status: filterToStatuses(state.filter), cursor: state.nextCursor })
-    .then(page => {
+    .list({
+      scope: state.scope,
+      status: filterToStatuses(state.filter),
+      cursor: state.nextCursor,
+    })
+    .then((page) => {
       if (gen !== resetGen) return; // store was cleared while we were away
-      const existingIds = new Set(state.jobs.map(j => j.id));
-      const appended = page.data.filter(j => !existingIds.has(j.id));
+      const existingIds = new Set(state.jobs.map((j) => j.id));
+      const appended = page.data.filter((j) => !existingIds.has(j.id));
       setState({
         jobs: [...state.jobs, ...appended],
         nextCursor: page.nextCursor,
@@ -212,7 +232,7 @@ export function loadMoreJobs(): Promise<void> {
     })
     .catch((error: ApiError) => {
       if (gen !== resetGen) return;
-      console.warn('[useJobs] GET /jobs (page 2+) failed →', error);
+      console.warn("[useJobs] GET /jobs (page 2+) failed →", error);
       setState({ isLoadingMore: false, error: error.message });
     })
     .finally(() => {
@@ -254,34 +274,38 @@ export function upsertJob(job: ApiJob): void {
   // both ride this same store, so a create, a decision or a detail refetch
   // must still reach them. Guard: only when the ACTIVE query names the
   // job's status does the row land here; every other scope/chip refuses it.
-  if (job.status === 'pending_approval' || job.status === 'rejected') {
+  if (job.status === "pending_approval" || job.status === "rejected") {
     const targeted =
-      (job.status === 'pending_approval' && state.scope === 'all' && state.filter === 'pending_approval') ||
-      (job.status === 'rejected' && state.scope === 'history' && state.filter === 'rejected');
+      (job.status === "pending_approval" &&
+        state.scope === "all" &&
+        state.filter === "pending_approval") ||
+      (job.status === "rejected" &&
+        state.scope === "history" &&
+        state.filter === "rejected");
     if (!targeted) return;
-    if (state.scope === 'all') {
+    if (state.scope === "all") {
       // Scope `all` sorts created_at DESC server-side (fenzit-be jobs.service)
       // — newest first, same as Today — so prepending keeps the server's sort.
-      const rest = state.jobs.filter(j => j.id !== job.id);
+      const rest = state.jobs.filter((j) => j.id !== job.id);
       setState({ jobs: [job, ...rest] });
       return;
     }
     // History sorts scheduled_start DESC: an existing row updates IN PLACE;
     // an absent one waits for the next (throttled) History load.
-    const idx = state.jobs.findIndex(j => j.id === job.id);
+    const idx = state.jobs.findIndex((j) => j.id === job.id);
     if (idx === -1) return;
     const jobs = state.jobs.slice();
     jobs[idx] = job;
     setState({ jobs });
     return;
   }
-  if (state.scope === 'today') {
+  if (state.scope === "today") {
     if (!isSameIstDay(job.scheduledStart)) return;
     // Direct comparison (not `filterToStatuses(...).includes`): a filter chip
     // is one status value, and `job.status` may hold a status the chips
     // never offer — those can never match, which is what the guard wants.
-    if (state.filter !== 'all' && job.status !== state.filter) return;
-    const rest = state.jobs.filter(j => j.id !== job.id);
+    if (state.filter !== "all" && job.status !== state.filter) return;
+    const rest = state.jobs.filter((j) => j.id !== job.id);
     setState({ jobs: [job, ...rest] });
     return;
   }
@@ -289,7 +313,7 @@ export function upsertJob(job: ApiJob): void {
   // row already in the window (an edit, a completion) updates IN PLACE —
   // never re-sorted client-side, never appended where its sort position
   // isn't the server's truth.
-  const idx = state.jobs.findIndex(j => j.id === job.id);
+  const idx = state.jobs.findIndex((j) => j.id === job.id);
   if (idx === -1) return;
   const jobs = state.jobs.slice();
   jobs[idx] = job;
@@ -320,7 +344,10 @@ export function useJobs() {
   }, [snapshot.hasLoaded]);
 
   /** Re-fetch page 1 — for pull-to-refresh and the error view's retry. */
-  const refresh = useCallback(() => loadJobs(state.scope, state.filter, { force: true }), []);
+  const refresh = useCallback(
+    () => loadJobs(state.scope, state.filter, { force: true }),
+    []
+  );
 
   /** Switches the active chip and loads that filter fresh. */
   const setFilter = useCallback((next: JobFilter) => {

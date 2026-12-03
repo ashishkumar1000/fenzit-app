@@ -16,27 +16,34 @@
  * next focus (the tab refetches access on focus and re-renders), not
  * inside this pushed screen.
  */
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from "react";
 import {
   AccessibilityInfo,
   RefreshControl,
   ScrollView,
   StyleSheet,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { colors, spacing } from '../../../theme';
-import ScreenHeader from '../offices/ScreenHeader';
-import { DayStatusLegend } from '../calendar/DayStatusLegend';
-import { AttendanceMyMonth } from './AttendanceMyMonth';
-import type { AttendanceMyMonthHandle } from './AttendanceMyMonth';
-import { useModuleVisible } from '../../appModules';
-import type { TechnicianRootStackParamList } from '../../../navigation/types';
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import type { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { colors, spacing } from "../../../theme";
+import ScreenHeader from "../offices/ScreenHeader";
+import { DayStatusLegend } from "../calendar/DayStatusLegend";
+import { AttendanceMyMonth } from "./AttendanceMyMonth";
+import type { AttendanceMyMonthHandle } from "./AttendanceMyMonth";
+import { useModuleVisible } from "../../appModules";
+import type { TechnicianRootStackParamList } from "../../../navigation/types";
 
-type Props = NativeStackScreenProps<TechnicianRootStackParamList, 'AttendanceMyMonth'>;
+type Props = NativeStackScreenProps<
+  TechnicianRootStackParamList,
+  "AttendanceMyMonth"
+>;
 
 export default function AttendanceMyMonthScreen({ navigation, route }: Props) {
-  const { attendanceEndedOn = null, historyOnly = false, todaySignal = null } = route.params ?? {};
+  const {
+    attendanceEndedOn = null,
+    historyOnly = false,
+    todaySignal = null,
+  } = route.params ?? {};
 
   const onBack = useCallback(() => navigation.goBack(), [navigation]);
 
@@ -53,7 +60,7 @@ export default function AttendanceMyMonthScreen({ navigation, route }: Props) {
     if (refreshingRef.current) return;
     refreshingRef.current = true;
     setRefreshing(true);
-    AccessibilityInfo.announceForAccessibility('Refreshing attendance');
+    AccessibilityInfo.announceForAccessibility("Refreshing attendance");
     // The handle is captured, not short-circuited into an optional chain:
     // `monthRef.current?.refresh().catch().finally()` would SKIP the whole
     // chain when the handle is null (a remount's gap) and strand the latch
@@ -71,7 +78,7 @@ export default function AttendanceMyMonthScreen({ navigation, route }: Props) {
 
   // SPEC-employee-app-visibility: with Apply for leave off there is no door
   // into the form from here — the sheet's CTA is absent, not disabled.
-  const applyVisible = useModuleVisible('apply_leave');
+  const applyVisible = useModuleVisible("apply_leave");
   // The day sheet's "Apply leave" (2026-10): leave is an ACTIVE-posture
   // move — history_only leaves the CTA undefined (nothing renders). The
   // picker route carries `prefillDate` = the tapped day and the section's
@@ -79,16 +86,16 @@ export default function AttendanceMyMonthScreen({ navigation, route }: Props) {
   // the tenant's wire, not the device, calls today-ish).
   const onApplyLeave = useCallback(
     (workDate: string, canonicalToday: string | null) => {
-      navigation.navigate('LeaveApply', {
+      navigation.navigate("LeaveApply", {
         today: canonicalToday,
         prefillDate: workDate,
       });
     },
-    [navigation],
+    [navigation]
   );
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top']}>
+    <SafeAreaView style={styles.safe} edges={["top"]}>
       <ScreenHeader title="My month" onBack={onBack} />
       <ScrollView
         contentContainerStyle={styles.content}
@@ -100,7 +107,8 @@ export default function AttendanceMyMonthScreen({ navigation, route }: Props) {
             colors={[colors.primary]}
             tintColor={colors.primary}
           />
-        }>
+        }
+      >
         <AttendanceMyMonth
           ref={monthRef}
           attendanceEndedOn={attendanceEndedOn}

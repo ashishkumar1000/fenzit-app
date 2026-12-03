@@ -20,9 +20,9 @@
  *
  * Renders null always — no UI.
  */
-import { useEffect, useRef } from 'react';
-import { Platform } from 'react-native';
-import { getApp } from '@react-native-firebase/app';
+import { useEffect, useRef } from "react";
+import { Platform } from "react-native";
+import { getApp } from "@react-native-firebase/app";
 import {
   getInitialNotification,
   getMessaging,
@@ -31,16 +31,16 @@ import {
   onNotificationOpenedApp,
   onTokenRefresh,
   registerDeviceForRemoteMessages,
-} from '@react-native-firebase/messaging';
-import { useAuth } from '../auth/useAuth';
-import { hasCompanyAccess } from '../auth/useRole';
-import { useMyProfile } from '../profile/useMyProfile';
-import { refreshStoresForEvent } from '../notifications/useRealtimeNotifications';
-import type { UserRole } from '../../services';
-import { setTelemetryRole, clearTelemetryRole } from '../../services/telemetry';
-import { messageData, handlePushTap } from './pushTap';
-import { claimLaunchTap } from './pendingTapTarget';
-import { registerFcmToken } from './pushToken';
+} from "@react-native-firebase/messaging";
+import { useAuth } from "../auth/useAuth";
+import { hasCompanyAccess } from "../auth/useRole";
+import { useMyProfile } from "../profile/useMyProfile";
+import { refreshStoresForEvent } from "../notifications/useRealtimeNotifications";
+import type { UserRole } from "../../services";
+import { setTelemetryRole, clearTelemetryRole } from "../../services/telemetry";
+import { messageData, handlePushTap } from "./pushTap";
+import { claimLaunchTap } from "./pendingTapTarget";
+import { registerFcmToken } from "./pushToken";
 
 export function FirebaseBridge() {
   const { session } = useAuth();
@@ -62,7 +62,7 @@ export function FirebaseBridge() {
 
     // Token rotation (frozen matrix "Rotation"): the new token is upserted;
     // the old one is pruned server-side on its next send failure.
-    const unsubscribeRefresh = onTokenRefresh(messaging, token => {
+    const unsubscribeRefresh = onTokenRefresh(messaging, (token) => {
       void registerFcmToken(token);
     });
 
@@ -71,27 +71,27 @@ export function FirebaseBridge() {
         // iOS must be registered for remote messages before getToken (a
         // no-op on Android — safe to call unconditionally); the ARM64
         // simulator may reject — log-only, iOS delivery ships post-enrollment.
-        if (Platform.OS === 'ios') {
+        if (Platform.OS === "ios") {
           await registerDeviceForRemoteMessages(messaging);
         }
         const token = await getToken(messaging);
         if (!disposed) await registerFcmToken(token);
       } catch (err) {
-        console.warn('[push] token registration unavailable:', err);
+        console.warn("[push] token registration unavailable:", err);
       }
     };
     void registerCurrent();
 
     // Foreground: silent store refresh only — the same seam the Realtime
     // socket calls; no system notification (spec CAP-3, matrix "Foreground").
-    const unsubscribeMessage = onMessage(messaging, message => {
+    const unsubscribeMessage = onMessage(messaging, (message) => {
       const { type } = messageData(message);
       refreshStoresForEvent(type, roleRef.current);
     });
 
     // Taps. Background/quit: the container is ready (the app was alive in
     // the background) — navigate now. Cold start: hold, `onReady` flushes.
-    const unsubscribeOpened = onNotificationOpenedApp(messaging, message => {
+    const unsubscribeOpened = onNotificationOpenedApp(messaging, (message) => {
       handlePushTap(message, roleRef.current);
     });
     // Launch tap: handled once per process. The claim is taken only when the
@@ -105,7 +105,7 @@ export function FirebaseBridge() {
           handlePushTap(initial, roleRef.current);
         }
       } catch (err) {
-        console.warn('[push] initial notification read failed:', err);
+        console.warn("[push] initial notification read failed:", err);
       }
     })();
 

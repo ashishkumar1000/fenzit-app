@@ -9,16 +9,10 @@
  * The share is `checkedInPct` (dashboardModel) rounded to a whole percent
  * — the same number the Checked-in pill shows, one source.
  */
-import { StyleSheet, Text, View } from 'react-native';
-import { colors, radius, spacing, typography } from '../../../theme';
+import { StyleSheet, Text, View } from "react-native";
+import { colors, radius, spacing, typography } from "../../../theme";
 
-export function PresentCard({
-  pct,
-  width,
-}: {
-  pct: number;
-  width: number;
-}) {
+export function PresentCard({ pct, width }: { pct: number; width: number }) {
   // The MODEL deliberately exposes an unclamped pct (drift detection) —
   // clamping belongs here, one layer up: the bar clamps AND the caption
   // + a11y label too, so a drifted envelope can never read as
@@ -35,7 +29,8 @@ export function PresentCard({
       <View
         style={styles.track}
         accessibilityLabel={`Updates automatically: ${shown}% workforce present today`}
-        accessibilityRole="progressbar">
+        accessibilityRole="progressbar"
+      >
         <View style={[styles.fill, { width: `${shown}%` }]} />
       </View>
       <Text style={styles.caption}>{shown}% workforce present today</Text>
@@ -54,14 +49,14 @@ const styles = StyleSheet.create({
     minHeight: 158,
   },
   head: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     marginBottom: spacing.s2,
   },
   headLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
   },
   pulseDot: {
@@ -78,11 +73,11 @@ const styles = StyleSheet.create({
     height: 8,
     borderRadius: radius.pill,
     backgroundColor: colors.surfaceSunken,
-    overflow: 'hidden',
-    width: '100%',
+    overflow: "hidden",
+    width: "100%",
   },
   fill: {
-    height: '100%',
+    height: "100%",
     borderRadius: radius.pill,
     backgroundColor: colors.primary,
   },

@@ -13,7 +13,7 @@
  * Each is anchored to the tile's top-right corner; the SVG viewport clips
  * the bleed, so nothing spills outside the tile.
  */
-import { Svg, Path, Circle, Line, Polyline, Rect } from 'react-native-svg';
+import { Svg, Path, Circle, Line, Polyline, Rect } from "react-native-svg";
 
 export function CreatedPattern({ color }: { color: string }) {
   return (
@@ -67,7 +67,14 @@ export function ApprovedPattern({ color }: { color: string }) {
   return (
     <Svg width={44} height={44} viewBox="0 0 44 44" pointerEvents="none">
       {/* faint ink pool of the seal */}
-      <Circle cx={23} cy={21} r={14} fill={color} fillOpacity={0.06} stroke="none" />
+      <Circle
+        cx={23}
+        cy={21}
+        r={14}
+        fill={color}
+        fillOpacity={0.06}
+        stroke="none"
+      />
 
       {/* stamp ring, broken where the press lifted (large arc, bottom-left) */}
       <Path

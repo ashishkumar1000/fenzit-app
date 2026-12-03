@@ -14,15 +14,15 @@ type MMKVInstance = {
 export function createMMKV(): MMKVInstance {
   const map = new Map<string, string | boolean | number>();
   return {
-    getString: key => {
+    getString: (key) => {
       const v = map.get(key);
-      return typeof v === 'string' ? v : undefined;
+      return typeof v === "string" ? v : undefined;
     },
-    getBoolean: key => {
+    getBoolean: (key) => {
       const v = map.get(key);
-      return typeof v === 'boolean' ? v : undefined;
+      return typeof v === "boolean" ? v : undefined;
     },
     set: (key, value) => map.set(key, value),
-    remove: key => map.delete(key),
+    remove: (key) => map.delete(key),
   };
 }

@@ -23,34 +23,34 @@
  * timezone. It is the effective-date floor here; the BE still clamps silently
  * per AD-8.
  */
-import { useCallback, useState } from 'react';
+import { useCallback, useState } from "react";
+import { RefreshControl, ScrollView, StyleSheet, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import {
-  RefreshControl,
-  ScrollView,
-  StyleSheet,
-  View,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Button, InlineError, InlineNotice, Skeleton } from '../../../components/ui';
-import { colors, spacing } from '../../../theme';
-import { useFlashMessage, useIstToday } from '../../../hooks';
-import ScreenHeader from '../offices/ScreenHeader';
-import { useWeeklyOffs } from './useWeeklyOffs';
-import { useWeeklyOffOverrides } from './useWeeklyOffOverrides';
-import { useWeeklyOffDefaultForm } from './useWeeklyOffDefaultForm';
-import { viewDays } from './weeklyOffModel';
-import { WeeklyOffDefaultSection } from './WeeklyOffDefaultSection';
-import { WeeklyOffOverridesSection } from './WeeklyOffOverridesSection';
+  Button,
+  InlineError,
+  InlineNotice,
+  Skeleton,
+} from "../../../components/ui";
+import { colors, spacing } from "../../../theme";
+import { useFlashMessage, useIstToday } from "../../../hooks";
+import ScreenHeader from "../offices/ScreenHeader";
+import { useWeeklyOffs } from "./useWeeklyOffs";
+import { useWeeklyOffOverrides } from "./useWeeklyOffOverrides";
+import { useWeeklyOffDefaultForm } from "./useWeeklyOffDefaultForm";
+import { viewDays } from "./weeklyOffModel";
+import { WeeklyOffDefaultSection } from "./WeeklyOffDefaultSection";
+import { WeeklyOffOverridesSection } from "./WeeklyOffOverridesSection";
 import {
   useWeeklyOffReplaceConfirm,
   WeeklyOffReplaceConfirm,
-} from './WeeklyOffReplaceConfirm';
-import WeeklyOffOverrideSheet from './WeeklyOffOverrideSheet';
-import { useOverrideSheet } from './useOverrideSheet';
-import type { RootStackParamList } from '../../../navigation/types';
+} from "./WeeklyOffReplaceConfirm";
+import WeeklyOffOverrideSheet from "./WeeklyOffOverrideSheet";
+import { useOverrideSheet } from "./useOverrideSheet";
+import type { RootStackParamList } from "../../../navigation/types";
 
-type Props = NativeStackScreenProps<RootStackParamList, 'AttendanceWeeklyOff'>;
+type Props = NativeStackScreenProps<RootStackParamList, "AttendanceWeeklyOff">;
 
 export default function WeeklyOffScreen({ navigation, route }: Props) {
   const today = useIstToday();
@@ -90,7 +90,7 @@ export default function WeeklyOffScreen({ navigation, route }: Props) {
       success.flash(message);
       if (returnToSetup) navigation.goBack();
     },
-    [success.flash, returnToSetup, navigation],
+    [success.flash, returnToSetup, navigation]
   );
 
   const defaultForm = useWeeklyOffDefaultForm({
@@ -158,12 +158,12 @@ export default function WeeklyOffScreen({ navigation, route }: Props) {
     if (navigation.canGoBack()) {
       navigation.goBack();
     } else {
-      navigation.navigate('MainTabs');
+      navigation.navigate("MainTabs");
     }
   }, [navigation]);
 
   return (
-    <SafeAreaView style={styles.root} edges={['top']}>
+    <SafeAreaView style={styles.root} edges={["top"]}>
       <ScreenHeader title="Weekly off" onBack={goBackSafely} />
 
       <ScrollView
@@ -172,7 +172,8 @@ export default function WeeklyOffScreen({ navigation, route }: Props) {
         keyboardShouldPersistTaps="handled"
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-        }>
+        }
+      >
         {success.message ? (
           <InlineNotice
             tone="success"
@@ -250,15 +251,19 @@ export default function WeeklyOffScreen({ navigation, route }: Props) {
           // Closing is NOT success — the sheet reports a write through
           // `onSaved` (Close button, drag-down and back land here too).
           onSaved={(kind) =>
-            success.flash(kind === 'delete' ? 'Employee weekly off removed' : 'Employee weekly off saved')
+            success.flash(
+              kind === "delete"
+                ? "Employee weekly off removed"
+                : "Employee weekly off saved"
+            )
           }
           today={today}
           employees={employees}
           override={
-            openSheetFor.kind === 'edit' ? openSheetFor.override : undefined
+            openSheetFor.kind === "edit" ? openSheetFor.override : undefined
           }
           pickedEmployee={
-            openSheetFor.kind === 'add' ? openSheetFor.picked : undefined
+            openSheetFor.kind === "add" ? openSheetFor.picked : undefined
           }
           onPickEmployee={onPickEmployee}
           saveOverride={saveOverride}

@@ -11,11 +11,11 @@
  * rather than a fixed primary, so the timeline and the status banner always
  * read as one state.
  */
-import { StyleSheet, Text, View } from 'react-native';
-import { Check } from 'lucide-react-native';
-import { colors, spacing, typography } from '../../../theme';
-import { relativeTime } from '../../../utils';
-import type { CardStage } from '../notificationCardModel';
+import { StyleSheet, Text, View } from "react-native";
+import { Check } from "lucide-react-native";
+import { colors, spacing, typography } from "../../../theme";
+import { relativeTime } from "../../../utils";
+import type { CardStage } from "../notificationCardModel";
 
 export function StageStepper({
   stages,
@@ -40,7 +40,7 @@ export function StageStepper({
         // done family even while it is the current stage. Mid-completion-flow
         // (photos/signature — current but not terminal) keeps the ring.
         const isFinalCurrent =
-          stage.state === 'current' && stage.key === 'completed' && isCompleted;
+          stage.state === "current" && stage.key === "completed" && isCompleted;
         return (
           <View key={stage.key} style={styles.column}>
             <Glyph
@@ -53,12 +53,17 @@ export function StageStepper({
               numberOfLines={1}
               style={[
                 styles.label,
-                stage.state === 'current' ? [styles.labelCurrent, { color: currentColor }] : null,
-              ]}>
+                stage.state === "current"
+                  ? [styles.labelCurrent, { color: currentColor }]
+                  : null,
+              ]}
+            >
               {stage.label}
             </Text>
             <Text style={styles.time} numberOfLines={1}>
-              {stage.reachedAt === null ? 'Pending' : relativeTime(stage.reachedAt)}
+              {stage.reachedAt === null
+                ? "Pending"
+                : relativeTime(stage.reachedAt)}
             </Text>
           </View>
         );
@@ -82,16 +87,22 @@ function Glyph({
   currentColor: string;
   number: number;
 }) {
-  if (stage.state === 'done' || isFinalCurrent) {
+  if (stage.state === "done" || isFinalCurrent) {
     return (
       <View style={[styles.circle, styles.doneCircle]}>
         <Check size={13} color={colors.status.done.fg} strokeWidth={2.5} />
       </View>
     );
   }
-  if (stage.state === 'current') {
+  if (stage.state === "current") {
     return (
-      <View style={[styles.circle, styles.currentCircle, { borderColor: currentColor }]}>
+      <View
+        style={[
+          styles.circle,
+          styles.currentCircle,
+          { borderColor: currentColor },
+        ]}
+      >
         <View style={[styles.currentDot, { backgroundColor: currentColor }]} />
       </View>
     );
@@ -107,20 +118,20 @@ const CIRCLE = 24;
 
 const styles = StyleSheet.create({
   grid: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: spacing.s2,
   },
   column: {
     flex: 1,
-    alignItems: 'center',
+    alignItems: "center",
     gap: 2,
   },
   circle: {
     width: CIRCLE,
     height: CIRCLE,
     borderRadius: CIRCLE / 2,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     marginBottom: spacing.s1,
   },
   doneCircle: {
@@ -149,7 +160,7 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
   },
   labelCurrent: {
-    fontWeight: '700',
+    fontWeight: "700",
   },
   time: {
     ...typography.caption,

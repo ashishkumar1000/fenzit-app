@@ -13,17 +13,17 @@
  * filter's list (a decided row lingers nowhere) and marks all filters
  * stale, so the next entry refetches its first page.
  */
-import type { LeaveRequestRow } from '../../../services/resources/attendanceLeave';
+import type { LeaveRequestRow } from "../../../services/resources/attendanceLeave";
 
 /** The six filters: All + the five derived statuses (web LEAVE_STATUSES
  *  order). Each non-all filter maps 1:1 onto the wire `status=` value. */
 export const LEAVE_FILTERS = [
-  'all',
-  'pending',
-  'approved',
-  'revoked',
-  'cancelled',
-  'rejected',
+  "all",
+  "pending",
+  "approved",
+  "revoked",
+  "cancelled",
+  "rejected",
 ] as const;
 
 export type LeaveFilter = (typeof LEAVE_FILTERS)[number];
@@ -32,12 +32,12 @@ export type LeaveFilter = (typeof LEAVE_FILTERS)[number];
  *  (PILL_LABELS). The wire's raw words only ever reach the cards' status
  *  chips (humanized, the shared requestStatusChip table). */
 export const PILL_LABELS: Record<LeaveFilter, string> = {
-  all: 'All',
-  pending: 'Needs review',
-  approved: 'Approved',
-  revoked: 'Revoked',
-  cancelled: 'Cancelled',
-  rejected: 'Rejected',
+  all: "All",
+  pending: "Needs review",
+  approved: "Approved",
+  revoked: "Revoked",
+  cancelled: "Cancelled",
+  rejected: "Rejected",
 };
 
 /** One filter's whole pagination state — never shared, never merged. */
@@ -86,60 +86,60 @@ export interface LeaveRequestsState {
 
 export function initialRequestsState(): LeaveRequestsState {
   const pages = Object.fromEntries(
-    LEAVE_FILTERS.map(filter => [filter, initialFilterPage()]),
+    LEAVE_FILTERS.map((filter) => [filter, initialFilterPage()])
   ) as Record<LeaveFilter, LeaveFilterPage>;
   const stale = Object.fromEntries(
-    LEAVE_FILTERS.map(filter => [filter, false]),
+    LEAVE_FILTERS.map((filter) => [filter, false])
   ) as Record<LeaveFilter, boolean>;
-  return { q: '', pages, stale, counts: null };
+  return { q: "", pages, stale, counts: null };
 }
 
 export type RequestsAction =
   /** First-page fetch start (a filter entering empty). */
-  | { type: 'pageStart'; filter: LeaveFilter }
+  | { type: "pageStart"; filter: LeaveFilter }
   | {
-      type: 'pageSuccess';
+      type: "pageSuccess";
       filter: LeaveFilter;
       items: LeaveRequestRow[];
       nextCursor: string | null;
       hasMore: boolean;
     }
-  | { type: 'pageError'; filter: LeaveFilter }
+  | { type: "pageError"; filter: LeaveFilter }
   /** Load-more start — paginates ONLY this filter's own cursor. */
-  | { type: 'loadMoreStart'; filter: LeaveFilter }
+  | { type: "loadMoreStart"; filter: LeaveFilter }
   | {
-      type: 'loadMoreSuccess';
+      type: "loadMoreSuccess";
       filter: LeaveFilter;
       items: LeaveRequestRow[];
       nextCursor: string | null;
       hasMore: boolean;
     }
   /** Load-more failure keeps the loaded rows AND the cursor (retryable). */
-  | { type: 'loadMoreError'; filter: LeaveFilter }
+  | { type: "loadMoreError"; filter: LeaveFilter }
   /** First-page reset — pull-to-refresh, stale re-entry, focus refetch. */
-  | { type: 'refreshStart'; filter: LeaveFilter }
+  | { type: "refreshStart"; filter: LeaveFilter }
   | {
-      type: 'refreshSuccess';
+      type: "refreshSuccess";
       filter: LeaveFilter;
       items: LeaveRequestRow[];
       nextCursor: string | null;
       hasMore: boolean;
     }
   /** Refresh failure keeps the last loaded list. */
-  | { type: 'refreshError'; filter: LeaveFilter }
+  | { type: "refreshError"; filter: LeaveFilter }
   /** A committed q — resets EVERY filter to a fresh first page (cursors
    *  never cross a q value). The counts go quiet via the pane's `narrowed`
    *  read of `q`, not through state here. */
-  | { type: 'qCommitted'; q: string }
+  | { type: "qCommitted"; q: string }
   /** Writes mark every filter; foregrounding marks them the same way. */
-  | { type: 'markStale' }
+  | { type: "markStale" }
   /** A WRITE response lands: the row swaps in place in every list whose
    *  filter still matches its NEW status ('all' always keeps it) and
    *  leaves every status list it no longer belongs to (the old D2's
    *  pending-remove/all-replace, generalized — one action, so remove-
    *  then-replace composition can never delete before it replaces). */
-  | { type: 'decideRow'; row: LeaveRequestRow }
-  | { type: 'countsSuccess'; counts: LeaveCounts };
+  | { type: "decideRow"; row: LeaveRequestRow }
+  | { type: "countsSuccess"; counts: LeaveCounts };
 
 type PageResult = {
   items: LeaveRequestRow[];
@@ -158,7 +158,7 @@ type PageResult = {
  */
 export function keepRowEnrichments(
   view: LeaveRequestRow,
-  prior: LeaveRequestRow | null | undefined,
+  prior: LeaveRequestRow | null | undefined
 ): LeaveRequestRow {
   if (!prior) return view;
   return {
@@ -171,7 +171,10 @@ export function keepRowEnrichments(
   };
 }
 
-function withResult(page: LeaveFilterPage, result: PageResult): LeaveFilterPage {
+function withResult(
+  page: LeaveFilterPage,
+  result: PageResult
+): LeaveFilterPage {
   return {
     items: result.items,
     cursor: result.nextCursor,
@@ -184,21 +187,25 @@ function withResult(page: LeaveFilterPage, result: PageResult): LeaveFilterPage 
 
 export function requestsReducer(
   state: LeaveRequestsState,
-  action: RequestsAction,
+  action: RequestsAction
 ): LeaveRequestsState {
   switch (action.type) {
-    case 'pageStart':
-    case 'loadMoreStart':
-    case 'refreshStart':
+    case "pageStart":
+    case "loadMoreStart":
+    case "refreshStart":
       return {
         ...state,
         pages: {
           ...state.pages,
-          [action.filter]: { ...state.pages[action.filter], loading: true, error: false },
+          [action.filter]: {
+            ...state.pages[action.filter],
+            loading: true,
+            error: false,
+          },
         },
       };
-    case 'pageSuccess':
-    case 'refreshSuccess':
+    case "pageSuccess":
+    case "refreshSuccess":
       return {
         ...state,
         stale: { ...state.stale, [action.filter]: false },
@@ -207,15 +214,19 @@ export function requestsReducer(
           [action.filter]: withResult(state.pages[action.filter], action),
         },
       };
-    case 'pageError':
+    case "pageError":
       return {
         ...state,
         pages: {
           ...state.pages,
-          [action.filter]: { ...state.pages[action.filter], loading: false, error: true },
+          [action.filter]: {
+            ...state.pages[action.filter],
+            loading: false,
+            error: true,
+          },
         },
       };
-    case 'loadMoreSuccess':
+    case "loadMoreSuccess":
       return {
         ...state,
         pages: {
@@ -224,7 +235,7 @@ export function requestsReducer(
             // Append — deduped by id: a cursor replay answered the same rows.
             items: [
               ...state.pages[action.filter].items.filter(
-                item => !action.items.some(row => row.id === item.id),
+                (item) => !action.items.some((row) => row.id === item.id)
               ),
               ...action.items,
             ],
@@ -236,8 +247,8 @@ export function requestsReducer(
           },
         },
       };
-    case 'loadMoreError':
-    case 'refreshError':
+    case "loadMoreError":
+    case "refreshError":
       return {
         ...state,
         pages: {
@@ -245,40 +256,42 @@ export function requestsReducer(
           [action.filter]: { ...state.pages[action.filter], loading: false },
         },
       };
-    case 'qCommitted': {
+    case "qCommitted": {
       if (action.q === state.q) return state;
       const pages = Object.fromEntries(
-        LEAVE_FILTERS.map(filter => [filter, initialFilterPage()]),
+        LEAVE_FILTERS.map((filter) => [filter, initialFilterPage()])
       ) as Record<LeaveFilter, LeaveFilterPage>;
       return { ...state, q: action.q, pages };
     }
-    case 'markStale': {
+    case "markStale": {
       const stale = Object.fromEntries(
-        LEAVE_FILTERS.map(filter => [filter, true]),
+        LEAVE_FILTERS.map((filter) => [filter, true])
       ) as Record<LeaveFilter, boolean>;
       return { ...state, stale };
     }
-    case 'decideRow': {
+    case "decideRow": {
       const pages = Object.fromEntries(
-        LEAVE_FILTERS.map(filter => {
+        LEAVE_FILTERS.map((filter) => {
           const page = state.pages[filter];
-          const belongs = filter === 'all' || filter === action.row.status;
+          const belongs = filter === "all" || filter === action.row.status;
           return [
             filter,
             {
               ...page,
               items: page.items
-                .filter(item => item.id !== action.row.id || belongs)
-                .map(item =>
-                  item.id === action.row.id ? keepRowEnrichments(action.row, item) : item,
+                .filter((item) => item.id !== action.row.id || belongs)
+                .map((item) =>
+                  item.id === action.row.id
+                    ? keepRowEnrichments(action.row, item)
+                    : item
                 ),
             },
           ];
-        }),
+        })
       ) as Record<LeaveFilter, LeaveFilterPage>;
       return { ...state, pages };
     }
-    case 'countsSuccess':
+    case "countsSuccess":
       return { ...state, counts: action.counts };
     default:
       return state;

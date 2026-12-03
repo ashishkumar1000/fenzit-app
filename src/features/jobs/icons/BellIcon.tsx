@@ -5,11 +5,11 @@
  * (silhouette lessons from Phosphor's fill/bell-ringing, Heroicons' solid bell
  * and SF Symbols' bell.fill; every path drawn from scratch).
  */
-import { Svg, G, Path } from 'react-native-svg';
+import { Svg, G, Path } from "react-native-svg";
 
 export function BellIcon({
   size = 24,
-  color = '#111827',
+  color = "#111827",
   strokeWidth = 2,
 }: {
   size?: number;

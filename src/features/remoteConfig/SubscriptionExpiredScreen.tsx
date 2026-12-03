@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState, type ElementRef, type ReactNode } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ElementRef,
+  type ReactNode,
+} from "react";
 import {
   AccessibilityInfo,
   Linking,
@@ -8,7 +14,7 @@ import {
   Text,
   View,
   findNodeHandle,
-} from 'react-native';
+} from "react-native";
 import {
   ArrowRight,
   Ban,
@@ -17,12 +23,16 @@ import {
   Mail,
   ShieldCheck,
   UserRoundX,
-} from 'lucide-react-native';
-import { Button } from '../../components/ui/Button';
-import { colors, radius, shadow, spacing, typography } from '../../theme';
-import { getMyProfileError, getMyProfileSnapshot, loadMyProfile } from '../profile/useMyProfile';
-import { formatSupportPhone } from './supportPhone';
-import { formatExpiryDateIst, isSubscriptionExpired } from './subscriptionDate';
+} from "lucide-react-native";
+import { Button } from "../../components/ui/Button";
+import { colors, radius, shadow, spacing, typography } from "../../theme";
+import {
+  getMyProfileError,
+  getMyProfileSnapshot,
+  loadMyProfile,
+} from "../profile/useMyProfile";
+import { formatSupportPhone } from "./supportPhone";
+import { formatExpiryDateIst, isSubscriptionExpired } from "./subscriptionDate";
 
 interface SubscriptionExpiredScreenProps {
   /** Company validity (UTC ISO string), or null when no date is set. */
@@ -51,7 +61,9 @@ export function SubscriptionExpiredScreen({
   const expiryLine = formatExpiryDateIst(validUntil);
   const supportPhoneLabel = formatSupportPhone(supportPhone);
   const [checking, setChecking] = useState(false);
-  const [checkResult, setCheckResult] = useState<'idle' | 'stillExpired' | 'failed'>('idle');
+  const [checkResult, setCheckResult] = useState<
+    "idle" | "stillExpired" | "failed"
+  >("idle");
   const [linkError, setLinkError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -61,12 +73,12 @@ export function SubscriptionExpiredScreen({
 
   const checkRenewal = async () => {
     setChecking(true);
-    setCheckResult('idle');
+    setCheckResult("idle");
     try {
       await loadMyProfile({ force: true });
       // The loader stores a failed load in its error state instead of throwing.
       if (getMyProfileError()) {
-        setCheckResult('failed');
+        setCheckResult("failed");
         return;
       }
       const snapshot = getMyProfileSnapshot()?.subscription;
@@ -76,10 +88,10 @@ export function SubscriptionExpiredScreen({
       const expired =
         snapshot?.access === undefined
           ? isSubscriptionExpired(renewed, Date.now())
-          : snapshot.access === 'expired';
-      if (expired) setCheckResult('stillExpired');
+          : snapshot.access === "expired";
+      if (expired) setCheckResult("stillExpired");
     } catch {
-      setCheckResult('failed');
+      setCheckResult("failed");
     } finally {
       setChecking(false);
     }
@@ -87,15 +99,15 @@ export function SubscriptionExpiredScreen({
 
   const callSupport = () => {
     setLinkError(null);
-    Linking.openURL(`tel:${supportPhoneLabel.replace(/ /g, '')}`).catch(() =>
-      setLinkError(`Could not open the phone app. Call ${supportPhoneLabel}.`),
+    Linking.openURL(`tel:${supportPhoneLabel.replace(/ /g, "")}`).catch(() =>
+      setLinkError(`Could not open the phone app. Call ${supportPhoneLabel}.`)
     );
   };
 
   const emailSupport = () => {
     setLinkError(null);
     Linking.openURL(`mailto:${supportEmail}`).catch(() =>
-      setLinkError(`Could not open email. Email ${supportEmail}.`),
+      setLinkError(`Could not open email. Email ${supportEmail}.`)
     );
   };
 
@@ -107,7 +119,8 @@ export function SubscriptionExpiredScreen({
       animationType="fade"
       statusBarTranslucent
       accessibilityViewIsModal
-      onRequestClose={() => undefined}>
+      onRequestClose={() => undefined}
+    >
       <View style={styles.root} testID="subscription-expired-screen">
         <View
           style={[StyleSheet.absoluteFill, styles.scrim]}
@@ -118,11 +131,18 @@ export function SubscriptionExpiredScreen({
           style={styles.scroll}
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
-          bounces={false}>
+          bounces={false}
+        >
           <View style={styles.card}>
             <View style={styles.pill}>
-              <View style={styles.pillDot} importantForAccessibility="no" accessible={false} />
-              <Text style={[typography.captionStrong, styles.pillLabel]}>Plan ended</Text>
+              <View
+                style={styles.pillDot}
+                importantForAccessibility="no"
+                accessible={false}
+              />
+              <Text style={[typography.captionStrong, styles.pillLabel]}>
+                Plan ended
+              </Text>
             </View>
 
             <View ref={titleRef} accessible accessibilityRole="header">
@@ -133,7 +153,7 @@ export function SubscriptionExpiredScreen({
             <Text style={[typography.body, styles.copy]}>
               {expiryLine
                 ? `Your plan ended on ${expiryLine}. Renew to manage your company on Fenzit.`
-                : 'Your plan has ended. Renew to manage your company on Fenzit.'}
+                : "Your plan has ended. Renew to manage your company on Fenzit."}
             </Text>
 
             <View style={styles.blockedCard}>
@@ -146,22 +166,26 @@ export function SubscriptionExpiredScreen({
               <BlockedRow
                 icon={<Ban size={18} color={colors.danger} />}
                 label="New jobs"
-                detail="You cannot assign, send or close jobs." 
+                detail="You cannot assign, send or close jobs."
               />
               <BlockedRow
                 icon={<UserRoundX size={18} color={colors.danger} />}
                 label="Team and customer changes"
-                detail="You cannot add or update customers, employees or rates." 
+                detail="You cannot add or update customers, employees or rates."
               />
               <BlockedRow
                 icon={<FileSpreadsheet size={18} color={colors.danger} />}
                 label="Reports and payroll"
-                detail="Salary slips, reports and downloads are paused." 
+                detail="Salary slips, reports and downloads are paused."
               />
             </View>
 
             <View style={styles.teamCard}>
-              <View style={styles.teamTile} importantForAccessibility="no" accessible={false}>
+              <View
+                style={styles.teamTile}
+                importantForAccessibility="no"
+                accessible={false}
+              >
                 <ShieldCheck size={22} color={colors.success} />
               </View>
               <View style={styles.teamText}>
@@ -169,8 +193,8 @@ export function SubscriptionExpiredScreen({
                   Your team can keep working
                 </Text>
                 <Text style={[typography.bodySm, styles.teamBody]}>
-                  Attendance and job updates still work. Nothing is deleted. Everything returns
-                  when you renew.
+                  Attendance and job updates still work. Nothing is deleted.
+                  Everything returns when you renew.
                 </Text>
               </View>
             </View>
@@ -182,7 +206,8 @@ export function SubscriptionExpiredScreen({
               trailingIcon={<ArrowRight size={18} color={colors.onPrimary} />}
               testID="subscription-renew-now"
               accessibilityLabel={`Renew now, call ${supportPhoneLabel}`}
-              accessibilityRole="button">
+              accessibilityRole="button"
+            >
               Renew now
             </Button>
             {supportEmail ? (
@@ -194,12 +219,16 @@ export function SubscriptionExpiredScreen({
                 leadingIcon={<Mail size={18} color={colors.textBody} />}
                 testID="subscription-email-support"
                 accessibilityLabel={`Email us, ${supportEmail}`}
-                accessibilityRole="button">
+                accessibilityRole="button"
+              >
                 Email us
               </Button>
             ) : null}
             {linkError ? (
-              <Text style={[typography.bodySm, styles.error]} accessibilityRole="alert">
+              <Text
+                style={[typography.bodySm, styles.error]}
+                accessibilityRole="alert"
+              >
                 {linkError}
               </Text>
             ) : null}
@@ -208,10 +237,13 @@ export function SubscriptionExpiredScreen({
               style={[typography.bodySm, styles.help]}
               onPress={callSupport}
               accessibilityRole="link"
-              accessibilityLabel={`Need help? Call ${supportPhoneLabel}`}>
+              accessibilityLabel={`Need help? Call ${supportPhoneLabel}`}
+            >
               Need help? Call {supportPhoneLabel}
             </Text>
-            <Text style={[typography.caption, styles.hint]}>Renewal takes a few minutes.</Text>
+            <Text style={[typography.caption, styles.hint]}>
+              Renewal takes a few minutes.
+            </Text>
 
             <Button
               variant="ghost"
@@ -219,16 +251,23 @@ export function SubscriptionExpiredScreen({
               disabled={checking}
               testID="subscription-check-renewal"
               accessibilityLabel="Already renewed? Check now"
-              accessibilityRole="button">
-              {checking ? 'Checking…' : 'Already renewed? Check now'}
+              accessibilityRole="button"
+            >
+              {checking ? "Checking…" : "Already renewed? Check now"}
             </Button>
-            {checkResult === 'stillExpired' ? (
-              <Text style={[typography.bodySm, styles.muted]} accessibilityRole="alert">
+            {checkResult === "stillExpired" ? (
+              <Text
+                style={[typography.bodySm, styles.muted]}
+                accessibilityRole="alert"
+              >
                 Still expired. Please renew and try again.
               </Text>
             ) : null}
-            {checkResult === 'failed' ? (
-              <Text style={[typography.bodySm, styles.error]} accessibilityRole="alert">
+            {checkResult === "failed" ? (
+              <Text
+                style={[typography.bodySm, styles.error]}
+                accessibilityRole="alert"
+              >
                 Could not check. Check your internet and try again.
               </Text>
             ) : null}
@@ -250,7 +289,11 @@ function BlockedRow({
 }) {
   return (
     <View style={styles.blockedRow}>
-      <View style={styles.rowTile} importantForAccessibility="no" accessible={false}>
+      <View
+        style={styles.rowTile}
+        importantForAccessibility="no"
+        accessible={false}
+      >
         {icon}
       </View>
       <View style={styles.rowText}>
@@ -276,24 +319,24 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     flexGrow: 1,
-    justifyContent: 'center',
+    justifyContent: "center",
     paddingHorizontal: spacing.s4,
     paddingVertical: spacing.s4,
   },
   card: {
-    width: '100%',
+    width: "100%",
     maxWidth: 380,
-    alignSelf: 'center',
+    alignSelf: "center",
     gap: spacing.s3,
     padding: spacing.s4,
-    borderRadius: radius['2xl'],
+    borderRadius: radius["2xl"],
     backgroundColor: colors.surfaceCard,
     ...shadow.lg,
   },
   pill: {
-    alignSelf: 'flex-start',
-    flexDirection: 'row',
-    alignItems: 'center',
+    alignSelf: "flex-start",
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
     paddingHorizontal: spacing.s3,
     paddingVertical: 6,
@@ -308,7 +351,7 @@ const styles = StyleSheet.create({
   },
   pillLabel: {
     color: colors.status.cancelled.fg,
-    textTransform: 'uppercase',
+    textTransform: "uppercase",
     letterSpacing: 0.6,
   },
   title: {
@@ -324,23 +367,23 @@ const styles = StyleSheet.create({
     backgroundColor: colors.status.cancelled.bg,
   },
   blockedHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
   },
   blockedTitle: {
     color: colors.textStrong,
   },
   blockedRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
+    flexDirection: "row",
+    alignItems: "flex-start",
     gap: spacing.s3,
   },
   rowTile: {
     width: 36,
     height: 36,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     borderRadius: radius.md,
     backgroundColor: colors.surfaceCard,
   },
@@ -352,8 +395,8 @@ const styles = StyleSheet.create({
     color: colors.textStrong,
   },
   teamCard: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
+    flexDirection: "row",
+    alignItems: "flex-start",
     gap: spacing.s3,
     padding: spacing.s3,
     borderRadius: radius.lg,
@@ -362,8 +405,8 @@ const styles = StyleSheet.create({
   teamTile: {
     width: 40,
     height: 40,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     borderRadius: radius.md,
     backgroundColor: colors.surfaceCard,
   },
@@ -378,18 +421,18 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
   },
   help: {
-    textAlign: 'center',
+    textAlign: "center",
     color: colors.textMuted,
   },
   hint: {
-    textAlign: 'center',
+    textAlign: "center",
     color: colors.textMuted,
   },
   muted: {
     color: colors.textMuted,
   },
   error: {
-    textAlign: 'center',
+    textAlign: "center",
     color: colors.danger,
   },
 });

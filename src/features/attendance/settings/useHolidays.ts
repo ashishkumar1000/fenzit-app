@@ -5,16 +5,16 @@
  * state matches the BE. `impact(date)` is a one-shot — the form sheet
  * owns its own debounce + abort.
  */
-import { useCallback, useRef, useState } from 'react';
-import { useFocusEffect } from '@react-navigation/native';
-import { holidaysService } from '../../../services';
+import { useCallback, useRef, useState } from "react";
+import { useFocusEffect } from "@react-navigation/native";
+import { holidaysService } from "../../../services";
 import type {
   ApiError,
   CreateHolidayRequest,
   Holiday,
   HolidayImpactResponse,
   UpdateHolidayRequest,
-} from '../../../services';
+} from "../../../services";
 
 export interface UseHolidaysResult {
   holidays: Holiday[];
@@ -73,7 +73,7 @@ export function useHolidays(): UseHolidaysResult {
   useFocusEffect(
     useCallback(() => {
       void fetchList();
-    }, [fetchList]),
+    }, [fetchList])
   );
 
   const create = useCallback(
@@ -95,7 +95,7 @@ export function useHolidays(): UseHolidaysResult {
         setIsSaving(false);
       }
     },
-    [fetchList],
+    [fetchList]
   );
 
   const update = useCallback(
@@ -114,7 +114,7 @@ export function useHolidays(): UseHolidaysResult {
         setIsSaving(false);
       }
     },
-    [fetchList],
+    [fetchList]
   );
 
   const remove = useCallback(
@@ -133,13 +133,13 @@ export function useHolidays(): UseHolidaysResult {
         setIsSaving(false);
       }
     },
-    [fetchList],
+    [fetchList]
   );
 
   const impact = useCallback(
     (date: string): Promise<HolidayImpactResponse> =>
       holidaysService.impact(date),
-    [],
+    []
   );
 
   const clearSaveError = useCallback(() => setSaveError(null), []);

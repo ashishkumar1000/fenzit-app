@@ -7,15 +7,15 @@
  * no numbers (those live on the screen, from `MyJobsDetails`), so nothing
  * on this page can go stale.
  */
-import { useCallback } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import type { ReactNode } from 'react';
-import { useNavigation } from '@react-navigation/native';
-import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import type { TechnicianRootStackParamList } from '../../../navigation/types';
-import { ChevronRight } from 'lucide-react-native';
-import Svg, { Circle } from 'react-native-svg';
-import { colors, radius, shadow, spacing, typography } from '../../../theme';
+import { useCallback } from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import type { ReactNode } from "react";
+import { useNavigation } from "@react-navigation/native";
+import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import type { TechnicianRootStackParamList } from "../../../navigation/types";
+import { ChevronRight } from "lucide-react-native";
+import Svg, { Circle } from "react-native-svg";
+import { colors, radius, shadow, spacing, typography } from "../../../theme";
 
 /**
  * CardPattern — the card's background watermarks (unchanged from the
@@ -35,7 +35,7 @@ function CardPattern() {
           r={col === 6 ? 2.4 : 3}
           fill={colors.primary}
           opacity={col === 6 || row === 0 ? 0.1 : 0.06}
-        />,
+        />
       );
     }
   }
@@ -47,10 +47,35 @@ function CardPattern() {
         height={92}
         viewBox="0 0 92 92"
         style={styles.patternStart}
-        pointerEvents="none">
-        <Circle cx={-14} cy={-14} r={26} fill="none" stroke={colors.primary} strokeWidth={2} opacity={0.14} />
-        <Circle cx={-14} cy={-14} r={44} fill="none" stroke={colors.primary} strokeWidth={2} opacity={0.09} />
-        <Circle cx={-14} cy={-14} r={62} fill="none" stroke={colors.primary} strokeWidth={2} opacity={0.05} />
+        pointerEvents="none"
+      >
+        <Circle
+          cx={-14}
+          cy={-14}
+          r={26}
+          fill="none"
+          stroke={colors.primary}
+          strokeWidth={2}
+          opacity={0.14}
+        />
+        <Circle
+          cx={-14}
+          cy={-14}
+          r={44}
+          fill="none"
+          stroke={colors.primary}
+          strokeWidth={2}
+          opacity={0.09}
+        />
+        <Circle
+          cx={-14}
+          cy={-14}
+          r={62}
+          fill="none"
+          stroke={colors.primary}
+          strokeWidth={2}
+          opacity={0.05}
+        />
       </Svg>
       {/* End (top-right): the dot grid with accent rings. */}
       <Svg
@@ -58,9 +83,26 @@ function CardPattern() {
         height={98}
         viewBox="0 0 134 98"
         style={styles.pattern}
-        pointerEvents="none">
-        <Circle cx={122} cy={10} r={7} fill="none" stroke={colors.primary} strokeWidth={2} opacity={0.12} />
-        <Circle cx={96} cy={88} r={11} fill="none" stroke={colors.primary} strokeWidth={2} opacity={0.08} />
+        pointerEvents="none"
+      >
+        <Circle
+          cx={122}
+          cy={10}
+          r={7}
+          fill="none"
+          stroke={colors.primary}
+          strokeWidth={2}
+          opacity={0.12}
+        />
+        <Circle
+          cx={96}
+          cy={88}
+          r={11}
+          fill="none"
+          stroke={colors.primary}
+          strokeWidth={2}
+          opacity={0.08}
+        />
         {dots}
       </Svg>
     </>
@@ -68,10 +110,11 @@ function CardPattern() {
 }
 
 export default function MyJobsSummaryCard() {
-  const navigation = useNavigation<NativeStackNavigationProp<TechnicianRootStackParamList>>();
+  const navigation =
+    useNavigation<NativeStackNavigationProp<TechnicianRootStackParamList>>();
   const open = useCallback(
-    () => navigation.navigate('TechMyJobs'),
-    [navigation],
+    () => navigation.navigate("TechMyJobs"),
+    [navigation]
   );
 
   return (
@@ -80,12 +123,15 @@ export default function MyJobsSummaryCard() {
       accessibilityLabel="My jobs"
       accessibilityHint="Opens your jobs record for the last 7 or 30 days"
       onPress={open}
-      style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}>
+      style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}
+    >
       <CardPattern />
       <View style={styles.headRow}>
         <View style={styles.headText}>
           <Text style={styles.title}>My jobs</Text>
-          <Text style={styles.subtitle}>Created, approved, pending &amp; rejected</Text>
+          <Text style={styles.subtitle}>
+            Created, approved, pending &amp; rejected
+          </Text>
         </View>
         {/* The chevron is earned: it opens TechMyJobs. */}
         <ChevronRight size={18} color={colors.textMuted} strokeWidth={2} />
@@ -100,24 +146,24 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     padding: spacing.s4,
     ...shadow.sm,
-    overflow: 'hidden', // the watermark's dots clip at the card's rounded edge
+    overflow: "hidden", // the watermark's dots clip at the card's rounded edge
   },
   cardPressed: {
     opacity: 0.85,
   },
   pattern: {
-    position: 'absolute',
+    position: "absolute",
     top: 0,
     right: 0,
   },
   patternStart: {
-    position: 'absolute',
+    position: "absolute",
     top: 0,
     left: 0,
   },
   headRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s3,
   },
   headText: {

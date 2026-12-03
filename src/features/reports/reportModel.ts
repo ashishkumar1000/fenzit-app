@@ -9,11 +9,11 @@
  * by shifting the instant +5:30 and reading the UTC fields (fixed offset,
  * no DST — same technique as `utils/istDate.ts`).
  */
-import type { ReportRequestStatus } from '../../services';
+import type { ReportRequestStatus } from "../../services";
 import {
   ATTENDANCE_REPORT_TYPE,
   TECHNICIAN_JOB_ACTIVITY_TYPE,
-} from '../../services/resources/reports';
+} from "../../services/resources/reports";
 
 /**
  * The report-type catalog (Epic 21) — the FE mirror of the registry's
@@ -33,32 +33,30 @@ export interface ReportTypeOption {
 export const REPORT_TYPES: ReportTypeOption[] = [
   {
     type: TECHNICIAN_JOB_ACTIVITY_TYPE,
-    label: 'Employee job report',
-    subtitle: 'Jobs, timing and proofs for your team',
+    label: "Employee job report",
+    subtitle: "Jobs, timing and proofs for your team",
     requiresAttendance: false,
   },
   {
     type: ATTENDANCE_REPORT_TYPE,
-    label: 'Attendance report',
-    subtitle: 'Presence, late marks and hours for your offices',
+    label: "Attendance report",
+    subtitle: "Presence, late marks and hours for your offices",
     requiresAttendance: true,
   },
 ];
 
 /** The types the owner may pick right now, in registry order. */
 export function availableReportTypes(
-  attendanceEnabled: boolean | undefined,
+  attendanceEnabled: boolean | undefined
 ): ReportTypeOption[] {
   return REPORT_TYPES.filter(
-    (t) => !t.requiresAttendance || attendanceEnabled === true,
+    (t) => !t.requiresAttendance || attendanceEnabled === true
   );
 }
 
 /** The history row's title for any registered type. */
 export function reportTypeLabel(reportType: string): string {
-  return (
-    REPORT_TYPES.find((t) => t.type === reportType)?.label ?? reportType
-  );
+  return REPORT_TYPES.find((t) => t.type === reportType)?.label ?? reportType;
 }
 
 /** The PRD's range cap — inclusive of both ends (BE enforces the same). */
@@ -86,14 +84,14 @@ function isoToIstDateString(iso: string): string {
  * same assumption as `DateTimeFields`' hand-rolled `formatDate`).
  */
 export function pickerDateToIso(d: Date): string {
-  const month = String(d.getMonth() + 1).padStart(2, '0');
-  const day = String(d.getDate()).padStart(2, '0');
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
   return `${d.getFullYear()}-${month}-${day}`;
 }
 
 /** A picker `Date` for the given IST/`YYYY-MM-DD` string (local midnight). */
 export function isoToPickerDate(dateString: string): Date {
-  const [y, m, d] = dateString.split('-').map(Number);
+  const [y, m, d] = dateString.split("-").map(Number);
   return new Date(y, m - 1, d);
 }
 
@@ -114,14 +112,14 @@ export function rangeDays(startDate: string, endDate: string): number {
 export function validateRange(
   startDate: string,
   endDate: string,
-  nowIso: string = new Date().toISOString(),
+  nowIso: string = new Date().toISOString()
 ): string | null {
-  if (!startDate || !endDate) return 'Date range is required';
-  if (endDate < startDate) return 'Start date cannot be after end date';
-  if (endDate > todayIst(nowIso)) return 'End date cannot be in the future';
+  if (!startDate || !endDate) return "Date range is required";
+  if (endDate < startDate) return "Start date cannot be after end date";
+  if (endDate > todayIst(nowIso)) return "End date cannot be in the future";
   const days = rangeDays(startDate, endDate);
   if (days > MAX_RANGE_DAYS) {
-    return 'Range exceeds 92 days';
+    return "Range exceeds 92 days";
   }
   return null;
 }
@@ -129,18 +127,18 @@ export function validateRange(
 /** Status → Badge vocabulary + sentence-case label (design-system fixed
  *  words: Done / In Progress / Scheduled / Cancelled + neutral). */
 export function statusBadge(status: ReportRequestStatus): {
-  status: 'done' | 'progress' | 'scheduled' | 'cancelled' | 'neutral';
+  status: "done" | "progress" | "scheduled" | "cancelled" | "neutral";
   label: string;
 } {
   switch (status) {
-    case 'ready':
-      return { status: 'done', label: 'Ready' };
-    case 'generating':
-      return { status: 'progress', label: 'Generating' };
-    case 'failed':
-      return { status: 'cancelled', label: 'Failed' };
-    case 'queued':
-      return { status: 'scheduled', label: 'Queued' };
+    case "ready":
+      return { status: "done", label: "Ready" };
+    case "generating":
+      return { status: "progress", label: "Generating" };
+    case "failed":
+      return { status: "cancelled", label: "Failed" };
+    case "queued":
+      return { status: "scheduled", label: "Queued" };
   }
 }
 
@@ -151,23 +149,35 @@ export function statusBadge(status: ReportRequestStatus): {
  */
 export function failedReportCopy(errorCode: string | null | undefined): string {
   switch (errorCode) {
-    case 'REPORT_GENERATION_FAILED':
-      return 'Report generation failed. Try again.';
-    case 'REPORT_TOO_LARGE':
-      return 'Too many jobs in range. Narrow the date range.';
+    case "REPORT_GENERATION_FAILED":
+      return "Report generation failed. Try again.";
+    case "REPORT_TOO_LARGE":
+      return "Too many jobs in range. Narrow the date range.";
     default:
-      return errorCode ? `Error (code: ${errorCode})` : 'This report failed. Try again.';
+      return errorCode
+        ? `Error (code: ${errorCode})`
+        : "This report failed. Try again.";
   }
 }
 
 const MONTHS = [
-  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
 ];
 
 /** `2026-09-20` → `20 Sep` (calendar dates are already IST strings). */
 export function formatIstDay(dateString: string): string {
-  const [, m, d] = dateString.split('-');
+  const [, m, d] = dateString.split("-");
   return `${Number(d)} ${MONTHS[Number(m) - 1]}`;
 }
 
@@ -180,7 +190,7 @@ export function formatRangeLabel(startDate: string, endDate: string): string {
 /** 12h `h:mm AM/PM` from an HH:mm slice (Hermes-safe, no Intl). */
 function format12hTime(hhmm: string): string {
   const hours = Number(hhmm.slice(0, 2));
-  const suffix = hours < 12 ? 'AM' : 'PM';
+  const suffix = hours < 12 ? "AM" : "PM";
   const display = hours % 12 === 0 ? 12 : hours % 12;
   return `${display}:${hhmm.slice(3, 5)} ${suffix}`;
 }
@@ -194,26 +204,26 @@ export function formatRequestedAt(iso: string): string {
 
 /** The list row's subtitle for the technician scope. */
 export function technicianScopeLabel(technicianCount: number | null): string {
-  if (technicianCount === null) return 'All employees';
-  return technicianCount === 1 ? '1 employee' : `${technicianCount} employees`;
+  if (technicianCount === null) return "All employees";
+  return technicianCount === 1 ? "1 employee" : `${technicianCount} employees`;
 }
 
 /** The list row's scope subtitle for an office-scoped report. */
 export function attendanceScopeLabel(
   officeCount: number | null,
-  technicianCount: number | null,
+  technicianCount: number | null
 ): string {
   const offices =
     officeCount === null
-      ? 'All offices'
+      ? "All offices"
       : officeCount === 1
-        ? '1 office'
+        ? "1 office"
         : `${officeCount} offices`;
   const employees =
     technicianCount === null
-      ? 'all employees'
+      ? "all employees"
       : technicianCount === 1
-        ? '1 employee'
+        ? "1 employee"
         : `${technicianCount} employees`;
   return `${offices} · ${employees}`;
 }

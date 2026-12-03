@@ -1,40 +1,40 @@
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import MainTabs from './MainTabs';
-import { TechniciansScreen } from '../features/technicians';
+import { createNativeStackNavigator } from "@react-navigation/native-stack";
+import MainTabs from "./MainTabs";
+import { TechniciansScreen } from "../features/technicians";
 import {
   NewJobScreen,
   SelectCustomersScreen,
   SelectSkillsScreen,
   SelectTechniciansScreen,
-} from '../features/newJob';
-import { JobDetailScreen } from '../features/jobDetail';
-import { NotificationsScreen } from '../features/notifications';
-import { EditProfileScreen } from '../features/editProfile';
-import { ReportsScreen } from '../features/reports';
-import { CustomerDetailScreen } from '../features/customerDetail';
-import { AddCustomerScreen, CustomersScreen } from '../features/customers';
+} from "../features/newJob";
+import { JobDetailScreen } from "../features/jobDetail";
+import { NotificationsScreen } from "../features/notifications";
+import { EditProfileScreen } from "../features/editProfile";
+import { ReportsScreen } from "../features/reports";
+import { CustomerDetailScreen } from "../features/customerDetail";
+import { AddCustomerScreen, CustomersScreen } from "../features/customers";
 import {
   OfficesScreen,
   OfficeFormScreen,
   MapPinPickerScreen,
-} from '../features/attendance/offices';
-import { AttendanceHomeScreen } from '../features/attendance/home';
-import { AttendanceDashboardScreen } from '../features/attendance/dashboard';
-import AttendanceMonthlyScreen from '../features/attendance/monthly/AttendanceMonthlyScreen';
-import AttendanceEmployeeMonthScreen from '../features/attendance/month-detail/AttendanceEmployeeMonthScreen';
-import OwnerLeaveScreen from '../features/attendance/leave/OwnerLeaveScreen';
-import ApplyOnBehalfScreen from '../features/attendance/leave/ApplyOnBehalfScreen';
-import YourTeamScreen from '../features/team/YourTeamScreen';
+} from "../features/attendance/offices";
+import { AttendanceHomeScreen } from "../features/attendance/home";
+import { AttendanceDashboardScreen } from "../features/attendance/dashboard";
+import AttendanceMonthlyScreen from "../features/attendance/monthly/AttendanceMonthlyScreen";
+import AttendanceEmployeeMonthScreen from "../features/attendance/month-detail/AttendanceEmployeeMonthScreen";
+import OwnerLeaveScreen from "../features/attendance/leave/OwnerLeaveScreen";
+import ApplyOnBehalfScreen from "../features/attendance/leave/ApplyOnBehalfScreen";
+import YourTeamScreen from "../features/team/YourTeamScreen";
 import {
   SettingsScreen,
   WeeklyOffScreen,
   HolidaysScreen,
-} from '../features/attendance/settings';
-import { SetupWizardScreen } from '../features/attendance/setup';
-import { useAppModulesLifecycle } from '../features/appModules';
-import RosterScreen from '../features/attendance/enrolments/RosterScreen';
-import DatePickerScreen from '../features/attendance/enrolments/DatePickerScreen';
-import type { RootStackParamList } from './types';
+} from "../features/attendance/settings";
+import { SetupWizardScreen } from "../features/attendance/setup";
+import { useAppModulesLifecycle } from "../features/appModules";
+import RosterScreen from "../features/attendance/enrolments/RosterScreen";
+import DatePickerScreen from "../features/attendance/enrolments/DatePickerScreen";
+import type { RootStackParamList } from "./types";
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 

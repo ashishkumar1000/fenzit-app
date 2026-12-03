@@ -23,17 +23,17 @@
  *           (row not in the failed state) · 429 REPORT_IN_FLIGHT_LIMIT
  *   status  404 (unknown id or another company's) · 500 REPORT_PRESIGN_FAILED
  */
-import { apiClient } from '../api/apiClient';
-import type { Paginated } from '../api/pagination';
+import { apiClient } from "../api/apiClient";
+import type { Paginated } from "../api/pagination";
 
 /** The request state machine (fenzit-be `report-status.enum.ts`). */
-export type ReportRequestStatus = 'queued' | 'generating' | 'ready' | 'failed';
+export type ReportRequestStatus = "queued" | "generating" | "ready" | "failed";
 
 /** Report types in the registry (fenzit-be `report-registry.ts`). */
-export const TECHNICIAN_JOB_ACTIVITY_TYPE = 'technician_job_activity';
+export const TECHNICIAN_JOB_ACTIVITY_TYPE = "technician_job_activity";
 /** Epic 21: the attendance report — offered only when the tenant's
  *  attendance module is enabled (the BE re-checks on submit). */
-export const ATTENDANCE_REPORT_TYPE = 'attendance_report';
+export const ATTENDANCE_REPORT_TYPE = "attendance_report";
 
 /** Body for `POST /reports`. `reportType` defaults to the first registered
  *  report server-side; `technicianIds` absent/empty = all technicians. */
@@ -89,16 +89,18 @@ export interface ReportStatusResponse {
 
 async function createReport(
   body: CreateReportRequest,
-  idemKey: string,
+  idemKey: string
 ): Promise<CreateReportResponse> {
-  const res = await apiClient.post<CreateReportResponse>('/reports', body, {
-    headers: { 'X-Idempotency-Key': idemKey },
+  const res = await apiClient.post<CreateReportResponse>("/reports", body, {
+    headers: { "X-Idempotency-Key": idemKey },
   });
   return res.data;
 }
 
-async function listReports(cursor?: string): Promise<Paginated<ReportListItem>> {
-  const res = await apiClient.get<Paginated<ReportListItem>>('/reports', {
+async function listReports(
+  cursor?: string
+): Promise<Paginated<ReportListItem>> {
+  const res = await apiClient.get<Paginated<ReportListItem>>("/reports", {
     params: cursor ? { cursor } : undefined,
   });
   return res.data;
@@ -117,12 +119,12 @@ async function getReportStatus(id: string): Promise<ReportStatusResponse> {
  */
 async function retryReport(
   id: string,
-  idemKey: string,
+  idemKey: string
 ): Promise<CreateReportResponse> {
   const res = await apiClient.post<CreateReportResponse>(
     `/reports/${id}/retry`,
     undefined,
-    { headers: { 'X-Idempotency-Key': idemKey } },
+    { headers: { "X-Idempotency-Key": idemKey } }
   );
   return res.data;
 }

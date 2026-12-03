@@ -6,10 +6,10 @@
  *
  * All CTAs are secondary buttons: these views are exits, not invitations.
  */
-import { StyleSheet, View } from 'react-native';
-import { FileQuestion, UserX } from 'lucide-react-native';
-import { Button, EmptyState, InlineError } from '../../../components/ui';
-import { colors, spacing } from '../../../theme';
+import { StyleSheet, View } from "react-native";
+import { FileQuestion, UserX } from "lucide-react-native";
+import { Button, EmptyState, InlineError } from "../../../components/ui";
+import { colors, spacing } from "../../../theme";
 
 type BackProps = { onBack: () => void };
 
@@ -34,7 +34,9 @@ export function NotFoundView({ onBack }: BackProps) {
   return (
     <View style={styles.centered}>
       <EmptyState
-        icon={<FileQuestion size={36} color={colors.primary} strokeWidth={1.5} />}
+        icon={
+          <FileQuestion size={36} color={colors.primary} strokeWidth={1.5} />
+        }
         title="This job isn't available"
         description="It may have been removed or reassigned."
         ctaLabel="Go back"
@@ -62,8 +64,8 @@ export function FailedView({ message, onRetry }: FailedProps) {
 const styles = StyleSheet.create({
   centered: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     gap: spacing.s3,
     padding: spacing.s4,
   },

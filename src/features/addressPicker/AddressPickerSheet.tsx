@@ -28,21 +28,24 @@
  * a `ManualAddressEntry` through `onManualAddress` — no `placeId` or
  * coordinates, since a hand-typed address has none.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   AccessibilityInfo,
   StyleSheet,
   View,
   type TextInputInstance,
-} from 'react-native';
-import { Search } from 'lucide-react-native';
-import { Input, Sheet } from '../../components/ui';
-import { colors, spacing } from '../../theme';
-import type { ResolvedPlace } from '../../services';
-import { useAddressAutosuggest } from './useAddressAutosuggest';
-import { ManualAddressForm, type ManualAddressEntry } from './ManualAddressForm';
-import { SearchPhaseBody } from './SearchPhaseBody';
-import { LocationOffBanner } from './LocationOffBanner';
+} from "react-native";
+import { Search } from "lucide-react-native";
+import { Input, Sheet } from "../../components/ui";
+import { colors, spacing } from "../../theme";
+import type { ResolvedPlace } from "../../services";
+import { useAddressAutosuggest } from "./useAddressAutosuggest";
+import {
+  ManualAddressForm,
+  type ManualAddressEntry,
+} from "./ManualAddressForm";
+import { SearchPhaseBody } from "./SearchPhaseBody";
+import { LocationOffBanner } from "./LocationOffBanner";
 
 type Props = {
   visible: boolean;
@@ -88,13 +91,13 @@ export default function AddressPickerSheet({
   } = useAddressAutosuggest();
 
   // 'manual' swaps the search UI for the manual-entry form (see file doc).
-  const [mode, setMode] = useState<'search' | 'manual'>('search');
+  const [mode, setMode] = useState<"search" | "manual">("search");
 
   // Fresh search session (and search mode) every time the sheet opens — see
   // file doc.
   useEffect(() => {
     if (visible) {
-      setMode('search');
+      setMode("search");
       reset();
     }
     // `reset` is stable (empty dep `useCallback`); only `visible` should
@@ -109,20 +112,20 @@ export default function AddressPickerSheet({
   // RN 0.87: the input's instance type (focus()/clear()/…), not the component's props type.
   const inputRef = useRef<TextInputInstance>(null);
 
-  const isInteractive = phase !== 'resolving';
+  const isInteractive = phase !== "resolving";
 
   // Live-region announcement on entering (or updating) Results, so a screen
   // reader user gets the count without swiping through every row first.
   const lastAnnouncedCountRef = useRef<number | null>(null);
   useEffect(() => {
-    if (phase !== 'results') {
+    if (phase !== "results") {
       lastAnnouncedCountRef.current = null;
       return;
     }
     if (lastAnnouncedCountRef.current === suggestions.length) return;
     lastAnnouncedCountRef.current = suggestions.length;
     AccessibilityInfo.announceForAccessibility(
-      `${suggestions.length} address suggestion${suggestions.length === 1 ? '' : 's'} found`,
+      `${suggestions.length} address suggestion${suggestions.length === 1 ? "" : "s"} found`
     );
   }, [phase, suggestions.length]);
 
@@ -132,7 +135,7 @@ export default function AddressPickerSheet({
       if (!resolved) return;
       onResolved(resolved);
     },
-    [resolvePlace, onResolved],
+    [resolvePlace, onResolved]
   );
 
   // Manual mode replaces the whole search UI — the hook's phase/query are
@@ -140,7 +143,7 @@ export default function AddressPickerSheet({
   // the user came from. Manual mode is only reachable when `onManualAddress`
   // is provided (the entry CTA is hidden otherwise), so the fallback keeps
   // ManualAddressForm's required `onUse` satisfied.
-  if (mode === 'manual' && onManualAddress) {
+  if (mode === "manual" && onManualAddress) {
     return (
       <Sheet
         visible={visible}
@@ -150,9 +153,13 @@ export default function AddressPickerSheet({
         // The typed address form is a stage inside the picker: back returns
         // to the search results exactly like its own "Back to search", not
         // out of the picker (that would drop the text with no confirmation).
-        onBackStep={() => setMode('search')}
-        detents={[0.9]}>
-        <ManualAddressForm onBack={() => setMode('search')} onUse={onManualAddress} />
+        onBackStep={() => setMode("search")}
+        detents={[0.9]}
+      >
+        <ManualAddressForm
+          onBack={() => setMode("search")}
+          onUse={onManualAddress}
+        />
       </Sheet>
     );
   }
@@ -165,8 +172,11 @@ export default function AddressPickerSheet({
       subtitle="Powered by Google Places"
       detents={[0.9]}
       dismissible={isInteractive}
-      onDidPresent={() => inputRef.current?.focus()}>
-      {locationOff && onTurnOnLocation ? <LocationOffBanner onTurnOn={onTurnOnLocation} /> : null}
+      onDidPresent={() => inputRef.current?.focus()}
+    >
+      {locationOff && onTurnOnLocation ? (
+        <LocationOffBanner onTurnOn={onTurnOnLocation} />
+      ) : null}
       <Input
         ref={inputRef}
         value={query}
@@ -175,7 +185,9 @@ export default function AddressPickerSheet({
         disabled={!isInteractive}
         autoCapitalize="none"
         autoCorrect={false}
-        leadingIcon={<Search size={18} color={colors.textMuted} strokeWidth={2} />}
+        leadingIcon={
+          <Search size={18} color={colors.textMuted} strokeWidth={2} />
+        }
         style={styles.searchInput}
       />
       <View style={styles.body}>
@@ -187,7 +199,9 @@ export default function AddressPickerSheet({
           resolvingPlaceId={resolvingPlaceId}
           retry={retry}
           onSelect={handleSelect}
-          {...(onManualAddress ? { onEnterManual: () => setMode('manual') } : {})}
+          {...(onManualAddress
+            ? { onEnterManual: () => setMode("manual") }
+            : {})}
         />
       </View>
     </Sheet>

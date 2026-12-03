@@ -1,5 +1,5 @@
-import { Text, View, StyleSheet } from 'react-native';
-import { colors, spacing, typography } from '../../theme';
+import { Text, View, StyleSheet } from "react-native";
+import { colors, spacing, typography } from "../../theme";
 
 /**
  * Top-of-app banner driven by the `maintenance_banner` config key — empty
@@ -27,6 +27,6 @@ const styles = StyleSheet.create({
   },
   text: {
     color: colors.status.scheduled.fg,
-    textAlign: 'center',
+    textAlign: "center",
   },
 });

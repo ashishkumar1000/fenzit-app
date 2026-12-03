@@ -10,11 +10,11 @@
  * POST. Services are mocked at the barrel; the store update is mocked so
  * the recorded timestamp can be asserted verbatim.
  */
-jest.mock('../../technicianApp/geolocation', () => ({
+jest.mock("../../technicianApp/geolocation", () => ({
   requestLocationPermission: jest.fn(),
 }));
 
-jest.mock('../../../services', () => ({
+jest.mock("../../../services", () => ({
   attendanceMeService: {
     recordOnboarding: jest.fn(),
     getAccess: jest.fn(),
@@ -22,19 +22,19 @@ jest.mock('../../../services', () => ({
   },
 }));
 
-jest.mock('./attendanceAccessStore', () => ({
+jest.mock("./attendanceAccessStore", () => ({
   applyOnboardedAt: jest.fn(),
   useAttendanceAccess: jest.fn(),
 }));
 
-import type ReactTestRenderer from 'react-test-renderer';
-import { act, create } from 'react-test-renderer';
-import { Text } from 'react-native';
-import { Button, InlineError } from '../../../components/ui';
-import { requestLocationPermission } from '../../technicianApp/geolocation';
-import { attendanceMeService } from '../../../services';
-import { applyOnboardedAt, useAttendanceAccess } from './attendanceAccessStore';
-import AttendanceIntroScreen from './AttendanceIntroScreen';
+import type ReactTestRenderer from "react-test-renderer";
+import { act, create } from "react-test-renderer";
+import { Text } from "react-native";
+import { Button, InlineError } from "../../../components/ui";
+import { requestLocationPermission } from "../../technicianApp/geolocation";
+import { attendanceMeService } from "../../../services";
+import { applyOnboardedAt, useAttendanceAccess } from "./attendanceAccessStore";
+import AttendanceIntroScreen from "./AttendanceIntroScreen";
 
 const requestPermissionMock = requestLocationPermission as jest.Mock;
 const recordOnboarding = attendanceMeService.recordOnboarding as jest.Mock;
@@ -43,9 +43,9 @@ const useAttendanceAccessMock = useAttendanceAccess as jest.Mock;
 
 /** The store snapshot the intro sees. Default: active + not onboarded —
  *  the world every pre-existing test was written in. */
-function storeMock(attendanceAccess: string | null = 'active') {
+function storeMock(attendanceAccess: string | null = "active") {
   return {
-    status: attendanceAccess === null ? 'unknown' : 'ready',
+    status: attendanceAccess === null ? "unknown" : "ready",
     access:
       attendanceAccess === null
         ? null
@@ -55,13 +55,13 @@ function storeMock(attendanceAccess: string | null = 'active') {
             attendanceStartDate: null,
             enabledAt: null,
             onboardedAt: null,
-            officeId: 'o1',
-            officeName: 'HQ',
+            officeId: "o1",
+            officeName: "HQ",
           },
   };
 }
 
-const ONBOARDED_AT = '2026-09-28T09:00:00Z';
+const ONBOARDED_AT = "2026-09-28T09:00:00Z";
 
 type Screen = {
   navigation: Record<string, jest.Mock>;
@@ -80,7 +80,7 @@ function renderScreen(): Screen {
       <AttendanceIntroScreen
         navigation={navigation as never}
         route={{} as never}
-      />,
+      />
     );
   });
   return {
@@ -95,7 +95,7 @@ function renderScreen(): Screen {
 function primaryButton(screen: Screen) {
   const button = screen.root
     .findAllByType(Button)
-    .find((b) => b.props.children === 'Allow location access');
+    .find((b) => b.props.children === "Allow location access");
   expect(button).toBeDefined();
   return button!;
 }
@@ -130,15 +130,15 @@ beforeEach(() => {
   // resetAllMocks (not clearAllMocks) — an unconsumed mockRejectedValueOnce
   // would leak into the next test's first tap.
   jest.resetAllMocks();
-  requestPermissionMock.mockResolvedValue({ status: 'granted' });
+  requestPermissionMock.mockResolvedValue({ status: "granted" });
   recordOnboarding.mockResolvedValue({ onboardedAt: ONBOARDED_AT });
   // The store snapshot the intro consumes (default: active, the world the
   // original tests were written in).
-  useAttendanceAccessMock.mockReturnValue(storeMock('active'));
+  useAttendanceAccessMock.mockReturnValue(storeMock("active"));
 });
 
-describe('copy', () => {
-  it('renders the three copy blocks (headline, body, privacy note)', () => {
+describe("copy", () => {
+  it("renders the three copy blocks (headline, body, privacy note)", () => {
     const screen = renderScreen();
 
     const text = (part: string) =>
@@ -146,19 +146,19 @@ describe('copy', () => {
         if (n.type !== Text) return false;
         const children = n.props.children;
         const flat = Array.isArray(children)
-          ? children.map(String).join('')
-          : String(children ?? '');
+          ? children.map(String).join("")
+          : String(children ?? "");
         return flat.includes(part);
       });
 
-    expect(text('Mark attendance with a tap').length).toBe(1);
-    expect(text('Fenzit checks your location').length).toBe(1);
-    expect(text('never in the background').length).toBe(1);
+    expect(text("Mark attendance with a tap").length).toBe(1);
+    expect(text("Fenzit checks your location").length).toBe(1);
+    expect(text("never in the background").length).toBe(1);
   });
 });
 
-describe('the primary CTA — permission first, then record', () => {
-  it('asks permission, THEN POSTs onboarding, applies the timestamp, and goes back — in that order', async () => {
+describe("the primary CTA — permission first, then record", () => {
+  it("asks permission, THEN POSTs onboarding, applies the timestamp, and goes back — in that order", async () => {
     const screen = renderScreen();
     await press(screen, primaryButton(screen));
 
@@ -166,17 +166,17 @@ describe('the primary CTA — permission first, then record', () => {
     expect(recordOnboarding).toHaveBeenCalledTimes(1);
     // The spec rule: the permission ASK precedes the POST (separate facts).
     expect(requestPermissionMock.mock.invocationCallOrder[0]).toBeLessThan(
-      recordOnboarding.mock.invocationCallOrder[0],
+      recordOnboarding.mock.invocationCallOrder[0]
     );
     expect(applyOnboardedAtMock).toHaveBeenCalledWith(ONBOARDED_AT);
     expect(screen.navigation.goBack).toHaveBeenCalledTimes(1);
     expect(inlineErrors(screen)).toHaveLength(0);
   });
 
-  it('a DENIED permission outcome still records (denied never dead-ends)', async () => {
+  it("a DENIED permission outcome still records (denied never dead-ends)", async () => {
     requestPermissionMock.mockResolvedValue({
-      status: 'denied',
-      error: 'Location access was denied.',
+      status: "denied",
+      error: "Location access was denied.",
     });
     const screen = renderScreen();
     await press(screen, primaryButton(screen));
@@ -186,10 +186,10 @@ describe('the primary CTA — permission first, then record', () => {
     expect(screen.navigation.goBack).toHaveBeenCalledTimes(1);
   });
 
-  it('while the ask is in flight the button is loading, and a double-tap latches to ONE POST', async () => {
+  it("while the ask is in flight the button is loading, and a double-tap latches to ONE POST", async () => {
     let release!: (v: { status: string }) => void;
     requestPermissionMock.mockImplementationOnce(
-      () => new Promise<{ status: string }>((resolve) => (release = resolve)),
+      () => new Promise<{ status: string }>((resolve) => (release = resolve))
     );
     const screen = renderScreen();
     const button = primaryButton(screen);
@@ -205,7 +205,7 @@ describe('the primary CTA — permission first, then record', () => {
       await flush();
     });
     act(() => {
-      release({ status: 'granted' });
+      release({ status: "granted" });
     });
     await flush();
 
@@ -215,16 +215,18 @@ describe('the primary CTA — permission first, then record', () => {
   });
 });
 
-describe('failure paths — the intro stays up', () => {
-  it('a THROWN permission request shows the inline error and records NOTHING; Retry completes the flow', async () => {
+describe("failure paths — the intro stays up", () => {
+  it("a THROWN permission request shows the inline error and records NOTHING; Retry completes the flow", async () => {
     requestPermissionMock.mockRejectedValueOnce(
-      new Error('nitro permission crash'),
+      new Error("nitro permission crash")
     );
     const screen = renderScreen();
     await press(screen, primaryButton(screen));
 
     expect(inlineErrors(screen)).toHaveLength(1);
-    expect(inlineErrors(screen)[0].props.message).toBe('nitro permission crash');
+    expect(inlineErrors(screen)[0].props.message).toBe(
+      "nitro permission crash"
+    );
     expect(recordOnboarding).not.toHaveBeenCalled();
     expect(applyOnboardedAtMock).not.toHaveBeenCalled();
     expect(screen.navigation.goBack).not.toHaveBeenCalled();
@@ -238,17 +240,19 @@ describe('failure paths — the intro stays up', () => {
     expect(inlineErrors(screen)).toHaveLength(0);
   });
 
-  it('a POST failure shows the inline error and stays; Retry succeeds', async () => {
+  it("a POST failure shows the inline error and stays; Retry succeeds", async () => {
     recordOnboarding.mockRejectedValueOnce({
       status: 0,
-      message: 'Network request failed',
+      message: "Network request failed",
     });
     const screen = renderScreen();
     await press(screen, primaryButton(screen));
 
     expect(requestPermissionMock).toHaveBeenCalledTimes(1);
     expect(inlineErrors(screen)).toHaveLength(1);
-    expect(inlineErrors(screen)[0].props.message).toBe('Network request failed');
+    expect(inlineErrors(screen)[0].props.message).toBe(
+      "Network request failed"
+    );
     expect(applyOnboardedAtMock).not.toHaveBeenCalled();
     expect(screen.navigation.goBack).not.toHaveBeenCalled();
 
@@ -263,13 +267,13 @@ describe('failure paths — the intro stays up', () => {
     await press(screen, primaryButton(screen));
 
     expect(inlineErrors(screen)[0].props.message).toBe(
-      'Something went wrong. Check your connection and try again.',
+      "Something went wrong. Check your connection and try again."
     );
   });
 });
 
 describe('"Not now" — browse without recording', () => {
-  it('goes back with ZERO service calls (the ask reappears on the next entry)', async () => {
+  it("goes back with ZERO service calls (the ask reappears on the next entry)", async () => {
     const screen = renderScreen();
     act(() => {
       notNowButton(screen).props.onPress();
@@ -282,21 +286,21 @@ describe('"Not now" — browse without recording', () => {
   });
 });
 
-describe('the BMAD none-watch (FR-3): access revoked while the intro is open', () => {
-  it('dismisses immediately when the store resolves `none` — no permission ask, no POST', async () => {
-    useAttendanceAccessMock.mockReturnValue(storeMock('active'));
+describe("the BMAD none-watch (FR-3): access revoked while the intro is open", () => {
+  it("dismisses immediately when the store resolves `none` — no permission ask, no POST", async () => {
+    useAttendanceAccessMock.mockReturnValue(storeMock("active"));
     const screen = renderScreen();
     expect(screen.navigation.goBack).not.toHaveBeenCalled();
 
     // The hook is mocked, so the re-render must be driven explicitly
     // (the real store's subscribers do this via the snapshot change).
-    useAttendanceAccessMock.mockReturnValue(storeMock('none'));
+    useAttendanceAccessMock.mockReturnValue(storeMock("none"));
     await act(async () => {
       screen.renderer.update(
         <AttendanceIntroScreen
           navigation={screen.navigation as never}
           route={{} as never}
-        />,
+        />
       );
       await Promise.resolve();
     });
@@ -306,9 +310,9 @@ describe('the BMAD none-watch (FR-3): access revoked while the intro is open', (
     expect(recordOnboarding).not.toHaveBeenCalled();
   });
 
-  it('stays up for every non-`none` state (unknown/active/upcoming/history_only)', async () => {
+  it("stays up for every non-`none` state (unknown/active/upcoming/history_only)", async () => {
     const screen = renderScreen();
-    for (const state of [null, 'upcoming', 'history_only']) {
+    for (const state of [null, "upcoming", "history_only"]) {
       useAttendanceAccessMock.mockReturnValue(storeMock(state));
       await act(async () => {
         await Promise.resolve();

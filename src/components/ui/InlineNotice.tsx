@@ -23,12 +23,12 @@
  *
  * Purely presentational: pass the message and optional dismiss handler.
  */
-import { StyleSheet, Text, View } from 'react-native';
-import { CheckCircle2, Info, TriangleAlert, X } from 'lucide-react-native';
-import { IconButton } from './IconButton';
-import { colors, radius, spacing, touch, typography } from '../../theme';
+import { StyleSheet, Text, View } from "react-native";
+import { CheckCircle2, Info, TriangleAlert, X } from "lucide-react-native";
+import { IconButton } from "./IconButton";
+import { colors, radius, spacing, touch, typography } from "../../theme";
 
-export type InlineNoticeTone = 'info' | 'success' | 'neutral' | 'warning';
+export type InlineNoticeTone = "info" | "success" | "neutral" | "warning";
 
 export type InlineNoticeProps = {
   /** Message to show. Plain text — callers compose. */
@@ -75,14 +75,20 @@ const tonePalette = {
 
 export function InlineNotice({
   message,
-  tone = 'info',
+  tone = "info",
   onDismiss,
   icon,
 }: InlineNoticeProps) {
   const palette = tonePalette[tone];
   const DefaultIcon = palette.defaultIcon;
   return (
-    <View style={[styles.root, { backgroundColor: palette.bg, borderColor: palette.border }]} accessibilityRole="alert">
+    <View
+      style={[
+        styles.root,
+        { backgroundColor: palette.bg, borderColor: palette.border },
+      ]}
+      accessibilityRole="alert"
+    >
       {/* `null` means explicitly no icon; `undefined` falls back to the
           tone's default glyph (`??` cannot express the null case). */}
       {icon === undefined ? (
@@ -104,8 +110,8 @@ export function InlineNotice({
 
 const styles = StyleSheet.create({
   root: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     // Same floor as InlineError — see the note there: required for text to
     // measure at all inside native-sheet content on device.
     minHeight: touch.min,

@@ -5,13 +5,13 @@
  * and the tagged service. The footer is the row's decision matrix — approve
  * or decline when the server says `canDecide`, otherwise the quiet reason.
  */
-import { StyleSheet, Text, View } from 'react-native';
-import { Clock, MapPin } from 'lucide-react-native';
-import { Badge, Button, Card } from '../../../components/ui';
-import { colors, spacing, typography } from '../../../theme';
-import { formatIstDateLabel } from '../../../utils/istDate';
-import { formatTimeLabel } from '../../jobs/format';
-import type { ApiJob } from '../../../services';
+import { StyleSheet, Text, View } from "react-native";
+import { Clock, MapPin } from "lucide-react-native";
+import { Badge, Button, Card } from "../../../components/ui";
+import { colors, spacing, typography } from "../../../theme";
+import { formatIstDateLabel } from "../../../utils/istDate";
+import { formatTimeLabel } from "../../jobs/format";
+import type { ApiJob } from "../../../services";
 
 export function TeamJobApprovalCard(input: {
   job: ApiJob;
@@ -27,25 +27,34 @@ export function TeamJobApprovalCard(input: {
   /** Present when the server says someone else decides this row. */
   readOnlyNote?: string | null;
 }) {
-  const { job, fromName, customerName, approving = false, onPress, onApprove, onDecline, readOnlyNote } = input;
+  const {
+    job,
+    fromName,
+    customerName,
+    approving = false,
+    onPress,
+    onApprove,
+    onDecline,
+    readOnlyNote,
+  } = input;
   const when = `${formatIstDateLabel(job.scheduledStart)}, ${formatTimeLabel(
     job.scheduledStart,
-    job.scheduledEnd,
+    job.scheduledEnd
   )}`;
   const busy = approving;
-  const showActions = readOnlyNote == null && (onApprove != null || onDecline != null);
+  const showActions =
+    readOnlyNote == null && (onApprove != null || onDecline != null);
 
   return (
     <Card
       interactive={onPress != null}
       disabled={busy && onPress != null}
       onPress={onPress}
-      accessibilityRole={onPress != null ? 'button' : undefined}
+      accessibilityRole={onPress != null ? "button" : undefined}
       accessibilityLabel={`Job ${job.jobNumber} from ${fromName} for ${customerName}, ${when}${
-        job.skill?.name ? `, ${job.skill.name}` : ''
-      }, pending approval${
-        readOnlyNote != null ? `, ${readOnlyNote}` : ''
-      }`}>
+        job.skill?.name ? `, ${job.skill.name}` : ""
+      }, pending approval${readOnlyNote != null ? `, ${readOnlyNote}` : ""}`}
+    >
       <View style={styles.headerRow}>
         <Text style={styles.jobNumber} numberOfLines={1}>
           {job.jobNumber}
@@ -73,7 +82,7 @@ export function TeamJobApprovalCard(input: {
           <Clock size={15} color={colors.textMuted} strokeWidth={2} />
           <Text style={styles.metaText} numberOfLines={1}>
             {when}
-            {job.skill?.name ? ` · ${job.skill.name}` : ''}
+            {job.skill?.name ? ` · ${job.skill.name}` : ""}
           </Text>
         </View>
         {job.serviceLocation ? (
@@ -93,7 +102,8 @@ export function TeamJobApprovalCard(input: {
             size="sm"
             disabled={busy}
             onPress={onDecline}
-            style={styles.actionBtn}>
+            style={styles.actionBtn}
+          >
             Decline
           </Button>
           <Button
@@ -102,7 +112,8 @@ export function TeamJobApprovalCard(input: {
             loading={approving}
             disabled={busy}
             onPress={onApprove}
-            style={styles.actionBtn}>
+            style={styles.actionBtn}
+          >
             Approve
           </Button>
         </View>
@@ -119,9 +130,9 @@ export function TeamJobApprovalCard(input: {
 
 const styles = StyleSheet.create({
   headerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     gap: spacing.s2,
   },
   jobNumber: {
@@ -130,8 +141,8 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   fromLine: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
+    flexDirection: "row",
+    alignItems: "baseline",
     marginTop: spacing.s2,
   },
   label: {
@@ -151,8 +162,8 @@ const styles = StyleSheet.create({
     gap: spacing.s1,
   },
   metaRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
   },
   metaText: {
@@ -161,8 +172,8 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   actionRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s3,
     marginTop: spacing.s3,
   },

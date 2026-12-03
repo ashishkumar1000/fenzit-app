@@ -8,8 +8,8 @@
  *
  * The calendar itself is the library's — only the routing is pinned here.
  */
-jest.mock('react-native-ui-datepicker', () => {
-  const { Text } = require('react-native');
+jest.mock("react-native-ui-datepicker", () => {
+  const { Text } = require("react-native");
   return {
     __esModule: true,
     default: ({ onChange }: { onChange: (v: { date: unknown }) => void }) => {
@@ -19,10 +19,10 @@ jest.mock('react-native-ui-datepicker', () => {
   };
 });
 
-import type ReactTestRenderer from 'react-test-renderer';
-import { act, create } from 'react-test-renderer';
-import { Button } from '../../../components/ui';
-import DatePickerScreen from './DatePickerScreen';
+import type ReactTestRenderer from "react-test-renderer";
+import { act, create } from "react-test-renderer";
+import { Button } from "../../../components/ui";
+import DatePickerScreen from "./DatePickerScreen";
 
 let onChangeRef: ((v: { date: unknown }) => void) | null = null;
 
@@ -38,15 +38,15 @@ function renderScreen(params: Record<string, unknown>) {
         // The dual-stack props type is an intersection; the test drives the
         // owner-stack shape.
         navigation={{ popTo, goBack, setParams } as never}
-        route={{ key: 'datepicker', name: 'DatePicker', params } as never}
-      />,
+        route={{ key: "datepicker", name: "DatePicker", params } as never}
+      />
     );
   });
   return renderer;
 }
 
 function pickAndConfirm(r: ReactTestRenderer.ReactTestRenderer, date: unknown) {
-  expect(typeof onChangeRef).toBe('function');
+  expect(typeof onChangeRef).toBe("function");
   act(() => {
     onChangeRef!({ date });
   });
@@ -63,69 +63,69 @@ beforeEach(() => {
   setParams.mockClear();
 });
 
-describe('the confirm routing per returnTo', () => {
-  it('ApplyOnBehalf pops back to the on-behalf form, merging the pick (17-6 review P1)', () => {
+describe("the confirm routing per returnTo", () => {
+  it("ApplyOnBehalf pops back to the on-behalf form, merging the pick (17-6 review P1)", () => {
     const renderer = renderScreen({
-      title: 'Choose start date',
+      title: "Choose start date",
       value: null,
       today: undefined,
-      minDate: '2026-09-22',
+      minDate: "2026-09-22",
       maxDate: undefined,
-      returnTo: 'ApplyOnBehalf',
-      context: 'from',
+      returnTo: "ApplyOnBehalf",
+      context: "from",
     });
-    pickAndConfirm(renderer, '2026-10-05');
+    pickAndConfirm(renderer, "2026-10-05");
     expect(popTo).toHaveBeenCalledTimes(1);
     expect(popTo).toHaveBeenCalledWith(
-      'ApplyOnBehalf',
-      { pickedDate: '2026-10-05', context: 'from' },
-      { merge: true },
+      "ApplyOnBehalf",
+      { pickedDate: "2026-10-05", context: "from" },
+      { merge: true }
     );
     expect(goBack).not.toHaveBeenCalled();
     renderer.unmount();
   });
 
-  it('LeaveApply keeps its own branch (17-5 behaviour unchanged)', () => {
+  it("LeaveApply keeps its own branch (17-5 behaviour unchanged)", () => {
     const renderer = renderScreen({
-      title: 'Choose start date',
+      title: "Choose start date",
       value: null,
-      today: '2026-10-01',
-      minDate: '2026-09-24',
+      today: "2026-10-01",
+      minDate: "2026-09-24",
       maxDate: undefined,
-      returnTo: 'LeaveApply',
-      context: 'to',
+      returnTo: "LeaveApply",
+      context: "to",
     });
-    pickAndConfirm(renderer, '2026-10-09');
+    pickAndConfirm(renderer, "2026-10-09");
     expect(popTo).toHaveBeenCalledWith(
-      'LeaveApply',
-      { pickedDate: '2026-10-09', context: 'to' },
-      { merge: true },
+      "LeaveApply",
+      { pickedDate: "2026-10-09", context: "to" },
+      { merge: true }
     );
     renderer.unmount();
   });
 
-  it('the Enrolments fallback is untouched for every other returnTo', () => {
+  it("the Enrolments fallback is untouched for every other returnTo", () => {
     const renderer = renderScreen({
-      title: 'Pick a date',
-      value: '2026-10-01',
-      returnTo: 'AttendanceEnrolments',
-      context: 'start',
+      title: "Pick a date",
+      value: "2026-10-01",
+      returnTo: "AttendanceEnrolments",
+      context: "start",
     });
-    pickAndConfirm(renderer, '2026-10-02');
+    pickAndConfirm(renderer, "2026-10-02");
     expect(popTo).toHaveBeenCalledWith(
-      'AttendanceEnrolments',
-      { pickedDate: '2026-10-02', context: 'start' },
-      { merge: true },
+      "AttendanceEnrolments",
+      { pickedDate: "2026-10-02", context: "start" },
+      { merge: true }
     );
     renderer.unmount();
   });
 
-  it('confirm with no selected date is a no-op', () => {
+  it("confirm with no selected date is a no-op", () => {
     const renderer = renderScreen({
-      title: 'Choose start date',
+      title: "Choose start date",
       value: null,
-      returnTo: 'ApplyOnBehalf',
-      context: 'from',
+      returnTo: "ApplyOnBehalf",
+      context: "from",
     });
     const confirm = renderer.root.findAllByType(Button)[0];
     act(() => {

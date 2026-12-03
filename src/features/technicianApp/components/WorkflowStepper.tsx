@@ -6,10 +6,10 @@
  * bottom bar's button), and `pendingStep` gives the row being advanced a
  * subtle pressed look while the request is in flight.
  */
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Check } from 'lucide-react-native';
-import { colors, spacing, touch, typography } from '../../../theme';
-import type { StepView } from '../stepperModel';
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Check } from "lucide-react-native";
+import { colors, spacing, touch, typography } from "../../../theme";
+import type { StepView } from "../stepperModel";
 
 type Props = {
   steps: StepView[];
@@ -26,8 +26,8 @@ function timeLabel(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
   return date
-    .toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })
-    .replace(/(am|pm)/gi, m => m.toUpperCase());
+    .toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" })
+    .replace(/(am|pm)/gi, (m) => m.toUpperCase());
 }
 
 export function WorkflowStepper({ steps, onAdvance, pendingStep }: Props) {
@@ -47,7 +47,12 @@ export function WorkflowStepper({ steps, onAdvance, pendingStep }: Props) {
                 <View
                   style={[
                     styles.connector,
-                    { backgroundColor: next.state === 'done' ? colors.status.done.border : colors.borderSubtle },
+                    {
+                      backgroundColor:
+                        next.state === "done"
+                          ? colors.status.done.border
+                          : colors.borderSubtle,
+                    },
                   ]}
                 />
               ) : null}
@@ -56,8 +61,10 @@ export function WorkflowStepper({ steps, onAdvance, pendingStep }: Props) {
               <Text style={labelStyle(view)} numberOfLines={1}>
                 {view.label}
               </Text>
-              {view.state === 'done' && view.timestamp ? (
-                <Text style={styles.timestamp}>{timeLabel(view.timestamp)}</Text>
+              {view.state === "done" && view.timestamp ? (
+                <Text style={styles.timestamp}>
+                  {timeLabel(view.timestamp)}
+                </Text>
               ) : null}
             </View>
             <RightCaption view={view} pending={isPending} />
@@ -70,18 +77,27 @@ export function WorkflowStepper({ steps, onAdvance, pendingStep }: Props) {
         // photo confirm) and is display-only here; the bottom bar controls the
         // action path forward.
         const pressable =
-          onAdvance !== undefined && view.state === 'next' && (view.advancesOn ?? null) === null;
+          onAdvance !== undefined &&
+          view.state === "next" &&
+          (view.advancesOn ?? null) === null;
         return pressable ? (
           <Pressable
             key={view.step}
             onPress={() => onAdvance?.(view.step)}
             accessibilityRole="button"
             accessibilityLabel={view.label}
-            style={({ pressed }) => [styles.row, (pressed || isPending) && styles.pressedRow]}>
+            style={({ pressed }) => [
+              styles.row,
+              (pressed || isPending) && styles.pressedRow,
+            ]}
+          >
             {row}
           </Pressable>
         ) : (
-          <View style={[styles.row, isPending && styles.pressedRow]} key={view.step}>
+          <View
+            style={[styles.row, isPending && styles.pressedRow]}
+            key={view.step}
+          >
             {row}
           </View>
         );
@@ -93,25 +109,31 @@ export function WorkflowStepper({ steps, onAdvance, pendingStep }: Props) {
 /** Step label color/weight by state: next pops, locked fades, done muted. */
 function labelStyle(view: StepView) {
   switch (view.state) {
-    case 'next':
+    case "next":
       return { ...typography.bodyStrong, color: colors.textStrong };
-    case 'locked':
+    case "locked":
       return { ...typography.body, color: colors.textDisabled };
-    case 'done':
+    case "done":
       return { ...typography.body, color: colors.textMuted };
   }
 }
 
 /** The left-rail glyph: done/next/locked circles (spec §9). */
 function Glyph({ view, pending }: { view: StepView; pending: boolean }) {
-  if (view.state === 'done' || pending) {
+  if (view.state === "done" || pending) {
     return (
-      <View style={[styles.circle, styles.doneCircle, pending && styles.pendingCircle]}>
+      <View
+        style={[
+          styles.circle,
+          styles.doneCircle,
+          pending && styles.pendingCircle,
+        ]}
+      >
         <Check size={14} color={colors.textOnColor} strokeWidth={2.5} />
       </View>
     );
   }
-  if (view.state === 'next') {
+  if (view.state === "next") {
     return (
       <View style={[styles.circle, styles.nextCircle]}>
         <View style={styles.nextDot} />
@@ -126,7 +148,7 @@ function RightCaption({ view, pending }: { view: StepView; pending: boolean }) {
   if (pending) {
     return <Text style={styles.pendingCaption}>Waiting to send</Text>;
   }
-  if (view.state === 'next') {
+  if (view.state === "next") {
     return <Text style={styles.nextCaption}>Up next</Text>;
   }
   return null;
@@ -134,8 +156,8 @@ function RightCaption({ view, pending }: { view: StepView; pending: boolean }) {
 
 const styles = StyleSheet.create({
   row: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
+    flexDirection: "row",
+    alignItems: "flex-start",
     minHeight: touch.min,
     gap: spacing.s2,
   },
@@ -145,14 +167,14 @@ const styles = StyleSheet.create({
   },
   rail: {
     width: 24,
-    alignItems: 'center',
+    alignItems: "center",
   },
   circle: {
     width: 22,
     height: 22,
     borderRadius: 11,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     marginTop: spacing.s3,
   },
   doneCircle: {

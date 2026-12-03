@@ -85,3 +85,7 @@ if [ -n "$rewritten" ]; then
   # shellcheck disable=SC2086 — the two synced paths never contain spaces
   git add $rewritten
 fi
+
+# 7. Format the files in this commit and stage the result. Bun re-stages what
+#    it formats, so no lint-staged is needed. --staged only touches the commit.
+bun fmt --staged

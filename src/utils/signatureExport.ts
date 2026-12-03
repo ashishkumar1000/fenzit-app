@@ -16,7 +16,7 @@
  */
 
 /** The wire mime every phase of the signature upload carries (§8–§10). */
-export const SIGNATURE_MIME_TYPE = 'image/png' as const;
+export const SIGNATURE_MIME_TYPE = "image/png" as const;
 
 /**
  * The filename the presign body carries. Deterministic per job: the backend

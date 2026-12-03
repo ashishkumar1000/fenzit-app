@@ -17,12 +17,17 @@
  * From that Text we walk up to the nearest ancestor carrying `onPress`,
  * which is the pill's Pressable (the group wrapper has no `onPress`).
  */
-import type ReactTestRenderer from 'react-test-renderer';
-import { act, create } from 'react-test-renderer';
-import { useState } from 'react';
-import { Text } from 'react-native';
-import { WeeklyOffDayPicker, weeklyOffDayName, WEEKLY_OFF_DAY_LETTERS, WEEKLY_OFF_DAY_ORDER } from './WeeklyOffDayPicker';
-import type { IsoWeekday } from '../../../services';
+import type ReactTestRenderer from "react-test-renderer";
+import { act, create } from "react-test-renderer";
+import { useState } from "react";
+import { Text } from "react-native";
+import {
+  WeeklyOffDayPicker,
+  weeklyOffDayName,
+  WEEKLY_OFF_DAY_LETTERS,
+  WEEKLY_OFF_DAY_ORDER,
+} from "./WeeklyOffDayPicker";
+import type { IsoWeekday } from "../../../services";
 
 function renderPicker(props: React.ComponentProps<typeof WeeklyOffDayPicker>) {
   let renderer!: ReactTestRenderer.ReactTestRenderer;
@@ -34,14 +39,14 @@ function renderPicker(props: React.ComponentProps<typeof WeeklyOffDayPicker>) {
 
 /** The pill Pressable enclosing a given node (the nearest `onPress` ancestor). */
 function findPressableAncestor(
-  node: ReactTestRenderer.ReactTestInstance,
+  node: ReactTestRenderer.ReactTestInstance
 ): ReactTestRenderer.ReactTestInstance {
   let cur: ReactTestRenderer.ReactTestInstance | null = node.parent;
   while (cur) {
-    if (typeof cur.props.onPress === 'function') return cur;
+    if (typeof cur.props.onPress === "function") return cur;
     cur = cur.parent;
   }
-  throw new Error('No Pressable ancestor for the pill glyph');
+  throw new Error("No Pressable ancestor for the pill glyph");
 }
 
 /**
@@ -51,13 +56,13 @@ function findPressableAncestor(
  * the n-th single-glyph Text matches `WEEKLY_OFF_DAY_ORDER[n]`.
  */
 function findPills(
-  root: ReactTestRenderer.ReactTestInstance,
+  root: ReactTestRenderer.ReactTestInstance
 ): ReactTestRenderer.ReactTestInstance[] {
   const glyphs = root.findAll(
     (n) =>
       n.type === Text &&
-      typeof n.props.children === 'string' &&
-      Object.values(WEEKLY_OFF_DAY_LETTERS).includes(n.props.children),
+      typeof n.props.children === "string" &&
+      Object.values(WEEKLY_OFF_DAY_LETTERS).includes(n.props.children)
   );
   // Exactly one Text per pill — no host-wrapper duplicates for Text here.
   expect(glyphs).toHaveLength(WEEKLY_OFF_DAY_ORDER.length);
@@ -66,39 +71,39 @@ function findPills(
 
 function findPillByDay(
   root: ReactTestRenderer.ReactTestInstance,
-  day: IsoWeekday,
+  day: IsoWeekday
 ): ReactTestRenderer.ReactTestInstance {
   const index = WEEKLY_OFF_DAY_ORDER.indexOf(day);
   expect(index).toBeGreaterThanOrEqual(0);
   return findPills(root)[index];
 }
 
-describe('WeeklyOffDayPicker', () => {
-  it('renders 7 pills in Mon..Sun order with the documented glyph map', () => {
+describe("WeeklyOffDayPicker", () => {
+  it("renders 7 pills in Mon..Sun order with the documented glyph map", () => {
     const root = renderPicker({ value: [], onChange: jest.fn() }).root;
     const found = findPills(root).map((pill) => {
       const texts = pill
-        .findAll((n) => n.type === Text && typeof n.props.children === 'string')
+        .findAll((n) => n.type === Text && typeof n.props.children === "string")
         .map((n) => n.props.children as string);
       // Two lines per pill: the day letter, then "Work" or "Off" (the
       // redesign's plain-words state; an empty value means every day works).
       expect(texts).toHaveLength(2);
-      expect(texts[1]).toBe('Work');
+      expect(texts[1]).toBe("Work");
       return texts[0];
     });
     const letters = WEEKLY_OFF_DAY_ORDER.map((d) => WEEKLY_OFF_DAY_LETTERS[d]);
     expect(found).toEqual(letters);
-    expect(found).toEqual(['M', 'T', 'W', 'T', 'F', 'S', 'S']);
+    expect(found).toEqual(["M", "T", "W", "T", "F", "S", "S"]);
   });
 
   it('every pill carries accessibilityRole="checkbox" (multi-select)', () => {
     const root = renderPicker({ value: [], onChange: jest.fn() }).root;
     for (const day of WEEKLY_OFF_DAY_ORDER) {
-      expect(findPillByDay(root, day).props.accessibilityRole).toBe('checkbox');
+      expect(findPillByDay(root, day).props.accessibilityRole).toBe("checkbox");
     }
   });
 
-  it('every pill has a FULL day-name a11y label; state carries checked=false', () => {
+  it("every pill has a FULL day-name a11y label; state carries checked=false", () => {
     const root = renderPicker({ value: [], onChange: jest.fn() }).root;
     for (const day of WEEKLY_OFF_DAY_ORDER) {
       const pill = findPillByDay(root, day);
@@ -109,18 +114,24 @@ describe('WeeklyOffDayPicker', () => {
     }
   });
 
-  it('a selected pill announces checked=true (the state, not the label)', () => {
+  it("a selected pill announces checked=true (the state, not the label)", () => {
     const root = renderPicker({ value: [1, 7], onChange: jest.fn() }).root;
-    expect(findPillByDay(root, 1).props.accessibilityLabel).toBe('Monday');
-    expect(findPillByDay(root, 1).props.accessibilityState).toEqual({ checked: true });
-    expect(findPillByDay(root, 7).props.accessibilityLabel).toBe('Sunday');
-    expect(findPillByDay(root, 7).props.accessibilityState).toEqual({ checked: true });
+    expect(findPillByDay(root, 1).props.accessibilityLabel).toBe("Monday");
+    expect(findPillByDay(root, 1).props.accessibilityState).toEqual({
+      checked: true,
+    });
+    expect(findPillByDay(root, 7).props.accessibilityLabel).toBe("Sunday");
+    expect(findPillByDay(root, 7).props.accessibilityState).toEqual({
+      checked: true,
+    });
     // An unselected mid-week day stays unchecked.
-    expect(findPillByDay(root, 3).props.accessibilityLabel).toBe('Wednesday');
-    expect(findPillByDay(root, 3).props.accessibilityState).toEqual({ checked: false });
+    expect(findPillByDay(root, 3).props.accessibilityLabel).toBe("Wednesday");
+    expect(findPillByDay(root, 3).props.accessibilityState).toEqual({
+      checked: false,
+    });
   });
 
-  it('the two S\'s (Sat=6, Sun=7) and two T\'s (Tue=2, Thu=4) have distinct labels', () => {
+  it("the two S's (Sat=6, Sun=7) and two T's (Tue=2, Thu=4) have distinct labels", () => {
     // The UX-DR floor — without distinct labels, a screen reader user
     // cannot tell the two S/T pills apart. This is exactly why the pills
     // are looked up positionally: by-letter lookup cannot separate them.
@@ -136,11 +147,12 @@ describe('WeeklyOffDayPicker', () => {
     expect(sat).toMatch(/^Saturday/);
     expect(sun).toMatch(/^Sunday/);
     // The visible glyphs DO collide — a11y labels are the only separator.
-    expect(findPillByDay(root, 2).props.accessibilityLabel)
-      .not.toBe(findPillByDay(root, 4).props.accessibilityLabel);
+    expect(findPillByDay(root, 2).props.accessibilityLabel).not.toBe(
+      findPillByDay(root, 4).props.accessibilityLabel
+    );
   });
 
-  it('a tap on an unselected day fires onChange with the day added (sorted)', () => {
+  it("a tap on an unselected day fires onChange with the day added (sorted)", () => {
     const onChange = jest.fn();
     const root = renderPicker({ value: [7], onChange }).root;
     act(() => {
@@ -150,7 +162,7 @@ describe('WeeklyOffDayPicker', () => {
     expect(onChange).toHaveBeenCalledWith([2, 7]); // sorted ascending
   });
 
-  it('a tap on a selected day fires onChange with the day removed', () => {
+  it("a tap on a selected day fires onChange with the day removed", () => {
     const onChange = jest.fn();
     const root = renderPicker({ value: [2, 7], onChange }).root;
     act(() => {
@@ -159,7 +171,7 @@ describe('WeeklyOffDayPicker', () => {
     expect(onChange).toHaveBeenCalledWith([7]);
   });
 
-  it('onChange is always sorted ascending regardless of tap order', () => {
+  it("onChange is always sorted ascending regardless of tap order", () => {
     // The picker is CONTROLLED — it derives the next value from its
     // `value` prop, so a bare spy would see every tap computed from the
     // same stale prop. Drive it through a stateful harness that feeds the
@@ -202,15 +214,21 @@ describe('WeeklyOffDayPicker', () => {
       expect(payload).toEqual([...payload].sort((a, b) => a - b));
     }
     // And the rendered state tracked those emissions.
-    expect(findPillByDay(renderer.root, 3).props.accessibilityState)
-      .toEqual({ checked: true });
-    expect(findPillByDay(renderer.root, 5).props.accessibilityState)
-      .toEqual({ checked: false });
+    expect(findPillByDay(renderer.root, 3).props.accessibilityState).toEqual({
+      checked: true,
+    });
+    expect(findPillByDay(renderer.root, 5).props.accessibilityState).toEqual({
+      checked: false,
+    });
   });
 
-  it('disabled: every pill is disabled and taps do not fire onChange', () => {
+  it("disabled: every pill is disabled and taps do not fire onChange", () => {
     const onChange = jest.fn();
-    const root = renderPicker({ value: [1, 2, 3], onChange, disabled: true }).root;
+    const root = renderPicker({
+      value: [1, 2, 3],
+      onChange,
+      disabled: true,
+    }).root;
     for (const day of WEEKLY_OFF_DAY_ORDER) {
       expect(findPillByDay(root, day).props.disabled).toBe(true);
     }
@@ -220,37 +238,37 @@ describe('WeeklyOffDayPicker', () => {
     expect(onChange).not.toHaveBeenCalled();
   });
 
-  it('the row is a labelled group so AT treats the pills as one widget', () => {
+  it("the row is a labelled group so AT treats the pills as one widget", () => {
     const root = renderPicker({ value: [], onChange: jest.fn() }).root;
-    const view = root.findAll((n) => n.props.accessibilityRole === 'group');
+    const view = root.findAll((n) => n.props.accessibilityRole === "group");
     // One declared role=group (the View). The host wrappers around
     // each Pressable don't carry role — they're transparent from AT.
     expect(view.length).toBeGreaterThanOrEqual(1);
-    expect(view[0].props.accessibilityRole).toBe('group');
-    expect(view[0].props.accessibilityLabel).toBe('Days off');
+    expect(view[0].props.accessibilityRole).toBe("group");
+    expect(view[0].props.accessibilityLabel).toBe("Days off");
   });
 
-  it('day names are the UTC-anchored English weekday names, Mon..Sun', () => {
+  it("day names are the UTC-anchored English weekday names, Mon..Sun", () => {
     // 15-6 review iteration 1: the names are produced by one hoisted
     // formatter pinned to timeZone UTC (the old per-pill device-zone
     // formatting announced "Sunday" for the Monday pill behind-UTC zones),
     // with the hardcoded English map as the Intl-less fallback. Pin the
     // exact words the pills announce.
     const expected = [
-      'Monday',
-      'Tuesday',
-      'Wednesday',
-      'Thursday',
-      'Friday',
-      'Saturday',
-      'Sunday',
+      "Monday",
+      "Tuesday",
+      "Wednesday",
+      "Thursday",
+      "Friday",
+      "Saturday",
+      "Sunday",
     ];
     expect(WEEKLY_OFF_DAY_ORDER.map(weeklyOffDayName)).toEqual(expected);
     // The a11y labels on the pills come from the same source.
     const root = renderPicker({ value: [], onChange: jest.fn() }).root;
     WEEKLY_OFF_DAY_ORDER.forEach((day, i) => {
       expect(findPillByDay(root, day).props.accessibilityLabel).toBe(
-        expected[i],
+        expected[i]
       );
     });
   });
@@ -260,11 +278,19 @@ describe('WeeklyOffDayPicker', () => {
     const subLabels = findPills(root).map(
       (pill) =>
         pill
-          .findAll((n) => n.type === Text && typeof n.props.children === 'string')
-          .map((n) => n.props.children as string)[1],
+          .findAll(
+            (n) => n.type === Text && typeof n.props.children === "string"
+          )
+          .map((n) => n.props.children as string)[1]
     );
     expect(subLabels).toEqual([
-      'Work', 'Work', 'Work', 'Work', 'Work', 'Off', 'Off',
+      "Work",
+      "Work",
+      "Work",
+      "Work",
+      "Work",
+      "Off",
+      "Off",
     ]);
   });
 });

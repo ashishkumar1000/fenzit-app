@@ -6,5 +6,5 @@ export {
   useModuleVisible,
   isModuleVisibleNow,
   resetAppModulesStoreForTests,
-} from './visibilityStore';
-export { ModuleGate, ModuleUnavailableScreen } from './ModuleGate';
+} from "./visibilityStore";
+export { ModuleGate, ModuleUnavailableScreen } from "./ModuleGate";

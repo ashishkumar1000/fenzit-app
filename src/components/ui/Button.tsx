@@ -12,7 +12,7 @@
  * cannot change the corner radius or background — use `shape` and `variant`
  * for those.
  */
-import { useRef, type ReactNode } from 'react';
+import { useRef, type ReactNode } from "react";
 import {
   ActivityIndicator,
   Animated,
@@ -23,12 +23,12 @@ import {
   type PressableProps,
   type StyleProp,
   type ViewStyle,
-} from 'react-native';
-import { colors, radius, shadow, fontSize, weight, motion } from '../../theme';
+} from "react-native";
+import { colors, radius, shadow, fontSize, weight, motion } from "../../theme";
 
-type Variant = 'primary' | 'secondary' | 'ghost' | 'danger';
-type Size = 'sm' | 'md' | 'lg';
-type Shape = 'default' | 'pill';
+type Variant = "primary" | "secondary" | "ghost" | "danger";
+type Size = "sm" | "md" | "lg";
+type Shape = "default" | "pill";
 
 export type ButtonProps = {
   children: ReactNode;
@@ -53,7 +53,7 @@ export type ButtonProps = {
    * which has no dedicated variant by design.
    */
   labelColor?: string;
-  onPress?: PressableProps['onPress'];
+  onPress?: PressableProps["onPress"];
   /** Test/e2e hook, forwarded to the underlying Pressable. */
   testID?: string;
   /**
@@ -62,28 +62,63 @@ export type ButtonProps = {
    * idiom — so screen readers announce the disabled state, not just the
    * dimmed visuals).
    */
-  accessibilityState?: PressableProps['accessibilityState'];
+  accessibilityState?: PressableProps["accessibilityState"];
   /** Accessible name override for the pressable (screen readers) — e.g.
    *  "Allow Notifications" when the visible label alone is ambiguous. */
   accessibilityLabel?: string;
   /** Optional role override; omitted = the Pressable default (no role set). */
-  accessibilityRole?: PressableProps['accessibilityRole'];
+  accessibilityRole?: PressableProps["accessibilityRole"];
   /** Optional hint read after the label (e.g. why a disabled button is off). */
   accessibilityHint?: string;
   style?: StyleProp<ViewStyle>;
 };
 
-const sizeStyles: Record<Size, { height: number; paddingHorizontal: number; fontSize: number; gap: number; radius: number }> = {
-  sm: { height: 36, paddingHorizontal: 14, fontSize: fontSize.sm, gap: 6, radius: radius.sm },
-  md: { height: 44, paddingHorizontal: 18, fontSize: fontSize.sm, gap: 8, radius: radius.md },
-  lg: { height: 52, paddingHorizontal: 24, fontSize: fontSize.base, gap: 10, radius: radius.md },
+const sizeStyles: Record<
+  Size,
+  {
+    height: number;
+    paddingHorizontal: number;
+    fontSize: number;
+    gap: number;
+    radius: number;
+  }
+> = {
+  sm: {
+    height: 36,
+    paddingHorizontal: 14,
+    fontSize: fontSize.sm,
+    gap: 6,
+    radius: radius.sm,
+  },
+  md: {
+    height: 44,
+    paddingHorizontal: 18,
+    fontSize: fontSize.sm,
+    gap: 8,
+    radius: radius.md,
+  },
+  lg: {
+    height: 52,
+    paddingHorizontal: 24,
+    fontSize: fontSize.base,
+    gap: 10,
+    radius: radius.md,
+  },
 };
 
 const variantContainer: Record<Variant, ViewStyle> = {
-  primary: { backgroundColor: colors.primary, borderColor: 'transparent', ...shadow.primary },
-  secondary: { backgroundColor: colors.surfaceCard, borderColor: colors.borderDefault, ...shadow.xs },
-  ghost: { backgroundColor: 'transparent', borderColor: 'transparent' },
-  danger: { backgroundColor: colors.danger, borderColor: 'transparent' },
+  primary: {
+    backgroundColor: colors.primary,
+    borderColor: "transparent",
+    ...shadow.primary,
+  },
+  secondary: {
+    backgroundColor: colors.surfaceCard,
+    borderColor: colors.borderDefault,
+    ...shadow.xs,
+  },
+  ghost: { backgroundColor: "transparent", borderColor: "transparent" },
+  danger: { backgroundColor: colors.danger, borderColor: "transparent" },
 };
 
 const variantText: Record<Variant, string> = {
@@ -95,9 +130,9 @@ const variantText: Record<Variant, string> = {
 
 export function Button({
   children,
-  variant = 'primary',
-  size = 'md',
-  shape = 'default',
+  variant = "primary",
+  size = "md",
+  shape = "default",
   fullWidth = false,
   disabled = false,
   loading = false,
@@ -135,7 +170,8 @@ export function Button({
         { transform: [{ scale }] },
         fullWidth ? styles.fullWidth : styles.autoWidth,
         style,
-      ]}>
+      ]}
+    >
       <Pressable
         disabled={disabled || loading}
         onPress={onPress}
@@ -146,7 +182,7 @@ export function Button({
         accessibilityHint={accessibilityHint}
         onPressIn={disabled || loading ? undefined : pressIn}
         onPressOut={disabled || loading ? undefined : pressOut}
-        android_ripple={{ color: 'transparent' }}
+        android_ripple={{ color: "transparent" }}
         style={[
           styles.base,
           {
@@ -154,13 +190,17 @@ export function Button({
             minWidth: s.height, // square minimum for icon-only buttons
             paddingHorizontal: s.paddingHorizontal,
             gap: s.gap,
-            borderRadius: shape === 'pill' ? radius.pill : s.radius,
+            borderRadius: shape === "pill" ? radius.pill : s.radius,
           },
           variantContainer[variant],
           (disabled || loading) && styles.disabled,
-        ]}>
+        ]}
+      >
         {loading ? (
-          <ActivityIndicator size="small" color={labelColor ?? variantText[variant]} />
+          <ActivityIndicator
+            size="small"
+            color={labelColor ?? variantText[variant]}
+          />
         ) : leadingIcon ? (
           <View>{leadingIcon}</View>
         ) : null}
@@ -169,7 +209,8 @@ export function Button({
           style={[
             styles.label,
             { fontSize: s.fontSize, color: labelColor ?? variantText[variant] },
-          ]}>
+          ]}
+        >
           {children}
         </Text>
         {trailingIcon ? <View>{trailingIcon}</View> : null}
@@ -179,18 +220,18 @@ export function Button({
 }
 
 const styles = StyleSheet.create({
-  fullWidth: { alignSelf: 'stretch' },
-  autoWidth: { alignSelf: 'flex-start' },
+  fullWidth: { alignSelf: "stretch" },
+  autoWidth: { alignSelf: "flex-start" },
   base: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
     borderWidth: 1,
   },
   label: {
     fontWeight: weight.semibold,
     letterSpacing: -0.01,
-    textAlign: 'center',
+    textAlign: "center",
   },
   disabled: { opacity: 0.5 },
 });

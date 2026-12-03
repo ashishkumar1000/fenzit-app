@@ -4,9 +4,9 @@
  * "Radius: N m" chip and the coordinates. It is an illustration, not a live
  * map — the rings are not to scale, so the chip carries the real radius.
  */
-import { StyleSheet, Text, View } from 'react-native';
-import { colors, radius, spacing, typography } from '../../../theme';
-import MapIllustration from './MapIllustration';
+import { StyleSheet, Text, View } from "react-native";
+import { colors, radius, spacing, typography } from "../../../theme";
+import MapIllustration from "./MapIllustration";
 
 type Props = {
   latitude: number;
@@ -20,12 +20,17 @@ const HEIGHT = 168;
 
 /** 12.9768° N, 77.7384° E — hemisphere letters instead of minus signs. */
 export function formatCoordinates(latitude: number, longitude: number): string {
-  const lat = `${Math.abs(latitude).toFixed(4)}° ${latitude >= 0 ? 'N' : 'S'}`;
-  const lng = `${Math.abs(longitude).toFixed(4)}° ${longitude >= 0 ? 'E' : 'W'}`;
+  const lat = `${Math.abs(latitude).toFixed(4)}° ${latitude >= 0 ? "N" : "S"}`;
+  const lng = `${Math.abs(longitude).toFixed(4)}° ${longitude >= 0 ? "E" : "W"}`;
   return `${lat}, ${lng}`;
 }
 
-export default function LocationMapPreview({ latitude, longitude, radiusM, address }: Props) {
+export default function LocationMapPreview({
+  latitude,
+  longitude,
+  radiusM,
+  address,
+}: Props) {
   return (
     <View style={styles.frame}>
       <MapIllustration marker />
@@ -50,12 +55,12 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.borderSubtle,
     backgroundColor: colors.surfaceSunken,
-    overflow: 'hidden',
+    overflow: "hidden",
   },
   chip: {
-    position: 'absolute',
-    flexDirection: 'row',
-    alignItems: 'center',
+    position: "absolute",
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s1,
     backgroundColor: colors.surfaceCardGlass,
     borderRadius: radius.pill,
@@ -68,7 +73,7 @@ const styles = StyleSheet.create({
     bottom: spacing.s3,
     left: spacing.s3,
     right: spacing.s3,
-    alignSelf: 'flex-start',
+    alignSelf: "flex-start",
     borderRadius: radius.md,
   },
   chipDot: {

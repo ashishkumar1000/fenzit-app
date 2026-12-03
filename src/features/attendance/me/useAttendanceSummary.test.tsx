@@ -11,11 +11,11 @@
  * focus hook (`refreshAttendanceAccessOnFocus`) runs for real against a
  * mocked `getAccess` so the two truths genuinely refresh together.
  */
-jest.mock('@react-navigation/native', () => ({
+jest.mock("@react-navigation/native", () => ({
   useFocusEffect: jest.fn(),
 }));
 
-jest.mock('../../../services', () => ({
+jest.mock("../../../services", () => ({
   attendanceMeService: {
     getAccess: jest.fn(),
     getSummary: jest.fn(),
@@ -23,25 +23,27 @@ jest.mock('../../../services', () => ({
   },
 }));
 
-import type ReactTestRenderer from 'react-test-renderer';
-import { act, create } from 'react-test-renderer';
-import { useFocusEffect } from '@react-navigation/native';
-import { attendanceMeService } from '../../../services';
-import type { AttendanceSummary } from '../../../services';
-import { ACCESS_REFRESH_MIN_GAP_MS } from './attendanceAccessStore';
-import { useAttendanceSummary } from './useAttendanceSummary';
-import type { AttendanceSummaryState } from './useAttendanceSummary';
+import type ReactTestRenderer from "react-test-renderer";
+import { act, create } from "react-test-renderer";
+import { useFocusEffect } from "@react-navigation/native";
+import { attendanceMeService } from "../../../services";
+import type { AttendanceSummary } from "../../../services";
+import { ACCESS_REFRESH_MIN_GAP_MS } from "./attendanceAccessStore";
+import { useAttendanceSummary } from "./useAttendanceSummary";
+import type { AttendanceSummaryState } from "./useAttendanceSummary";
 
 const getSummary = attendanceMeService.getSummary as jest.Mock;
 const getAccess = attendanceMeService.getAccess as jest.Mock;
 const useFocusEffectMock = useFocusEffect as jest.Mock;
 
-function summary(overrides: Partial<AttendanceSummary> = {}): AttendanceSummary {
+function summary(
+  overrides: Partial<AttendanceSummary> = {}
+): AttendanceSummary {
   return {
-    officeId: 'o1',
-    officeName: 'HQ',
-    startTime: '09:30',
-    endTime: '18:00',
+    officeId: "o1",
+    officeName: "HQ",
+    startTime: "09:30",
+    endTime: "18:00",
     lateCutOffMinutes: 15,
     weeklyOffDays: [6, 7],
     officeLatitude: 19.076,
@@ -116,23 +118,30 @@ beforeEach(() => {
   jest.resetAllMocks();
   // The focus effect also refreshes ACCESS through the real store helper —
   // give it a quiet success so its silent no-flicker catch never runs.
-  getAccess.mockResolvedValue(summary({ startTime: null, endTime: null, lateCutOffMinutes: null }));
+  getAccess.mockResolvedValue(
+    summary({ startTime: null, endTime: null, lateCutOffMinutes: null })
+  );
 });
 
 afterEach(() => {
   jest.useRealTimers();
 });
 
-describe('the enabled flag', () => {
-  it('enabled=false never fetches and stays in the first-load state', async () => {
+describe("the enabled flag", () => {
+  it("enabled=false never fetches and stays in the first-load state", async () => {
     renderProbe(false);
     await focusAndSettle();
 
     expect(getSummary).not.toHaveBeenCalled();
-    expect(probe.state).toEqual({ summary: null, isLoading: true, error: null, isStale: false });
+    expect(probe.state).toEqual({
+      summary: null,
+      isLoading: true,
+      error: null,
+      isStale: false,
+    });
   });
 
-  it('the flag flips on the NEXT render — a re-enabled tab fetches on its next focus', async () => {
+  it("the flag flips on the NEXT render — a re-enabled tab fetches on its next focus", async () => {
     getSummary.mockResolvedValue(summary());
     const renderer = renderProbe(false);
     await focusAndSettle();
@@ -144,10 +153,10 @@ describe('the enabled flag', () => {
 
     expect(getSummary).toHaveBeenCalledTimes(1);
     expect(probe.state.isLoading).toBe(false);
-    expect(probe.state.summary?.officeName).toBe('HQ');
+    expect(probe.state.summary?.officeName).toBe("HQ");
   });
 
-  it('the enabled flag rides the ACCESS state: true only for active/upcoming', () => {
+  it("the enabled flag rides the ACCESS state: true only for active/upcoming", () => {
     // The screen derives the flag; the hook must receive it verbatim.
     getSummary.mockResolvedValue(summary());
     renderProbe(true);
@@ -155,8 +164,8 @@ describe('the enabled flag', () => {
   });
 });
 
-describe('tri-state contract', () => {
-  it('a settled focus fetch fills the summary and clears loading', async () => {
+describe("tri-state contract", () => {
+  it("a settled focus fetch fills the summary and clears loading", async () => {
     getSummary.mockResolvedValue(summary());
     renderProbe();
     await focusAndSettle();
@@ -170,37 +179,37 @@ describe('tri-state contract', () => {
     });
   });
 
-  it('a first-load failure surfaces the error message and nothing loaded', async () => {
-    getSummary.mockRejectedValue({ status: 500, message: 'Server exploded' });
+  it("a first-load failure surfaces the error message and nothing loaded", async () => {
+    getSummary.mockRejectedValue({ status: 500, message: "Server exploded" });
     renderProbe();
     await focusAndSettle();
 
     expect(probe.state).toEqual({
       summary: null,
       isLoading: false,
-      error: 'Server exploded',
+      error: "Server exploded",
       isStale: false,
     });
   });
 
-  it('a first-load failure without a message falls back to the human copy', async () => {
+  it("a first-load failure without a message falls back to the human copy", async () => {
     getSummary.mockRejectedValue({ status: 0 });
     renderProbe();
     await focusAndSettle();
 
     expect(probe.state.error).toBe(
-      'Could not load your attendance details. Check your connection and try again.',
+      "Could not load your attendance details. Check your connection and try again."
     );
     expect(probe.state.isLoading).toBe(false);
   });
 
-  it('a REFETCH failure over loaded rows keeps the rows and flags them stale (error stays null)', async () => {
+  it("a REFETCH failure over loaded rows keeps the rows and flags them stale (error stays null)", async () => {
     getSummary.mockResolvedValue(summary());
     renderProbe();
     await focusAndSettle();
 
     pastTheGap(); // a refresh within the gap would be swallowed
-    getSummary.mockRejectedValueOnce({ status: 0, message: 'offline' });
+    getSummary.mockRejectedValueOnce({ status: 0, message: "offline" });
     await focusAndSettle();
 
     expect(probe.state.summary).toEqual(summary()); // the SAME rows stand
@@ -209,7 +218,7 @@ describe('tri-state contract', () => {
     expect(probe.state.isLoading).toBe(false);
   });
 
-  it('a refetch SUCCESS clears the stale flag and swaps in the new rows', async () => {
+  it("a refetch SUCCESS clears the stale flag and swaps in the new rows", async () => {
     getSummary.mockResolvedValue(summary());
     renderProbe();
     await focusAndSettle();
@@ -220,16 +229,16 @@ describe('tri-state contract', () => {
     expect(probe.state.isStale).toBe(true);
 
     pastTheGap(); // a failure does not consume the gap — but be explicit
-    getSummary.mockResolvedValueOnce(summary({ officeName: 'Branch' }));
+    getSummary.mockResolvedValueOnce(summary({ officeName: "Branch" }));
     await focusAndSettle();
 
     expect(probe.state.isStale).toBe(false);
-    expect(probe.state.summary?.officeName).toBe('Branch');
+    expect(probe.state.summary?.officeName).toBe("Branch");
   });
 });
 
-describe('the min-gap on refetches', () => {
-  it('an immediate refresh (or focus) within the gap fetches nothing', async () => {
+describe("the min-gap on refetches", () => {
+  it("an immediate refresh (or focus) within the gap fetches nothing", async () => {
     getSummary.mockResolvedValue(summary());
     renderProbe();
     await focusAndSettle();
@@ -241,7 +250,7 @@ describe('the min-gap on refetches', () => {
     expect(getSummary).toHaveBeenCalledTimes(1);
   });
 
-  it('after the gap the next refresh fetches again', async () => {
+  it("after the gap the next refresh fetches again", async () => {
     getSummary.mockResolvedValue(summary());
     renderProbe();
     await focusAndSettle();
@@ -254,11 +263,11 @@ describe('the min-gap on refetches', () => {
   });
 });
 
-describe('races', () => {
-  it('a focus landing while the first fetch is in flight does not fire a second fetch', async () => {
+describe("races", () => {
+  it("a focus landing while the first fetch is in flight does not fire a second fetch", async () => {
     let release!: (v: AttendanceSummary) => void;
     getSummary.mockImplementation(
-      () => new Promise<AttendanceSummary>((resolve) => (release = resolve)),
+      () => new Promise<AttendanceSummary>((resolve) => (release = resolve))
     );
     renderProbe();
     fireFocus();

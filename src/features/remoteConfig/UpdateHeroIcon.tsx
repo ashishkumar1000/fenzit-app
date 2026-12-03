@@ -1,5 +1,5 @@
-import Svg, { Circle, Path } from 'react-native-svg';
-import { colors } from '../../theme';
+import Svg, { Circle, Path } from "react-native-svg";
+import { colors } from "../../theme";
 
 interface UpdateHeroIconProps {
   size?: number;

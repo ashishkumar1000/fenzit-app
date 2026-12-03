@@ -6,16 +6,13 @@
  * `buildCustomerUpdatePatch`) so the create merge and the edit diff share
  * one definition of the merged address line.
  */
-import { DIAL_CODE } from './constants';
-import type {
-  NewCustomerInput,
-  PickedAddressSnapshot,
-} from './types';
+import { DIAL_CODE } from "./constants";
+import type { NewCustomerInput, PickedAddressSnapshot } from "./types";
 import type {
   CreateCustomerRequest,
   CustomerDetail,
   UpdateCustomerRequest,
-} from '../../services';
+} from "../../services";
 
 /**
  * Builds the `POST /customers` payload from the sheet's form values.
@@ -31,7 +28,7 @@ import type {
  * can legitimately be absent on either path, so each is gated on its own.
  */
 export function toCreateCustomerRequest(
-  input: NewCustomerInput,
+  input: NewCustomerInput
 ): CreateCustomerRequest {
   const address = mergedAddressLine(input.address, input.area);
 
@@ -43,7 +40,9 @@ export function toCreateCustomerRequest(
     ...(input.city ? { city: input.city } : {}),
     ...(input.latitude != null && input.longitude != null
       ? {
-          ...(input.formattedAddress ? { formattedAddress: input.formattedAddress } : {}),
+          ...(input.formattedAddress
+            ? { formattedAddress: input.formattedAddress }
+            : {}),
           latitude: input.latitude,
           longitude: input.longitude,
           ...(input.placeId ? { placeId: input.placeId } : {}),
@@ -64,7 +63,7 @@ export function toCreateCustomerRequest(
  * composition the create stored.
  */
 function mergedAddressLine(street: string, area: string): string {
-  return [street, area].filter(Boolean).join(', ');
+  return [street, area].filter(Boolean).join(", ");
 }
 
 /**
@@ -138,23 +137,23 @@ export function toCustomerFormSeed(detail: CustomerDetail): CustomerFormSeed {
   return {
     name: detail.name,
     phone: detail.phoneNumber,
-    street: detail.address ?? '',
-    area: '',
-    city: detail.city ?? '',
-    addressDetails: detail.addressDetails ?? '',
+    street: detail.address ?? "",
+    area: "",
+    city: detail.city ?? "",
+    addressDetails: detail.addressDetails ?? "",
     snapshot,
     previewLine: snapshot
-      ? snapshot.formattedAddress ??
-        `${snapshot.latitude.toFixed(5)}, ${snapshot.longitude.toFixed(5)}`
-      : '',
+      ? (snapshot.formattedAddress ??
+        `${snapshot.latitude.toFixed(5)}, ${snapshot.longitude.toFixed(5)}`)
+      : "",
     baseline: {
       // Trimmed to match the patch builder's current-side trims — a legacy
       // stored value with stray whitespace must not read as changed (and
       // rewrite itself on an untouched save).
       name: detail.name.trim(),
       address: detail.address?.trim() ?? null,
-      city: (detail.city ?? '').trim(),
-      addressDetails: (detail.addressDetails ?? '').trim(),
+      city: (detail.city ?? "").trim(),
+      addressDetails: (detail.addressDetails ?? "").trim(),
       // The SAME object the form state starts with — the reference is the
       // "no new pick yet" marker (see buildCustomerUpdatePatch).
       snapshot,
@@ -178,7 +177,7 @@ export function toCustomerFormSeed(detail: CustomerDetail): CustomerFormSeed {
  */
 export function buildCustomerUpdatePatch(
   current: CustomerFormValues,
-  baseline: CustomerUpdateBaseline,
+  baseline: CustomerUpdateBaseline
 ): UpdateCustomerRequest {
   const patch: UpdateCustomerRequest = {};
 
@@ -190,7 +189,7 @@ export function buildCustomerUpdatePatch(
   // Same merge as create, compared against the STORED line (which the seed
   // round-trips). Emptying both text fields clears the column.
   const address = mergedAddressLine(current.street.trim(), current.area.trim());
-  if (address !== (baseline.address ?? '')) patch.address = address || null;
+  if (address !== (baseline.address ?? "")) patch.address = address || null;
 
   const city = current.city.trim();
   if (city !== baseline.city) patch.city = city || null;

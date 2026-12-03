@@ -7,7 +7,7 @@
  * `PATCH /company` for the company details. A photo saves as soon as it is
  * picked, since it has its own upload step.
  */
-import { useState } from 'react';
+import { useState } from "react";
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -17,38 +17,55 @@ import {
   StyleSheet,
   Text,
   View,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { useNavigation } from '@react-navigation/native';
-import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { ChevronLeft, Lock, Phone } from 'lucide-react-native';
-import { Button, Card, IconButton, Input, InlineError } from '../../components/ui';
-import { colors, radius, spacing, typography } from '../../theme';
-import type { RootStackParamList } from '../../navigation/types';
-import { companyApi, usersApi, type ApiError, type MyProfile } from '../../services';
-import { currentResetEpoch } from '../../services/resetRegistry';
-import { formatPhone, loadMyProfile, setProfileFromServer, useMyProfile } from '../profile';
-import { useCanWrite } from '../auth';
-import { CompanyDetailsFields } from './components/CompanyDetailsFields';
-import { ProfilePhotoField } from './components/ProfilePhotoField';
-import { useAvatarUpload } from './useAvatarUpload';
-import { useBusinessTypeOptions } from './useBusinessTypeOptions';
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useNavigation } from "@react-navigation/native";
+import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { ChevronLeft, Lock, Phone } from "lucide-react-native";
+import {
+  Button,
+  Card,
+  IconButton,
+  Input,
+  InlineError,
+} from "../../components/ui";
+import { colors, radius, spacing, typography } from "../../theme";
+import type { RootStackParamList } from "../../navigation/types";
+import {
+  companyApi,
+  usersApi,
+  type ApiError,
+  type MyProfile,
+} from "../../services";
+import { currentResetEpoch } from "../../services/resetRegistry";
+import {
+  formatPhone,
+  loadMyProfile,
+  setProfileFromServer,
+  useMyProfile,
+} from "../profile";
+import { useCanWrite } from "../auth";
+import { CompanyDetailsFields } from "./components/CompanyDetailsFields";
+import { ProfilePhotoField } from "./components/ProfilePhotoField";
+import { useAvatarUpload } from "./useAvatarUpload";
+import { useBusinessTypeOptions } from "./useBusinessTypeOptions";
 import {
   buildCompanyPatch,
   businessTypesError,
   gstinError,
   nameError,
   sameCodes,
-} from './profileDraft';
+} from "./profileDraft";
 
-type Navigation = NativeStackNavigationProp<RootStackParamList, 'EditProfile'>;
+type Navigation = NativeStackNavigationProp<RootStackParamList, "EditProfile">;
 
 /** A server message (422, 403) is shown as-is; anything else gets plain copy. */
 function saveErrorMessage(err: unknown): string {
   const apiError = err as Partial<ApiError> | null;
-  if (apiError?.status === 403) return 'Only the company owner can change these details.';
+  if (apiError?.status === 403)
+    return "Only the company owner can change these details.";
   if (apiError?.status === 422 && apiError.message) return apiError.message;
-  return 'Could not save. Check your connection and try again.';
+  return "Could not save. Check your connection and try again.";
 }
 
 export function EditProfileScreen() {
@@ -59,13 +76,17 @@ export function EditProfileScreen() {
 
   if (!profile) {
     return (
-      <SafeAreaView style={styles.root} edges={['top']}>
+      <SafeAreaView style={styles.root} edges={["top"]}>
         <Header onBack={goBack} />
         <View style={styles.center}>
           {error ? (
             <>
               <InlineError message={error} />
-              <Button variant="secondary" size="md" onPress={() => void loadMyProfile({ force: true })}>
+              <Button
+                variant="secondary"
+                size="md"
+                onPress={() => void loadMyProfile({ force: true })}
+              >
                 Try again
               </Button>
             </>
@@ -77,7 +98,9 @@ export function EditProfileScreen() {
     );
   }
 
-  return <EditProfileForm profile={profile} canEdit={canEdit} onDone={goBack} />;
+  return (
+    <EditProfileForm profile={profile} canEdit={canEdit} onDone={goBack} />
+  );
 }
 
 function Header({ onBack }: { onBack: () => void }) {
@@ -96,16 +119,16 @@ type FormProps = { profile: MyProfile; canEdit: boolean; onDone: () => void };
 function EditProfileForm({ profile, canEdit, onDone }: FormProps) {
   // The saved values are read from the store every render, so after a save
   // the store's new values become the baseline and nothing reads as changed.
-  const savedName = profile.name ?? '';
+  const savedName = profile.name ?? "";
   const savedGstin = profile.tenant.gstin;
   const savedTypes = profile.tenant.businessTypes ?? [];
   const savedCodes = savedTypes.map((t) => t.code);
 
   const [name, setName] = useState(savedName);
-  const [gstin, setGstin] = useState(savedGstin ?? '');
+  const [gstin, setGstin] = useState(savedGstin ?? "");
   const [codes, setCodes] = useState<string[]>(savedCodes);
   const [saving, setSaving] = useState(false);
-  const [saveError, setSaveError] = useState('');
+  const [saveError, setSaveError] = useState("");
   const photo = useAvatarUpload();
   const options = useBusinessTypeOptions();
 
@@ -114,7 +137,12 @@ function EditProfileForm({ profile, canEdit, onDone }: FormProps) {
 
   // Company fields are only sent (and only validated) by the owner.
   const companyPatch = canEdit
-    ? buildCompanyPatch({ savedGstin, draftGstin: gstin, savedCodes, draftCodes: codes })
+    ? buildCompanyPatch({
+        savedGstin,
+        draftGstin: gstin,
+        savedCodes,
+        draftCodes: codes,
+      })
     : null;
   const typesChanged = canEdit && !sameCodes(savedCodes, codes);
   const gstErr = canEdit ? gstinError(gstin) : null;
@@ -126,7 +154,7 @@ function EditProfileForm({ profile, canEdit, onDone }: FormProps) {
   const save = async () => {
     if (!canSave) return;
     setSaving(true);
-    setSaveError('');
+    setSaveError("");
     const epochAtStart = currentResetEpoch();
     let nameSaved = false;
     try {
@@ -152,7 +180,9 @@ function EditProfileForm({ profile, canEdit, onDone }: FormProps) {
     } catch (err) {
       const message = saveErrorMessage(err);
       setSaveError(
-        nameSaved ? `Your name was saved, but the company details were not. ${message}` : message,
+        nameSaved
+          ? `Your name was saved, but the company details were not. ${message}`
+          : message
       );
     } finally {
       setSaving(false);
@@ -160,16 +190,18 @@ function EditProfileForm({ profile, canEdit, onDone }: FormProps) {
   };
 
   return (
-    <SafeAreaView style={styles.root} edges={['top']}>
+    <SafeAreaView style={styles.root} edges={["top"]}>
       <StatusBar barStyle="dark-content" />
       <Header onBack={onDone} />
       <KeyboardAvoidingView
         style={styles.flex}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+      >
         <ScrollView
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}>
+          showsVerticalScrollIndicator={false}
+        >
           <View>
             <Card padding="none">
               <View style={styles.sectionBody}>
@@ -193,11 +225,21 @@ function EditProfileForm({ profile, canEdit, onDone }: FormProps) {
                     read-only here and changes only through support. */}
                 <View style={styles.readonlyRow}>
                   <View style={styles.readonlyLabelRow}>
-                    <Phone size={15} color={colors.textMuted} strokeWidth={1.8} />
+                    <Phone
+                      size={15}
+                      color={colors.textMuted}
+                      strokeWidth={1.8}
+                    />
                     <Text style={styles.readonlyLabel}>Sign-in number</Text>
-                    <Lock size={13} color={colors.textMuted} strokeWidth={1.8} />
+                    <Lock
+                      size={13}
+                      color={colors.textMuted}
+                      strokeWidth={1.8}
+                    />
                   </View>
-                  <Text style={styles.readonlyValue}>{formatPhone(profile)}</Text>
+                  <Text style={styles.readonlyValue}>
+                    {formatPhone(profile)}
+                  </Text>
                   <Text style={styles.readonlyHint}>
                     Contact support to change your sign-in number.
                   </Text>
@@ -223,7 +265,6 @@ function EditProfileForm({ profile, canEdit, onDone }: FormProps) {
               </View>
             </Card>
           </View>
-
         </ScrollView>
 
         <View style={styles.footer}>
@@ -237,7 +278,8 @@ function EditProfileForm({ profile, canEdit, onDone }: FormProps) {
             fullWidth
             disabled={!canSave}
             loading={saving}
-            onPress={() => void save()}>
+            onPress={() => void save()}
+          >
             Save changes
           </Button>
         </View>
@@ -256,14 +298,14 @@ const styles = StyleSheet.create({
   },
   center: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     padding: spacing.s6,
     gap: spacing.s4,
   },
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
     paddingHorizontal: spacing.s4,
     paddingTop: spacing.s3,
@@ -292,8 +334,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surfaceSunken,
   },
   readonlyLabelRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s1,
   },
   readonlyLabel: {

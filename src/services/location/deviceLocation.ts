@@ -24,19 +24,19 @@
  * iOS has no in-app enable dialog — the ladder is openSettings alone, where
  * the master Location Services switch lives; the screen re-probes on return.
  */
-import { Linking, PermissionsAndroid, Platform } from 'react-native';
+import { Linking, PermissionsAndroid, Platform } from "react-native";
 import {
   checkPermission,
   hasServicesEnabled,
   requestLocationSettings,
-} from 'react-native-nitro-geolocation';
+} from "react-native-nitro-geolocation";
 
 /** Why a capture produced no fix — the shared four-state vocabulary. */
 export type CaptureFailureKind =
-  | 'permission'   // code 1 — the OS denied the capture
-  | 'servicesOff'  // codes 2/4/5 AND a fresh probe says the master switch is off
-  | 'timeout'      // code 3 — no fix in the requested window
-  | 'transient';   // codes 2/4/5 with services ON, or anything unrecognized
+  | "permission" // code 1 — the OS denied the capture
+  | "servicesOff" // codes 2/4/5 AND a fresh probe says the master switch is off
+  | "timeout" // code 3 — no fix in the requested window
+  | "transient"; // codes 2/4/5 with services ON, or anything unrecognized
 
 // Nitro LocationError codes: -1 internal, 1 permission, 2 unavailable,
 // 3 timeout, 4 Play Services missing, 5 settings not satisfied.
@@ -56,7 +56,7 @@ export async function isServicesEnabled(): Promise<boolean> {
     // hiccup) must not read as "off".
     return (await hasServicesEnabled()) !== false;
   } catch (err) {
-    console.error('[deviceLocation] services probe failed:', err);
+    console.error("[deviceLocation] services probe failed:", err);
     return true;
   }
 }
@@ -75,14 +75,14 @@ export async function isServicesEnabled(): Promise<boolean> {
  */
 export async function hasLocationPermission(): Promise<boolean> {
   try {
-    if (Platform.OS === 'android') {
+    if (Platform.OS === "android") {
       return await PermissionsAndroid.check(
-        PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
+        PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION
       );
     }
-    return (await checkPermission()) === 'granted';
+    return (await checkPermission()) === "granted";
   } catch (err) {
-    console.error('[deviceLocation] permission probe failed:', err);
+    console.error("[deviceLocation] permission probe failed:", err);
     return false;
   }
 }
@@ -94,22 +94,22 @@ export async function hasLocationPermission(): Promise<boolean> {
  * probe is the discriminator (never misclassify).
  */
 export async function classifyCaptureFailure(
-  err: unknown,
+  err: unknown
 ): Promise<CaptureFailureKind> {
   const code = (err as { code?: number } | null)?.code;
   switch (code) {
     case CODE_PERMISSION:
-      return 'permission';
+      return "permission";
     case CODE_TIMEOUT:
-      return 'timeout';
+      return "timeout";
     case CODE_UNAVAILABLE:
     case CODE_PLAY_SERVICES:
     case CODE_SETTINGS_NOT_SATISFIED:
-      return (await isServicesEnabled()) ? 'transient' : 'servicesOff';
+      return (await isServicesEnabled()) ? "transient" : "servicesOff";
     default:
       // Codeless (-1 or a raw Error): unknown, not device-level — the
       // caller's transient path owns it.
-      return 'transient';
+      return "transient";
   }
 }
 
@@ -123,7 +123,7 @@ export async function classifyCaptureFailure(
  * to do here"); callers route iOS to `openDeviceLocationSettings` directly.
  */
 export async function showEnableLocationDialog(): Promise<boolean> {
-  if (Platform.OS !== 'android') return true;
+  if (Platform.OS !== "android") return true;
   try {
     const status = await requestLocationSettings({ enableHighAccuracy: true });
     return status.locationServicesEnabled === true;
@@ -135,7 +135,10 @@ export async function showEnableLocationDialog(): Promise<boolean> {
     // still rejects with SETTINGS_NOT_SATISFIED). This is a known, handled
     // race — not an error: the re-probe below settles the real state, so it
     // logs quiet (console.error would raise a LogBox banner every time).
-    console.log('[deviceLocation] enable-location dialog rejected by nitro re-check; re-probing device state:', err);
+    console.log(
+      "[deviceLocation] enable-location dialog rejected by nitro re-check; re-probing device state:",
+      err
+    );
     return isServicesEnabled();
   }
 }
@@ -150,16 +153,16 @@ export async function showEnableLocationDialog(): Promise<boolean> {
  * screen's focus/foreground re-probe, not here.
  */
 export async function openDeviceLocationSettings(): Promise<boolean> {
-  if (Platform.OS !== 'android') {
+  if (Platform.OS !== "android") {
     try {
       await Linking.openSettings();
     } catch (err) {
-      console.error('[deviceLocation] openSettings failed:', err);
+      console.error("[deviceLocation] openSettings failed:", err);
     }
     return false;
   }
   try {
-    await Linking.sendIntent('android.settings.LOCATION_SOURCE_SETTINGS');
+    await Linking.sendIntent("android.settings.LOCATION_SOURCE_SETTINGS");
     return false;
   } catch {
     // Intent unsupported on this skin — fall through to app settings.
@@ -167,7 +170,7 @@ export async function openDeviceLocationSettings(): Promise<boolean> {
   try {
     await Linking.openSettings();
   } catch (err) {
-    console.error('[deviceLocation] openSettings failed:', err);
+    console.error("[deviceLocation] openSettings failed:", err);
   }
   return false;
 }
@@ -181,7 +184,7 @@ export async function openDeviceLocationSettings(): Promise<boolean> {
  */
 export async function enableDeviceLocation(): Promise<boolean> {
   // iOS: no in-app dialog exists — straight to Settings.
-  if (Platform.OS !== 'android') {
+  if (Platform.OS !== "android") {
     await openDeviceLocationSettings();
     return false;
   }

@@ -16,16 +16,20 @@
  * Unread cards carry the primary dot top-right; the whole card is the tap
  * target (the row-tap deep-link contract lives in the screen).
  */
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Check } from 'lucide-react-native';
-import { Avatar, Button } from '../../../components/ui';
-import { colors, radius, shadow, spacing, typography } from '../../../theme';
-import { relativeTime } from '../../../utils';
-import { CARD_FALLBACK_TITLE, cardTitle, stepStatusKey } from '../notificationCardModel';
-import type { TappableNotificationListItem } from '../reportNotificationModel';
-import { notificationStepLabel } from '../notificationBannerModel';
-import { StageStepper } from './StageStepper';
-import { ReportNotificationCard } from './ReportNotificationCard';
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Check } from "lucide-react-native";
+import { Avatar, Button } from "../../../components/ui";
+import { colors, radius, shadow, spacing, typography } from "../../../theme";
+import { relativeTime } from "../../../utils";
+import {
+  CARD_FALLBACK_TITLE,
+  cardTitle,
+  stepStatusKey,
+} from "../notificationCardModel";
+import type { TappableNotificationListItem } from "../reportNotificationModel";
+import { notificationStepLabel } from "../notificationBannerModel";
+import { StageStepper } from "./StageStepper";
+import { ReportNotificationCard } from "./ReportNotificationCard";
 
 interface NotificationCardProps {
   card: TappableNotificationListItem;
@@ -35,33 +39,40 @@ interface NotificationCardProps {
 export function NotificationCard({ card, onPress }: NotificationCardProps) {
   // Report notifications are their own card (Epic 12) — no job fields to
   // render and a different tap destination.
-  if (card.kind === 'report') {
+  if (card.kind === "report") {
     return <ReportNotificationCard card={card} onPress={onPress} />;
   }
   const title = cardTitle(card);
   const status = stepStatusKey(card.currentStep, card.templateSteps);
   const statusColors = colors.status[status];
-  const stepLabel = notificationStepLabel(card.currentStep, card.templateSteps).toUpperCase();
+  const stepLabel = notificationStepLabel(
+    card.currentStep,
+    card.templateSteps
+  ).toUpperCase();
   const time = relativeTime(card.latestCreatedAt);
 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${card.isUnread ? 'Unread. ' : ''}${title}, ${stepLabel}, ${time}`}
+      accessibilityLabel={`${card.isUnread ? "Unread. " : ""}${title}, ${stepLabel}, ${time}`}
       onPress={() => onPress(card)}
-      style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}>
+      style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}
+    >
       {/* Unread marker — a static primary dot (no decorative loops). */}
       {card.isUnread ? <View style={styles.unreadDot} /> : null}
 
       <View style={styles.header}>
         {/* No name, no avatar — a blank initials circle above the generic
             copy would read as a rendering bug, not a fallback. */}
-        {card.technicianName !== null ? <Avatar name={card.technicianName} size="md" /> : null}
+        {card.technicianName !== null ? (
+          <Avatar name={card.technicianName} size="md" />
+        ) : null}
         {card.jobNumber !== null && card.technicianName !== null ? (
           <>
             <Text
               style={[styles.title, card.isUnread ? styles.titleUnread : null]}
-              numberOfLines={1}>
+              numberOfLines={1}
+            >
               {card.technicianName}
             </Text>
             {/* Job number as its own sunken pill (per redesign feedback). */}
@@ -76,7 +87,8 @@ export function NotificationCard({ card, onPress }: NotificationCardProps) {
           <View style={styles.headerText}>
             <Text
               style={[styles.title, card.isUnread ? styles.titleUnread : null]}
-              numberOfLines={1}>
+              numberOfLines={1}
+            >
               {CARD_FALLBACK_TITLE}
             </Text>
           </View>
@@ -84,14 +96,29 @@ export function NotificationCard({ card, onPress }: NotificationCardProps) {
       </View>
 
       {/* Status banner — the step's status family carries the color. */}
-      <View style={[styles.banner, { backgroundColor: statusColors.bg, borderColor: statusColors.border }]}>
+      <View
+        style={[
+          styles.banner,
+          {
+            backgroundColor: statusColors.bg,
+            borderColor: statusColors.border,
+          },
+        ]}
+      >
         <View style={styles.bannerLead}>
-          <View style={[styles.bannerDot, { backgroundColor: statusColors.solid }]} />
-          <Text numberOfLines={1} style={[styles.bannerLabel, { color: statusColors.fg }]}>
+          <View
+            style={[styles.bannerDot, { backgroundColor: statusColors.solid }]}
+          />
+          <Text
+            numberOfLines={1}
+            style={[styles.bannerLabel, { color: statusColors.fg }]}
+          >
             {stepLabel}
           </Text>
         </View>
-        <Text style={[styles.bannerTime, { color: statusColors.fg }]}>{time}</Text>
+        <Text style={[styles.bannerTime, { color: statusColors.fg }]}>
+          {time}
+        </Text>
       </View>
 
       <StageStepper
@@ -100,7 +127,12 @@ export function NotificationCard({ card, onPress }: NotificationCardProps) {
         isCompleted={card.isCompleted}
       />
 
-      <Button variant="secondary" size="md" fullWidth onPress={() => onPress(card)}>
+      <Button
+        variant="secondary"
+        size="md"
+        fullWidth
+        onPress={() => onPress(card)}
+      >
         View Job
       </Button>
     </Pressable>
@@ -121,7 +153,7 @@ const styles = StyleSheet.create({
     opacity: 0.8,
   },
   unreadDot: {
-    position: 'absolute',
+    position: "absolute",
     top: spacing.s4,
     right: spacing.s4,
     width: 10,
@@ -130,8 +162,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
   },
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     // Room for the absolute unread dot at the top-right corner.
     paddingRight: spacing.s4,
     gap: spacing.s3,
@@ -156,13 +188,13 @@ const styles = StyleSheet.create({
   },
   jobChipText: {
     ...typography.caption,
-    fontWeight: '600',
+    fontWeight: "600",
     color: colors.textStrong,
   },
   banner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     borderRadius: radius.md,
     borderWidth: 1,
     paddingHorizontal: spacing.s3,
@@ -176,15 +208,15 @@ const styles = StyleSheet.create({
   },
   bannerLabel: {
     ...typography.caption,
-    fontWeight: '700',
+    fontWeight: "700",
     flexShrink: 1,
   },
   bannerTime: {
     ...typography.caption,
   },
   bannerLead: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
     flexShrink: 1,
   },

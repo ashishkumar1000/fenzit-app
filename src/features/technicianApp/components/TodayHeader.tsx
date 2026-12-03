@@ -9,12 +9,12 @@
  * Epic 22 — the create-job entry moved to the Jobs tab's "Add job" button
  * (one entry point), so the header carries only the bell.
  */
-import { StyleSheet, Text, View } from 'react-native';
-import { Bell } from 'lucide-react-native';
-import { Avatar, IconButton } from '../../../components/ui';
-import { colors, radius, spacing, typography } from '../../../theme';
-import { greetingForNow } from '../../../utils';
-import { bellBadgeLabel } from '../../notifications/bellBadge';
+import { StyleSheet, Text, View } from "react-native";
+import { Bell } from "lucide-react-native";
+import { Avatar, IconButton } from "../../../components/ui";
+import { colors, radius, spacing, typography } from "../../../theme";
+import { greetingForNow } from "../../../utils";
+import { bellBadgeLabel } from "../../notifications/bellBadge";
 
 type Props = {
   name: string | null;
@@ -64,11 +64,14 @@ export function TodayHeader({
         size="md"
         label="Notifications"
         onPress={onPressBell}
-        style={styles.bellChip}>
+        style={styles.bellChip}
+      >
         <Bell size={20} color={colors.textStrong} strokeWidth={2} />
         {unreadCount !== null && unreadCount > 0 ? (
           <View style={styles.bellBadge}>
-            <Text style={styles.bellBadgeText}>{bellBadgeLabel(unreadCount)}</Text>
+            <Text style={styles.bellBadgeText}>
+              {bellBadgeLabel(unreadCount)}
+            </Text>
           </View>
         ) : null}
       </IconButton>
@@ -78,8 +81,8 @@ export function TodayHeader({
 
 const styles = StyleSheet.create({
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s3,
     paddingHorizontal: spacing.s4,
     paddingTop: spacing.s2,
@@ -95,7 +98,7 @@ const styles = StyleSheet.create({
     borderColor: colors.primary,
   },
   dot: {
-    position: 'absolute',
+    position: "absolute",
     right: -1,
     bottom: -1,
     width: 14,
@@ -121,7 +124,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
   },
   bellBadge: {
-    position: 'absolute',
+    position: "absolute",
     top: 2,
     right: 0,
     minWidth: 16,
@@ -129,8 +132,8 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     paddingHorizontal: 4,
     backgroundColor: colors.danger,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
   },
   bellBadgeText: {
     ...typography.captionStrong,

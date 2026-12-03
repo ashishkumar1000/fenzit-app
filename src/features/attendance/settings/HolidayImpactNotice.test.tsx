@@ -10,18 +10,18 @@
  * "+N more employees'" dangled a possessive and had no singular), and the
  * AccessibilityInfo announcement of the settled banner.
  */
-import type ReactTestRenderer from 'react-test-renderer';
-import React from 'react';
-import { act, create } from 'react-test-renderer';
-import { AccessibilityInfo, Text } from 'react-native';
+import type ReactTestRenderer from "react-test-renderer";
+import React from "react";
+import { act, create } from "react-test-renderer";
+import { AccessibilityInfo, Text } from "react-native";
 import HolidayImpactNotice, {
   joinEmployeeNames,
   moreEmployeesSuffix,
-} from './HolidayImpactNotice';
-import type { HolidayImpactResponse } from '../../../services';
+} from "./HolidayImpactNotice";
+import type { HolidayImpactResponse } from "../../../services";
 
-const D1 = '2026-10-20';
-const D2 = '2026-10-21';
+const D1 = "2026-10-20";
+const D2 = "2026-10-21";
 
 function employees(...names: string[]) {
   return names.map((name, i) => ({ employeeId: `e${i}`, employeeName: name }));
@@ -48,8 +48,8 @@ function textMatching(root: ReactTestRenderer.ReactTestInstance, part: string) {
   return root.findAll(
     (n) =>
       n.type === Text &&
-      typeof n.props.children === 'string' &&
-      n.props.children.includes(part),
+      typeof n.props.children === "string" &&
+      n.props.children.includes(part)
   );
 }
 
@@ -58,7 +58,7 @@ let announceSpy: jest.SpyInstance;
 beforeEach(() => {
   jest.useFakeTimers();
   announceSpy = jest
-    .spyOn(AccessibilityInfo, 'announceForAccessibility')
+    .spyOn(AccessibilityInfo, "announceForAccessibility")
     .mockImplementation(() => undefined as never);
 });
 
@@ -67,7 +67,7 @@ afterEach(() => {
   jest.useRealTimers();
 });
 
-describe('HolidayImpactNotice debounce', () => {
+describe("HolidayImpactNotice debounce", () => {
   function Harness({
     date,
     impact,
@@ -75,7 +75,7 @@ describe('HolidayImpactNotice debounce', () => {
     dateError,
   }: {
     date: string;
-    impact: Props['impact'];
+    impact: Props["impact"];
     active?: boolean;
     dateError?: string;
   }) {
@@ -89,10 +89,10 @@ describe('HolidayImpactNotice debounce', () => {
     );
   }
 
-  it('fires nothing before the window elapses, then exactly one call', async () => {
+  it("fires nothing before the window elapses, then exactly one call", async () => {
     const impact = jest.fn().mockResolvedValue({
       date: D1,
-      affectedEmployees: employees('Ann'),
+      affectedEmployees: employees("Ann"),
     });
     let renderer!: ReactTestRenderer.ReactTestRenderer;
     act(() => {
@@ -107,10 +107,10 @@ describe('HolidayImpactNotice debounce', () => {
     await runDebounce(1);
     expect(impact).toHaveBeenCalledTimes(1);
     expect(impact).toHaveBeenCalledWith(D1);
-    expect(textMatching(renderer.root, 'This date overlaps')).toBeTruthy();
+    expect(textMatching(renderer.root, "This date overlaps")).toBeTruthy();
   });
 
-  it('a date change inside the window COALESCES — only the latest date is fetched', async () => {
+  it("a date change inside the window COALESCES — only the latest date is fetched", async () => {
     const impact = jest.fn().mockResolvedValue({
       date: D2,
       affectedEmployees: [],
@@ -135,18 +135,18 @@ describe('HolidayImpactNotice debounce', () => {
   });
 });
 
-describe('HolidayImpactNotice latest-wins on an in-flight request', () => {
+describe("HolidayImpactNotice latest-wins on an in-flight request", () => {
   function Harness({
     date,
     impact,
   }: {
     date: string;
-    impact: Props['impact'];
+    impact: Props["impact"];
   }) {
     return <HolidayImpactNotice active date={date} impact={impact} />;
   }
 
-  it('a slow EARLIER response cannot land after the date changed', async () => {
+  it("a slow EARLIER response cannot land after the date changed", async () => {
     let resolveFirst!: (v: HolidayImpactResponse) => void;
     const impact = jest.fn((date: string): Promise<HolidayImpactResponse> => {
       if (date === D1) {
@@ -156,7 +156,7 @@ describe('HolidayImpactNotice latest-wins on an in-flight request', () => {
       }
       return Promise.resolve({
         date: D2,
-        affectedEmployees: employees('Ann'),
+        affectedEmployees: employees("Ann"),
       });
     });
 
@@ -177,17 +177,17 @@ describe('HolidayImpactNotice latest-wins on an in-flight request', () => {
     // The stale first response resolves LATE, naming employees for the OLD
     // date — it must not overwrite the current banner.
     await act(async () => {
-      resolveFirst({ date: D1, affectedEmployees: employees('Zoe') });
+      resolveFirst({ date: D1, affectedEmployees: employees("Zoe") });
       await flush();
     });
     expect(textMatching(renderer.root, "Zoe's approved leave")).toHaveLength(0);
     expect(textMatching(renderer.root, "Ann's approved leave")).toBeTruthy();
   });
 
-  it('a response whose date mismatches the current one is not shown', async () => {
+  it("a response whose date mismatches the current one is not shown", async () => {
     const impact = jest.fn().mockResolvedValue({
       date: D1,
-      affectedEmployees: employees('Ann'),
+      affectedEmployees: employees("Ann"),
     });
     let renderer!: ReactTestRenderer.ReactTestRenderer;
     act(() => {
@@ -203,52 +203,57 @@ describe('HolidayImpactNotice latest-wins on an in-flight request', () => {
       await flush();
     });
     // The D1-named banner never shows for D2.
-    expect(textMatching(renderer.root, 'This date overlaps')).toHaveLength(0);
+    expect(textMatching(renderer.root, "This date overlaps")).toHaveLength(0);
   });
 });
 
-describe('HolidayImpactNotice gates', () => {
-  it('a date error stops the preview and clears any banner', async () => {
+describe("HolidayImpactNotice gates", () => {
+  it("a date error stops the preview and clears any banner", async () => {
     const impact = jest.fn().mockResolvedValue({
       date: D1,
-      affectedEmployees: employees('Ann'),
+      affectedEmployees: employees("Ann"),
     });
     let renderer!: ReactTestRenderer.ReactTestRenderer;
     act(() => {
       renderer = create(
-        <HolidayImpactNotice active date={D1} impact={impact} />,
+        <HolidayImpactNotice active date={D1} impact={impact} />
       );
     });
     await runDebounce();
-    expect(textMatching(renderer.root, 'This date overlaps')).toBeTruthy();
+    expect(textMatching(renderer.root, "This date overlaps")).toBeTruthy();
 
     act(() => {
       renderer.update(
-        <HolidayImpactNotice active date={D1} dateError="Pick a date" impact={impact} />,
+        <HolidayImpactNotice
+          active
+          date={D1}
+          dateError="Pick a date"
+          impact={impact}
+        />
       );
     });
     await runDebounce();
-    expect(textMatching(renderer.root, 'This date overlaps')).toHaveLength(0);
+    expect(textMatching(renderer.root, "This date overlaps")).toHaveLength(0);
     expect(impact).toHaveBeenCalledTimes(1); // no refetch while invalid
   });
 
-  it('inactive (closed sheet) fetches nothing and a late response cannot land', async () => {
+  it("inactive (closed sheet) fetches nothing and a late response cannot land", async () => {
     const impact = jest.fn().mockResolvedValue({
       date: D1,
-      affectedEmployees: employees('Ann'),
+      affectedEmployees: employees("Ann"),
     });
     let renderer!: ReactTestRenderer.ReactTestRenderer;
     act(() => {
       renderer = create(
-        <HolidayImpactNotice active={false} date={D1} impact={impact} />,
+        <HolidayImpactNotice active={false} date={D1} impact={impact} />
       );
     });
     await runDebounce();
     expect(impact).not.toHaveBeenCalled();
-    expect(textMatching(renderer.root, 'This date overlaps')).toHaveLength(0);
+    expect(textMatching(renderer.root, "This date overlaps")).toHaveLength(0);
   });
 
-  it('sheet CLOSED MID-FLIGHT: the in-flight response cannot land and no interim state lingers', async () => {
+  it("sheet CLOSED MID-FLIGHT: the in-flight response cannot land and no interim state lingers", async () => {
     // The owner opens the sheet (a fetch starts after the debounce) and
     // closes it before the response arrives — nothing may appear, and the
     // loading state must be dropped (15-6 review iteration 1 test gap).
@@ -257,11 +262,13 @@ describe('HolidayImpactNotice gates', () => {
       () =>
         new Promise<HolidayImpactResponse>((resolve) => {
           resolveFetch = resolve;
-        }),
+        })
     );
     let renderer!: ReactTestRenderer.ReactTestRenderer;
     act(() => {
-      renderer = create(<HolidayImpactNotice active date={D1} impact={impact} />);
+      renderer = create(
+        <HolidayImpactNotice active date={D1} impact={impact} />
+      );
     });
     await runDebounce();
     expect(impact).toHaveBeenCalledTimes(1);
@@ -269,28 +276,34 @@ describe('HolidayImpactNotice gates', () => {
     // Close the sheet while the request is still in the air.
     act(() => {
       renderer.update(
-        <HolidayImpactNotice active={false} date={D1} impact={impact} />,
+        <HolidayImpactNotice active={false} date={D1} impact={impact} />
       );
     });
     await act(async () => {
-      resolveFetch({ date: D1, affectedEmployees: employees('Ann') });
+      resolveFetch({ date: D1, affectedEmployees: employees("Ann") });
       await flush();
     });
 
-    expect(textMatching(renderer.root, 'This date overlaps')).toHaveLength(0);
-    expect(textMatching(renderer.root, 'Checking impact')).toHaveLength(0);
+    expect(textMatching(renderer.root, "This date overlaps")).toHaveLength(0);
+    expect(textMatching(renderer.root, "Checking impact")).toHaveLength(0);
   });
 });
 
-describe('HolidayImpactNotice announcements + over-cap copy', () => {
-  function Harness({ date, impact }: { date: string; impact: Props['impact'] }) {
+describe("HolidayImpactNotice announcements + over-cap copy", () => {
+  function Harness({
+    date,
+    impact,
+  }: {
+    date: string;
+    impact: Props["impact"];
+  }) {
     return <HolidayImpactNotice active date={date} impact={impact} />;
   }
 
-  it('the settled banner is announced via AccessibilityInfo', async () => {
+  it("the settled banner is announced via AccessibilityInfo", async () => {
     const impact = jest.fn().mockResolvedValue({
       date: D1,
-      affectedEmployees: employees('Ann'),
+      affectedEmployees: employees("Ann"),
     });
     let renderer!: ReactTestRenderer.ReactTestRenderer;
     act(() => {
@@ -300,7 +313,7 @@ describe('HolidayImpactNotice announcements + over-cap copy', () => {
 
     await runDebounce();
     expect(announceSpy).toHaveBeenCalledWith(
-      "This date overlaps Ann's approved leave. It will no longer count as leave for them.",
+      "This date overlaps Ann's approved leave. It will no longer count as leave for them."
     );
   });
 
@@ -309,7 +322,7 @@ describe('HolidayImpactNotice announcements + over-cap copy', () => {
     // count-bearing phrase, so 1 must not pluralise.
     const impact = jest.fn().mockResolvedValue({
       date: D1,
-      affectedEmployees: employees('Ann', 'Ben', 'Cara', 'Dev'),
+      affectedEmployees: employees("Ann", "Ben", "Cara", "Dev"),
     });
     let renderer!: ReactTestRenderer.ReactTestRenderer;
     act(() => {
@@ -317,17 +330,17 @@ describe('HolidayImpactNotice announcements + over-cap copy', () => {
     });
     await runDebounce();
 
-    const copy = textMatching(renderer.root, 'This date overlaps')[0].props
+    const copy = textMatching(renderer.root, "This date overlaps")[0].props
       .children as string;
-    expect(copy).toContain('Ann, Ben and Cara, plus 1 more employee.');
+    expect(copy).toContain("Ann, Ben and Cara, plus 1 more employee.");
     expect(copy).not.toContain("more employees'");
-    expect(copy).toContain('It will no longer count as leave for them.');
+    expect(copy).toContain("It will no longer count as leave for them.");
   });
 
   it('five affected employees pluralise the suffix ("plus 2 more employees")', async () => {
     const impact = jest.fn().mockResolvedValue({
       date: D1,
-      affectedEmployees: employees('Ann', 'Ben', 'Cara', 'Dev', 'Eve'),
+      affectedEmployees: employees("Ann", "Ben", "Cara", "Dev", "Eve"),
     });
     let renderer!: ReactTestRenderer.ReactTestRenderer;
     act(() => {
@@ -335,28 +348,28 @@ describe('HolidayImpactNotice announcements + over-cap copy', () => {
     });
     await runDebounce();
 
-    const copy = textMatching(renderer.root, 'This date overlaps')[0].props
+    const copy = textMatching(renderer.root, "This date overlaps")[0].props
       .children as string;
     // The old suffix ("+2 more employees'") dangled a possessive with no
     // following noun — the restructured sentence keeps the named group and
     // states the remainder as its own noun phrase.
-    expect(copy).toContain('Ann, Ben and Cara, plus 2 more employees.');
-    expect(copy).not.toContain('Dev');
-    expect(copy).not.toContain('Eve');
+    expect(copy).toContain("Ann, Ben and Cara, plus 2 more employees.");
+    expect(copy).not.toContain("Dev");
+    expect(copy).not.toContain("Eve");
   });
 
-  it('moreEmployeesSuffix singularises at exactly 1', () => {
-    expect(moreEmployeesSuffix(1)).toBe('plus 1 more employee');
-    expect(moreEmployeesSuffix(2)).toBe('plus 2 more employees');
-    expect(moreEmployeesSuffix(10)).toBe('plus 10 more employees');
+  it("moreEmployeesSuffix singularises at exactly 1", () => {
+    expect(moreEmployeesSuffix(1)).toBe("plus 1 more employee");
+    expect(moreEmployeesSuffix(2)).toBe("plus 2 more employees");
+    expect(moreEmployeesSuffix(10)).toBe("plus 10 more employees");
   });
 });
 
-describe('joinEmployeeNames', () => {
-  it('0/1/2/3+-name forms read as one group phrase', () => {
-    expect(joinEmployeeNames([])).toBe('');
-    expect(joinEmployeeNames(['Ann'])).toBe('Ann');
-    expect(joinEmployeeNames(['Ann', 'Ben'])).toBe('Ann and Ben');
-    expect(joinEmployeeNames(['Ann', 'Ben', 'Cara'])).toBe('Ann, Ben and Cara');
+describe("joinEmployeeNames", () => {
+  it("0/1/2/3+-name forms read as one group phrase", () => {
+    expect(joinEmployeeNames([])).toBe("");
+    expect(joinEmployeeNames(["Ann"])).toBe("Ann");
+    expect(joinEmployeeNames(["Ann", "Ben"])).toBe("Ann and Ben");
+    expect(joinEmployeeNames(["Ann", "Ben", "Cara"])).toBe("Ann, Ben and Cara");
   });
 });

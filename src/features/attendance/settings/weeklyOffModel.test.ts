@@ -13,7 +13,7 @@
  *  - isWeeklyOffSaveDisabled: empty is SAVEABLE (the BE clears/works-all
  *    contract), all-7 blocks (FR-18), bad date blocks, in-flight blocks.
  */
-import type { IsoWeekday } from '../../../services';
+import type { IsoWeekday } from "../../../services";
 import {
   describeDays,
   describeDaysOff,
@@ -24,160 +24,162 @@ import {
   SUNDAY,
   viewDays,
   weeklyOffSaveHint,
-} from './weeklyOffModel';
+} from "./weeklyOffModel";
 
-describe('describeDays', () => {
+describe("describeDays", () => {
   it('empty set reads "All days working"', () => {
-    expect(describeDays([])).toBe('All days working');
+    expect(describeDays([])).toBe("All days working");
   });
 
   it('a single day reads "{Day} only"', () => {
-    expect(describeDays([5])).toBe('Fri only');
-    expect(describeDays([SUNDAY])).toBe('Sun only');
+    expect(describeDays([5])).toBe("Fri only");
+    expect(describeDays([SUNDAY])).toBe("Sun only");
   });
 
   it('two days read "{A} + {B}"', () => {
-    expect(describeDays([6, 7])).toBe('Sat + Sun');
-    expect(describeDays([4, 5])).toBe('Thu + Fri');
+    expect(describeDays([6, 7])).toBe("Sat + Sun");
+    expect(describeDays([4, 5])).toBe("Thu + Fri");
   });
 
   it('three or more days read as a comma list with "+ last"', () => {
-    expect(describeDays([5, 6, 7])).toBe('Fri, Sat + Sun');
-    expect(describeDays([1, 2, 3, 4, 5])).toBe('Mon, Tue, Wed, Thu + Fri');
+    expect(describeDays([5, 6, 7])).toBe("Fri, Sat + Sun");
+    expect(describeDays([1, 2, 3, 4, 5])).toBe("Mon, Tue, Wed, Thu + Fri");
   });
 
-  it('accepts UNSORTED input and still emits ascending day order', () => {
-    expect(describeDays([7, 5])).toBe('Fri + Sun');
-    expect(describeDays([6, 1, 4, 3])).toBe('Mon, Wed, Thu + Sat');
+  it("accepts UNSORTED input and still emits ascending day order", () => {
+    expect(describeDays([7, 5])).toBe("Fri + Sun");
+    expect(describeDays([6, 1, 4, 3])).toBe("Mon, Wed, Thu + Sat");
   });
 
-  it('drops duplicates and out-of-range values instead of crashing', () => {
+  it("drops duplicates and out-of-range values instead of crashing", () => {
     // The view days come off the wire; a defensive clean-up beats an
     // "undefined only" subtitle (DAY_LABELS[-1] would be undefined).
-    expect(describeDays([5, 5])).toBe('Fri only');
+    expect(describeDays([5, 5])).toBe("Fri only");
     // `unknown` first: 0 and 9/99 are deliberately out of IsoWeekday's
     // 1-7 range — malformed wire input is the thing under test.
-    expect(describeDays([0, 5, 9] as unknown as IsoWeekday[])).toBe('Fri only');
+    expect(describeDays([0, 5, 9] as unknown as IsoWeekday[])).toBe("Fri only");
     expect(describeDays([0, 99] as unknown as IsoWeekday[])).toBe(
-      'All days working',
+      "All days working"
     );
   });
 });
 
-describe('isValidIsoDate', () => {
-  it('accepts real calendar dates', () => {
-    expect(isValidIsoDate('2026-09-27')).toBe(true);
-    expect(isValidIsoDate('2028-02-29')).toBe(true); // leap year
+describe("isValidIsoDate", () => {
+  it("accepts real calendar dates", () => {
+    expect(isValidIsoDate("2026-09-27")).toBe(true);
+    expect(isValidIsoDate("2028-02-29")).toBe(true); // leap year
   });
 
-  it('rejects impossible calendar dates that match the shape', () => {
-    expect(isValidIsoDate('2026-02-31')).toBe(false);
-    expect(isValidIsoDate('2027-02-29')).toBe(false); // NOT a leap year
-    expect(isValidIsoDate('2026-04-31')).toBe(false); // April has 30
-    expect(isValidIsoDate('2026-13-01')).toBe(false);
-    expect(isValidIsoDate('2026-00-10')).toBe(false);
+  it("rejects impossible calendar dates that match the shape", () => {
+    expect(isValidIsoDate("2026-02-31")).toBe(false);
+    expect(isValidIsoDate("2027-02-29")).toBe(false); // NOT a leap year
+    expect(isValidIsoDate("2026-04-31")).toBe(false); // April has 30
+    expect(isValidIsoDate("2026-13-01")).toBe(false);
+    expect(isValidIsoDate("2026-00-10")).toBe(false);
   });
 
-  it('rejects non-shape input', () => {
-    expect(isValidIsoDate('')).toBe(false);
-    expect(isValidIsoDate('2026/09/27')).toBe(false);
-    expect(isValidIsoDate('27-09-2026')).toBe(false);
-    expect(isValidIsoDate('2026-9-27')).toBe(false);
+  it("rejects non-shape input", () => {
+    expect(isValidIsoDate("")).toBe(false);
+    expect(isValidIsoDate("2026/09/27")).toBe(false);
+    expect(isValidIsoDate("27-09-2026")).toBe(false);
+    expect(isValidIsoDate("2026-9-27")).toBe(false);
   });
 });
 
-describe('viewDays', () => {
-  it('returns the view days, or empty for a null view', () => {
-    expect(viewDays({ days: [6, 7], validFrom: '2026-01-01', validTo: null })).toEqual([6, 7]);
+describe("viewDays", () => {
+  it("returns the view days, or empty for a null view", () => {
+    expect(
+      viewDays({ days: [6, 7], validFrom: "2026-01-01", validTo: null })
+    ).toEqual([6, 7]);
     expect(viewDays(null)).toEqual([]);
   });
 });
 
-describe('isWeeklyOffDirty', () => {
+describe("isWeeklyOffDirty", () => {
   const base = {
     hasTouched: true,
     effectiveDateChanged: false,
     canonicalDays: [7] as IsoWeekday[],
   };
 
-  it('an untouched form is never dirty (Sunday preselect stays read-only)', () => {
+  it("an untouched form is never dirty (Sunday preselect stays read-only)", () => {
     expect(
-      isWeeklyOffDirty({ ...base, hasTouched: false, workingDays: [6, 7] }),
+      isWeeklyOffDirty({ ...base, hasTouched: false, workingDays: [6, 7] })
     ).toBe(false);
   });
 
-  it('a touched day-set divergence is dirty', () => {
+  it("a touched day-set divergence is dirty", () => {
     expect(isWeeklyOffDirty({ ...base, workingDays: [6, 7] })).toBe(true);
     expect(isWeeklyOffDirty({ ...base, workingDays: [7] })).toBe(false);
   });
 
-  it('tap-then-revert back to the canonical is NOT dirty', () => {
+  it("tap-then-revert back to the canonical is NOT dirty", () => {
     expect(isWeeklyOffDirty({ ...base, workingDays: [7] })).toBe(false);
   });
 
-  it('a date-only divergence is dirty', () => {
+  it("a date-only divergence is dirty", () => {
     expect(
       isWeeklyOffDirty({
         ...base,
         workingDays: [7],
         effectiveDateChanged: true,
-      }),
+      })
     ).toBe(true);
   });
 
-  it('empty working days vs an empty canonical is NOT dirty (both mean all-working)', () => {
+  it("empty working days vs an empty canonical is NOT dirty (both mean all-working)", () => {
     expect(
-      isWeeklyOffDirty({ ...base, workingDays: [], canonicalDays: [] }),
+      isWeeklyOffDirty({ ...base, workingDays: [], canonicalDays: [] })
     ).toBe(false);
     // …but diverging FROM a configured set to empty IS dirty (a clear).
     expect(isWeeklyOffDirty({ ...base, workingDays: [] })).toBe(true);
   });
 });
 
-describe('isWeeklyOffSaveDisabled', () => {
+describe("isWeeklyOffSaveDisabled", () => {
   const base = { dirty: true, dateValid: true, isSaving: false };
 
-  it('a clean form blocks the save', () => {
+  it("a clean form blocks the save", () => {
     expect(
-      isWeeklyOffSaveDisabled({ ...base, dirty: false, workingDays: [7] }),
+      isWeeklyOffSaveDisabled({ ...base, dirty: false, workingDays: [7] })
     ).toBe(true);
   });
 
-  it('an EMPTY day set is SAVEABLE — the BE clears the rule / stores the works-all-week override', () => {
-    expect(
-      isWeeklyOffSaveDisabled({ ...base, workingDays: [] }),
-    ).toBe(false);
+  it("an EMPTY day set is SAVEABLE — the BE clears the rule / stores the works-all-week override", () => {
+    expect(isWeeklyOffSaveDisabled({ ...base, workingDays: [] })).toBe(false);
   });
 
-  it('all 7 days blocks the save (FR-18: at least one working day remains)', () => {
+  it("all 7 days blocks the save (FR-18: at least one working day remains)", () => {
     expect(
       isWeeklyOffSaveDisabled({
         ...base,
         workingDays: [1, 2, 3, 4, 5, 6, 7],
-      }),
+      })
     ).toBe(true);
   });
 
-  it('an impossible date blocks the save', () => {
+  it("an impossible date blocks the save", () => {
     expect(
-      isWeeklyOffSaveDisabled({ ...base, workingDays: [7], dateValid: false }),
+      isWeeklyOffSaveDisabled({ ...base, workingDays: [7], dateValid: false })
     ).toBe(true);
   });
 
-  it('a save already in flight blocks a second one', () => {
+  it("a save already in flight blocks a second one", () => {
     expect(
-      isWeeklyOffSaveDisabled({ ...base, workingDays: [7], isSaving: true }),
+      isWeeklyOffSaveDisabled({ ...base, workingDays: [7], isSaving: true })
     ).toBe(true);
   });
 });
 
-describe('isOverrideSaveDisabled — the 15-8 add-mode fix', () => {
+describe("isOverrideSaveDisabled — the 15-8 add-mode fix", () => {
   // The add sheet's baseline is the visual Sunday preselect, so a set equal
   // to [SUNDAY] is exactly the device-reported dead end: toggle-off→on
   // restored the baseline and the old dirty-vs-baseline gate re-disabled
   // Save forever. Add mode now needs only TOUCHED + valid; edit mode keeps
   // dirty-vs-saved.
-  const add = (overrides: Partial<Parameters<typeof isOverrideSaveDisabled>[0]> = {}) =>
+  const add = (
+    overrides: Partial<Parameters<typeof isOverrideSaveDisabled>[0]> = {}
+  ) =>
     isOverrideSaveDisabled({
       isEdit: false,
       hasTouched: true,
@@ -188,117 +190,131 @@ describe('isOverrideSaveDisabled — the 15-8 add-mode fix', () => {
       ...overrides,
     });
 
-  it('add mode: untouched is disabled (the Sunday preselect alone is not a save)', () => {
+  it("add mode: untouched is disabled (the Sunday preselect alone is not a save)", () => {
     expect(add({ hasTouched: false })).toBe(true);
   });
 
-  it('add mode: touched + a set EQUAL to the Sunday baseline is ENABLED (the fixed dead end)', () => {
+  it("add mode: touched + a set EQUAL to the Sunday baseline is ENABLED (the fixed dead end)", () => {
     // Reported on device 2026-09-28: a deliberate Sunday-only override was
     // unsavable because restoring the baseline un-dirtied the form.
     expect(add()).toBe(false);
   });
 
-  it('add mode: touched + empty set is ENABLED (the works-all-week override)', () => {
+  it("add mode: touched + empty set is ENABLED (the works-all-week override)", () => {
     expect(add({ workingDays: [] })).toBe(false);
   });
 
-  it('add mode: touched + a diverging set is ENABLED (dirty irrelevant in add mode)', () => {
+  it("add mode: touched + a diverging set is ENABLED (dirty irrelevant in add mode)", () => {
     expect(add({ dirty: true, workingDays: [6] })).toBe(false);
   });
 
-  it('edit mode: a no-op toggle (not dirty) stays disabled — it must not re-PUT', () => {
-    expect(
-      add({ isEdit: true, dirty: false, hasTouched: true }),
-    ).toBe(true);
+  it("edit mode: a no-op toggle (not dirty) stays disabled — it must not re-PUT", () => {
+    expect(add({ isEdit: true, dirty: false, hasTouched: true })).toBe(true);
   });
 
-  it('edit mode: a real divergence (dirty) enables', () => {
-    expect(
-      add({ isEdit: true, dirty: true, workingDays: [5, 7] }),
-    ).toBe(false);
+  it("edit mode: a real divergence (dirty) enables", () => {
+    expect(add({ isEdit: true, dirty: true, workingDays: [5, 7] })).toBe(false);
   });
 
-  it('BOTH modes: an all-7-days set blocks (FR-18)', () => {
+  it("BOTH modes: an all-7-days set blocks (FR-18)", () => {
     const seven = [1, 2, 3, 4, 5, 6, 7] as IsoWeekday[];
     expect(add({ workingDays: seven })).toBe(true);
-    expect(
-      add({ isEdit: true, dirty: true, workingDays: seven }),
-    ).toBe(true);
+    expect(add({ isEdit: true, dirty: true, workingDays: seven })).toBe(true);
   });
 
-  it('BOTH modes: an impossible date blocks', () => {
+  it("BOTH modes: an impossible date blocks", () => {
     expect(add({ dateValid: false })).toBe(true);
     expect(add({ isEdit: true, dirty: true, dateValid: false })).toBe(true);
   });
 
-  it('BOTH modes: a save already in flight blocks', () => {
+  it("BOTH modes: a save already in flight blocks", () => {
     expect(add({ isSaving: true })).toBe(true);
     expect(add({ isEdit: true, dirty: true, isSaving: true })).toBe(true);
   });
 });
 
-describe('weeklyOffSaveHint — why Save is greyed out (UX finding 18)', () => {
-  const base = { saveDisabled: true, isSaving: false, workingDays: [1, 2, 3] as IsoWeekday[], dateValid: true };
+describe("weeklyOffSaveHint — why Save is greyed out (UX finding 18)", () => {
+  const base = {
+    saveDisabled: true,
+    isSaving: false,
+    workingDays: [1, 2, 3] as IsoWeekday[],
+    dateValid: true,
+  };
 
-  it('is null when Save is enabled', () => {
+  it("is null when Save is enabled", () => {
     expect(weeklyOffSaveHint({ ...base, saveDisabled: false })).toBeNull();
   });
 
-  it('is null while saving, even if Save is disabled', () => {
+  it("is null while saving, even if Save is disabled", () => {
     expect(weeklyOffSaveHint({ ...base, isSaving: true })).toBeNull();
   });
 
-  it('asks for an employee first, before any other reason', () => {
+  it("asks for an employee first, before any other reason", () => {
     expect(
-      weeklyOffSaveHint({ ...base, needsEmployee: true, dateValid: false }),
-    ).toBe('Choose an employee to save.');
+      weeklyOffSaveHint({ ...base, needsEmployee: true, dateValid: false })
+    ).toBe("Choose an employee to save.");
   });
 
-  it('stays silent when a full week off is the reason (its own notice explains it)', () => {
-    expect(weeklyOffSaveHint({ ...base, workingDays: [1, 2, 3, 4, 5, 6, 7] })).toBeNull();
+  it("stays silent when a full week off is the reason (its own notice explains it)", () => {
+    expect(
+      weeklyOffSaveHint({ ...base, workingDays: [1, 2, 3, 4, 5, 6, 7] })
+    ).toBeNull();
   });
 
-  it('names a bad date', () => {
-    expect(weeklyOffSaveHint({ ...base, dateValid: false })).toBe('Pick a valid start date to save.');
-  });
-
-  it('on Add, tells the owner to change the days', () => {
-    expect(weeklyOffSaveHint({ ...base, isAdd: true })).toBe('Change the days off to save.');
-  });
-
-  it('on Edit, says the saved schedule needs a change to edit', () => {
-    expect(weeklyOffSaveHint({ ...base })).toBe(
-      'This schedule is already saved — change a day or the date to edit it.',
+  it("names a bad date", () => {
+    expect(weeklyOffSaveHint({ ...base, dateValid: false })).toBe(
+      "Pick a valid start date to save."
     );
   });
 
-  it('never returns a hint for an enabled button, whatever the other inputs', () => {
+  it("on Add, tells the owner to change the days", () => {
+    expect(weeklyOffSaveHint({ ...base, isAdd: true })).toBe(
+      "Change the days off to save."
+    );
+  });
+
+  it("on Edit, says the saved schedule needs a change to edit", () => {
+    expect(weeklyOffSaveHint({ ...base })).toBe(
+      "This schedule is already saved — change a day or the date to edit it."
+    );
+  });
+
+  it("never returns a hint for an enabled button, whatever the other inputs", () => {
     expect(
-      weeklyOffSaveHint({ ...base, saveDisabled: false, needsEmployee: true, dateValid: false }),
+      weeklyOffSaveHint({
+        ...base,
+        saveDisabled: false,
+        needsEmployee: true,
+        dateValid: false,
+      })
     ).toBeNull();
   });
 });
 
-describe('describeDaysOff — plain-words days off for the redesigned cards', () => {
-  it('empty set says nobody is off (never a blank string)', () => {
-    expect(describeDaysOff([])).toBe('No day off');
+describe("describeDaysOff — plain-words days off for the redesigned cards", () => {
+  it("empty set says nobody is off (never a blank string)", () => {
+    expect(describeDaysOff([])).toBe("No day off");
   });
 
-  it('one, two and three-plus days read naturally', () => {
-    expect(describeDaysOff([6])).toBe('Sat off');
-    expect(describeDaysOff([6, 7])).toBe('Sat & Sun off');
-    expect(describeDaysOff([1, 2, 3])).toBe('Mon, Tue & Wed off');
+  it("one, two and three-plus days read naturally", () => {
+    expect(describeDaysOff([6])).toBe("Sat off");
+    expect(describeDaysOff([6, 7])).toBe("Sat & Sun off");
+    expect(describeDaysOff([1, 2, 3])).toBe("Mon, Tue & Wed off");
   });
 
-  it('cleans up unsorted, duplicate and out-of-range input', () => {
-    expect(describeDaysOff([7, 6, 6] as IsoWeekday[])).toBe('Sat & Sun off');
-    expect(describeDaysOff([0, 9, 3] as unknown as IsoWeekday[])).toBe('Wed off');
-    expect(describeDaysOff([0, 8] as unknown as IsoWeekday[])).toBe('No day off');
+  it("cleans up unsorted, duplicate and out-of-range input", () => {
+    expect(describeDaysOff([7, 6, 6] as IsoWeekday[])).toBe("Sat & Sun off");
+    expect(describeDaysOff([0, 9, 3] as unknown as IsoWeekday[])).toBe(
+      "Wed off"
+    );
+    expect(describeDaysOff([0, 8] as unknown as IsoWeekday[])).toBe(
+      "No day off"
+    );
   });
 
-  it('a full week lists all seven days (the FR-18 gate lives elsewhere)', () => {
+  it("a full week lists all seven days (the FR-18 gate lives elsewhere)", () => {
     expect(describeDaysOff([1, 2, 3, 4, 5, 6, 7])).toBe(
-      'Mon, Tue, Wed, Thu, Fri, Sat & Sun off',
+      "Mon, Tue, Wed, Thu, Fri, Sat & Sun off"
     );
   });
 });

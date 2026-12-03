@@ -11,29 +11,43 @@
  * explicit effective date. Per-row writes latch individually; failures
  * land on the row and never touch its server state.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { Users, X, XCircle } from 'lucide-react-native';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Button, ConfirmDialog, EmptyState, InlineError, InlineNotice, Skeleton } from '../../../components/ui';
-import { colors, radius, spacing, typography } from '../../../theme';
-import { formatLongDate, istTodayDate } from '../../../utils';
-import type { RootStackParamList } from '../../../navigation/types';
-import { useOffices } from '../offices/useOffices';
-import ScreenHeader from '../offices/ScreenHeader';
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  AccessibilityInfo,
+  FlatList,
+  RefreshControl,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { Users, X, XCircle } from "lucide-react-native";
+import type { NativeStackScreenProps } from "@react-navigation/native-stack";
+import {
+  Button,
+  ConfirmDialog,
+  EmptyState,
+  InlineError,
+  InlineNotice,
+  Skeleton,
+} from "../../../components/ui";
+import { colors, radius, spacing, typography } from "../../../theme";
+import { formatLongDate, istTodayDate } from "../../../utils";
+import type { RootStackParamList } from "../../../navigation/types";
+import { useOffices } from "../offices/useOffices";
+import ScreenHeader from "../offices/ScreenHeader";
 import {
   reassignSheetDefaults,
   rowState,
   startChipParam,
   upcomingStart,
-} from './enrolmentsModel';
-import { useEnrolments } from './useEnrolments';
-import { EnrolmentRow } from './EnrolmentRow';
-import { OfficePickerSheet } from './OfficePickerSheet';
-import { ReassignOfficeSheet } from './ReassignOfficeSheet';
+} from "./enrolmentsModel";
+import { useEnrolments } from "./useEnrolments";
+import { EnrolmentRow } from "./EnrolmentRow";
+import { OfficePickerSheet } from "./OfficePickerSheet";
+import { ReassignOfficeSheet } from "./ReassignOfficeSheet";
 
-type Props = NativeStackScreenProps<RootStackParamList, 'AttendanceEnrolments'>;
+type Props = NativeStackScreenProps<RootStackParamList, "AttendanceEnrolments">;
 
 export default function RosterScreen({ navigation, route }: Props) {
   const today = istTodayDate();
@@ -64,7 +78,7 @@ export default function RosterScreen({ navigation, route }: Props) {
   // row's cancel button. The DELETE fires only after the dialog confirms.
   const [deleteAsk, setDeleteAsk] = useState<{
     employeeId: string;
-    kind: 'disable' | 'cancel-start';
+    kind: "disable" | "cancel-start";
   } | null>(null);
   const deleteRow =
     roster.find((r) => r.employeeId === deleteAsk?.employeeId) ?? null;
@@ -74,11 +88,13 @@ export default function RosterScreen({ navigation, route }: Props) {
       const next: Record<string, string> = {};
       for (const [id, date] of Object.entries(prev)) {
         const row = roster.find((r) => r.employeeId === id);
-        if (row && rowState(row, today) === 'never') {
+        if (row && rowState(row, today) === "never") {
           next[id] = date;
         }
       }
-      return Object.keys(next).length === Object.keys(prev).length ? prev : next;
+      return Object.keys(next).length === Object.keys(prev).length
+        ? prev
+        : next;
     });
   }, [roster, today]);
 
@@ -95,18 +111,18 @@ export default function RosterScreen({ navigation, route }: Props) {
     if (lastPickRef.current === signature) return;
     lastPickRef.current = signature;
     navigation.setParams({ pickedDate: null, context: null });
-    const [kind, employeeId] = context.split(':');
-    if (kind === 'start') {
+    const [kind, employeeId] = context.split(":");
+    if (kind === "start") {
       const row = roster.find((r) => r.employeeId === employeeId);
       if (!row) return;
-      if (rowState(row, today) === 'never') {
+      if (rowState(row, today) === "never") {
         setStartPicks((prev) => ({ ...prev, [employeeId]: pickedDate }));
       } else if (row.officeId) {
         // An upcoming row: picking a date in the picker restates the start
         // (the pick IS the confirmation — the date is already server truth).
         void enrolments.enable(employeeId, row.officeId, pickedDate);
       }
-    } else if (kind === 'reassign') {
+    } else if (kind === "reassign") {
       setSheetDate(pickedDate);
     }
   }, [route.params, navigation, roster, today, enrolments]);
@@ -118,7 +134,7 @@ export default function RosterScreen({ navigation, route }: Props) {
     setRefreshing(true);
     try {
       await Promise.all([refreshRoster(), offices.refresh()]);
-      AccessibilityInfo.announceForAccessibility('Team roster updated');
+      AccessibilityInfo.announceForAccessibility("Team roster updated");
     } finally {
       setRefreshing(false);
     }
@@ -129,7 +145,7 @@ export default function RosterScreen({ navigation, route }: Props) {
     if (navigation.canGoBack()) {
       navigation.goBack();
     } else {
-      navigation.navigate('MainTabs');
+      navigation.navigate("MainTabs");
     }
   }, [navigation]);
 
@@ -152,7 +168,11 @@ export default function RosterScreen({ navigation, route }: Props) {
     const employee = roster.find((r) => r.employeeId === pickingId);
     setPickingId(null);
     if (!employee) return;
-    void enrolments.enable(employee.employeeId, officeId, pickFor(employee.employeeId));
+    void enrolments.enable(
+      employee.employeeId,
+      officeId,
+      pickFor(employee.employeeId)
+    );
   };
 
   const firstLoadFailed = enrolments.error && !enrolments.hasLoaded;
@@ -163,24 +183,24 @@ export default function RosterScreen({ navigation, route }: Props) {
   // matches the row's own "Starts …" wording.
   const cancelledStart = deleteRow ? upcomingStart(deleteRow, today) : null;
   const deleteTitle =
-    deleteAsk?.kind === 'cancel-start' && cancelledStart != null
+    deleteAsk?.kind === "cancel-start" && cancelledStart != null
       ? `Cancel the ${formatLongDate(cancelledStart)} start?`
       : deleteRow != null
         ? `Turn off tracking for ${deleteRow.employeeName}?`
-        : '';
+        : "";
   const deleteMessage = (() => {
-    if (deleteRow == null || deleteAsk == null) return '';
-    if (deleteAsk.kind === 'cancel-start') {
+    if (deleteRow == null || deleteAsk == null) return "";
+    if (deleteAsk.kind === "cancel-start") {
       // Unreachable without a start (the ask-open guard) — empty copy
       // rather than a fabricated date.
-      if (cancelledStart == null) return '';
+      if (cancelledStart == null) return "";
       return `${deleteRow.employeeName} was going to start being tracked from ${formatLongDate(cancelledStart)}. Cancelling this removes the start. You can add it again later.`;
     }
     return `${deleteRow.employeeName} will not be able to check in for attendance. Any scheduled office move for them is also cancelled. You can turn it back on later.`;
   })();
 
   return (
-    <SafeAreaView style={styles.root} edges={['top']}>
+    <SafeAreaView style={styles.root} edges={["top"]}>
       <ScreenHeader title="Team attendance" onBack={goBackSafely} />
 
       {enrolments.isLoading && !enrolments.hasLoaded ? (
@@ -213,7 +233,8 @@ export default function RosterScreen({ navigation, route }: Props) {
             roster.length > 0 ? (
               <View style={styles.footerCard}>
                 <Text style={styles.footerText}>
-                  Dates before someone's start date stay Not tracked — nobody is marked absent before tracking begins.
+                  Dates before someone's start date stay Not tracked — nobody is
+                  marked absent before tracking begins.
                 </Text>
               </View>
             ) : (
@@ -233,24 +254,28 @@ export default function RosterScreen({ navigation, route }: Props) {
                 hasError={enrolments.rowError(item.employeeId) !== null}
                 pickedStart={startPicks[item.employeeId] ?? null}
                 onPickStart={() => {
-                  const row = roster.find((r) => r.employeeId === item.employeeId);
-                  navigation.navigate('DatePicker', {
+                  const row = roster.find(
+                    (r) => r.employeeId === item.employeeId
+                  );
+                  navigation.navigate("DatePicker", {
                     title: `Start date for ${item.employeeName}`,
                     value:
                       startPicks[item.employeeId] ??
                       (row ? upcomingStart(row, today) : null),
                     today,
                     minDate: today,
-                    returnTo: 'AttendanceEnrolments',
+                    returnTo: "AttendanceEnrolments",
                     context: `start:${item.employeeId}`,
                   });
                 }}
                 onToggleOn={() => onToggleOn(item.employeeId, item.officeId)}
                 onDisable={() =>
-                  setDeleteAsk({ employeeId: item.employeeId, kind: 'disable' })
+                  setDeleteAsk({ employeeId: item.employeeId, kind: "disable" })
                 }
                 onCancelStart={() => {
-                  const row = roster.find((r) => r.employeeId === item.employeeId);
+                  const row = roster.find(
+                    (r) => r.employeeId === item.employeeId
+                  );
                   // The ask's copy names the cancelled start — ask only
                   // when the row carries one; a start-less row has no
                   // start to cancel, so no ask opens (never fabricate a
@@ -258,16 +283,18 @@ export default function RosterScreen({ navigation, route }: Props) {
                   if (row == null || upcomingStart(row, today) == null) return;
                   setDeleteAsk({
                     employeeId: item.employeeId,
-                    kind: 'cancel-start',
+                    kind: "cancel-start",
                   });
                 }}
                 onChangeOffice={() => {
                   setReassignId(item.employeeId);
-                  setSheetDate(reassignSheetDefaults(item, today).effectiveFrom);
+                  setSheetDate(
+                    reassignSheetDefaults(item, today).effectiveFrom
+                  );
                 }}
                 moveNote={
                   move
-                    ? `Moves to ${moveOffice?.name ?? 'the chosen office'} from ${formatLongDate(move.effectiveFrom)}`
+                    ? `Moves to ${moveOffice?.name ?? "the chosen office"} from ${formatLongDate(move.effectiveFrom)}`
                     : null
                 }
               />
@@ -275,7 +302,9 @@ export default function RosterScreen({ navigation, route }: Props) {
           }}
           ListEmptyComponent={
             <EmptyState
-              icon={<Users size={24} color={colors.primary} strokeWidth={1.5} />}
+              icon={
+                <Users size={24} color={colors.primary} strokeWidth={1.5} />
+              }
               title="Invite employees first"
               description="Your team roster is empty. Invite employees from the Home tab, then return here to switch on tracking."
             />
@@ -292,7 +321,9 @@ export default function RosterScreen({ navigation, route }: Props) {
 
       <OfficePickerSheet
         visible={pickingId !== null}
-        employeeName={roster.find((r) => r.employeeId === pickingId)?.employeeName ?? null}
+        employeeName={
+          roster.find((r) => r.employeeId === pickingId)?.employeeName ?? null
+        }
         offices={offices.activeOffices}
         onClose={() => setPickingId(null)}
         onPick={onPickOffice}
@@ -304,10 +335,14 @@ export default function RosterScreen({ navigation, route }: Props) {
         offices={offices.activeOffices}
         currentOfficeId={reassignRow?.officeId ?? null}
         defaultEffectiveFrom={
-          reassignRow ? reassignSheetDefaults(reassignRow, today).effectiveFrom : today
+          reassignRow
+            ? reassignSheetDefaults(reassignRow, today).effectiveFrom
+            : today
         }
         minEffectiveFrom={
-          reassignRow ? reassignSheetDefaults(reassignRow, today).minDate : today
+          reassignRow
+            ? reassignSheetDefaults(reassignRow, today).minDate
+            : today
         }
         effectiveFrom={sheetDate}
         onEffectiveFromChange={setSheetDate}
@@ -315,16 +350,18 @@ export default function RosterScreen({ navigation, route }: Props) {
           const min = reassignRow
             ? reassignSheetDefaults(reassignRow, today).minDate
             : today;
-          navigation.navigate('DatePicker', {
-            title: 'Starting',
+          navigation.navigate("DatePicker", {
+            title: "Starting",
             value: sheetDate,
             today,
             minDate: min,
-            returnTo: 'AttendanceEnrolments',
-            context: 'reassign',
+            returnTo: "AttendanceEnrolments",
+            context: "reassign",
           });
         }}
-        isSubmitting={reassignRow ? enrolments.isRowPending(reassignRow.employeeId) : false}
+        isSubmitting={
+          reassignRow ? enrolments.isRowPending(reassignRow.employeeId) : false
+        }
         onClose={() => setReassignId(null)}
         onConfirm={(officeId, effectiveFrom) => {
           const employee = reassignRow;
@@ -346,17 +383,25 @@ export default function RosterScreen({ navigation, route }: Props) {
         visible={deleteAsk != null && deleteRow != null}
         title={deleteTitle}
         message={deleteMessage}
-        confirmLabel={deleteAsk?.kind === 'cancel-start' ? 'Cancel start' : 'Turn off tracking'}
+        confirmLabel={
+          deleteAsk?.kind === "cancel-start"
+            ? "Cancel start"
+            : "Turn off tracking"
+        }
         confirmVariant="danger"
         icon={
-          deleteAsk?.kind === 'cancel-start' ? (
+          deleteAsk?.kind === "cancel-start" ? (
             <X size={20} color={colors.danger} strokeWidth={2.2} />
           ) : (
             <XCircle size={20} color={colors.danger} strokeWidth={2} />
           )
         }
-        cancelLabel={deleteAsk?.kind === 'cancel-start' ? 'Keep start' : 'Keep tracking'}
-        submitting={deleteRow ? enrolments.isRowPending(deleteRow.employeeId) : false}
+        cancelLabel={
+          deleteAsk?.kind === "cancel-start" ? "Keep start" : "Keep tracking"
+        }
+        submitting={
+          deleteRow ? enrolments.isRowPending(deleteRow.employeeId) : false
+        }
         onConfirm={() => {
           const ask = deleteAsk;
           setDeleteAsk(null);
@@ -386,12 +431,12 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     borderWidth: 1,
     borderColor: colors.borderSubtle,
-    borderStyle: 'dashed',
+    borderStyle: "dashed",
   },
   footerText: {
     ...typography.caption,
     color: colors.textMuted,
-    textAlign: 'center',
+    textAlign: "center",
   },
   skeleton: {
     padding: spacing.s4,

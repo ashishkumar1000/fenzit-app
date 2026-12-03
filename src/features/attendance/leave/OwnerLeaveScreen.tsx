@@ -34,7 +34,7 @@
  * version — the badge moved via the /users/me mirror, and stale pills or
  * a stale in-sheet figure beside it contradict it.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   AccessibilityInfo,
   BackHandler,
@@ -42,36 +42,42 @@ import {
   StyleSheet,
   Text,
   View,
-} from 'react-native';
-import { ArrowLeft, CalendarOff, SlidersHorizontal } from 'lucide-react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { useFocusEffect } from '@react-navigation/native';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { EmptyState } from '../../../components/ui';
-import { LeaveEmptyArt } from './LeaveEmptyArt';
-import { colors, radius, spacing, touch, typography } from '../../../theme';
-import { attendanceLeaveService } from '../../../services';
-import type { ApiError } from '../../../services/api/apiError';
-import type { LeaveRequestRow } from '../../../services/resources/attendanceLeave';
-import type { RootStackParamList } from '../../../navigation/types';
-import { VIEW_ONLY_REASON, useCanWrite } from '../../auth';
-import { loadMyProfile } from '../../profile';
-import ScreenHeader from '../offices/ScreenHeader';
-import { LeaveBalancesCard } from './LeaveBalancesCard';
-import { LeaveDetailSheet, type LeaveDetailActionState } from './LeaveDetailSheet';
-import { classifyLeaveWriteFailure } from './ownerLeaveModel';
-import { LeaveRequestsPane, type RequestsWriteNotice } from './LeaveRequestsPane';
-import { LeaveTypesPane } from './LeaveTypesPane';
-import { useDetailBalances } from './useDetailBalances';
-import { useLeaveRequests } from './useLeaveRequests';
-import { keepRowEnrichments, type LeaveFilter } from './requestsModel';
+} from "react-native";
+import { ArrowLeft, CalendarOff, SlidersHorizontal } from "lucide-react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useFocusEffect } from "@react-navigation/native";
+import type { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { EmptyState } from "../../../components/ui";
+import { LeaveEmptyArt } from "./LeaveEmptyArt";
+import { colors, radius, spacing, touch, typography } from "../../../theme";
+import { attendanceLeaveService } from "../../../services";
+import type { ApiError } from "../../../services/api/apiError";
+import type { LeaveRequestRow } from "../../../services/resources/attendanceLeave";
+import type { RootStackParamList } from "../../../navigation/types";
+import { VIEW_ONLY_REASON, useCanWrite } from "../../auth";
+import { loadMyProfile } from "../../profile";
+import ScreenHeader from "../offices/ScreenHeader";
+import { LeaveBalancesCard } from "./LeaveBalancesCard";
+import {
+  LeaveDetailSheet,
+  type LeaveDetailActionState,
+} from "./LeaveDetailSheet";
+import { classifyLeaveWriteFailure } from "./ownerLeaveModel";
+import {
+  LeaveRequestsPane,
+  type RequestsWriteNotice,
+} from "./LeaveRequestsPane";
+import { LeaveTypesPane } from "./LeaveTypesPane";
+import { useDetailBalances } from "./useDetailBalances";
+import { useLeaveRequests } from "./useLeaveRequests";
+import { keepRowEnrichments, type LeaveFilter } from "./requestsModel";
 
-type StackProps = NativeStackScreenProps<RootStackParamList, 'OwnerLeave'>;
+type StackProps = NativeStackScreenProps<RootStackParamList, "OwnerLeave">;
 
-type Props = Omit<StackProps, 'route'> & {
+type Props = Omit<StackProps, "route"> & {
   /** The navigator's route — absent when hosted as a tab pane (the page
    *  owns the route; embedded panes never read its params). */
-  route?: StackProps['route'];
+  route?: StackProps["route"];
   /** Tab-pane hosting: no pushed-screen header, no top SafeArea inset,
    *  and the `{ tab, filter }` param consume is pushed-mode only. */
   embedded?: boolean;
@@ -95,7 +101,7 @@ export default function OwnerLeaveScreen(props: Props) {
   const canWrite = useCanWrite();
   if (!canWrite) {
     return (
-      <SafeAreaView style={styles.root} edges={embedded ? [] : ['top']}>
+      <SafeAreaView style={styles.root} edges={embedded ? [] : ["top"]}>
         {embedded ? null : (
           <ScreenHeader
             title="Leave"
@@ -105,7 +111,7 @@ export default function OwnerLeaveScreen(props: Props) {
               if (navigation.canGoBack()) {
                 navigation.goBack();
               } else {
-                navigation.navigate('MainTabs');
+                navigation.navigate("MainTabs");
               }
             }}
           />
@@ -113,7 +119,9 @@ export default function OwnerLeaveScreen(props: Props) {
         <View style={styles.emptyWrap}>
           <EmptyState
             illustration={<LeaveEmptyArt />}
-            icon={<CalendarOff size={24} color={colors.primary} strokeWidth={1.5} />}
+            icon={
+              <CalendarOff size={24} color={colors.primary} strokeWidth={1.5} />
+            }
             title={VIEW_ONLY_REASON}
             description="Leave requests can only be seen and decided by your company admin."
           />
@@ -124,26 +132,31 @@ export default function OwnerLeaveScreen(props: Props) {
   return <OwnerLeaveContent {...props} />;
 }
 
-function OwnerLeaveContent({ navigation, route, embedded, initialFilter }: Props) {
+function OwnerLeaveContent({
+  navigation,
+  route,
+  embedded,
+  initialFilter,
+}: Props) {
   // Entry pane + filter: pushed mode reads the merged `{ tab, filter }`
   // deep-link params; pane mode takes the host's prop (the page-level
   // params are the TAB PAGE's — this pane must never read them).
-  const [pane, setPane] = useState<'requests' | 'types'>(
-    !embedded && route?.params?.tab === 'types' ? 'types' : 'requests',
+  const [pane, setPane] = useState<"requests" | "types">(
+    !embedded && route?.params?.tab === "types" ? "types" : "requests"
   );
   const requests = useLeaveRequests(
     navigation,
     embedded
-      ? (initialFilter ?? 'pending')
-      : route?.params?.filter === 'all'
-        ? 'all'
-        : 'pending',
+      ? (initialFilter ?? "pending")
+      : route?.params?.filter === "all"
+        ? "all"
+        : "pending"
   );
 
   // The detail sheet's request + the host-owned write state.
   const [detail, setDetail] = useState<LeaveRequestRow | null>(null);
   const [actionState, setActionState] = useState<LeaveDetailActionState>({
-    kind: 'idle',
+    kind: "idle",
   });
   const writeLatch = useRef(false);
   const mounted = useRef(true);
@@ -155,7 +168,8 @@ function OwnerLeaveContent({ navigation, route, embedded, initialFilter }: Props
   }, []);
 
   const [approvingId, setApprovingId] = useState<string | null>(null);
-  const [approveNotice, setApproveNotice] = useState<RequestsWriteNotice | null>(null);
+  const [approveNotice, setApproveNotice] =
+    useState<RequestsWriteNotice | null>(null);
   // The inline write's latch — a ref, not state: a double-tap in the same
   // frame sees the state's stale closure, never the ref's sync set.
   const approveLatch = useRef(false);
@@ -165,11 +179,14 @@ function OwnerLeaveContent({ navigation, route, embedded, initialFilter }: Props
   // swaps the refreshed view in without changing the employeeId, and the
   // employeeId-keyed effect would otherwise keep the pre-write figure.
   const [balancesVersion, setBalancesVersion] = useState(0);
-  const detailBalances = useDetailBalances(detail?.employeeId ?? null, balancesVersion);
+  const detailBalances = useDetailBalances(
+    detail?.employeeId ?? null,
+    balancesVersion
+  );
   /** The card title names whose balances these are — an admin is reading
    *  someone else's numbers (the review P2: "Your" reads as the admin's). */
   const balancesTitle = detail?.employeeName
-    ? `${detail.employeeName.split(' ')[0]}'s leave balances`
+    ? `${detail.employeeName.split(" ")[0]}'s leave balances`
     : undefined;
 
   // Deep link / on-behalf landing: consume the merged `{ tab, filter }`
@@ -182,10 +199,10 @@ function OwnerLeaveContent({ navigation, route, embedded, initialFilter }: Props
   const navFilter = route?.params?.filter;
   useEffect(() => {
     if (embedded) return;
-    if (navTab !== 'requests' && navTab !== 'types') return;
+    if (navTab !== "requests" && navTab !== "types") return;
     setPane(navTab);
-    if (navTab === 'requests') {
-      requests.consumeFilter(navFilter === 'all' ? 'all' : 'pending');
+    if (navTab === "requests") {
+      requests.consumeFilter(navFilter === "all" ? "all" : "pending");
     }
     navigation.setParams({ tab: undefined, filter: undefined });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -198,14 +215,14 @@ function OwnerLeaveContent({ navigation, route, embedded, initialFilter }: Props
   // back while it is open, and a tab pane (embedded) leaves back to its host.
   // A deep-link landing with no history lands on the tabs, never strands.
   const goBackSafely = useCallback(() => {
-    if (pane === 'types') {
-      setPane('requests');
+    if (pane === "types") {
+      setPane("requests");
       return;
     }
     if (navigation.canGoBack()) {
       navigation.goBack();
     } else {
-      navigation.navigate('MainTabs');
+      navigation.navigate("MainTabs");
     }
   }, [pane, navigation]);
 
@@ -213,19 +230,19 @@ function OwnerLeaveContent({ navigation, route, embedded, initialFilter }: Props
     useCallback(() => {
       if (embedded) return undefined;
       const subscription = BackHandler.addEventListener(
-        'hardwareBackPress',
+        "hardwareBackPress",
         () => {
-          if (pane === 'types') {
-            setPane('requests');
+          if (pane === "types") {
+            setPane("requests");
             return true;
           }
           if (navigation.canGoBack()) return false; // the navigator pops
-          navigation.navigate('MainTabs');
+          navigation.navigate("MainTabs");
           return true;
-        },
+        }
       );
       return () => subscription.remove();
-    }, [embedded, pane, navigation]),
+    }, [embedded, pane, navigation])
   );
 
   // --- The inline Approve (the one direct write; input-less). --------------
@@ -237,17 +254,17 @@ function OwnerLeaveContent({ navigation, route, embedded, initialFilter }: Props
       setApproveNotice(null);
       attendanceLeaveService
         .approveLeave(row.id)
-        .then(view => {
+        .then((view) => {
           if (!mounted.current) return;
           // Own-retry answers 200 here too — one success path (BE D7).
-          AccessibilityInfo.announceForAccessibility('Leave approved');
-          requests.dispatch({ type: 'decideRow', row: view });
-          requests.dispatch({ type: 'markStale' });
+          AccessibilityInfo.announceForAccessibility("Leave approved");
+          requests.dispatch({ type: "decideRow", row: view });
+          requests.dispatch({ type: "markStale" });
           // The pills' snapshot refreshes NOW, not on the next focus — the
           // badge already moved; stale pills beside it contradict it (found
           // on device).
           requests.refreshCounts();
-          setBalancesVersion(v => v + 1);
+          setBalancesVersion((v) => v + 1);
           // The decision must reach the shared /users/me mirror too — the
           // Attendance tab's badge and Home's banner read it (forced past
           // the focus throttle).
@@ -257,55 +274,61 @@ function OwnerLeaveContent({ navigation, route, embedded, initialFilter }: Props
         .catch((err: ApiError) => {
           if (!mounted.current) return;
           setApprovingId(null);
-          const failure = classifyLeaveWriteFailure(err, 'approve');
-          if (failure.kind === 'already-handled') {
-            setApproveNotice({ kind: 'handled', message: 'This request was already handled' });
-            requests.dispatch({ type: 'markStale' });
+          const failure = classifyLeaveWriteFailure(err, "approve");
+          if (failure.kind === "already-handled") {
+            setApproveNotice({
+              kind: "handled",
+              message: "This request was already handled",
+            });
+            requests.dispatch({ type: "markStale" });
             requests.fetchFirst(requests.activeFilter);
             requests.refreshCounts();
             void loadMyProfile({ force: true });
             return;
           }
-          setApproveNotice({ kind: 'error', message: failure.message });
+          setApproveNotice({ kind: "error", message: failure.message });
         })
         .finally(() => {
           approveLatch.current = false;
         });
     },
-    [requests],
+    [requests]
   );
 
   // --- The sheet-hosted writes (Approve; Decline: optional reason;
   // Revoke: the reason is REQUIRED on the wire). Same dispatches as the
   // inline write.
   const runWrite = useCallback(
-    (action: 'approve' | 'reject' | 'revoke', reason?: string) => {
+    (action: "approve" | "reject" | "revoke", reason?: string) => {
       if (detail == null || writeLatch.current) return; // double-tap no-op
       writeLatch.current = true;
-      setActionState({ kind: 'submitting', action });
+      setActionState({ kind: "submitting", action });
       const call =
-        action === 'approve'
+        action === "approve"
           ? attendanceLeaveService.approveLeave(detail.id)
-          : action === 'reject'
-            ? attendanceLeaveService.rejectLeave(detail.id, reason ? reason : undefined)
-            : attendanceLeaveService.revokeLeave(detail.id, reason ?? '');
+          : action === "reject"
+            ? attendanceLeaveService.rejectLeave(
+                detail.id,
+                reason ? reason : undefined
+              )
+            : attendanceLeaveService.revokeLeave(detail.id, reason ?? "");
       call
-        .then(view => {
+        .then((view) => {
           if (!mounted.current) return;
           // Own-retry answers 200 here too — one success path (BE D7).
           AccessibilityInfo.announceForAccessibility(
-            action === 'approve'
-              ? 'Leave approved'
-              : action === 'reject'
-                ? 'Leave rejected'
-                : 'Leave revoked',
+            action === "approve"
+              ? "Leave approved"
+              : action === "reject"
+                ? "Leave rejected"
+                : "Leave revoked"
           );
-          requests.dispatch({ type: 'decideRow', row: view });
-          requests.dispatch({ type: 'markStale' });
+          requests.dispatch({ type: "decideRow", row: view });
+          requests.dispatch({ type: "markStale" });
           requests.refreshCounts();
-          setBalancesVersion(v => v + 1);
+          setBalancesVersion((v) => v + 1);
           void loadMyProfile({ force: true });
-          if (action === 'revoke') {
+          if (action === "revoke") {
             // The stage morphs back to the REFRESHED detail view (the
             // write response is authoritative — divergence is absorbed;
             // the optional split arrays are never required). The write
@@ -317,15 +340,15 @@ function OwnerLeaveContent({ navigation, route, embedded, initialFilter }: Props
           } else {
             setDetail(null);
           }
-          setActionState({ kind: 'idle' });
+          setActionState({ kind: "idle" });
         })
         .catch((err: ApiError) => {
           if (!mounted.current) return;
           const failure = classifyLeaveWriteFailure(err, action);
-          if (failure.kind === 'already-handled') {
+          if (failure.kind === "already-handled") {
             // No auto-close timer — the owner reads the notice; OK closes.
-            setActionState({ kind: 'handled' });
-            requests.dispatch({ type: 'markStale' });
+            setActionState({ kind: "handled" });
+            requests.dispatch({ type: "markStale" });
             // The row refetches to its true state (the visible filter now).
             requests.fetchFirst(requests.activeFilter);
             requests.refreshCounts();
@@ -333,22 +356,22 @@ function OwnerLeaveContent({ navigation, route, embedded, initialFilter }: Props
             return;
           }
           // offline | failed — both carry the verbatim message.
-          setActionState({ kind: 'error', message: failure.message });
+          setActionState({ kind: "error", message: failure.message });
         })
         .finally(() => {
           writeLatch.current = false;
         });
     },
-    [detail, requests],
+    [detail, requests]
   );
 
   const openRequest = useCallback((request: LeaveRequestRow) => {
     setDetail(request);
-    setActionState({ kind: 'idle' });
+    setActionState({ kind: "idle" });
   }, []);
 
   return (
-    <SafeAreaView style={styles.root} edges={embedded ? [] : ['top']}>
+    <SafeAreaView style={styles.root} edges={embedded ? [] : ["top"]}>
       {embedded ? null : (
         <ScreenHeader
           title="Leave"
@@ -361,30 +384,38 @@ function OwnerLeaveContent({ navigation, route, embedded, initialFilter }: Props
           right={
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={pane === 'requests' ? 'Settings' : 'Requests'}
-              onPress={() => setPane(pane === 'requests' ? 'types' : 'requests')}
+              accessibilityLabel={pane === "requests" ? "Settings" : "Requests"}
+              onPress={() =>
+                setPane(pane === "requests" ? "types" : "requests")
+              }
               hitSlop={4}
               style={({ pressed }) => [
                 styles.paneDoor,
                 pressed && styles.paneDoorPressed,
-              ]}>
-              {pane === 'requests' ? (
-                <SlidersHorizontal size={16} color={colors.primary} strokeWidth={2} />
+              ]}
+            >
+              {pane === "requests" ? (
+                <SlidersHorizontal
+                  size={16}
+                  color={colors.primary}
+                  strokeWidth={2}
+                />
               ) : (
                 <ArrowLeft size={16} color={colors.primary} strokeWidth={2} />
               )}
               <Text
                 style={styles.paneDoorLabel}
                 numberOfLines={1}
-                maxFontSizeMultiplier={1.3}>
-                {pane === 'requests' ? 'Settings' : 'Requests'}
+                maxFontSizeMultiplier={1.3}
+              >
+                {pane === "requests" ? "Settings" : "Requests"}
               </Text>
             </Pressable>
           }
         />
       )}
 
-      {pane === 'types' ? (
+      {pane === "types" ? (
         <View style={styles.paneSwitch}>
           {/* The framing line explains the types editor — the Requests pane
               keeps its stack short (the review P2: five stacked elements
@@ -393,13 +424,15 @@ function OwnerLeaveContent({ navigation, route, embedded, initialFilter }: Props
         </View>
       ) : null}
 
-      {pane === 'requests' ? (
+      {pane === "requests" ? (
         <LeaveRequestsPane
           requests={requests}
           approvingId={approvingId}
           writeNotice={approveNotice}
           onDismissNotice={() => setApproveNotice(null)}
-          onApplyOnBehalf={() => navigation.navigate('ApplyOnBehalf', undefined)}
+          onApplyOnBehalf={() =>
+            navigation.navigate("ApplyOnBehalf", undefined)
+          }
           onOpenRequest={openRequest}
           onApprove={approve}
         />
@@ -425,16 +458,16 @@ function OwnerLeaveContent({ navigation, route, embedded, initialFilter }: Props
           ) : null
         }
         onClose={() => {
-          if (actionState.kind === 'submitting') return; // latch mid-write
+          if (actionState.kind === "submitting") return; // latch mid-write
           setDetail(null);
-          setActionState({ kind: 'idle' });
+          setActionState({ kind: "idle" });
         }}
-        onApprove={() => runWrite('approve')}
-        onReject={reason => runWrite('reject', reason)}
-        onRevoke={reason => runWrite('revoke', reason)}
+        onApprove={() => runWrite("approve")}
+        onReject={(reason) => runWrite("reject", reason)}
+        onRevoke={(reason) => runWrite("revoke", reason)}
         onDismissHandled={() => {
           setDetail(null);
-          setActionState({ kind: 'idle' });
+          setActionState({ kind: "idle" });
         }}
       />
     </SafeAreaView>
@@ -451,8 +484,8 @@ const styles = StyleSheet.create({
     paddingTop: spacing.s2,
   },
   paneDoor: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s1,
     minHeight: touch.min,
     paddingHorizontal: spacing.s3,
@@ -481,6 +514,6 @@ const styles = StyleSheet.create({
   },
   emptyWrap: {
     flex: 1,
-    justifyContent: 'center',
+    justifyContent: "center",
   },
 });

@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useState } from "react";
 import {
   ActivityIndicator,
   RefreshControl,
@@ -6,24 +6,32 @@ import {
   StyleSheet,
   Text,
   View,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { CalendarCheck, CloudOff, RefreshCw } from 'lucide-react-native';
-import { useFocusEffect } from '@react-navigation/native';
-import type { CompositeScreenProps } from '@react-navigation/native';
-import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import type { MainTabParamList, RootStackParamList } from '../navigation/types';
-import type { JobCounts } from '../services';
-import type { JobScope } from '../services';
-import HomeHeader from '../components/HomeHeader';
-import NotificationBell from '../components/NotificationBell';
-import { EmptyState, InlineError, InlineNotice, Skeleton } from '../components/ui';
-import { Tile } from '../components/Tile';
-import { colors, spacing, typography } from '../theme';
-import { greetingForNow } from '../utils';
-import { PushEnableCard, PUSH_CARD_CLEARANCE } from '../features/push/PushEnableCard';
-import { firstName, loadMyProfile, useMyProfile } from '../features/profile';
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { CalendarCheck, CloudOff, RefreshCw } from "lucide-react-native";
+import { useFocusEffect } from "@react-navigation/native";
+import type { CompositeScreenProps } from "@react-navigation/native";
+import type { BottomTabScreenProps } from "@react-navigation/bottom-tabs";
+import type { NativeStackScreenProps } from "@react-navigation/native-stack";
+import type { MainTabParamList, RootStackParamList } from "../navigation/types";
+import type { JobCounts } from "../services";
+import type { JobScope } from "../services";
+import HomeHeader from "../components/HomeHeader";
+import NotificationBell from "../components/NotificationBell";
+import {
+  EmptyState,
+  InlineError,
+  InlineNotice,
+  Skeleton,
+} from "../components/ui";
+import { Tile } from "../components/Tile";
+import { colors, spacing, typography } from "../theme";
+import { greetingForNow } from "../utils";
+import {
+  PushEnableCard,
+  PUSH_CARD_CLEARANCE,
+} from "../features/push/PushEnableCard";
+import { firstName, loadMyProfile, useMyProfile } from "../features/profile";
 import {
   QuickActions,
   TodayPulseCard,
@@ -34,12 +42,17 @@ import {
   hasAnyJobCount,
   useOwnerJobSummary,
   useTodayPulse,
-} from '../features/home';
-import { useNotifications } from '../features/notifications';
-import { VIEW_ONLY_REASON, isAdminRole, useCanWrite, useSessionRole } from '../features/auth';
+} from "../features/home";
+import { useNotifications } from "../features/notifications";
+import {
+  VIEW_ONLY_REASON,
+  isAdminRole,
+  useCanWrite,
+  useSessionRole,
+} from "../features/auth";
 
 type Props = CompositeScreenProps<
-  BottomTabScreenProps<MainTabParamList, 'Home'>,
+  BottomTabScreenProps<MainTabParamList, "Home">,
   NativeStackScreenProps<RootStackParamList>
 >;
 
@@ -80,9 +93,15 @@ export default function HomeScreen({ navigation }: Props) {
   // `hasAnyJobCount` includes `pending`, so a tenant whose only jobs await
   // approval is established too (review 2026-11-13).
   const isEstablished =
-    isAdmin && hasTechnicians && hasAnyJobCount(profile?.jobCounts ?? EMPTY_COUNTS);
-  const { summary, isLoading: summaryLoading, error: summaryError, refresh: refreshJobSummary } =
-    useOwnerJobSummary(isEstablished);
+    isAdmin &&
+    hasTechnicians &&
+    hasAnyJobCount(profile?.jobCounts ?? EMPTY_COUNTS);
+  const {
+    summary,
+    isLoading: summaryLoading,
+    error: summaryError,
+    refresh: refreshJobSummary,
+  } = useOwnerJobSummary(isEstablished);
 
   // Every tab focus asks for fresh counts so the tiles are never a snapshot
   // from login. The store's 15s throttle makes rapid tab switching cheap:
@@ -93,7 +112,7 @@ export default function HomeScreen({ navigation }: Props) {
       void loadMyProfile();
       void loadUnreadCount();
       refreshJobSummary();
-    }, [loadUnreadCount, refreshJobSummary]),
+    }, [loadUnreadCount, refreshJobSummary])
   );
 
   const handleRefresh = useCallback(async () => {
@@ -116,18 +135,18 @@ export default function HomeScreen({ navigation }: Props) {
   }, [refresh, loadUnreadCount, refreshJobSummary]);
 
   const handleNewJob = useCallback(() => {
-    navigation.navigate('NewJob');
+    navigation.navigate("NewJob");
   }, [navigation]);
 
   const handlePressJob = useCallback(
     (jobId: string) => {
-      navigation.navigate('JobDetail', { jobId });
+      navigation.navigate("JobDetail", { jobId });
     },
-    [navigation],
+    [navigation]
   );
 
   const handleOpenNotifications = useCallback(() => {
-    navigation.navigate('Notifications');
+    navigation.navigate("Notifications");
   }, [navigation]);
 
   // 20-1 leave-review strip → CAP-4 banner: Review lands on the Attendance
@@ -136,7 +155,7 @@ export default function HomeScreen({ navigation }: Props) {
   // live with the other callbacks — hooks can never run after this
   // screen's loading/error early returns.
   const handlePressLeaveBanner = useCallback(() => {
-    navigation.navigate('Attendance', { tab: 'leave' });
+    navigation.navigate("Attendance", { tab: "leave" });
   }, [navigation]);
 
   const quickActions = !canWrite ? (
@@ -150,11 +169,13 @@ export default function HomeScreen({ navigation }: Props) {
       // returnRouteName 'Home' → plain goBack after save; the list the user
       // returns to reads the shared useCustomers store, so no params needed.
       onAddCustomer={() =>
-        navigation.navigate('AddCustomer', { returnRouteName: 'Home' })
+        navigation.navigate("AddCustomer", { returnRouteName: "Home" })
       }
       // The param opens the Add sheet on arrival — the tile's promise is
       // "add a technician", not "look at the list".
-      onAddTechnician={() => navigation.navigate('Technicians', { autoOpenAdd: true })}
+      onAddTechnician={() =>
+        navigation.navigate("Technicians", { autoOpenAdd: true })
+      }
       // Tenant-wide totals for the tiles' count lines — server-issued with
       // the profile, so they survive the 15s focus throttle like every other
       // tile on this screen.
@@ -167,14 +188,14 @@ export default function HomeScreen({ navigation }: Props) {
    * screen consumes and clears the one-shot param (JobsScreen, AC #10). */
   const handleTilePress = useCallback(
     (scope: JobScope) => {
-      navigation.navigate('Jobs', { scope });
+      navigation.navigate("Jobs", { scope });
     },
-    [navigation],
+    [navigation]
   );
 
   /** The approval queue's deep link — the Jobs tab's Pending segment. */
   const handlePressPending = useCallback(() => {
-    navigation.navigate('Jobs', { scope: 'pending' });
+    navigation.navigate("Jobs", { scope: "pending" });
   }, [navigation]);
 
   /**
@@ -199,7 +220,7 @@ export default function HomeScreen({ navigation }: Props) {
   // --- Loading: first load, before any profile copy exists ------------------
   if (isLoading) {
     return (
-      <SafeAreaView style={styles.centeredRoot} edges={['top']}>
+      <SafeAreaView style={styles.centeredRoot} edges={["top"]}>
         <ActivityIndicator size="large" color={colors.primary} />
       </SafeAreaView>
     );
@@ -208,13 +229,15 @@ export default function HomeScreen({ navigation }: Props) {
   // --- Error: no profile means no name, no company — nothing to show --------
   if (!profile) {
     return (
-      <SafeAreaView style={styles.centeredRoot} edges={['top']}>
+      <SafeAreaView style={styles.centeredRoot} edges={["top"]}>
         <EmptyState
           icon={<CloudOff size={36} color={colors.danger} strokeWidth={1.5} />}
           title="Couldn't load your account"
-          description={error ?? 'Something went wrong. Please try again.'}
+          description={error ?? "Something went wrong. Please try again."}
           ctaLabel="Try again"
-          ctaIcon={<RefreshCw size={18} color={colors.onPrimary} strokeWidth={2} />}
+          ctaIcon={
+            <RefreshCw size={18} color={colors.onPrimary} strokeWidth={2} />
+          }
           onPressCta={refresh}
         />
       </SafeAreaView>
@@ -247,27 +270,31 @@ export default function HomeScreen({ navigation }: Props) {
   // (Defined after the loading/error early returns, where `profile` is
   // narrowed non-null.)
   const plainAttendanceTile = (
-      <Tile
-        icon={
-          <CalendarCheck
-            size={20}
-            color={colors.status.progress.solid}
-            strokeWidth={1.5}
-          />
-        }
-        iconBg={colors.status.progress.bg}
-        title="Attendance"
-        subtitle="Today, monthly & leave"
-        onPress={() => navigation.navigate('Attendance')}
-      />
-    );
+    <Tile
+      icon={
+        <CalendarCheck
+          size={20}
+          color={colors.status.progress.solid}
+          strokeWidth={1.5}
+        />
+      }
+      iconBg={colors.status.progress.bg}
+      title="Attendance"
+      subtitle="Today, monthly & leave"
+      onPress={() => navigation.navigate("Attendance")}
+    />
+  );
 
   // Enabled tenants get the Pulse card (shimmer while its own request is in
   // flight); if that request fails the plain tile keeps the entry point.
   const attendanceTile =
-    profile.attendance?.attendanceEnabled !== true ? null : pulse.status === 'ready' ? (
-      <TodayPulseCard pulse={pulse} onPress={() => navigation.navigate('AttendanceDashboard')} />
-    ) : pulse.status === 'loading' ? (
+    profile.attendance?.attendanceEnabled !== true ? null : pulse.status ===
+      "ready" ? (
+      <TodayPulseCard
+        pulse={pulse}
+        onPress={() => navigation.navigate("AttendanceDashboard")}
+      />
+    ) : pulse.status === "loading" ? (
       <View accessibilityLabel="Loading today's attendance">
         <Skeleton rows={1} height={150} />
       </View>
@@ -284,7 +311,7 @@ export default function HomeScreen({ navigation }: Props) {
 
   if (!isSetupComplete) {
     return (
-      <SafeAreaView style={styles.newUserRoot} edges={['top']}>
+      <SafeAreaView style={styles.newUserRoot} edges={["top"]}>
         <View style={styles.greetingHeader}>
           <View style={styles.greetingRow}>
             <View style={styles.greetingText}>
@@ -304,8 +331,12 @@ export default function HomeScreen({ navigation }: Props) {
         </View>
 
         <ScrollView
-          contentContainerStyle={[styles.newUserContent, pushCardShown && { paddingBottom: PUSH_CARD_CLEARANCE }]}
-          refreshControl={refreshControl}>
+          contentContainerStyle={[
+            styles.newUserContent,
+            pushCardShown && { paddingBottom: PUSH_CARD_CLEARANCE },
+          ]}
+          refreshControl={refreshControl}
+        >
           {errorBanner}
           {quickActions}
           {attendanceTile}
@@ -335,7 +366,7 @@ export default function HomeScreen({ navigation }: Props) {
   return (
     <>
       <HomeHeader
-        ownerName={ownerFirstName ?? ''}
+        ownerName={ownerFirstName ?? ""}
         businessName={businessName}
         jobCounts={jobCounts}
         onTilePress={handleTilePress}
@@ -344,8 +375,12 @@ export default function HomeScreen({ navigation }: Props) {
       />
       <ScrollView
         style={styles.screen}
-        contentContainerStyle={[styles.content, pushCardShown && { paddingBottom: PUSH_CARD_CLEARANCE }]}
-        refreshControl={refreshControl}>
+        contentContainerStyle={[
+          styles.content,
+          pushCardShown && { paddingBottom: PUSH_CARD_CLEARANCE },
+        ]}
+        refreshControl={refreshControl}
+      >
         {errorBanner}
         {quickActions}
         {attendanceTile}
@@ -373,7 +408,7 @@ export default function HomeScreen({ navigation }: Props) {
           pendingLeaveRequests={pendingLeaveRequests}
           onPressLeaveBanner={handlePressLeaveBanner}
           onPressJob={handlePressJob}
-          onPressStrip={() => handleTilePress('overdue')}
+          onPressStrip={() => handleTilePress("overdue")}
         />
       </ScrollView>
       <PushEnableCard onVisibleChange={setPushCardShown} />
@@ -386,8 +421,8 @@ const styles = StyleSheet.create({
   centeredRoot: {
     flex: 1,
     backgroundColor: colors.surfacePage,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
 
   // --- New-user view ---
@@ -401,8 +436,8 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.s4,
   },
   greetingRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
   },
   greetingText: {

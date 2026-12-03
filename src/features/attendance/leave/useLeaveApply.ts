@@ -12,25 +12,25 @@
  * newest request; only the newest seq renders, and a response landing
  * after unmount is dropped.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo } from 'react-native';
-import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { attendanceLeaveService } from '../../../services';
+import { useCallback, useEffect, useRef, useState } from "react";
+import { AccessibilityInfo } from "react-native";
+import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { attendanceLeaveService } from "../../../services";
 import type {
   LeaveBalanceView,
   LeavePart,
   LeaveTypeView,
-} from '../../../services/resources/attendanceLeave';
-import type { ApiError } from '../../../services/api/apiError';
-import { generateIdempotencyKey } from '../../../utils/idempotency';
+} from "../../../services/resources/attendanceLeave";
+import type { ApiError } from "../../../services/api/apiError";
+import { generateIdempotencyKey } from "../../../utils/idempotency";
 import {
   refreshAttendanceAccessNow,
   useAttendanceAccess,
-} from '../me/attendanceAccessStore';
+} from "../me/attendanceAccessStore";
 import type {
   LeaveApplyParams,
   TechnicianRootStackParamList,
-} from '../../../navigation/types';
+} from "../../../navigation/types";
 import {
   buildApplyBody,
   buildWireDates,
@@ -46,21 +46,21 @@ import {
   typeOptions,
   type LeaveFormState,
   type LeaveFormStep,
-} from './leaveApplyModel';
+} from "./leaveApplyModel";
 
 /** D8 copy — the FE-owned transport/generic lines. */
 export const PREVIEW_TRANSPORT_MESSAGE =
   "Couldn't update the working-days count. Check your connection.";
 export const SUBMIT_OFFLINE_MESSAGE =
   "You're offline. Submitting leave needs a working connection.";
-export const GENERIC_ERROR_MESSAGE = 'Something went wrong. Please try again.';
-export const SUBMITTED_ANNOUNCEMENT = 'Leave request submitted';
+export const GENERIC_ERROR_MESSAGE = "Something went wrong. Please try again.";
+export const SUBMITTED_ANNOUNCEMENT = "Leave request submitted";
 export const BALANCES_ERROR_MESSAGE = "Couldn't load your balances.";
 
 /** The live preview's render state. In-flight keeps the previous count so
  *  the chip dims in place (no spinner swap, no layout shift). */
 export interface LeavePreviewState {
-  status: 'idle' | 'loading' | 'ok' | 'rejected' | 'transport';
+  status: "idle" | "loading" | "ok" | "rejected" | "transport";
   workingDays: number | null;
   message: string | null;
 }
@@ -68,7 +68,7 @@ export interface LeavePreviewState {
 /** The no-dates state both leave forms share (the on-behalf hook imports
  *  it — one idle shape, no drift). */
 export const IDLE_PREVIEW: LeavePreviewState = {
-  status: 'idle',
+  status: "idle",
   workingDays: null,
   message: null,
 };
@@ -78,7 +78,7 @@ export const IDLE_PREVIEW: LeavePreviewState = {
  *  string. `ATTENDANCE_NOT_TRACKED` additionally forces the access-store
  *  refresh at the call site (the flip then drives the pop-back). */
 function messageForSubmitError(err: ApiError): string {
-  if (err.code === 'NETWORK_ERROR' || err.code === 'TIMEOUT') {
+  if (err.code === "NETWORK_ERROR" || err.code === "TIMEOUT") {
     return SUBMIT_OFFLINE_MESSAGE;
   }
   return err.message || GENERIC_ERROR_MESSAGE;
@@ -86,7 +86,7 @@ function messageForSubmitError(err: ApiError): string {
 
 type Navigation = NativeStackNavigationProp<
   TechnicianRootStackParamList,
-  'LeaveApply'
+  "LeaveApply"
 >;
 
 export function useLeaveApply(input: {
@@ -103,10 +103,12 @@ export function useLeaveApply(input: {
   // fresh mount; an old prefilled param must not re-apply on any re-render.
   const prefill = route.params?.prefillDate ?? null;
   const [step, setStep] = useState<LeaveFormStep>(() => {
-    return prefill ? pickFrom(initialLeaveForm().state, prefill) : initialLeaveForm();
+    return prefill
+      ? pickFrom(initialLeaveForm().state, prefill)
+      : initialLeaveForm();
   });
   const state = step.state;
-  const [reason, setReason] = useState('');
+  const [reason, setReason] = useState("");
   const [preview, setPreview] = useState<LeavePreviewState>(IDLE_PREVIEW);
   const [footerError, setFooterError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -137,10 +139,13 @@ export function useLeaveApply(input: {
 
   /** Every form transition clears the message area (D6: the message clears
    *  on the next param change). */
-  const transition = useCallback((next: (state: LeaveFormState) => LeaveFormStep) => {
-    setStep(prev => next(prev.state));
-    setFooterError(null);
-  }, []);
+  const transition = useCallback(
+    (next: (state: LeaveFormState) => LeaveFormStep) => {
+      setStep((prev) => next(prev.state));
+      setFooterError(null);
+    },
+    []
+  );
 
   // --- 23-14 fetches: the catalog types once; balances on mount + focus. ---
   // Focus refetch is the staleness guard: the owner's decisions and the
@@ -152,7 +157,7 @@ export function useLeaveApply(input: {
     const requestSeq = ++typesSeq.current;
     attendanceLeaveService
       .listMyLeaveTypes()
-      .then(types => {
+      .then((types) => {
         if (!mounted.current || requestSeq !== typesSeq.current) return;
         setLeaveTypes(types);
       })
@@ -170,7 +175,7 @@ export function useLeaveApply(input: {
     setBalancesLoading(true);
     attendanceLeaveService
       .getMyLeaveBalances()
-      .then(rows => {
+      .then((rows) => {
         if (!mounted.current || requestSeq !== balancesSeq.current) return;
         setBalances(rows);
         setBalancesError(null);
@@ -191,7 +196,7 @@ export function useLeaveApply(input: {
     loadBalances();
   }, [loadBalances]);
   useEffect(() => {
-    return navigation.addListener('focus', loadBalances);
+    return navigation.addListener("focus", loadBalances);
   }, [navigation, loadBalances]);
 
   /** The picker's rows: enabled catalog types in the model's display
@@ -200,14 +205,18 @@ export function useLeaveApply(input: {
    *  are disabled in the sheet (the owner's ruling; mirrors the BE's
    *  apply-time check; Comp-Off and allow-over types stay offered). */
   const sortedTypes = sortLeaveTypes(leaveTypes);
-  const leaveTypePickerOptions = sortedTypes.map(type => {
+  const leaveTypePickerOptions = sortedTypes.map((type) => {
     const remaining =
-      balances.find(row => row.typeId === type.id)?.remaining ?? null;
+      balances.find((row) => row.typeId === type.id)?.remaining ?? null;
     return {
       id: type.id,
       name: type.name,
       caption: leaveTypeOptionCaption(type.accrualMode, remaining),
-      disabled: !typeSelectable(type.accrualMode, type.allowOverBalance, remaining),
+      disabled: !typeSelectable(
+        type.accrualMode,
+        type.allowOverBalance,
+        remaining
+      ),
     };
   });
 
@@ -215,11 +224,11 @@ export function useLeaveApply(input: {
    *  else the first pickable type (the default), else null — an empty
    *  catalog means the wire request carries no type. */
   const firstPickableId: string | null =
-    leaveTypePickerOptions.find(option => !option.disabled)?.id ?? null;
+    leaveTypePickerOptions.find((option) => !option.disabled)?.id ?? null;
   const selectedTypeId: string | null =
     pickedTypeId != null &&
     leaveTypePickerOptions.some(
-      option => option.id === pickedTypeId && !option.disabled,
+      (option) => option.id === pickedTypeId && !option.disabled
     )
       ? pickedTypeId
       : firstPickableId;
@@ -261,8 +270,8 @@ export function useLeaveApply(input: {
       return;
     }
     const requestSeq = ++seq.current;
-    setPreview(prev => ({
-      status: 'loading',
+    setPreview((prev) => ({
+      status: "loading",
       workingDays: prev.workingDays, // the dim-in-place previous value
       message: null,
     }));
@@ -273,22 +282,34 @@ export function useLeaveApply(input: {
         ...dates,
         ...(selectedTypeId ? { leaveTypeId: selectedTypeId } : {}),
       })
-      .then(res => {
+      .then((res) => {
         if (!mounted.current || requestSeq !== seq.current) return; // stale
         if (!res.ok) {
           // The gate answers NOT_TRACKED inline on preview too (200) —
           // force the access refresh; the store flip then pops us back.
-          if (res.errorCode === 'ATTENDANCE_NOT_TRACKED') {
+          if (res.errorCode === "ATTENDANCE_NOT_TRACKED") {
             refreshAttendanceAccessNow();
           }
-          setPreview({ status: 'rejected', workingDays: null, message: res.message });
+          setPreview({
+            status: "rejected",
+            workingDays: null,
+            message: res.message,
+          });
         } else {
-          setPreview({ status: 'ok', workingDays: res.workingDays, message: null });
+          setPreview({
+            status: "ok",
+            workingDays: res.workingDays,
+            message: null,
+          });
         }
       })
       .catch(() => {
         if (!mounted.current || requestSeq !== seq.current) return;
-        setPreview({ status: 'transport', workingDays: null, message: PREVIEW_TRANSPORT_MESSAGE });
+        setPreview({
+          status: "transport",
+          workingDays: null,
+          message: PREVIEW_TRANSPORT_MESSAGE,
+        });
       });
   }, [from, to, part, selectedTypeId]);
 
@@ -310,8 +331,8 @@ export function useLeaveApply(input: {
     // setParams clearing is async — the signature guard above keeps a
     // pending param from re-dispatching on each render until it clears.
     navigation.setParams({ pickedDate: null, context: null });
-    if (context === 'from') transition(s => pickFrom(s, pickedDate));
-    else if (context === 'to') transition(s => pickTo(s, pickedDate));
+    if (context === "from") transition((s) => pickFrom(s, pickedDate));
+    else if (context === "to") transition((s) => pickTo(s, pickedDate));
   }, [route.params, navigation, transition]);
 
   // --- Access flip pop-back (D1): none/history_only while on top. ----------
@@ -319,12 +340,12 @@ export function useLeaveApply(input: {
   const wasEligible = useRef(false);
   const maybePopForAccessFlip = useCallback(() => {
     const accessState = access.access?.attendanceAccess ?? null;
-    if (accessState === 'active' || accessState === 'upcoming') {
+    if (accessState === "active" || accessState === "upcoming") {
       wasEligible.current = true;
       return;
     }
     if (
-      (accessState === 'none' || accessState === 'history_only') &&
+      (accessState === "none" || accessState === "history_only") &&
       wasEligible.current &&
       navigation.isFocused()
     ) {
@@ -340,7 +361,7 @@ export function useLeaveApply(input: {
   // navigation object: on a root-stack screen that is correct (the 15-10
   // getParent() trap applies to tab screens only).
   useEffect(() => {
-    return navigation.addListener('focus', maybePopForAccessFlip);
+    return navigation.addListener("focus", maybePopForAccessFlip);
   }, [navigation, maybePopForAccessFlip]);
 
   // --- Submit (D5): gate → latch → fresh key → announce-and-leave. ---------
@@ -351,18 +372,18 @@ export function useLeaveApply(input: {
   // fail-open; the BE re-verdicts at POST regardless.
   const submitLatch = useRef(false);
   const canSubmit =
-    from != null && reason.trim() !== '' && preview.status !== 'rejected';
+    from != null && reason.trim() !== "" && preview.status !== "rejected";
   const submit = useCallback(() => {
     if (submitLatch.current) return; // double-tap no-op while in flight
-    if (!state.from || reason.trim() === '') return; // the disabled gate
-    if (preview.status === 'rejected') return; // the server's refusal stands
+    if (!state.from || reason.trim() === "") return; // the disabled gate
+    if (preview.status === "rejected") return; // the server's refusal stands
     submitLatch.current = true;
     setSubmitting(true);
     const idempotencyKey = generateIdempotencyKey(); // fresh per tap
     attendanceLeaveService
       .applyLeave(
         buildApplyBody(state, reason.trim(), selectedTypeId),
-        idempotencyKey,
+        idempotencyKey
       )
       // 201 = success for BOTH the create and the replay (same handler) —
       // announce and leave; a submitted write stands even if we unmount.
@@ -373,7 +394,7 @@ export function useLeaveApply(input: {
       })
       .catch((err: ApiError) => {
         if (!mounted.current) return;
-        if (err.code === 'ATTENDANCE_NOT_TRACKED') {
+        if (err.code === "ATTENDANCE_NOT_TRACKED") {
           refreshAttendanceAccessNow();
         }
         const message = messageForSubmitError(err);
@@ -388,22 +409,22 @@ export function useLeaveApply(input: {
 
   // --- Navigation + control handlers handed to the screen. -----------------
   const openPicker = useCallback(
-    (context: 'from' | 'to') => {
-      navigation.navigate('DatePicker', {
-        title: context === 'from' ? 'Choose start date' : 'Choose end date',
-        value: context === 'from' ? state.from : state.to,
+    (context: "from" | "to") => {
+      navigation.navigate("DatePicker", {
+        title: context === "from" ? "Choose start date" : "Choose end date",
+        value: context === "from" ? state.from : state.to,
         today: today ?? undefined,
         minDate:
-          context === 'from'
+          context === "from"
             ? today
               ? minSelectableDate(today)
               : undefined
-            : state.from ?? undefined,
-        returnTo: 'LeaveApply',
+            : (state.from ?? undefined),
+        returnTo: "LeaveApply",
         context,
       });
     },
-    [state, today, navigation],
+    [state, today, navigation]
   );
 
   return {
@@ -412,13 +433,10 @@ export function useLeaveApply(input: {
     to,
     part,
     reason,
-    setReason: useCallback(
-      (next: string) => {
-        setReason(next);
-        setFooterError(null);
-      },
-      [],
-    ),
+    setReason: useCallback((next: string) => {
+      setReason(next);
+      setFooterError(null);
+    }, []),
     typeOptions: typeOptions(state),
     resetNote: step.resetNote,
     preview,
@@ -426,12 +444,12 @@ export function useLeaveApply(input: {
     submitting,
     footerError,
     changePart: useCallback(
-      (next: LeavePart) => transition(s => changePart(s, next)),
-      [transition],
+      (next: LeavePart) => transition((s) => changePart(s, next)),
+      [transition]
     ),
     clearTo: useCallback(() => transition(clearTo), [transition]),
-    openFromPicker: useCallback(() => openPicker('from'), [openPicker]),
-    openToPicker: useCallback(() => openPicker('to'), [openPicker]),
+    openFromPicker: useCallback(() => openPicker("from"), [openPicker]),
+    openToPicker: useCallback(() => openPicker("to"), [openPicker]),
     // 23-14 additions — the picker + balances pass through to the fields.
     leaveTypePickerOptions,
     typesLoading,

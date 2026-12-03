@@ -16,11 +16,11 @@
  * rides `POST /jobs`'s `newCustomer` payload and the find-or-create happens
  * server-side. Dumb by design: draft in, intents out.
  */
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { ChevronRight, MapPin, User, X } from 'lucide-react-native';
-import { colors, radius, spacing, touch, typography } from '../../../theme';
-import { DIAL_CODE } from '../../../constants/phone';
-import type { NewCustomerDraft } from '../../customers/types';
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { ChevronRight, MapPin, User, X } from "lucide-react-native";
+import { colors, radius, spacing, touch, typography } from "../../../theme";
+import { DIAL_CODE } from "../../../constants/phone";
+import type { NewCustomerDraft } from "../../customers/types";
 
 type Props = {
   draft: NewCustomerDraft | null;
@@ -39,7 +39,7 @@ export function draftAddressLine(draft: NewCustomerDraft): string {
   if (draft.previewLine.trim()) return draft.previewLine.trim();
   return [draft.street.trim(), draft.city.trim(), draft.area.trim()]
     .filter(Boolean)
-    .join(', ');
+    .join(", ");
 }
 
 export function TechNewCustomerCard({ draft, onOpen, onRemove }: Props) {
@@ -49,7 +49,8 @@ export function TechNewCustomerCard({ draft, onOpen, onRemove }: Props) {
         onPress={onOpen}
         accessibilityRole="button"
         accessibilityLabel="Add the customer's details"
-        style={styles.prompt}>
+        style={styles.prompt}
+      >
         <View style={styles.promptIcon}>
           <User size={20} color={colors.primary} strokeWidth={2} />
         </View>
@@ -72,7 +73,8 @@ export function TechNewCustomerCard({ draft, onOpen, onRemove }: Props) {
         onPress={onOpen}
         accessibilityRole="button"
         accessibilityLabel={`Change the customer details. ${draft.name}. ${addressLine}.`}
-        style={styles.summary}>
+        style={styles.summary}
+      >
         <View style={styles.summaryText}>
           <Text style={styles.summaryName}>{draft.name}</Text>
           <Text style={styles.summaryMeta}>
@@ -94,7 +96,8 @@ export function TechNewCustomerCard({ draft, onOpen, onRemove }: Props) {
         onPress={onRemove}
         accessibilityRole="button"
         accessibilityLabel="Remove the customer details"
-        style={styles.remove}>
+        style={styles.remove}
+      >
         <X size={14} color={colors.danger} strokeWidth={2.5} />
         <Text style={styles.removeText}>Remove</Text>
       </Pressable>
@@ -104,8 +107,8 @@ export function TechNewCustomerCard({ draft, onOpen, onRemove }: Props) {
 
 const styles = StyleSheet.create({
   prompt: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s3,
     borderWidth: 1,
     borderColor: colors.borderDefault,
@@ -118,8 +121,8 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     backgroundColor: `${colors.primary}14`,
   },
   promptText: {
@@ -138,8 +141,8 @@ const styles = StyleSheet.create({
     gap: spacing.s2,
   },
   summary: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s3,
     borderWidth: 1,
     borderColor: colors.borderDefault,
@@ -160,8 +163,8 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
   },
   summaryAddressRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
+    flexDirection: "row",
+    alignItems: "flex-start",
     gap: spacing.s1,
     marginTop: 2,
   },
@@ -170,9 +173,9 @@ const styles = StyleSheet.create({
     color: colors.primary,
   },
   remove: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    alignSelf: 'flex-start',
+    flexDirection: "row",
+    alignItems: "center",
+    alignSelf: "flex-start",
     gap: spacing.s1,
     minHeight: touch.min,
     paddingHorizontal: spacing.s2,

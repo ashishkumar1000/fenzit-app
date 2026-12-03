@@ -8,10 +8,10 @@
  * disables (no exit while a cancel may already have landed); at rest both
  * buttons fire their handlers. RTR house idioms: buttons by type+children.
  */
-import type ReactTestRenderer from 'react-test-renderer';
-import { act, create } from 'react-test-renderer';
-import { Button, InlineError } from '../../../components/ui';
-import { ConvertStage } from './ConvertStage';
+import type ReactTestRenderer from "react-test-renderer";
+import { act, create } from "react-test-renderer";
+import { Button, InlineError } from "../../../components/ui";
+import { ConvertStage } from "./ConvertStage";
 
 type Props = Parameters<typeof ConvertStage>[0];
 
@@ -28,7 +28,7 @@ function renderStage(props: Partial<Props> = {}) {
 
 function baseProps(overrides: Partial<Props> = {}): Props {
   return {
-    workDate: '2026-10-07',
+    workDate: "2026-10-07",
     submitting: false,
     errorMessage: null,
     onBack: jest.fn(),
@@ -49,56 +49,64 @@ afterEach(() => {
   }
 });
 
-describe('the confirm copy (AC 4 — the locked decision)', () => {
-  it('the a11y container carries the full confirm copy with the day label verbatim', () => {
+describe("the confirm copy (AC 4 — the locked decision)", () => {
+  it("the a11y container carries the full confirm copy with the day label verbatim", () => {
     const root = renderStage();
     expect(
       root.find(
-        n =>
-          typeof n.type === 'string' &&
-          (n.props.accessibilityLabel ?? '').includes(
-            'Convert to full day. Your half-day request will be cancelled, and a new full-day request will be sent for 7 October. Your owner needs to approve it again.',
-          ),
-      ),
+        (n) =>
+          typeof n.type === "string" &&
+          (n.props.accessibilityLabel ?? "").includes(
+            "Convert to full day. Your half-day request will be cancelled, and a new full-day request will be sent for 7 October. Your owner needs to approve it again."
+          )
+      )
     ).toBeDefined();
   });
 
-  it('at rest both moves render once each', () => {
+  it("at rest both moves render once each", () => {
     const root = renderStage();
     expect(
-      root.findAll(n => typeof n.type === 'string' && n.props.children === 'Cancel and send new request'),
+      root.findAll(
+        (n) =>
+          typeof n.type === "string" &&
+          n.props.children === "Cancel and send new request"
+      )
     ).toHaveLength(1);
     expect(
-      root.findAll(n => typeof n.type === 'string' && n.props.children === 'Keep half day'),
+      root.findAll(
+        (n) =>
+          typeof n.type === "string" && n.props.children === "Keep half day"
+      )
     ).toHaveLength(1);
   });
 });
 
-describe('the failure slot (AC 10)', () => {
-  it('absent while the message area is clear', () => {
+describe("the failure slot (AC 10)", () => {
+  it("absent while the message area is clear", () => {
     const root = renderStage();
     expect(root.findAllByType(InlineError)).toHaveLength(0);
   });
 
-  it('renders the host-composed message verbatim (server line + already-cancelled line)', () => {
+  it("renders the host-composed message verbatim (server line + already-cancelled line)", () => {
     const root = renderStage({
-      errorMessage: 'Those dates are already off. Your half-day request is already cancelled.',
+      errorMessage:
+        "Those dates are already off. Your half-day request is already cancelled.",
     });
     const errors = root.findAllByType(InlineError);
     expect(errors).toHaveLength(1);
     expect(errors[0].props.message).toBe(
-      'Those dates are already off. Your half-day request is already cancelled.',
+      "Those dates are already off. Your half-day request is already cancelled."
     );
   });
 });
 
-describe('the write posture', () => {
-  it('at rest the confirm fires exactly once per press', () => {
+describe("the write posture", () => {
+  it("at rest the confirm fires exactly once per press", () => {
     const onConfirm = jest.fn();
     const root = renderStage({ onConfirm });
     const button = root
       .findAllByType(Button)
-      .find(b => b.props.children === 'Cancel and send new request');
+      .find((b) => b.props.children === "Cancel and send new request");
     expect(button!.props.disabled).toBe(false);
     expect(button!.props.loading).toBe(false);
     act(() => {
@@ -107,15 +115,15 @@ describe('the write posture', () => {
     expect(onConfirm).toHaveBeenCalledTimes(1);
   });
 
-  it('in flight the confirm spins/disables and the exit route is cut off (a cancel may have landed)', () => {
+  it("in flight the confirm spins/disables and the exit route is cut off (a cancel may have landed)", () => {
     const onBack = jest.fn();
     const root = renderStage({ submitting: true, onBack });
     const confirm = root
       .findAllByType(Button)
-      .find(b => b.props.children === 'Cancel and send new request');
+      .find((b) => b.props.children === "Cancel and send new request");
     const back = root
       .findAllByType(Button)
-      .find(b => b.props.children === 'Keep half day');
+      .find((b) => b.props.children === "Keep half day");
     expect(confirm!.props.loading).toBe(true);
     expect(confirm!.props.disabled).toBe(true);
     // The house pin is the disabled prop gate (the DS button mirrors it on

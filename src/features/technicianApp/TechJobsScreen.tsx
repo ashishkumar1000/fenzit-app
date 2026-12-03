@@ -24,8 +24,15 @@
  * Epic 22 also retired the old Today-header Plus action — this tab is now
  * the single create entry point.
  */
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  ActivityIndicator,
+  FlatList,
+  RefreshControl,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import {
   BellIcon,
   CalendarClockIcon,
@@ -37,12 +44,12 @@ import {
   PlusIcon,
   WrenchIcon,
   type IconComponent,
-} from '../jobs/icons';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { useFocusEffect } from '@react-navigation/native';
-import type { CompositeScreenProps } from '@react-navigation/native';
-import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+} from "../jobs/icons";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useFocusEffect } from "@react-navigation/native";
+import type { CompositeScreenProps } from "@react-navigation/native";
+import type { BottomTabScreenProps } from "@react-navigation/bottom-tabs";
+import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import {
   Button,
   EmptyState,
@@ -50,24 +57,28 @@ import {
   InlineError,
   SegmentedControl,
   type SegmentOption,
-} from '../../components/ui';
-import { PendingJobsRow } from './components/PendingJobsRow';
-import { colors, spacing, typography } from '../../theme';
-import { useNow } from '../../hooks';
+} from "../../components/ui";
+import { PendingJobsRow } from "./components/PendingJobsRow";
+import { colors, spacing, typography } from "../../theme";
+import { useNow } from "../../hooks";
 import type {
   TechnicianRootStackParamList,
   TechnicianTabParamList,
-} from '../../navigation/types';
-import { loadMyProfile, useMyProfile } from '../profile';
-import { useCustomers } from '../customers';
-import { useNotifications } from '../notifications';
-import { bellBadgeLabel } from '../notifications/bellBadge';
-import { JobCard } from '../jobs/components/JobCard';
-import { StatusFilterBar } from '../jobs/components/StatusFilterBar';
-import { useJobs } from '../jobs/useJobs';
-import { useModuleVisible } from '../appModules';
-import { TODAY_FILTERS, filterForScope, HISTORY_FILTERS } from '../jobs/scopeFilters';
-import type { ApiJob, JobFilter, JobScope } from '../jobs/types';
+} from "../../navigation/types";
+import { loadMyProfile, useMyProfile } from "../profile";
+import { useCustomers } from "../customers";
+import { useNotifications } from "../notifications";
+import { bellBadgeLabel } from "../notifications/bellBadge";
+import { JobCard } from "../jobs/components/JobCard";
+import { StatusFilterBar } from "../jobs/components/StatusFilterBar";
+import { useJobs } from "../jobs/useJobs";
+import { useModuleVisible } from "../appModules";
+import {
+  TODAY_FILTERS,
+  filterForScope,
+  HISTORY_FILTERS,
+} from "../jobs/scopeFilters";
+import type { ApiJob, JobFilter, JobScope } from "../jobs/types";
 
 /**
  * Segment labels — the owner's four timeline buckets. Pending is NOT a
@@ -79,95 +90,100 @@ import type { ApiJob, JobFilter, JobScope } from '../jobs/types';
  * (`| 'pending'`) so the control can honestly show NO active segment
  * while the Pending list is open — never a fake "Today" highlight.
  */
-type JobSegment = (typeof SEGMENTS)[number]['value'];
+type JobSegment = (typeof SEGMENTS)[number]["value"];
 
 const SEGMENTS = [
-  { value: 'today', label: 'Today' },
-  { value: 'upcoming', label: 'Upcoming' },
-  { value: 'overdue', label: 'Overdue' },
-  { value: 'history', label: 'History' },
+  { value: "today", label: "Today" },
+  { value: "upcoming", label: "Upcoming" },
+  { value: "overdue", label: "Overdue" },
+  { value: "history", label: "History" },
 ] as const;
 
 /** Empty-state icon + copy per scope × chip — the owner screen's pattern. */
-type EmptyStateSpec = { icon: IconComponent; title: string; description: string };
+type EmptyStateSpec = {
+  icon: IconComponent;
+  title: string;
+  description: string;
+};
 
 const EMPTY_BY_FILTER: Record<
-  Exclude<JobFilter, 'pending_approval'>,
+  Exclude<JobFilter, "pending_approval">,
   { icon: IconComponent; description: string }
 > = {
   all: {
     icon: ClipboardListIcon,
-    description: 'Jobs scheduled for today will show up here.',
+    description: "Jobs scheduled for today will show up here.",
   },
   scheduled: {
     icon: CalendarClockIcon,
-    description: 'Jobs booked for today will show up here.',
+    description: "Jobs booked for today will show up here.",
   },
   in_progress: {
     icon: WrenchIcon,
-    description: 'Jobs you have started will show up here.',
+    description: "Jobs you have started will show up here.",
   },
   completed: {
     icon: CircleCheckIcon,
-    description: 'Jobs you have marked complete will show up here.',
+    description: "Jobs you have marked complete will show up here.",
   },
   cancelled: {
     icon: CircleXIcon,
-    description: 'Jobs called off before completion will show up here.',
+    description: "Jobs called off before completion will show up here.",
   },
   rejected: {
     icon: CircleXIcon,
-    description: 'Jobs the owner declined will show up here.',
+    description: "Jobs the owner declined will show up here.",
   },
 };
 
 function emptyStateFor(scope: JobScope, filter: JobFilter): EmptyStateSpec {
-  if (scope === 'today') {
+  if (scope === "today") {
     // Belt for the type system: `pending_approval` and `rejected` can't
     // survive a move to Today (filterForScope resets both), but the index
     // must stay total.
     return {
-      title: 'No jobs today',
+      title: "No jobs today",
       ...EMPTY_BY_FILTER[
-        filter === 'pending_approval' || filter === 'rejected' ? 'all' : filter
+        filter === "pending_approval" || filter === "rejected" ? "all" : filter
       ],
     };
   }
-  if (scope === 'upcoming') {
+  if (scope === "upcoming") {
     return {
       icon: CalendarClockIcon,
-      title: 'No upcoming jobs',
-      description: 'Jobs booked for tomorrow or later will show up here.',
+      title: "No upcoming jobs",
+      description: "Jobs booked for tomorrow or later will show up here.",
     };
   }
-  if (scope === 'overdue') {
+  if (scope === "overdue") {
     return {
       icon: CircleAlertIcon,
-      title: 'Nothing overdue',
-      description: 'Jobs past their date that were never finished will show up here.',
+      title: "Nothing overdue",
+      description:
+        "Jobs past their date that were never finished will show up here.",
     };
   }
-  if (scope === 'all') {
+  if (scope === "all") {
     return {
       icon: ClockIcon,
-      title: 'Nothing waiting for approval',
-      description: 'Jobs you create wait here until the owner approves them.',
+      title: "Nothing waiting for approval",
+      description: "Jobs you create wait here until the owner approves them.",
     };
   }
-  if (filter === 'completed') {
-    return { title: 'No history yet', ...EMPTY_BY_FILTER.completed };
+  if (filter === "completed") {
+    return { title: "No history yet", ...EMPTY_BY_FILTER.completed };
   }
-  if (filter === 'cancelled') {
-    return { title: 'No history yet', ...EMPTY_BY_FILTER.cancelled };
+  if (filter === "cancelled") {
+    return { title: "No history yet", ...EMPTY_BY_FILTER.cancelled };
   }
-  if (filter === 'rejected') {
-    return { title: 'No history yet', ...EMPTY_BY_FILTER.rejected };
+  if (filter === "rejected") {
+    return { title: "No history yet", ...EMPTY_BY_FILTER.rejected };
   }
   return {
     icon: ClipboardListIcon,
-    title: 'No history yet',
+    title: "No history yet",
     description:
-      'Jobs you finished, or that were cancelled or declined, will show up here.',
+      "Jobs you finished, or that were cancelled or declined, will show up here.",
   };
 }
 
@@ -177,7 +193,7 @@ function emptyStateFor(scope: JobScope, filter: JobFilter): EmptyStateSpec {
  * props rather than plain tab props.
  */
 type Props = CompositeScreenProps<
-  BottomTabScreenProps<TechnicianTabParamList, 'History'>,
+  BottomTabScreenProps<TechnicianTabParamList, "History">,
   NativeStackScreenProps<TechnicianRootStackParamList>
 >;
 
@@ -213,7 +229,7 @@ export default function TechJobsScreen({ navigation, route }: Props) {
   // resolved `create_jobs` component is the single switch now (the profile's
   // derived `canCreateJobs` rides the same view on the wire, so nothing is
   // re-checked here).
-  const canCreateJobs = useModuleVisible('create_jobs');
+  const canCreateJobs = useModuleVisible("create_jobs");
 
   // Refetch on every focus — the stores throttle (skipping within 15s of a
   // success), so returning from a created job shows it without extra load.
@@ -228,12 +244,12 @@ export default function TechJobsScreen({ navigation, route }: Props) {
       const paramScope = route.params?.scope;
       if (paramScope) {
         const paramFilter = route.params?.filter;
-        if (paramScope === 'pending') {
-          void loadJobs('all', 'pending_approval');
+        if (paramScope === "pending") {
+          void loadJobs("all", "pending_approval");
         } else {
           void loadJobs(
             paramScope,
-            paramFilter ?? filterForScope(filter, paramScope),
+            paramFilter ?? filterForScope(filter, paramScope)
           );
         }
         navigation.setParams({ scope: undefined, filter: undefined });
@@ -241,27 +257,34 @@ export default function TechJobsScreen({ navigation, route }: Props) {
       void loadJobs();
       void loadMyProfile();
       void loadUnreadCount();
-    }, [route.params?.scope, route.params?.filter, filter, loadJobs, loadUnreadCount, navigation]),
+    }, [
+      route.params?.scope,
+      route.params?.filter,
+      filter,
+      loadJobs,
+      loadUnreadCount,
+      navigation,
+    ])
   );
 
   /** Segment handler — Pending is `scope=all` + its fixed status filter. */
   const handleScopeChange = useCallback(
-    (next: 'today' | 'upcoming' | 'overdue' | 'history' | 'pending') => {
-      const currentSegment = scope === 'all' ? 'pending' : scope;
+    (next: "today" | "upcoming" | "overdue" | "history" | "pending") => {
+      const currentSegment = scope === "all" ? "pending" : scope;
       if (next === currentSegment) return;
-      if (next === 'pending') {
-        void loadJobs('all', 'pending_approval');
+      if (next === "pending") {
+        void loadJobs("all", "pending_approval");
       } else {
         void loadJobs(next, filterForScope(filter, next));
       }
     },
-    [scope, filter, loadJobs],
+    [scope, filter, loadJobs]
   );
 
   // `customerId` → display name, for the card titles.
   const customerNames = useMemo(
-    () => new Map(customers.map(c => [c.id, c.name])),
-    [customers],
+    () => new Map(customers.map((c) => [c.id, c.name])),
+    [customers]
   );
 
   // A failed refresh keeps its rows on screen behind a dismissible banner;
@@ -291,22 +314,25 @@ export default function TechJobsScreen({ navigation, route }: Props) {
   }, [refresh]);
 
   const isEmpty = !isLoading && !failedWithNoData && !hasData;
-  const { icon: EmptyIcon, title: emptyTitle, description: emptyDescription } =
-    emptyStateFor(scope, filter);
+  const {
+    icon: EmptyIcon,
+    title: emptyTitle,
+    description: emptyDescription,
+  } = emptyStateFor(scope, filter);
 
   const handleOpenNotifications = () => {
-    navigation.navigate('Notifications');
+    navigation.navigate("Notifications");
   };
 
   const handleOpenNewJob = () => {
-    navigation.navigate('TechNewJob');
+    navigation.navigate("TechNewJob");
   };
 
   const handleOpenJob = useCallback(
     (job: ApiJob) => {
-      navigation.navigate('TechJobDetail', { jobId: job.id });
+      navigation.navigate("TechJobDetail", { jobId: job.id });
     },
-    [navigation],
+    [navigation]
   );
 
   const renderJob = useCallback(
@@ -316,7 +342,7 @@ export default function TechJobsScreen({ navigation, route }: Props) {
         // The Pending segment arrives as store scope `all`; its rows are
         // future (or same-day) work with a real slot, so the card renders
         // the upcoming meta (date · time). The other scopes pass through.
-        scope={scope === 'all' ? 'upcoming' : scope}
+        scope={scope === "all" ? "upcoming" : scope}
         // Every scope gets the rail (Today / Upcoming / Overdue / History /
         // Pending): urgency.ts gates inactive rows itself.
         urgencyNow={now}
@@ -325,11 +351,11 @@ export default function TechJobsScreen({ navigation, route }: Props) {
         onPress={handleOpenJob}
       />
     ),
-    [customerNames, scope, now, handleOpenJob],
+    [customerNames, scope, now, handleOpenJob]
   );
 
   return (
-    <SafeAreaView style={styles.root} edges={['top']}>
+    <SafeAreaView style={styles.root} edges={["top"]}>
       <View style={styles.header}>
         <Text style={styles.title}>Jobs</Text>
         <View style={styles.headerActions}>
@@ -337,11 +363,14 @@ export default function TechJobsScreen({ navigation, route }: Props) {
             variant="ghost"
             size="md"
             label="Notifications"
-            onPress={handleOpenNotifications}>
+            onPress={handleOpenNotifications}
+          >
             <BellIcon size={22} color={colors.textStrong} strokeWidth={2} />
             {unreadCount !== null && unreadCount > 0 ? (
               <View style={styles.bellBadge}>
-                <Text style={styles.bellBadgeText}>{bellBadgeLabel(unreadCount)}</Text>
+                <Text style={styles.bellBadgeText}>
+                  {bellBadgeLabel(unreadCount)}
+                </Text>
               </View>
             ) : null}
           </IconButton>
@@ -351,7 +380,8 @@ export default function TechJobsScreen({ navigation, route }: Props) {
               size="md"
               shape="pill"
               onPress={handleOpenNewJob}
-              leadingIcon={<PlusIcon size={18} color={colors.onPrimary} />}>
+              leadingIcon={<PlusIcon size={18} color={colors.onPrimary} />}
+            >
               Add job
             </Button>
           ) : null}
@@ -360,21 +390,25 @@ export default function TechJobsScreen({ navigation, route }: Props) {
 
       <View style={styles.filterWrap}>
         <SegmentedControl
-          options={SEGMENTS.map(s =>
-            s.value === 'overdue' && overdueCount > 0 ? { ...s, badge: overdueCount } : s,
-          ) as ReadonlyArray<SegmentOption<JobSegment | 'pending'>>}
+          options={
+            SEGMENTS.map((s) =>
+              s.value === "overdue" && overdueCount > 0
+                ? { ...s, badge: overdueCount }
+                : s
+            ) as ReadonlyArray<SegmentOption<JobSegment | "pending">>
+          }
           // While the Pending list is open no tab is active — the amber
           // PendingJobsRow below is "you are here".
-          value={scope === 'all' ? 'pending' : scope}
+          value={scope === "all" ? "pending" : scope}
           onChange={handleScopeChange}
         />
         {/* Hidden while nothing waits: a row of zeros is noise (the same
             rule the Home strip applies). It stays up while the list is open
             even at zero — it's "you are here" there. */}
-        {(scope === 'all' || pendingCount > 0) ? (
+        {scope === "all" || pendingCount > 0 ? (
           <PendingJobsRow
-            active={scope === 'all'}
-            onPress={() => handleScopeChange('pending')}
+            active={scope === "all"}
+            onPress={() => handleScopeChange("pending")}
           />
         ) : null}
         {/* Chips only where status is user-selectable (the owner screen's
@@ -382,11 +416,11 @@ export default function TechJobsScreen({ navigation, route }: Props) {
             All/Done/Cancelled/Rejected under History. Upcoming, Overdue and
             Pending hide the row — the server pre-narrows status there, so
             chips would lie. */}
-        {scope === 'today' || scope === 'history' ? (
+        {scope === "today" || scope === "history" ? (
           <StatusFilterBar
             value={filter}
             onChange={setFilter}
-            filters={scope === 'today' ? TODAY_FILTERS : HISTORY_FILTERS}
+            filters={scope === "today" ? TODAY_FILTERS : HISTORY_FILTERS}
           />
         ) : null}
       </View>
@@ -400,14 +434,15 @@ export default function TechJobsScreen({ navigation, route }: Props) {
           {/* No onDismiss: with nothing on screen an X would only hide the
               message while the store still holds the error — Retry is the
               way out, so this banner stays non-dismissible. */}
-          <InlineError message={error ?? 'Something went wrong'} />
+          <InlineError message={error ?? "Something went wrong"} />
           <Button
             variant="secondary"
             size="md"
             onPress={() => {
               void refresh();
               void loadMyProfile({ force: true }); // fresh jobCounts for the badge too
-            }}>
+            }}
+          >
             Retry
           </Button>
         </View>
@@ -417,12 +452,15 @@ export default function TechJobsScreen({ navigation, route }: Props) {
               explain why they may be stale. */}
           {showBanner ? (
             <View style={styles.bannerWrap}>
-              <InlineError message={error ?? ''} onDismiss={() => setErrorDismissed(true)} />
+              <InlineError
+                message={error ?? ""}
+                onDismiss={() => setErrorDismissed(true)}
+              />
             </View>
           ) : null}
           <FlatList
             data={jobs}
-            keyExtractor={item => item.id}
+            keyExtractor={(item) => item.id}
             renderItem={renderJob}
             onEndReached={() => void loadMoreJobs()}
             onEndReachedThreshold={0.4}
@@ -451,7 +489,13 @@ export default function TechJobsScreen({ navigation, route }: Props) {
             }
             ListEmptyComponent={
               <EmptyState
-                icon={<EmptyIcon size={36} color={colors.primary} strokeWidth={1.5} />}
+                icon={
+                  <EmptyIcon
+                    size={36}
+                    color={colors.primary}
+                    strokeWidth={1.5}
+                  />
+                }
                 title={emptyTitle}
                 description={emptyDescription}
               />
@@ -470,9 +514,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surfacePage,
   },
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     paddingHorizontal: spacing.s4,
     paddingTop: spacing.s4,
     paddingBottom: spacing.s3,
@@ -483,13 +527,13 @@ const styles = StyleSheet.create({
   },
   // Bell + "Add job" grouped on the trailing edge of the header row.
   headerActions: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
   },
   // Unread count pill, overlaid on the bell's top-right corner.
   bellBadge: {
-    position: 'absolute',
+    position: "absolute",
     top: 2,
     right: 0,
     minWidth: 16,
@@ -497,8 +541,8 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     paddingHorizontal: 4,
     backgroundColor: colors.danger,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
   },
   bellBadgeText: {
     ...typography.captionStrong,
@@ -520,8 +564,8 @@ const styles = StyleSheet.create({
   },
   centered: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     gap: spacing.s3,
     padding: spacing.s4,
   },

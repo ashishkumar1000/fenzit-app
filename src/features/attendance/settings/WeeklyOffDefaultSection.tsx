@@ -14,8 +14,8 @@
  * screen owns the dirty/gating rules and this file owns the layout. Split
  * out to keep `WeeklyOffScreen.tsx` under the ~300-line file limit.
  */
-import { StyleSheet, Text, View } from 'react-native';
-import { Check } from 'lucide-react-native';
+import { StyleSheet, Text, View } from "react-native";
+import { Check } from "lucide-react-native";
 import {
   Button,
   Card,
@@ -23,17 +23,17 @@ import {
   Eyebrow,
   InlineError,
   InlineNotice,
-} from '../../../components/ui';
-import { colors, radius, spacing, typography } from '../../../theme';
-import type { ApiError, IsoWeekday, WeeklyOffView } from '../../../services';
-import { WeeklyOffDayPicker } from './WeeklyOffDayPicker';
-import WeeklyOffEveryoneBackdrop from './WeeklyOffEveryoneBackdrop';
-import { WeeklyOffUpcomingPanel } from './WeeklyOffUpcomingPanel';
+} from "../../../components/ui";
+import { colors, radius, spacing, typography } from "../../../theme";
+import type { ApiError, IsoWeekday, WeeklyOffView } from "../../../services";
+import { WeeklyOffDayPicker } from "./WeeklyOffDayPicker";
+import WeeklyOffEveryoneBackdrop from "./WeeklyOffEveryoneBackdrop";
+import { WeeklyOffUpcomingPanel } from "./WeeklyOffUpcomingPanel";
 import {
   formatLongDate,
   saveFailureMessage,
   weeklyOffSaveHint,
-} from './weeklyOffModel';
+} from "./weeklyOffModel";
 
 export type WeeklyOffDefaultSectionProps = {
   /** No default row exists yet (first open) — swaps the helper copy. */
@@ -97,9 +97,8 @@ export function WeeklyOffDefaultSection({
             <Text style={styles.helper}>
               {neverConfigured
                 ? "No weekly off set yet. By default Sunday is shown off — pick the days you'd like off. Save to apply for everyone."
-                : 'Pick the days everyone is off. Days not picked count as working days.'}
+                : "Pick the days everyone is off. Days not picked count as working days."}
             </Text>
-
           </View>
 
           <View style={styles.group}>
@@ -112,9 +111,9 @@ export function WeeklyOffDefaultSection({
               <Check size={14} color={colors.primary} strokeWidth={2.5} />
               <Text style={styles.summaryText}>
                 {`${selectedDays.length} ${
-                  selectedDays.length === 1 ? 'day' : 'days'
+                  selectedDays.length === 1 ? "day" : "days"
                 } off, ${7 - selectedDays.length} working ${
-                  7 - selectedDays.length === 1 ? 'day' : 'days'
+                  7 - selectedDays.length === 1 ? "day" : "days"
                 }`}
               </Text>
             </View>
@@ -157,7 +156,8 @@ export function WeeklyOffDefaultSection({
               leadingIcon={
                 <Check size={18} color={colors.onPrimary} strokeWidth={2.5} />
               }
-              fullWidth>
+              fullWidth
+            >
               Save schedule
             </Button>
             {saveHint ? (
@@ -190,7 +190,7 @@ const styles = StyleSheet.create({
   // The save hint is a highlighted pill — it explains why Save is
   // disabled (or that nothing needs saving), so it must be seen.
   hintPill: {
-    alignSelf: 'center',
+    alignSelf: "center",
     backgroundColor: colors.status.warning.bg,
     borderColor: colors.status.warning.border,
     borderWidth: 1,
@@ -202,15 +202,15 @@ const styles = StyleSheet.create({
   hintPillText: {
     ...typography.caption,
     color: colors.status.warning.fg,
-    textAlign: 'center',
+    textAlign: "center",
   },
   divider: {
     height: 1,
     backgroundColor: colors.borderSubtle,
   },
   badgeRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
   },
   dot: {
@@ -231,9 +231,9 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   summaryChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    alignSelf: 'flex-start',
+    flexDirection: "row",
+    alignItems: "center",
+    alignSelf: "flex-start",
     gap: spacing.s1,
     paddingVertical: spacing.s1,
     paddingHorizontal: spacing.s3,

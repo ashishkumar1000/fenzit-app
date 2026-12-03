@@ -21,13 +21,13 @@
  * clearance padding and the footer is opaque so scrolled content never
  * shows through it.
  */
-import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Building2, CalendarDays, Check } from 'lucide-react-native';
-import { Button, Sheet } from '../../../components/ui';
-import { colors, radius, spacing, typography } from '../../../theme';
-import { formatLongDate } from '../../../utils';
-import type { Office } from '../../../types/office';
+import { useEffect, useState } from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Building2, CalendarDays, Check } from "lucide-react-native";
+import { Button, Sheet } from "../../../components/ui";
+import { colors, radius, spacing, typography } from "../../../theme";
+import { formatLongDate } from "../../../utils";
+import type { Office } from "../../../types/office";
 
 type Props = {
   visible: boolean;
@@ -96,13 +96,15 @@ export function ReassignOfficeSheet({
             onPress={() => officeId && onConfirm(officeId, effectiveFrom)}
             disabled={!officeId || isSubmitting}
             loading={isSubmitting}
-            fullWidth>
+            fullWidth
+          >
             {officeId
-              ? `Move to ${offices.find((o) => o.id === officeId)?.name ?? 'office'}`
-              : 'Pick an office'}
+              ? `Move to ${offices.find((o) => o.id === officeId)?.name ?? "office"}`
+              : "Pick an office"}
           </Button>
         </View>
-      }>
+      }
+    >
       {offices.length === 0 ? (
         <Text style={styles.empty}>
           No offices yet — add one from Attendance offices first.
@@ -111,7 +113,7 @@ export function ReassignOfficeSheet({
         <View style={styles.content}>
           {currentOfficeId && offices.every((o) => o.id === currentOfficeId) ? (
             <Text style={styles.empty}>
-              {`This is the only office. Add another office to move ${employeeName ?? 'them'}.`}
+              {`This is the only office. Add another office to move ${employeeName ?? "them"}.`}
             </Text>
           ) : null}
           {offices.map((office) => {
@@ -123,11 +125,24 @@ export function ReassignOfficeSheet({
                 accessibilityRole="button"
                 accessibilityState={{ selected, disabled: isCurrent }}
                 disabled={isCurrent}
-                accessibilityLabel={isCurrent ? `${office.name}, current office` : `Move ${employeeName ?? 'this employee'} to ${office.name}`}
+                accessibilityLabel={
+                  isCurrent
+                    ? `${office.name}, current office`
+                    : `Move ${employeeName ?? "this employee"} to ${office.name}`
+                }
                 onPress={() => setOfficeId(office.id)}
-                style={[styles.row, selected && styles.rowSelected, isCurrent && styles.rowCurrent]}>
+                style={[
+                  styles.row,
+                  selected && styles.rowSelected,
+                  isCurrent && styles.rowCurrent,
+                ]}
+              >
                 <View style={styles.rowIcon}>
-                  <Building2 size={18} color={colors.primary} strokeWidth={1.5} />
+                  <Building2
+                    size={18}
+                    color={colors.primary}
+                    strokeWidth={1.5}
+                  />
                 </View>
                 <View style={styles.rowText}>
                   <Text style={styles.rowTitle} numberOfLines={1}>
@@ -136,11 +151,13 @@ export function ReassignOfficeSheet({
                   {office.rule || isCurrent ? (
                     <Text style={styles.rowSubtitle} numberOfLines={1}>
                       {[
-                        isCurrent ? 'Current office' : null,
-                        office.rule ? `${office.rule.startTime}\u2013${office.rule.endTime}` : null,
+                        isCurrent ? "Current office" : null,
+                        office.rule
+                          ? `${office.rule.startTime}\u2013${office.rule.endTime}`
+                          : null,
                       ]
                         .filter(Boolean)
-                        .join(' \u00B7 ')}
+                        .join(" \u00B7 ")}
                     </Text>
                   ) : null}
                 </View>
@@ -160,9 +177,16 @@ export function ReassignOfficeSheet({
               style={({ pressed }) => [
                 styles.dateFieldBox,
                 pressed && styles.datePressed,
-              ]}>
-              <Text style={styles.dateValue}>{formatLongDate(effectiveFrom)}</Text>
-              <CalendarDays size={20} color={colors.textMuted} strokeWidth={2} />
+              ]}
+            >
+              <Text style={styles.dateValue}>
+                {formatLongDate(effectiveFrom)}
+              </Text>
+              <CalendarDays
+                size={20}
+                color={colors.textMuted}
+                strokeWidth={2}
+              />
             </Pressable>
             <Text style={styles.dateHelper}>
               {`Earliest ${formatLongDate(minEffectiveFrom)} · past records keep the current office`}
@@ -187,11 +211,11 @@ const styles = StyleSheet.create({
     ...typography.body,
     color: colors.textMuted,
     padding: spacing.s4,
-    textAlign: 'center',
+    textAlign: "center",
   },
   row: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s3,
     minHeight: 52,
     paddingHorizontal: spacing.s3,
@@ -211,8 +235,8 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     backgroundColor: colors.surfacePage,
   },
   rowText: {
@@ -222,7 +246,7 @@ const styles = StyleSheet.create({
   },
   rowTitle: {
     ...typography.body,
-    fontWeight: '500',
+    fontWeight: "500",
     color: colors.textStrong,
   },
   rowSubtitle: {
@@ -238,8 +262,8 @@ const styles = StyleSheet.create({
     color: colors.textStrong,
   },
   dateFieldBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
     minHeight: 48,
     paddingHorizontal: spacing.s3,

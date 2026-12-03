@@ -17,11 +17,11 @@
  * plain pressable rows (NOT a nested FlatList — the Sheet is a
  * ScrollView).
  */
-import { useEffect, useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Search } from 'lucide-react-native';
-import { Avatar, Button, Input, Sheet } from '../../../components/ui';
-import { colors, spacing, typography } from '../../../theme';
+import { useEffect, useMemo, useState } from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Search } from "lucide-react-native";
+import { Avatar, Button, Input, Sheet } from "../../../components/ui";
+import { colors, spacing, typography } from "../../../theme";
 
 /** The picker's row — the tracked subset of a roster row. */
 export interface LeavePickerEmployee {
@@ -39,15 +39,15 @@ export interface LeavePickerEmployee {
 /** Case- and formatting-insensitive form: lowercase alphanumerics only,
  *  so "EMP-080" ≍ "emp080" and "98170 001 040" ≍ "9817001040". */
 const searchable = (value: string): string =>
-  value.toLowerCase().replace(/[^a-z0-9]/g, '');
+  value.toLowerCase().replace(/[^a-z0-9]/g, "");
 
 function matchesNeedle(employee: LeavePickerEmployee, needle: string): boolean {
-  if (needle === '') return true;
+  if (needle === "") return true;
   if (employee.employeeName.toLowerCase().includes(needle)) return true;
-  const code = searchable(employee.employeeCode ?? '');
-  if (code !== '' && code.includes(searchable(needle))) return true;
-  const phone = searchable(employee.phone ?? '');
-  if (phone !== '' && phone.includes(searchable(needle))) return true;
+  const code = searchable(employee.employeeCode ?? "");
+  if (code !== "" && code.includes(searchable(needle))) return true;
+  const phone = searchable(employee.phone ?? "");
+  if (phone !== "" && phone.includes(searchable(needle))) return true;
   return false;
 }
 
@@ -61,8 +61,8 @@ function captionFor(employee: LeavePickerEmployee): string {
     employee.officeName,
   ]
     .filter(Boolean)
-    .join(' · ');
-  return caption === '' ? 'No office' : caption;
+    .join(" · ");
+  return caption === "" ? "No office" : caption;
 }
 
 export function EmployeePickerSheet(input: {
@@ -77,18 +77,26 @@ export function EmployeePickerSheet(input: {
   onClose: () => void;
   onPick: (employeeId: string) => void;
 }) {
-  const { visible, employees, loading = false, error = false, onRetry, onClose, onPick } = input;
-  const [query, setQuery] = useState('');
+  const {
+    visible,
+    employees,
+    loading = false,
+    error = false,
+    onRetry,
+    onClose,
+    onPick,
+  } = input;
+  const [query, setQuery] = useState("");
 
   // A stale needle must not silently filter the next opening.
   useEffect(() => {
-    if (visible) setQuery('');
+    if (visible) setQuery("");
   }, [visible]);
 
   const needle = query.trim().toLowerCase();
   const filtered = useMemo(
-    () => employees.filter(employee => matchesNeedle(employee, needle)),
-    [employees, needle],
+    () => employees.filter((employee) => matchesNeedle(employee, needle)),
+    [employees, needle]
   );
 
   return (
@@ -98,7 +106,8 @@ export function EmployeePickerSheet(input: {
       title="Choose team member"
       subtitle="Who is this leave for?"
       detents={[0.6]}
-      scrollable>
+      scrollable
+    >
       {loading ? (
         <Text style={styles.empty}>Loading your team…</Text>
       ) : error ? (
@@ -122,21 +131,28 @@ export function EmployeePickerSheet(input: {
             placeholder="Search name, EMP code or phone..."
             autoCapitalize="none"
             autoCorrect={false}
-            leadingIcon={<Search size={18} color={colors.textMuted} strokeWidth={2} />}
+            leadingIcon={
+              <Search size={18} color={colors.textMuted} strokeWidth={2} />
+            }
           />
           {filtered.length === 0 ? (
             <Text style={styles.empty}>
               No team members match "{query.trim()}"
             </Text>
           ) : (
-            filtered.map(employee => (
+            filtered.map((employee) => (
               <Pressable
                 key={employee.employeeId}
                 accessibilityRole="button"
                 accessibilityLabel={`Apply leave for ${employee.employeeName}`}
                 onPress={() => onPick(employee.employeeId)}
-                style={styles.row}>
-                <Avatar name={employee.employeeName} uri={employee.avatarUrl ?? null} size="md" />
+                style={styles.row}
+              >
+                <Avatar
+                  name={employee.employeeName}
+                  uri={employee.avatarUrl ?? null}
+                  size="md"
+                />
                 <View style={styles.rowText}>
                   <Text style={styles.rowTitle} numberOfLines={1}>
                     {employee.employeeName}
@@ -156,8 +172,8 @@ export function EmployeePickerSheet(input: {
 
 const styles = StyleSheet.create({
   row: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s3,
     paddingVertical: spacing.s3,
     minHeight: 56,
@@ -170,7 +186,7 @@ const styles = StyleSheet.create({
   },
   rowTitle: {
     ...typography.body,
-    fontWeight: '600',
+    fontWeight: "600",
     color: colors.textStrong,
   },
   rowSubtitle: {
@@ -180,10 +196,10 @@ const styles = StyleSheet.create({
   empty: {
     ...typography.body,
     color: colors.textMuted,
-    textAlign: 'center',
+    textAlign: "center",
     paddingVertical: spacing.s6,
   },
   errorWrap: {
-    alignItems: 'center',
+    alignItems: "center",
   },
 });

@@ -22,15 +22,15 @@
  * the same definition the New Job picker and Select-technicians screen run),
  * so a technician findable by code in one surface is findable everywhere.
  */
-import { useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Check, Search } from 'lucide-react-native';
-import { Avatar, Input } from './ui';
-import { colors, radius, spacing, touch, typography } from '../theme';
-import { filterTechnicians } from '../features/technicians';
-import type { ProfileTechnician } from '../services';
+import { useMemo, useState } from "react";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Check, Search } from "lucide-react-native";
+import { Avatar, Input } from "./ui";
+import { colors, radius, spacing, touch, typography } from "../theme";
+import { filterTechnicians } from "../features/technicians";
+import type { ProfileTechnician } from "../services";
 
-type Variant = 'tiles' | 'rows';
+type Variant = "tiles" | "rows";
 
 type Props = {
   technicians: ProfileTechnician[];
@@ -39,12 +39,17 @@ type Props = {
   variant?: Variant;
 };
 
-export function TechnicianPicker({ technicians, selectedId, onSelect, variant = 'tiles' }: Props) {
-  const [query, setQuery] = useState('');
+export function TechnicianPicker({
+  technicians,
+  selectedId,
+  onSelect,
+  variant = "tiles",
+}: Props) {
+  const [query, setQuery] = useState("");
 
   const filtered = useMemo(
     () => filterTechnicians(technicians, query),
-    [technicians, query],
+    [technicians, query]
   );
 
   return (
@@ -55,7 +60,9 @@ export function TechnicianPicker({ technicians, selectedId, onSelect, variant = 
         placeholder="Search employee..."
         autoCapitalize="none"
         autoCorrect={false}
-        leadingIcon={<Search size={18} color={colors.textMuted} strokeWidth={2} />}
+        leadingIcon={
+          <Search size={18} color={colors.textMuted} strokeWidth={2} />
+        }
       />
 
       {/* Empty roster vs no search match read very differently to the user —
@@ -65,10 +72,18 @@ export function TechnicianPicker({ technicians, selectedId, onSelect, variant = 
         <Text style={styles.noMatch}>No employees added yet.</Text>
       ) : filtered.length === 0 ? (
         <Text style={styles.noMatch}>No employee matches that search.</Text>
-      ) : variant === 'rows' ? (
-        <Rows technicians={filtered} selectedId={selectedId} onSelect={onSelect} />
+      ) : variant === "rows" ? (
+        <Rows
+          technicians={filtered}
+          selectedId={selectedId}
+          onSelect={onSelect}
+        />
       ) : (
-        <Tiles technicians={filtered} selectedId={selectedId} onSelect={onSelect} />
+        <Tiles
+          technicians={filtered}
+          selectedId={selectedId}
+          onSelect={onSelect}
+        />
       )}
     </View>
   );
@@ -87,12 +102,13 @@ function Tiles({
     <ScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
-      contentContainerStyle={styles.row}>
-      {technicians.map(technician => {
+      contentContainerStyle={styles.row}
+    >
+      {technicians.map((technician) => {
         const isSelected = technician.id === selectedId;
         // A technician still waiting on the app install shows as "Invited"
         // rather than vanishing — someone just added shouldn't disappear.
-        const isInvited = technician.status === 'invited';
+        const isInvited = technician.status === "invited";
 
         return (
           <Pressable
@@ -102,11 +118,17 @@ function Tiles({
             accessibilityState={{ selected: isSelected }}
             accessibilityLabel={technician.name}
             onPress={() => onSelect(isSelected ? null : technician.id)}
-            style={[styles.tile, isSelected && styles.tileSelected]}>
-            <Avatar name={technician.name} uri={technician.avatarUrl ?? null} size="md" />
+            style={[styles.tile, isSelected && styles.tileSelected]}
+          >
+            <Avatar
+              name={technician.name}
+              uri={technician.avatarUrl ?? null}
+              size="md"
+            />
             <Text
               numberOfLines={1}
-              style={[styles.name, isSelected && styles.nameSelected]}>
+              style={[styles.name, isSelected && styles.nameSelected]}
+            >
               {technician.name}
             </Text>
             {technician.employeeCode ? (
@@ -134,8 +156,9 @@ function Rows({
       nestedScrollEnabled
       showsVerticalScrollIndicator={false}
       style={styles.rowsScroll}
-      contentContainerStyle={styles.rows}>
-      {technicians.map(technician => {
+      contentContainerStyle={styles.rows}
+    >
+      {technicians.map((technician) => {
         const isSelected = technician.id === selectedId;
 
         return (
@@ -146,24 +169,34 @@ function Rows({
             accessibilityState={{ selected: isSelected }}
             accessibilityLabel={technician.name}
             onPress={() => onSelect(isSelected ? null : technician.id)}
-            style={[styles.listRow, isSelected && styles.listRowSelected]}>
-            <Avatar name={technician.name} uri={technician.avatarUrl ?? null} size="md" />
+            style={[styles.listRow, isSelected && styles.listRowSelected]}
+          >
+            <Avatar
+              name={technician.name}
+              uri={technician.avatarUrl ?? null}
+              size="md"
+            />
             <View style={styles.listRowText}>
               <Text
                 numberOfLines={1}
-                style={[styles.listName, isSelected && styles.listNameSelected]}>
+                style={[styles.listName, isSelected && styles.listNameSelected]}
+              >
                 {technician.name}
               </Text>
               {technician.employeeCode || technician.skills.length ? (
                 <Text style={styles.listSkills} numberOfLines={1}>
-                  {[technician.employeeCode, technician.skills.join(', ')]
+                  {[technician.employeeCode, technician.skills.join(", ")]
                     .filter(Boolean)
-                    .join(' · ')}
+                    .join(" · ")}
                 </Text>
               ) : null}
             </View>
             <View
-              style={[styles.checkCircle, isSelected && styles.checkCircleSelected]}>
+              style={[
+                styles.checkCircle,
+                isSelected && styles.checkCircleSelected,
+              ]}
+            >
               {isSelected ? (
                 <Check size={14} color={colors.onPrimary} strokeWidth={3} />
               ) : null}
@@ -180,7 +213,7 @@ const styles = StyleSheet.create({
     gap: spacing.s3,
   },
   row: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: spacing.s3,
     // Room for the selected tile's border without clipping at the edges.
     paddingVertical: 2,
@@ -191,8 +224,8 @@ const styles = StyleSheet.create({
   },
   tile: {
     width: 116,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     gap: spacing.s2,
     paddingHorizontal: spacing.s2,
     paddingVertical: spacing.s3,
@@ -208,7 +241,7 @@ const styles = StyleSheet.create({
   name: {
     ...typography.label,
     color: colors.textBody,
-    textAlign: 'center',
+    textAlign: "center",
   },
   nameSelected: {
     ...typography.labelStrong,
@@ -237,8 +270,8 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
   },
   listRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s3,
     minHeight: touch.min,
     paddingHorizontal: spacing.s3,
@@ -271,8 +304,8 @@ const styles = StyleSheet.create({
   checkCircle: {
     width: 22,
     height: 22,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     borderRadius: radius.pill,
     borderWidth: 1,
     borderColor: colors.borderDefault,

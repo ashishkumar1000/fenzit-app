@@ -20,76 +20,79 @@
  *        status 0 → offline (Epic 4 replaces this with an enqueue);
  *        anything else → inline error with the backend's message.
  */
-import type { ActivityLogEntry, ApiError } from '../../services';
-import { FALLBACK_ERROR_MESSAGE, workflowCurrentStep } from '../../services/api/apiError';
-import { buildStepper, type StepperJob } from './stepperModel';
+import type { ActivityLogEntry, ApiError } from "../../services";
+import {
+  FALLBACK_ERROR_MESSAGE,
+  workflowCurrentStep,
+} from "../../services/api/apiError";
+import { buildStepper, type StepperJob } from "./stepperModel";
 
 /** The non-tappable photo-confirm pill's copy — shared with the action bar render. */
-export const PHOTO_HINT_MESSAGE = 'Upload a photo to continue';
+export const PHOTO_HINT_MESSAGE = "Upload a photo to continue";
 
 /** Fixed 409 copy (AC6) — the backend's raw message is never shown. */
-export const JOB_LOCKED_MESSAGE = 'This job can no longer be updated';
+export const JOB_LOCKED_MESSAGE = "This job can no longer be updated";
 
 export type ActionBarAction =
   /** The single primary advance button for `step`. */
-  | { kind: 'button'; step: string; label: string }
+  | { kind: "button"; step: string; label: string }
   /** Non-tappable "Upload a photo to continue" pill. */
-  | { kind: 'photoHint' }
+  | { kind: "photoHint" }
   /** Static success row: tick + "Job completed". */
-  | { kind: 'completed' }
+  | { kind: "completed" }
   /** Terminal/cancelled — the bar renders nothing. */
-  | { kind: 'none' };
+  | { kind: "none" };
 
 export function actionBarAction(
   job: StepperJob,
   log: ActivityLogEntry[],
-  photoCount = 0,
+  photoCount = 0
 ): ActionBarAction {
-  if (job.status === 'cancelled') return { kind: 'none' };
-  if (job.status === 'completed') return { kind: 'completed' };
+  if (job.status === "cancelled") return { kind: "none" };
+  if (job.status === "completed") return { kind: "completed" };
   // Epic 22 — a pending job is not assigned work yet (the owner hasn't
   // approved it) and a rejected one never will be: neither may be advanced.
-  if (job.status === 'pending_approval' || job.status === 'rejected') {
-    return { kind: 'none' };
+  if (job.status === "pending_approval" || job.status === "rejected") {
+    return { kind: "none" };
   }
 
-  const next = buildStepper(job, log).find(step => step.state === 'next');
+  const next = buildStepper(job, log).find((step) => step.state === "next");
   // A non-terminal job always has exactly one actionable step — an absent
   // `next` is a contract violation, and showing no bar is the safe fallback.
-  if (!next) return { kind: 'none' };
-  if ((next.advancesOn ?? null) === 'photo_confirm') {
+  if (!next) return { kind: "none" };
+  if ((next.advancesOn ?? null) === "photo_confirm") {
     // Photos already on the job (e.g. one uploaded early, before the job
     // reached this step) can no longer be relied on to auto-advance it — the
     // server's photo-confirm trigger only moves the step when the confirm
     // happens AT it. Offer the same manual advance every other step has (the
     // backend accepts the step POST); it also rescues jobs already stuck.
     return photoCount > 0
-      ? { kind: 'button', step: next.step, label: 'Continue' }
-      : { kind: 'photoHint' };
+      ? { kind: "button", step: next.step, label: "Continue" }
+      : { kind: "photoHint" };
   }
-  return { kind: 'button', step: next.step, label: next.label };
+  return { kind: "button", step: next.step, label: next.label };
 }
 
 export type AdvanceErrorPlan =
   /** 422 step race — patch `currentStep` into local state, show NO error. */
-  | { kind: 'reconcile'; currentStep: string | null }
+  | { kind: "reconcile"; currentStep: string | null }
   /**
    * 422 INVALID_WORKFLOW_STEP with NO server `currentStep` in the body — a
    * race we can't reconcile from the error alone. Local state stays put; the
    * caller refetches silently and re-derives from server truth.
    */
-  | { kind: 'reconcileRefresh' }
+  | { kind: "reconcileRefresh" }
   /** 409 — fixed copy + full detail refetch. */
-  | { kind: 'locked' }
+  | { kind: "locked" }
   /**
    * 403 — the job was reassigned away mid-advance; the caller routes to the
    * unassigned view (and the leaving refetch clears the stale list card).
    */
-  | { kind: 'unassigned' }
+  | { kind: "unassigned" }
   /** status 0 — inline error with retry (Epic 4 replaces this with enqueue). */
-  | { kind: 'offline'; message: string }
+  | { kind: "offline"; message: string }
   /** 401/404/5xx — inline error with the backend's message. */
-  | { kind: 'generic'; message: string };
+  | { kind: "generic"; message: string };
 
 /**
  * Verified against fenzit-be `workflow.service.ts` + `GlobalExceptionFilter`:
@@ -101,17 +104,17 @@ export type AdvanceErrorPlan =
 export function classifyAdvanceError(err: ApiError): AdvanceErrorPlan {
   // Shape check: anything without a numeric `status` isn't a real `ApiError`
   // (a raw Error leaked past the service boundary) — don't trust its fields.
-  if (typeof (err as { status?: unknown }).status !== 'number') {
-    return { kind: 'generic', message: FALLBACK_ERROR_MESSAGE };
+  if (typeof (err as { status?: unknown }).status !== "number") {
+    return { kind: "generic", message: FALLBACK_ERROR_MESSAGE };
   }
-  if (err.status === 422 && err.code === 'INVALID_WORKFLOW_STEP') {
+  if (err.status === 422 && err.code === "INVALID_WORKFLOW_STEP") {
     const currentStep = workflowCurrentStep(err);
     return currentStep !== undefined
-      ? { kind: 'reconcile', currentStep }
-      : { kind: 'reconcileRefresh' };
+      ? { kind: "reconcile", currentStep }
+      : { kind: "reconcileRefresh" };
   }
-  if (err.status === 409) return { kind: 'locked' };
-  if (err.status === 403) return { kind: 'unassigned' };
-  if (err.status === 0) return { kind: 'offline', message: err.message };
-  return { kind: 'generic', message: err.message };
+  if (err.status === 409) return { kind: "locked" };
+  if (err.status === 403) return { kind: "unassigned" };
+  if (err.status === 0) return { kind: "offline", message: err.message };
+  return { kind: "generic", message: err.message };
 }

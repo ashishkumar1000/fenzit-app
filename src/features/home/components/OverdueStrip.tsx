@@ -6,10 +6,10 @@
  * mirrors: a plain `Pressable` wrapping a non-interactive `Card`, since `Card`
  * itself doesn't forward `accessibilityRole`).
  */
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { AlertCircle, ChevronRight } from 'lucide-react-native';
-import { Card } from '../../../components/ui';
-import { colors, radius, spacing, touch, typography } from '../../../theme';
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { AlertCircle, ChevronRight } from "lucide-react-native";
+import { Card } from "../../../components/ui";
+import { colors, radius, spacing, touch, typography } from "../../../theme";
 
 export type OverdueStripProps = {
   count: number;
@@ -20,11 +20,16 @@ export function OverdueStrip({ count, onPress }: OverdueStripProps) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`Overdue, ${count} ${count === 1 ? 'job' : 'jobs'}`}
+      accessibilityLabel={`Overdue, ${count} ${count === 1 ? "job" : "jobs"}`}
       onPress={onPress}
-      style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}>
+      style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
+    >
       <Card padding="md" style={styles.strip}>
-        <AlertCircle size={18} color={colors.status.scheduled.fg} strokeWidth={2} />
+        <AlertCircle
+          size={18}
+          color={colors.status.scheduled.fg}
+          strokeWidth={2}
+        />
         <Text style={styles.label}>Overdue</Text>
         <View style={styles.countChip}>
           <Text style={styles.countText}>{count}</Text>
@@ -38,8 +43,8 @@ export function OverdueStrip({ count, onPress }: OverdueStripProps) {
 
 const styles = StyleSheet.create({
   strip: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
     minHeight: touch.min,
   },

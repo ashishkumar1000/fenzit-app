@@ -8,33 +8,33 @@
  * Rendered by the screen that hosts the photo viewer (the viewer closes
  * before this sheet opens, because two native presentations cannot stack).
  */
-import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Check } from 'lucide-react-native';
-import { Button, InlineError, InlineNotice, Input, Sheet } from './ui';
-import { colors, radius, spacing, touch, typography } from '../theme';
+import { useEffect, useState } from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Check } from "lucide-react-native";
+import { Button, InlineError, InlineNotice, Input, Sheet } from "./ui";
+import { colors, radius, spacing, touch, typography } from "../theme";
 import {
   attachmentService,
   type PhotoReportReason,
-} from '../services/resources/attachments';
+} from "../services/resources/attachments";
 import {
   FALLBACK_ERROR_MESSAGE,
   type ApiError,
-} from '../services/api/apiError';
+} from "../services/api/apiError";
 
 const REASONS: readonly { value: PhotoReportReason; label: string }[] = [
-  { value: 'inappropriate', label: 'Inappropriate content' },
-  { value: 'harassment', label: 'Harassment or abuse' },
-  { value: 'spam', label: 'Spam or unrelated photo' },
-  { value: 'other', label: 'Something else' },
+  { value: "inappropriate", label: "Inappropriate content" },
+  { value: "harassment", label: "Harassment or abuse" },
+  { value: "spam", label: "Spam or unrelated photo" },
+  { value: "other", label: "Something else" },
 ];
 
 const NETWORK_MESSAGE =
-  'No connection or the request timed out. Check your network and try again.';
+  "No connection or the request timed out. Check your network and try again.";
 const GONE_MESSAGE =
-  'This photo is no longer available. Go back to the job and refresh.';
+  "This photo is no longer available. Go back to the job and refresh.";
 const NOT_ALLOWED_MESSAGE = "This photo can't be reported from this account.";
-const INVALID_MESSAGE = 'Check the reason and note, then try again.';
+const INVALID_MESSAGE = "Check the reason and note, then try again.";
 
 /** Fixed, plain-English copy per status. Server wording is never shown. */
 function errorCopy(status: number): string {
@@ -61,7 +61,7 @@ export function ReportPhotoSheet({
   onClose,
 }: Props) {
   const [reason, setReason] = useState<PhotoReportReason | null>(null);
-  const [note, setNote] = useState('');
+  const [note, setNote] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
@@ -70,7 +70,7 @@ export function ReportPhotoSheet({
   useEffect(() => {
     if (visible) {
       setReason(null);
-      setNote('');
+      setNote("");
       setError(null);
       setSent(false);
     }
@@ -85,7 +85,7 @@ export function ReportPhotoSheet({
         jobId,
         attachmentId,
         reason,
-        note.trim() || undefined,
+        note.trim() || undefined
       );
       setSent(true);
     } catch (e) {
@@ -119,7 +119,7 @@ export function ReportPhotoSheet({
             accessibilityRole="radiogroup"
             accessibilityLabel="Reason for report"
           >
-            {REASONS.map(option => {
+            {REASONS.map((option) => {
               const selected = reason === option.value;
               return (
                 <Pressable
@@ -176,9 +176,9 @@ const styles = StyleSheet.create({
   },
   reason: {
     minHeight: touch.min,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     paddingHorizontal: spacing.s3,
     paddingVertical: spacing.s2,
     marginBottom: spacing.s2,

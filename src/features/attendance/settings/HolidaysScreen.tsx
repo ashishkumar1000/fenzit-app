@@ -18,36 +18,31 @@
  * Delete is destructive-confirm (the shared ConfirmDialog, danger variant),
  * matching the destructive pattern from OfficeFormScreen's archive.
  */
-import { useCallback, useMemo, useState } from 'react';
-import {
-  RefreshControl,
-  ScrollView,
-  StyleSheet,
-  View,
-} from 'react-native';
-import { Plus } from 'lucide-react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useCallback, useMemo, useState } from "react";
+import { RefreshControl, ScrollView, StyleSheet, View } from "react-native";
+import { Plus } from "lucide-react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import {
   Button,
   IconButton,
   InlineError,
   InlineNotice,
   Skeleton,
-} from '../../../components/ui';
-import { colors, radius, spacing } from '../../../theme';
-import type { Holiday } from '../../../services';
-import { useFlashMessage, useIstToday } from '../../../hooks';
-import ScreenHeader from '../offices/ScreenHeader';
-import HolidayRow from './HolidayRow';
-import HolidayHeroCard from './HolidayHeroCard';
-import HolidaySectionHead from './HolidaySectionHead';
-import HolidayFormSheet from './HolidayFormSheet';
-import HolidaysEmptyState from './HolidaysEmptyState';
-import { useHolidays } from './useHolidays';
-import type { RootStackParamList } from '../../../navigation/types';
+} from "../../../components/ui";
+import { colors, radius, spacing } from "../../../theme";
+import type { Holiday } from "../../../services";
+import { useFlashMessage, useIstToday } from "../../../hooks";
+import ScreenHeader from "../offices/ScreenHeader";
+import HolidayRow from "./HolidayRow";
+import HolidayHeroCard from "./HolidayHeroCard";
+import HolidaySectionHead from "./HolidaySectionHead";
+import HolidayFormSheet from "./HolidayFormSheet";
+import HolidaysEmptyState from "./HolidaysEmptyState";
+import { useHolidays } from "./useHolidays";
+import type { RootStackParamList } from "../../../navigation/types";
 
-type Props = NativeStackScreenProps<RootStackParamList, 'AttendanceHolidays'>;
+type Props = NativeStackScreenProps<RootStackParamList, "AttendanceHolidays">;
 
 export default function HolidaysScreen({ navigation }: Props) {
   const today = useIstToday();
@@ -67,9 +62,7 @@ export default function HolidaysScreen({ navigation }: Props) {
   } = useHolidays();
 
   const [openSheet, setOpenSheetState] = useState<
-    | { kind: 'edit'; holiday: Holiday }
-    | { kind: 'add' }
-    | null
+    { kind: "edit"; holiday: Holiday } | { kind: "add" } | null
   >(null);
   const success = useFlashMessage();
 
@@ -80,11 +73,11 @@ export default function HolidaysScreen({ navigation }: Props) {
    * freshly reopened form, re-bricking the surface the earlier fix unbricked.
    */
   const setOpenSheet = useCallback(
-    (next: { kind: 'edit'; holiday: Holiday } | { kind: 'add' } | null) => {
+    (next: { kind: "edit"; holiday: Holiday } | { kind: "add" } | null) => {
       if (next) clearSaveError();
       setOpenSheetState(next);
     },
-    [clearSaveError],
+    [clearSaveError]
   );
   // Pull-to-refresh (15-6 review iteration 1, user decision) — the spinner
   // tracks the refetch, which now resolves on completion.
@@ -106,7 +99,7 @@ export default function HolidaysScreen({ navigation }: Props) {
     if (navigation.canGoBack()) {
       navigation.goBack();
     } else {
-      navigation.navigate('MainTabs');
+      navigation.navigate("MainTabs");
     }
   }, [navigation]);
 
@@ -123,7 +116,7 @@ export default function HolidaysScreen({ navigation }: Props) {
   }, [holidays, today]);
 
   return (
-    <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
+    <SafeAreaView style={styles.root} edges={["top", "bottom"]}>
       <ScreenHeader title="Holidays" onBack={goBackSafely} />
 
       <View style={styles.body}>
@@ -161,24 +154,28 @@ export default function HolidaysScreen({ navigation }: Props) {
             </Button>
           </View>
         ) : holidays.length === 0 ? (
-          <HolidaysEmptyState onAdd={() => setOpenSheet({ kind: 'add' })} />
+          <HolidaysEmptyState onAdd={() => setOpenSheet({ kind: "add" })} />
         ) : (
           <ScrollView
             contentContainerStyle={styles.content}
             showsVerticalScrollIndicator={false}
             refreshControl={
               <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
-            }>
+            }
+          >
             {upcoming.length > 0 ? (
               <>
                 <HolidayHeroCard holiday={upcoming[0]} today={today} />
-                <HolidaySectionHead label="Upcoming holidays" count={upcoming.length} />
+                <HolidaySectionHead
+                  label="Upcoming holidays"
+                  count={upcoming.length}
+                />
                 {upcoming.map((h) => (
                   <HolidayRow
                     key={h.id}
                     holiday={h}
                     today={today}
-                    onPress={() => setOpenSheet({ kind: 'edit', holiday: h })}
+                    onPress={() => setOpenSheet({ kind: "edit", holiday: h })}
                   />
                 ))}
               </>
@@ -192,7 +189,7 @@ export default function HolidaysScreen({ navigation }: Props) {
                     key={h.id}
                     holiday={h}
                     today={today}
-                    onPress={() => setOpenSheet({ kind: 'edit', holiday: h })}
+                    onPress={() => setOpenSheet({ kind: "edit", holiday: h })}
                   />
                 ))}
               </>
@@ -206,8 +203,9 @@ export default function HolidaysScreen({ navigation }: Props) {
               variant="solid"
               size="lg"
               label="Add holiday"
-              onPress={() => setOpenSheet({ kind: 'add' })}
-              style={styles.fabButton}>
+              onPress={() => setOpenSheet({ kind: "add" })}
+              style={styles.fabButton}
+            >
               <Plus size={22} color={colors.onPrimary} strokeWidth={2} />
             </IconButton>
           </View>
@@ -222,15 +220,15 @@ export default function HolidaysScreen({ navigation }: Props) {
           onClose={() => setOpenSheet(null)}
           onSaved={(kind) => {
             success.flash(
-              kind === 'delete'
-                ? 'Holiday removed'
-                : openSheet.kind === 'add'
-                ? 'Holiday added'
-                : 'Holiday updated',
+              kind === "delete"
+                ? "Holiday removed"
+                : openSheet.kind === "add"
+                  ? "Holiday added"
+                  : "Holiday updated"
             );
           }}
           today={today}
-          holiday={openSheet.kind === 'edit' ? openSheet.holiday : undefined}
+          holiday={openSheet.kind === "edit" ? openSheet.holiday : undefined}
           create={create}
           update={update}
           remove={remove}
@@ -269,7 +267,7 @@ const styles = StyleSheet.create({
   // The DS `Eyebrow` owns the type and the caps; this only positions it
   // (the same breathing room the hand-rolled label used to carry).
   fab: {
-    position: 'absolute',
+    position: "absolute",
     right: spacing.s5,
     bottom: spacing.s5,
   },

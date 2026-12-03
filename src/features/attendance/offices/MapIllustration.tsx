@@ -5,8 +5,8 @@
  * can sit on top (the "No location selected" panel). Purely decorative — the
  * rings are not to scale, the "Radius" chip carries the real value.
  */
-import Svg, { Circle, G, Path, Rect } from 'react-native-svg';
-import { colors, palette } from '../../../theme';
+import Svg, { Circle, G, Path, Rect } from "react-native-svg";
+import { colors, palette } from "../../../theme";
 
 type Props = {
   /** Draw the radius rings and pin at the centre. */
@@ -36,7 +36,10 @@ const BLOCKS: [number, number, number, number][] = [
   [256, 116, 56, 44],
 ];
 
-export default function MapIllustration({ marker = false, faint = false }: Props) {
+export default function MapIllustration({
+  marker = false,
+  faint = false,
+}: Props) {
   return (
     <Svg
       width="100%"
@@ -45,7 +48,8 @@ export default function MapIllustration({ marker = false, faint = false }: Props
       preserveAspectRatio="xMidYMid slice"
       opacity={faint ? 0.4 : 1}
       accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants">
+      importantForAccessibility="no-hide-descendants"
+    >
       <Rect width={W} height={H} fill={colors.surfaceSunken} />
 
       {/* City blocks. */}
@@ -56,7 +60,14 @@ export default function MapIllustration({ marker = false, faint = false }: Props
       </G>
 
       {/* Park and pond. */}
-      <Rect x={256} y={66} width={56} height={36} rx={6} fill={palette.green100} />
+      <Rect
+        x={256}
+        y={66}
+        width={56}
+        height={36}
+        rx={6}
+        fill={palette.green100}
+      />
       <Path
         d="M256 124c10-8 30-8 44 0 8 6 6 22-8 26-16 4-36-2-40-12-1-6 0-10 4-14z"
         transform="translate(-236 0)"
@@ -95,7 +106,14 @@ export default function MapIllustration({ marker = false, faint = false }: Props
             stroke={colors.primary}
             strokeWidth={1.5}
           />
-          <Circle cx={CX} cy={CY} r={9} fill={colors.primary} stroke={colors.surfaceCard} strokeWidth={3} />
+          <Circle
+            cx={CX}
+            cy={CY}
+            r={9}
+            fill={colors.primary}
+            stroke={colors.surfaceCard}
+            strokeWidth={3}
+          />
         </G>
       ) : null}
     </Svg>

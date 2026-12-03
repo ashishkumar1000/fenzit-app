@@ -20,14 +20,14 @@
  * technician lands on TechJobDetail — exactly where the push tap lands
  * (one mapping; the plan's CAP-3 rule).
  */
-import dayjs from 'dayjs';
-import type { ApiNotification } from '../../services';
+import dayjs from "dayjs";
+import type { ApiNotification } from "../../services";
 
 /** Fixed title — assignment is the one thing this card says. */
-export const JOB_ASSIGNED_TITLE = 'New job assigned';
+export const JOB_ASSIGNED_TITLE = "New job assigned";
 
 export interface JobAssignedNotificationCardData {
-  kind: 'job-assigned';
+  kind: "job-assigned";
   /** The notification row's id — the FlatList key. */
   key: string;
   /** The assigned job's uuid — the deep-link target (TechJobDetail). */
@@ -40,7 +40,8 @@ export interface JobAssignedNotificationCardData {
   unreadIds: string[];
 }
 
-const isText = (v: unknown): v is string => typeof v === 'string' && v.trim().length > 0;
+const isText = (v: unknown): v is string =>
+  typeof v === "string" && v.trim().length > 0;
 
 /** UX truncation cap for a customer name (the spec's label cap). */
 const CUSTOMER_NAME_CAP = 30;
@@ -62,11 +63,12 @@ export function readJobAssignedParts(payload: Record<string, unknown>): {
   customerName: string | null;
   scheduledStart: string | null;
 } {
-  const customer = payloadField(payload, 'customerName', 'customer_name');
+  const customer = payloadField(payload, "customerName", "customer_name");
   return {
-    jobNumber: payloadField(payload, 'jobNumber', 'job_number'),
-    customerName: customer !== null ? truncate(customer, CUSTOMER_NAME_CAP) : null,
-    scheduledStart: payloadField(payload, 'scheduledStart', 'scheduled_start'),
+    jobNumber: payloadField(payload, "jobNumber", "job_number"),
+    customerName:
+      customer !== null ? truncate(customer, CUSTOMER_NAME_CAP) : null,
+    scheduledStart: payloadField(payload, "scheduledStart", "scheduled_start"),
   };
 }
 
@@ -74,7 +76,7 @@ export function readJobAssignedParts(payload: Record<string, unknown>): {
 function payloadField(
   payload: Record<string, unknown>,
   camel: string,
-  snake: string,
+  snake: string
 ): string | null {
   if (isText(payload[camel])) return payload[camel] as string;
   if (isText(payload[snake])) return payload[snake] as string;
@@ -85,7 +87,7 @@ function payloadField(
 function scheduledStartCopy(iso: string | null): string | null {
   if (iso === null) return null;
   const at = dayjs(iso);
-  return at.isValid() ? at.format('DD MMM, h:mm A') : null;
+  return at.isValid() ? at.format("DD MMM, h:mm A") : null;
 }
 
 /**
@@ -97,27 +99,28 @@ function scheduledStartCopy(iso: string | null): string | null {
  * it builds no card rather than a dead one.
  */
 export function buildJobAssignedCards(
-  items: ApiNotification[],
+  items: ApiNotification[]
 ): JobAssignedNotificationCardData[] {
   return items
     .filter(
       (n): n is ApiNotification & { jobId: string } =>
-        n.eventType === 'job.assigned' && n.jobId !== null,
+        n.eventType === "job.assigned" && n.jobId !== null
     )
-    .map(n => {
+    .map((n) => {
       const payload = (n.payload ?? {}) as Record<string, unknown>;
-      const { jobNumber, customerName, scheduledStart } = readJobAssignedParts(payload);
+      const { jobNumber, customerName, scheduledStart } =
+        readJobAssignedParts(payload);
       const parts = [
         jobNumber,
         customerName,
         scheduledStartCopy(scheduledStart),
       ].filter((v): v is string => v !== null);
       return {
-        kind: 'job-assigned' as const,
+        kind: "job-assigned" as const,
         key: n.id,
         jobId: n.jobId,
         title: JOB_ASSIGNED_TITLE,
-        message: parts.length > 0 ? parts.join(' · ') : null,
+        message: parts.length > 0 ? parts.join(" · ") : null,
         latestCreatedAt: n.createdAt,
         isUnread: n.readAt === null,
         unreadIds: n.readAt === null ? [n.id] : [],

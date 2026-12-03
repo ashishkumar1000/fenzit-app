@@ -1,8 +1,4 @@
 # Bun lint configuration. No ESLint, no Prettier.
-#
-# There is no [fmt] section on purpose: this RN tree was never Prettier-formatted
-# (Prettier only ran as an ESLint rule over a couple of lines), and running
-# `bun fmt` here would rewrite ~1000 files. Add it as its own change.
 
 [lint]
 # Vendored skill code is not ours to lint. ESLint skipped dot-directories by
@@ -11,6 +7,25 @@ ignorePatterns = [".claude/", ".zcode/", ".agents/"]
 # Bun reports most rules as warnings, and warnings do not fail a run. Any
 # finding should fail, as it did under the .eslintrc.js error rules.
 maxWarnings = 0
+
+# Prettier's defaults, which is what this tree was written against (no
+# .prettierrc ever existed here). 96% of the lines already fit in 80 columns.
+# Native project files are generated; the skill trees are vendored.
+[fmt]
+printWidth = 80
+useTabs = false
+semi = true
+singleQuote = false
+trailingComma = "es5"
+ignorePatterns = [
+  "android/",
+  "ios/",
+  ".github/",
+  ".claude/",
+  ".zcode/",
+  ".agents/",
+  "node_modules/",
+]
 
 [lint.rules]
 # Kept from the old .eslintrc.js: variables destructured beside a rest element
@@ -21,6 +36,6 @@ maxWarnings = 0
 # react/react-native/flow/jest/import rule groups, including no-void and
 # no-undef. Bun's own react, jest, and import rules still run.
 "@typescript-eslint/no-unused-vars" = [
-	"error",
-	{ argsIgnorePattern = "^_", destructuredArrayIgnorePattern = "^_", varsIgnorePattern = "^_", ignoreRestSiblings = true },
+  "error",
+  { argsIgnorePattern = "^_", destructuredArrayIgnorePattern = "^_", varsIgnorePattern = "^_", ignoreRestSiblings = true },
 ]

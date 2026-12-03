@@ -18,25 +18,30 @@
  * (notifications/notificationTapModel.ts) — same role rules, same
  * attendance guard, same unknown-type no-op ("app opens, no navigation").
  */
-import type { RemoteMessage } from '@react-native-firebase/messaging';
-import { navigationRef } from '../../navigation/navigationRef';
-import type { UserRole } from '../../services';
+import type { RemoteMessage } from "@react-native-firebase/messaging";
+import { navigationRef } from "../../navigation/navigationRef";
+import type { UserRole } from "../../services";
 import {
   openTapTarget,
   pushTapTargetForEvent,
   type TapNavigate,
-} from '../notifications/notificationTapModel';
-import { holdPendingPushTap, takePendingPushTap } from './pendingTapTarget';
+} from "../notifications/notificationTapModel";
+import { holdPendingPushTap, takePendingPushTap } from "./pendingTapTarget";
 
 /**
  * The hybrid message's data payload: `{ type: <event_type>, id: <job_id ?? entity_id> }`
  * — flat strings (stack.md's message contract). Anything missing/malformed
  * reads as null and lands on the no-navigation path.
  */
-export function messageData(message: RemoteMessage): { type: string | null; id: string | null } {
+export function messageData(message: RemoteMessage): {
+  type: string | null;
+  id: string | null;
+} {
   const data = message.data;
-  const type = typeof data?.type === 'string' && data.type.length > 0 ? data.type : null;
-  const id = typeof data?.id === 'string' && data.id.length > 0 ? data.id : null;
+  const type =
+    typeof data?.type === "string" && data.type.length > 0 ? data.type : null;
+  const id =
+    typeof data?.id === "string" && data.id.length > 0 ? data.id : null;
   return { type, id };
 }
 
@@ -57,12 +62,15 @@ function navigateViaRef(): TapNavigate {
  * One push tap landed. Computes the bell's target for the CURRENT role;
  * navigates when the tree is ready, holds it otherwise (cold start).
  */
-export function handlePushTap(message: RemoteMessage, role: UserRole | null): void {
+export function handlePushTap(
+  message: RemoteMessage,
+  role: UserRole | null
+): void {
   const { type, id } = messageData(message);
   const target = pushTapTargetForEvent(type, id, role);
   if (target === null) return; // unknown type — the app opens, no navigation
   if (navigationRef.isReady()) {
-    openTapTarget(navigateViaRef(), target, 'push');
+    openTapTarget(navigateViaRef(), target, "push");
   } else {
     holdPendingPushTap(target);
   }
@@ -78,5 +86,5 @@ export function flushPendingPushTap(): void {
   if (!navigationRef.isReady()) return;
   const target = takePendingPushTap();
   if (target === null) return;
-  openTapTarget(navigateViaRef(), target, 'push');
+  openTapTarget(navigateViaRef(), target, "push");
 }

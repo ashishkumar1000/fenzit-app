@@ -24,35 +24,41 @@
  * deliberately NO auto-close timer; a failure keeps the sheet open with
  * the server's message above the buttons.
  */
-import { useEffect, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import type { ReactNode } from 'react';
-import { Avatar, Button, InlineError, InlineNotice, Sheet } from '../../../components/ui';
-import { colors, radius, spacing, typography } from '../../../theme';
-import type { LeaveRequestRow } from '../../../services/resources/attendanceLeave';
-import { LeaveStatusBadge } from './LeaveRequestRow';
+import { useEffect, useState } from "react";
+import { StyleSheet, Text, View } from "react-native";
+import type { ReactNode } from "react";
+import {
+  Avatar,
+  Button,
+  InlineError,
+  InlineNotice,
+  Sheet,
+} from "../../../components/ui";
+import { colors, radius, spacing, typography } from "../../../theme";
+import type { LeaveRequestRow } from "../../../services/resources/attendanceLeave";
+import { LeaveStatusBadge } from "./LeaveRequestRow";
 import {
   LEAVE_TYPE_LABELS,
   formatLeaveDate,
   formatLeaveRange,
   splitDaySummary,
   workingDaysCopy,
-} from './leaveStatusModel';
-import { LeaveDetailActions } from './LeaveDetailActions';
-import { RevokeSheet } from './RevokeSheet';
-import { CancelSheet } from './CancelSheet';
+} from "./leaveStatusModel";
+import { LeaveDetailActions } from "./LeaveDetailActions";
+import { RevokeSheet } from "./RevokeSheet";
+import { CancelSheet } from "./CancelSheet";
 
 /** The host-reported write state (the sheet never calls the API itself).
  *  17-7 adds the revoke/cancel writes — same postures. */
 export type LeaveDetailActionState =
-  | { kind: 'idle' }
-  | { kind: 'submitting'; action: 'approve' | 'reject' | 'revoke' | 'cancel' }
-  | { kind: 'error'; message: string }
+  | { kind: "idle" }
+  | { kind: "submitting"; action: "approve" | "reject" | "revoke" | "cancel" }
+  | { kind: "error"; message: string }
   /** 409 already-handled — content swaps to the notice + OK. */
-  | { kind: 'handled' };
+  | { kind: "handled" };
 
 /** The stage morph (D1): detail → revoke | cancel → detail. */
-type DetailStage = 'detail' | 'revoke' | 'cancel';
+type DetailStage = "detail" | "revoke" | "cancel";
 
 export function LeaveDetailSheet(input: {
   visible: boolean;
@@ -84,66 +90,85 @@ export function LeaveDetailSheet(input: {
    * Epic 24 — the team card's Decline opens straight at the reason stage
    * (EXPERIENCE Surface 1); a plain row tap opens the detail stage.
    */
-  openStage?: 'detail' | 'reject';
+  openStage?: "detail" | "reject";
   /**
    * Epic 24 — the "Also off on these days" glance (host-fetched; absent
    * until the answer lands, so no spinner sits in a secondary strip).
    */
   teammatesOffLine?: string | null;
 }) {
-  const { visible, request, readOnly = false, actionState, onClose, onApprove, onReject, onRevoke, onCancelRequest, onDismissHandled, balancesSlot, openStage = 'detail', readOnlyNote, teammatesOffLine } = input;
+  const {
+    visible,
+    request,
+    readOnly = false,
+    actionState,
+    onClose,
+    onApprove,
+    onReject,
+    onRevoke,
+    onCancelRequest,
+    onDismissHandled,
+    balancesSlot,
+    openStage = "detail",
+    readOnlyNote,
+    teammatesOffLine,
+  } = input;
 
-  const [stage, setStage] = useState<DetailStage>('detail');
+  const [stage, setStage] = useState<DetailStage>("detail");
   // The reject reason is the ACTIONS slot's second stage. The sheet holds it
   // so hardware back can close the reason input exactly like its visible
   // Back (only the sheet layer hears the key); the actions' own copy of the
   // state remains the fallback for a host that passes nothing.
   const [rejectStage, setRejectStage] = useState<1 | 2>(
-    openStage === 'reject' ? 2 : 1,
+    openStage === "reject" ? 2 : 1
   );
 
   useEffect(() => {
     if (visible) {
-      setStage('detail');
-      setRejectStage(openStage === 'reject' ? 2 : 1);
+      setStage("detail");
+      setRejectStage(openStage === "reject" ? 2 : 1);
     }
   }, [visible, openStage]);
   // The success morph (D3/D4): the host swaps the refreshed view in — a
   // changed request object always returns the sheet to the detail stage.
   useEffect(() => {
-    setStage('detail');
+    setStage("detail");
   }, [request]);
 
   if (request == null) return null;
 
   const split = splitDaySummary(request.dates);
-  const submitting = actionState.kind === 'submitting';
-  const settled = actionState.kind !== 'handled';
+  const submitting = actionState.kind === "submitting";
+  const settled = actionState.kind !== "handled";
   const canRevoke =
-    !readOnly && readOnlyNote == null && request.status === 'approved' && settled && onRevoke != null;
+    !readOnly &&
+    readOnlyNote == null &&
+    request.status === "approved" &&
+    settled &&
+    onRevoke != null;
   const canCancel =
     readOnly &&
-    (request.status === 'pending' || request.status === 'approved') &&
+    (request.status === "pending" || request.status === "approved") &&
     settled &&
     onCancelRequest != null;
   // The stage swaps the sheet's title/subtitle (announced via the header
   // semantics — the a11y floor, D6).
   const title =
-    stage === 'revoke'
-      ? 'Revoke leave'
-      : stage === 'cancel'
-        ? 'Cancel this leave request?'
+    stage === "revoke"
+      ? "Revoke leave"
+      : stage === "cancel"
+        ? "Cancel this leave request?"
         : readOnly
-          ? 'Leave request'
-          : request.employeeName ?? 'Leave request';
+          ? "Leave request"
+          : (request.employeeName ?? "Leave request");
   const subtitle =
-    stage === 'revoke'
-      ? `${request.employeeName ?? 'Team member'} · ${formatLeaveRange(request.startDate, request.endDate)}`
-      : stage === 'cancel'
+    stage === "revoke"
+      ? `${request.employeeName ?? "Team member"} · ${formatLeaveRange(request.startDate, request.endDate)}`
+      : stage === "cancel"
         ? `${formatLeaveRange(request.startDate, request.endDate)} · ${workingDaysCopy(request.workingDays)}`
         : readOnly
           ? undefined
-          : 'Leave request';
+          : "Leave request";
 
   return (
     <Sheet
@@ -151,43 +176,56 @@ export function LeaveDetailSheet(input: {
       onClose={onClose}
       title={title}
       subtitle={subtitle}
-      detents={['auto']}
+      detents={["auto"]}
       dismissible={!submitting}
       // One stage per press, innermost first: back closes the reject reason
       // input, then a revoke/cancel stage, then the sheet itself. Mid-write
       // it is omitted so the press is swallowed (the write must settle), and
       // it is always consumed — never handed to the list behind.
       onBackStep={
-        submitting || actionState.kind === 'handled'
+        submitting || actionState.kind === "handled"
           ? undefined
-          : stage !== 'detail'
-            ? () => setStage('detail')
+          : stage !== "detail"
+            ? () => setStage("detail")
             : rejectStage === 2
               ? () => setRejectStage(1)
               : undefined
-      }>
-      {actionState.kind === 'handled' ? (
+      }
+    >
+      {actionState.kind === "handled" ? (
         <>
-          <InlineNotice message="This request was already handled" tone="neutral" />
-          <Button variant="secondary" size="lg" fullWidth onPress={onDismissHandled}>
+          <InlineNotice
+            message="This request was already handled"
+            tone="neutral"
+          />
+          <Button
+            variant="secondary"
+            size="lg"
+            fullWidth
+            onPress={onDismissHandled}
+          >
             OK
           </Button>
         </>
-      ) : stage === 'revoke' && canRevoke ? (
+      ) : stage === "revoke" && canRevoke ? (
         <RevokeSheet
           request={request}
-          submitting={submitting && actionState.action === 'revoke'}
-          errorMessage={actionState.kind === 'error' ? actionState.message : null}
-          onBack={() => setStage('detail')}
-          onConfirm={reason => onRevoke?.(reason)}
+          submitting={submitting && actionState.action === "revoke"}
+          errorMessage={
+            actionState.kind === "error" ? actionState.message : null
+          }
+          onBack={() => setStage("detail")}
+          onConfirm={(reason) => onRevoke?.(reason)}
           onDismissHandled={onDismissHandled}
         />
-      ) : stage === 'cancel' && canCancel ? (
+      ) : stage === "cancel" && canCancel ? (
         <CancelSheet
           request={request}
-          submitting={submitting && actionState.action === 'cancel'}
-          errorMessage={actionState.kind === 'error' ? actionState.message : null}
-          onBack={() => setStage('detail')}
+          submitting={submitting && actionState.action === "cancel"}
+          errorMessage={
+            actionState.kind === "error" ? actionState.message : null
+          }
+          onBack={() => setStage("detail")}
           onConfirm={() => onCancelRequest?.()}
           onDismissHandled={onDismissHandled}
         />
@@ -195,10 +233,14 @@ export function LeaveDetailSheet(input: {
         <>
           {!readOnly ? (
             <View style={styles.identity}>
-              <Avatar name={request.employeeName ?? ''} uri={request.employeeAvatarUrl ?? null} size="md" />
+              <Avatar
+                name={request.employeeName ?? ""}
+                uri={request.employeeAvatarUrl ?? null}
+                size="md"
+              />
               <View style={styles.identityTexts}>
                 <Text style={styles.identityName}>
-                  {request.employeeName ?? 'Team member'}
+                  {request.employeeName ?? "Team member"}
                 </Text>
                 {request.employeeCode ? (
                   <Text style={styles.identitySub}>{request.employeeCode}</Text>
@@ -225,7 +267,9 @@ export function LeaveDetailSheet(input: {
                 (the copy fix rides the same review round). */}
             <View style={styles.kvRow}>
               <Text style={styles.kvLabel}>Day part</Text>
-              <Text style={styles.kvValue}>{LEAVE_TYPE_LABELS[request.part]}</Text>
+              <Text style={styles.kvValue}>
+                {LEAVE_TYPE_LABELS[request.part]}
+              </Text>
             </View>
             <View style={styles.kvRow}>
               <Text style={styles.kvLabel}>Dates</Text>
@@ -235,7 +279,9 @@ export function LeaveDetailSheet(input: {
             </View>
             <View style={styles.kvRow}>
               <Text style={styles.kvLabel}>Working days</Text>
-              <Text style={styles.kvValue}>{workingDaysCopy(request.workingDays)}</Text>
+              <Text style={styles.kvValue}>
+                {workingDaysCopy(request.workingDays)}
+              </Text>
             </View>
             <View style={styles.kvRow}>
               <Text style={styles.kvLabel}>Status</Text>
@@ -254,7 +300,7 @@ export function LeaveDetailSheet(input: {
               included) arrive as a rendered slot from the host. */}
           {balancesSlot != null ? balancesSlot : null}
 
-          {request.reason.trim() !== '' ? (
+          {request.reason.trim() !== "" ? (
             <View style={styles.reasonBox}>
               <Text style={styles.reasonLabel}>Reason</Text>
               <Text style={styles.reasonText}>{`“${request.reason}”`}</Text>
@@ -263,16 +309,18 @@ export function LeaveDetailSheet(input: {
 
           {split ? (
             <View style={styles.splitBlock}>
-              {request.dates.map(day => (
+              {request.dates.map((day) => (
                 <View key={day.date} style={styles.splitRow}>
-                  <Text style={styles.splitDate}>{formatLeaveDate(day.date)}</Text>
+                  <Text style={styles.splitDate}>
+                    {formatLeaveDate(day.date)}
+                  </Text>
                   <LeaveStatusBadge status={day.state} size="sm" />
                 </View>
               ))}
             </View>
           ) : null}
 
-          {actionState.kind === 'error' ? (
+          {actionState.kind === "error" ? (
             <InlineError message={actionState.message} />
           ) : null}
 
@@ -285,16 +333,16 @@ export function LeaveDetailSheet(input: {
               request={request}
               readOnly={readOnly}
               visible={visible}
-              initialReject={openStage === 'reject'}
+              initialReject={openStage === "reject"}
               rejectStage={rejectStage}
               onRejectStageChange={setRejectStage}
               submitting={submitting}
-              approveInFlight={submitting && actionState.action === 'approve'}
-              rejectInFlight={submitting && actionState.action === 'reject'}
+              approveInFlight={submitting && actionState.action === "approve"}
+              rejectInFlight={submitting && actionState.action === "reject"}
               onApprove={onApprove}
               onReject={onReject}
-              onEnterRevoke={canRevoke ? () => setStage('revoke') : undefined}
-              onEnterCancel={canCancel ? () => setStage('cancel') : undefined}
+              onEnterRevoke={canRevoke ? () => setStage("revoke") : undefined}
+              onEnterCancel={canCancel ? () => setStage("cancel") : undefined}
             />
           )}
         </>
@@ -305,8 +353,8 @@ export function LeaveDetailSheet(input: {
 
 const styles = StyleSheet.create({
   identity: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s3,
   },
   identityTexts: {
@@ -325,9 +373,9 @@ const styles = StyleSheet.create({
     gap: spacing.s2,
   },
   kvRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     gap: spacing.s3,
     minHeight: 28,
   },
@@ -338,7 +386,7 @@ const styles = StyleSheet.create({
   kvValue: {
     ...typography.body,
     color: colors.textStrong,
-    textAlign: 'right',
+    textAlign: "right",
     flexShrink: 1,
   },
   reasonBox: {
@@ -351,9 +399,9 @@ const styles = StyleSheet.create({
   },
   reasonLabel: {
     ...typography.caption,
-    fontWeight: '600',
+    fontWeight: "600",
     letterSpacing: 0.8,
-    textTransform: 'uppercase',
+    textTransform: "uppercase",
     color: colors.textMuted,
   },
   reasonText: {
@@ -367,9 +415,9 @@ const styles = StyleSheet.create({
     padding: spacing.s3,
   },
   splitRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     gap: spacing.s3,
     minHeight: 28,
   },

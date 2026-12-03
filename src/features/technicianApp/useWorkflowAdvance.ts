@@ -20,18 +20,21 @@
  *   screen's own refetches clear any stale inline error through
  *   `clearActionError` — fresh truth invalidates old failure copy.
  */
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from "react";
 import {
   jobService,
   mergeJobIntoDetail,
   type ApiError,
   type JobDetail,
-} from '../../services';
-import { logEvent } from '../../services/telemetry';
-import { generateIdempotencyKey } from '../../utils/idempotency';
-import { apiJobOf, upsertTechnicianJob } from './useTechnicianJobs';
-import { upsertJob } from '../jobs/useJobs';
-import { classifyAdvanceError, JOB_LOCKED_MESSAGE } from './workflowActionBarModel';
+} from "../../services";
+import { logEvent } from "../../services/telemetry";
+import { generateIdempotencyKey } from "../../utils/idempotency";
+import { apiJobOf, upsertTechnicianJob } from "./useTechnicianJobs";
+import { upsertJob } from "../jobs/useJobs";
+import {
+  classifyAdvanceError,
+  JOB_LOCKED_MESSAGE,
+} from "./workflowActionBarModel";
 
 type Params = {
   jobId: string | undefined;
@@ -55,7 +58,10 @@ type Params = {
    * screen's own Save runs upload → advance (the direct POST remains the
    * 422-reconcile fallback there and for Epic 4's replay).
    */
-  onCaptureSignature: (stepKey: string, params?: { thenRequiresLocation?: boolean }) => void;
+  onCaptureSignature: (
+    stepKey: string,
+    params?: { thenRequiresLocation?: boolean }
+  ) => void;
   /** 7.7 — divert to location capture when a step requires location. */
   onCaptureLocation: (stepKey: string) => void;
 };
@@ -87,9 +93,13 @@ export function useWorkflowAdvance({
       if (!jobId || pendingRef.current) return;
       // If the target step requires a signature, navigate instead of posting —
       // the Signature screen owns capture → upload → advance (see onCaptureSignature).
-      const targetStep = detail?.workflowTemplate?.steps?.find(s => s.key === step);
+      const targetStep = detail?.workflowTemplate?.steps?.find(
+        (s) => s.key === step
+      );
       if (targetStep?.requiresSignature) {
-        onCaptureSignature(targetStep.key, { thenRequiresLocation: !!targetStep.requiresLocation });
+        onCaptureSignature(targetStep.key, {
+          thenRequiresLocation: !!targetStep.requiresLocation,
+        });
         return;
       }
       // If the target step requires location (and not signature), navigate to location capture
@@ -108,14 +118,14 @@ export function useWorkflowAdvance({
         // Firebase analytics (CAP-5 catalog): the technician's step funnel —
         // which workflow steps complete, logged only on real success (the
         // reconcile branches below are races, not completions).
-        logEvent('job_step_completed', { step });
+        logEvent("job_step_completed", { step });
         // The response is the post-advance ApiJob: merge into the open detail
         // and into the shared list store. No optimistic activity-log append —
         // the new step's timestamp arrives with the resync below.
         // mergeJobIntoDetail, not a bare spread: the response's thin
         // `technician`/`customer` embeds must not clobber the detail's full
         // person profiles (the JobDetailScreen Crashlytics crash, 2026-11).
-        setDetail(d => mergeJobIntoDetail(d, job));
+        setDetail((d) => mergeJobIntoDetail(d, job));
         upsertTechnicianJob(job);
         // Both stores hold this row: the shared Jobs tab must not keep the
         // pre-advance status until its next load (the detail screen's own
@@ -127,7 +137,7 @@ export function useWorkflowAdvance({
         if (err.status !== 0) keyRef.current = null; // server responded
         const plan = classifyAdvanceError(err);
         switch (plan.kind) {
-          case 'reconcile': {
+          case "reconcile": {
             // 422 step race — silent reconcile: adopt the server's step with
             // NO error UI; the stepper and bar re-derive from it.
             const currentStep = plan.currentStep;
@@ -135,13 +145,15 @@ export function useWorkflowAdvance({
             // exists for it) — fall back to a refetch instead.
             if (
               currentStep !== null &&
-              !detailRef.current?.workflowTemplate?.steps?.some(s => s.key === currentStep)
+              !detailRef.current?.workflowTemplate?.steps?.some(
+                (s) => s.key === currentStep
+              )
             ) {
               void load(false);
               break;
             }
             detailGenRef.current += 1;
-            setDetail(d => (d ? { ...d, currentStep } : d));
+            setDetail((d) => (d ? { ...d, currentStep } : d));
             const row = detailRef.current
               ? { ...apiJobOf(detailRef.current), currentStep }
               : null;
@@ -152,23 +164,23 @@ export function useWorkflowAdvance({
             void load(false);
             break;
           }
-          case 'reconcileRefresh':
+          case "reconcileRefresh":
             // A step race the error body can't describe — refetch silently.
             void load(false);
             break;
-          case 'locked':
+          case "locked":
             // Terminal OR a lost concurrent race (indistinguishable per the
             // BE contract) — fixed copy + full refetch to land on server
             // truth. The copy is set AFTER the refetch: fresh detail clears
             // the inline error, and this message must survive it.
             void load(false).then(() => setActionError(JOB_LOCKED_MESSAGE));
             break;
-          case 'unassigned':
+          case "unassigned":
             // The job was reassigned away mid-advance — the screen's
             // dedicated view (and its leaving Today refetch) takes over.
             onUnassigned(err);
             break;
-          case 'offline':
+          case "offline":
             // EPIC4: enqueue here with keyRef's key — until the offline
             // queue exists, surface the failure inline; the button doubles
             // as the retry (same key, same submit).
@@ -182,8 +194,21 @@ export function useWorkflowAdvance({
         setPendingStep(null);
       }
     },
-    [jobId, setDetail, detailGenRef, load, onUnassigned, onCaptureSignature, onCaptureLocation],
+    [
+      jobId,
+      setDetail,
+      detailGenRef,
+      load,
+      onUnassigned,
+      onCaptureSignature,
+      onCaptureLocation,
+    ]
   );
 
-  return { pendingStep, actionError, clearActionError: () => setActionError(null), advance };
+  return {
+    pendingStep,
+    actionError,
+    clearActionError: () => setActionError(null),
+    advance,
+  };
 }

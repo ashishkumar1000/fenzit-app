@@ -8,20 +8,20 @@
  *
  * Run automatically by `bun run android:standalone` after the build.
  */
-const fs = require('fs');
-const path = require('path');
+const fs = require("fs");
+const path = require("path");
 
 const BUNDLE_PATH = path.join(
   __dirname,
-  '..',
-  'android',
-  'app',
-  'build',
-  'generated',
-  'assets',
-  'react',
-  'metroDebug',
-  'index.android.bundle',
+  "..",
+  "android",
+  "app",
+  "build",
+  "generated",
+  "assets",
+  "react",
+  "metroDebug",
+  "index.android.bundle"
 );
 
 // Resolve the URL from src/config/index.ts (the single source of truth)
@@ -30,13 +30,13 @@ const BUNDLE_PATH = path.join(
 // are folded into one literal in the minified bundle (they are joined at
 // runtime), so searching the joined URL can false-fail (seen 2026-09-26).
 // The host alone is the thing being guarded — a dev/localhost URL baked in.
-const CONFIG_PATH = path.join(__dirname, '..', 'src', 'config', 'index.ts');
-const config = fs.readFileSync(CONFIG_PATH, 'utf8');
+const CONFIG_PATH = path.join(__dirname, "..", "src", "config", "index.ts");
+const config = fs.readFileSync(CONFIG_PATH, "utf8");
 const apiUrl = config.match(/API_HOST\s*=\s*'([^']+)'/)?.[1];
 
 if (!apiUrl) {
   console.error(
-    'verify-metro-debug-bundle: could not resolve API_HOST from src/config/index.ts',
+    "verify-metro-debug-bundle: could not resolve API_HOST from src/config/index.ts"
   );
   process.exit(1);
 }
@@ -44,7 +44,7 @@ if (!apiUrl) {
 if (!fs.existsSync(BUNDLE_PATH)) {
   console.error(
     `verify-metro-debug-bundle: bundle not found: ${BUNDLE_PATH}\n` +
-      'Run the metroDebug build first (bun run android:standalone).',
+      "Run the metroDebug build first (bun run android:standalone)."
   );
   process.exit(1);
 }
@@ -53,9 +53,11 @@ const bundle = fs.readFileSync(BUNDLE_PATH);
 if (!bundle.includes(apiUrl)) {
   console.error(
     `verify-metro-debug-bundle: FAILED — API URL ${apiUrl} is missing from ` +
-      'the metroDebug bundle. Check the devEnabled override in android/app/build.gradle.',
+      "the metroDebug bundle. Check the devEnabled override in android/app/build.gradle."
   );
   process.exit(1);
 }
 
-console.log(`verify-metro-debug-bundle: OK — API URL ${apiUrl} present in bundle`);
+console.log(
+  `verify-metro-debug-bundle: OK — API URL ${apiUrl} present in bundle`
+);

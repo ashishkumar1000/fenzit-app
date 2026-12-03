@@ -19,7 +19,7 @@
  * resolved client-side: customers from the customers store, technicians from
  * the roster in `GET /users/me`.
  */
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
@@ -28,8 +28,8 @@ import {
   StyleSheet,
   Text,
   View,
-} from 'react-native';
-import { ChevronLeft } from 'lucide-react-native';
+} from "react-native";
+import { ChevronLeft } from "lucide-react-native";
 import {
   BellIcon,
   CalendarClockIcon,
@@ -40,30 +40,39 @@ import {
   PlusIcon,
   WrenchIcon,
   type IconComponent,
-} from './icons';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { useFocusEffect } from '@react-navigation/native';
-import type { CompositeScreenProps } from '@react-navigation/native';
-import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Button, EmptyState, IconButton, InlineError, SegmentedControl } from '../../components/ui';
-import { PushEnableCard, PUSH_CARD_CLEARANCE } from '../push/PushEnableCard';
-import { isAdminRole, useCanWrite, useSessionRole } from '../auth';
-import { colors, spacing, typography } from '../../theme';
-import { useNow } from '../../hooks';
-import type { MainTabParamList, RootStackParamList } from '../../navigation/types';
-import { loadMyProfile, useMyProfile } from '../profile';
-import { useCustomers } from '../customers';
-import { useNotifications } from '../notifications';
-import { bellBadgeLabel } from '../notifications/bellBadge';
-import { JobCard } from './components/JobCard';
-import { StatusFilterBar } from './components/StatusFilterBar';
-import { DispatchTip } from './components/DispatchTip';
-import { PendingQueue } from './components/PendingQueue';
-import { useJobs } from './useJobs';
-import { TODAY_FILTERS, filterForScope, HISTORY_FILTERS } from './scopeFilters';
-import { loadApprovalQueue } from './useApprovalQueue';
-import type { ApiJob, JobFilter, JobScope } from './types';
+} from "./icons";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useFocusEffect } from "@react-navigation/native";
+import type { CompositeScreenProps } from "@react-navigation/native";
+import type { BottomTabScreenProps } from "@react-navigation/bottom-tabs";
+import type { NativeStackScreenProps } from "@react-navigation/native-stack";
+import {
+  Button,
+  EmptyState,
+  IconButton,
+  InlineError,
+  SegmentedControl,
+} from "../../components/ui";
+import { PushEnableCard, PUSH_CARD_CLEARANCE } from "../push/PushEnableCard";
+import { isAdminRole, useCanWrite, useSessionRole } from "../auth";
+import { colors, spacing, typography } from "../../theme";
+import { useNow } from "../../hooks";
+import type {
+  MainTabParamList,
+  RootStackParamList,
+} from "../../navigation/types";
+import { loadMyProfile, useMyProfile } from "../profile";
+import { useCustomers } from "../customers";
+import { useNotifications } from "../notifications";
+import { bellBadgeLabel } from "../notifications/bellBadge";
+import { JobCard } from "./components/JobCard";
+import { StatusFilterBar } from "./components/StatusFilterBar";
+import { DispatchTip } from "./components/DispatchTip";
+import { PendingQueue } from "./components/PendingQueue";
+import { useJobs } from "./useJobs";
+import { TODAY_FILTERS, filterForScope, HISTORY_FILTERS } from "./scopeFilters";
+import { loadApprovalQueue } from "./useApprovalQueue";
+import type { ApiJob, JobFilter, JobScope } from "./types";
 
 /**
  * The segment values the owner's tab offers: the four timeline buckets plus
@@ -71,15 +80,15 @@ import type { ApiJob, JobFilter, JobScope } from './types';
  * from `GET /approval-queue`, so the screen keeps a segment state distinct
  * from the store's `scope`).
  */
-type ScreenScope = JobScope | 'pending';
+type ScreenScope = JobScope | "pending";
 
 /** Scope selector labels — the timeline buckets + the approval queue. */
 const SCOPES: { value: ScreenScope; label: string; badge?: number }[] = [
-  { value: 'today', label: 'Today' },
-  { value: 'upcoming', label: 'Upcoming' },
-  { value: 'overdue', label: 'Overdue' },
-  { value: 'history', label: 'History' },
-  { value: 'pending', label: 'Pending' },
+  { value: "today", label: "Today" },
+  { value: "upcoming", label: "Upcoming" },
+  { value: "overdue", label: "Overdue" },
+  { value: "history", label: "History" },
+  { value: "pending", label: "Pending" },
 ];
 
 /**
@@ -87,83 +96,88 @@ const SCOPES: { value: ScreenScope; label: string; badge?: number }[] = [
  * meaning so empty pages aren't identical. Today keeps the original per-chip
  * entries (the Story 1.1 baseline); the other scopes get their own.
  */
-type EmptyStateSpec = { icon: IconComponent; title: string; description: string };
+type EmptyStateSpec = {
+  icon: IconComponent;
+  title: string;
+  description: string;
+};
 
 // The employee-only `pending_approval` filter never reaches this screen
 // (its chips never offer it and `filterForScope` resets it on any scope
 // change), so the map excludes it. `rejected` is a real History chip here
 // (Epic 22) — the owner sees tenant-wide rejections too.
 const EMPTY_BY_FILTER: Record<
-  Exclude<JobFilter, 'pending_approval'>,
+  Exclude<JobFilter, "pending_approval">,
   { icon: IconComponent; description: string }
 > = {
   all: {
     icon: ClipboardListIcon,
     description:
-      'Create your first job to assign it to an employee and track it through to completion.',
+      "Create your first job to assign it to an employee and track it through to completion.",
   },
   scheduled: {
     icon: CalendarClockIcon,
-    description: 'Jobs booked for a future date and time will show up here.',
+    description: "Jobs booked for a future date and time will show up here.",
   },
   in_progress: {
     icon: WrenchIcon,
     description:
-      'Jobs an employee has started, but not yet finished, will show up here.',
+      "Jobs an employee has started, but not yet finished, will show up here.",
   },
   completed: {
     icon: CircleCheckIcon,
-    description: 'Jobs an employee has marked complete will show up here.',
+    description: "Jobs an employee has marked complete will show up here.",
   },
   cancelled: {
     icon: CircleXIcon,
-    description: 'Jobs called off before completion will show up here.',
+    description: "Jobs called off before completion will show up here.",
   },
   rejected: {
     icon: CircleXIcon,
-    description: 'Jobs declined on review will show up here.',
+    description: "Jobs declined on review will show up here.",
   },
 };
 
 function emptyStateFor(scope: JobScope, filter: JobFilter): EmptyStateSpec {
-  if (scope === 'today') {
+  if (scope === "today") {
     // Belt for the type system: the employee-only `pending_approval` chip
     // and the Rejected chip can't survive a move to Today (filterForScope
     // resets both), but the index must stay total.
     return {
-      title: 'No jobs yet',
+      title: "No jobs yet",
       ...EMPTY_BY_FILTER[
-        filter === 'pending_approval' || filter === 'rejected' ? 'all' : filter
+        filter === "pending_approval" || filter === "rejected" ? "all" : filter
       ],
     };
   }
-  if (scope === 'upcoming') {
+  if (scope === "upcoming") {
     return {
       icon: CalendarClockIcon,
-      title: 'No upcoming jobs',
-      description: 'Jobs booked for tomorrow or later will show up here.',
+      title: "No upcoming jobs",
+      description: "Jobs booked for tomorrow or later will show up here.",
     };
   }
-  if (scope === 'overdue') {
+  if (scope === "overdue") {
     return {
       icon: CircleAlertIcon,
-      title: 'Nothing overdue',
-      description: 'Jobs past their date that were never finished will show up here.',
+      title: "Nothing overdue",
+      description:
+        "Jobs past their date that were never finished will show up here.",
     };
   }
-  if (filter === 'completed') {
-    return { title: 'No history yet', ...EMPTY_BY_FILTER.completed };
+  if (filter === "completed") {
+    return { title: "No history yet", ...EMPTY_BY_FILTER.completed };
   }
-  if (filter === 'cancelled') {
-    return { title: 'No history yet', ...EMPTY_BY_FILTER.cancelled };
+  if (filter === "cancelled") {
+    return { title: "No history yet", ...EMPTY_BY_FILTER.cancelled };
   }
-  if (filter === 'rejected') {
-    return { title: 'No history yet', ...EMPTY_BY_FILTER.rejected };
+  if (filter === "rejected") {
+    return { title: "No history yet", ...EMPTY_BY_FILTER.rejected };
   }
   return {
     icon: ClipboardListIcon,
-    title: 'No history yet',
-    description: 'Finished, cancelled or declined jobs will show up here.',
+    title: "No history yet",
+    description: "Finished, cancelled or declined jobs will show up here.",
   };
 }
 
@@ -172,7 +186,7 @@ function emptyStateFor(scope: JobScope, filter: JobFilter): EmptyStateSpec {
  * stack — hence the composite props rather than plain tab props.
  */
 type Props = CompositeScreenProps<
-  BottomTabScreenProps<MainTabParamList, 'Jobs'>,
+  BottomTabScreenProps<MainTabParamList, "Jobs">,
   NativeStackScreenProps<RootStackParamList>
 >;
 
@@ -196,7 +210,7 @@ export default function JobsScreen({ navigation, route }: Props) {
   // queue, not the jobs store), so the segment state lives here while the
   // store's `scope` keeps tracking the GET /jobs buckets.
   const [pendingSelected, setPendingSelected] = useState(false);
-  const segment: ScreenScope = pendingSelected ? 'pending' : scope;
+  const segment: ScreenScope = pendingSelected ? "pending" : scope;
   // The bell's badge (Story 3.4) — refreshed on focus below, TTL-throttled
   // in the store, and driven live by the 3.3 socket's own refetch.
   const { unreadCount, loadUnreadCount } = useNotifications();
@@ -228,7 +242,7 @@ export default function JobsScreen({ navigation, route }: Props) {
   useFocusEffect(
     useCallback(() => {
       const paramScope = route.params?.scope;
-      if (paramScope === 'pending' && isAdminViewer) {
+      if (paramScope === "pending" && isAdminViewer) {
         // Epic 22 — the Home strip's deep link: the Pending segment is
         // screen-local, so this branch only flips the segment (the queue
         // store's mount effect loads it). Admin-only: a viewer has no
@@ -237,7 +251,7 @@ export default function JobsScreen({ navigation, route }: Props) {
       } else if (
         paramScope &&
         // A viewer deep-linked with `pending` has no such segment — ignore.
-        paramScope !== 'pending' &&
+        paramScope !== "pending" &&
         (paramScope !== scope || pendingSelected)
       ) {
         setPendingSelected(false);
@@ -254,7 +268,16 @@ export default function JobsScreen({ navigation, route }: Props) {
       if (pendingSelected) {
         void loadApprovalQueue();
       }
-    }, [route.params?.scope, scope, filter, loadJobs, navigation, loadUnreadCount, pendingSelected, isAdminViewer]),
+    }, [
+      route.params?.scope,
+      scope,
+      filter,
+      loadJobs,
+      navigation,
+      loadUnreadCount,
+      pendingSelected,
+      isAdminViewer,
+    ])
   );
 
   // A light header needs dark system icons. Pushed/popped rather than set
@@ -263,39 +286,42 @@ export default function JobsScreen({ navigation, route }: Props) {
   // one (Home's blue band). Popped when the tab loses focus.
   useFocusEffect(
     useCallback(() => {
-      const bar = StatusBar.pushStackEntry({ barStyle: 'dark-content' });
+      const bar = StatusBar.pushStackEntry({ barStyle: "dark-content" });
       return () => StatusBar.popStackEntry(bar);
-    }, []),
+    }, [])
   );
 
   /** Scope selector handler — one `loadJobs` with the reset/kept filter. */
   const handleScopeChange = useCallback(
     (next: ScreenScope) => {
       if (next === segment) return;
-      if (next === 'pending') {
+      if (next === "pending") {
         setPendingSelected(true);
         return;
       }
       setPendingSelected(false);
       void loadJobs(next, filterForScope(filter, next));
     },
-    [segment, filter, loadJobs],
+    [segment, filter, loadJobs]
   );
 
   // `customerId` → display name, for the card titles.
   const customerNames = useMemo(
-    () => new Map(customers.map(c => [c.id, c.name])),
-    [customers],
+    () => new Map(customers.map((c) => [c.id, c.name])),
+    [customers]
   );
 
   // `technicianId` → display name, from the server-issued roster.
   const technicianNames = useMemo(
-    () => new Map((profile?.technicians ?? []).map(t => [t.id, t.name])),
-    [profile],
+    () => new Map((profile?.technicians ?? []).map((t) => [t.id, t.name])),
+    [profile]
   );
   const technicianAvatarUrls = useMemo(
-    () => new Map((profile?.technicians ?? []).map(t => [t.id, t.avatarUrl ?? null])),
-    [profile],
+    () =>
+      new Map(
+        (profile?.technicians ?? []).map((t) => [t.id, t.avatarUrl ?? null])
+      ),
+    [profile]
   );
 
   // A failed refresh keeps its rows on screen behind a dismissible banner;
@@ -325,8 +351,11 @@ export default function JobsScreen({ navigation, route }: Props) {
   }, [refresh]);
 
   const isEmpty = !isLoading && !failedWithNoData && !hasData;
-  const { icon: EmptyIcon, title: emptyTitle, description: emptyDescription } =
-    emptyStateFor(scope, filter);
+  const {
+    icon: EmptyIcon,
+    title: emptyTitle,
+    description: emptyDescription,
+  } = emptyStateFor(scope, filter);
 
   const canWrite = useCanWrite();
   // Epic 22 — the Pending segment is the OWNER's approval queue: a viewer
@@ -334,8 +363,9 @@ export default function JobsScreen({ navigation, route }: Props) {
   // a viewer who opened it would land in a permanent 403 InlineError
   // (review 2026-11-13). The segment simply doesn't exist for them.
   const scopesForViewer = useMemo(
-    () => (isAdminViewer ? SCOPES : SCOPES.filter(s => s.value !== 'pending')),
-    [isAdminViewer],
+    () =>
+      isAdminViewer ? SCOPES : SCOPES.filter((s) => s.value !== "pending"),
+    [isAdminViewer]
   );
 
   // The tab-root header's back chevron (the Attendance tab's idiom): leave
@@ -345,31 +375,31 @@ export default function JobsScreen({ navigation, route }: Props) {
     if (navigation.canGoBack()) {
       navigation.goBack();
     } else {
-      navigation.navigate('MainTabs');
+      navigation.navigate("MainTabs");
     }
   }, [navigation]);
 
   const handleNewJob = () => {
-    navigation.navigate('NewJob');
+    navigation.navigate("NewJob");
   };
 
   const handleOpenNotifications = () => {
-    navigation.navigate('Notifications');
+    navigation.navigate("Notifications");
   };
 
   const handleOpenJob = useCallback(
     (job: ApiJob) => {
-      navigation.navigate('JobDetail', { jobId: job.id });
+      navigation.navigate("JobDetail", { jobId: job.id });
     },
-    [navigation],
+    [navigation]
   );
 
   /** The Pending queue's rows carry only the id — same destination. */
   const handleOpenJobById = useCallback(
     (jobId: string) => {
-      navigation.navigate('JobDetail', { jobId });
+      navigation.navigate("JobDetail", { jobId });
     },
-    [navigation],
+    [navigation]
   );
 
   const renderJob = useCallback(
@@ -383,18 +413,32 @@ export default function JobsScreen({ navigation, route }: Props) {
         urgencyNow={now}
         customerName={customerNames.get(item.customerId)}
         technicianName={technicianNames.get(item.technicianId)}
-        technicianAvatarUrl={technicianAvatarUrls.get(item.technicianId) ?? null}
+        technicianAvatarUrl={
+          technicianAvatarUrls.get(item.technicianId) ?? null
+        }
         onPress={handleOpenJob}
       />
     ),
-    [customerNames, technicianNames, technicianAvatarUrls, scope, now, handleOpenJob],
+    [
+      customerNames,
+      technicianNames,
+      technicianAvatarUrls,
+      scope,
+      now,
+      handleOpenJob,
+    ]
   );
 
   return (
-    <SafeAreaView style={styles.root} edges={['top']}>
+    <SafeAreaView style={styles.root} edges={["top"]}>
       <View style={styles.header}>
         <View style={styles.headerLeft}>
-          <IconButton variant="ghost" size="md" label="Go back" onPress={goBackSafely}>
+          <IconButton
+            variant="ghost"
+            size="md"
+            label="Go back"
+            onPress={goBackSafely}
+          >
             <ChevronLeft size={22} color={colors.textStrong} strokeWidth={2} />
           </IconButton>
           <Text style={styles.title}>Jobs</Text>
@@ -404,11 +448,14 @@ export default function JobsScreen({ navigation, route }: Props) {
             variant="ghost"
             size="md"
             label="Notifications"
-            onPress={handleOpenNotifications}>
+            onPress={handleOpenNotifications}
+          >
             <BellIcon size={22} color={colors.textStrong} strokeWidth={2} />
             {unreadCount !== null && unreadCount > 0 ? (
               <View style={styles.bellBadge}>
-                <Text style={styles.bellBadgeText}>{bellBadgeLabel(unreadCount)}</Text>
+                <Text style={styles.bellBadgeText}>
+                  {bellBadgeLabel(unreadCount)}
+                </Text>
               </View>
             ) : null}
           </IconButton>
@@ -420,7 +467,8 @@ export default function JobsScreen({ navigation, route }: Props) {
               size="md"
               shape="pill"
               onPress={handleNewJob}
-              leadingIcon={<PlusIcon size={18} color={colors.onPrimary} />}>
+              leadingIcon={<PlusIcon size={18} color={colors.onPrimary} />}
+            >
               New job
             </Button>
           ) : null}
@@ -429,8 +477,10 @@ export default function JobsScreen({ navigation, route }: Props) {
 
       <View style={styles.filterWrap}>
         <SegmentedControl
-          options={scopesForViewer.map(s =>
-            s.value === 'overdue' && overdueCount > 0 ? { ...s, badge: overdueCount } : s,
+          options={scopesForViewer.map((s) =>
+            s.value === "overdue" && overdueCount > 0
+              ? { ...s, badge: overdueCount }
+              : s
           )}
           value={segment}
           onChange={handleScopeChange}
@@ -446,11 +496,11 @@ export default function JobsScreen({ navigation, route }: Props) {
             sections stay discoverable. Visual hierarchy: the segmented
             control owns "you are here" (view switching); these chips are a
             filter and use a soft-tint active state (StatusFilterBar). */}
-        {segment === 'today' || segment === 'history' ? (
+        {segment === "today" || segment === "history" ? (
           <StatusFilterBar
             value={filter}
             onChange={setFilter}
-            filters={segment === 'today' ? TODAY_FILTERS : HISTORY_FILTERS}
+            filters={segment === "today" ? TODAY_FILTERS : HISTORY_FILTERS}
           />
         ) : null}
       </View>
@@ -458,7 +508,7 @@ export default function JobsScreen({ navigation, route }: Props) {
       {/* Epic 22 — the Pending segment swaps the jobs tree for the approval
           queue: different endpoint, different row shape, own state grammar
           (PendingQueue), so nothing of the GET /jobs branch runs under it. */}
-      {segment === 'pending' ? (
+      {segment === "pending" ? (
         <PendingQueue onOpenJob={handleOpenJobById} />
       ) : isLoading ? (
         <View style={styles.centered}>
@@ -469,14 +519,15 @@ export default function JobsScreen({ navigation, route }: Props) {
           {/* No onDismiss: with nothing on screen an X would only hide the
               message while the store still holds the error — Retry is the
               way out, so this banner stays non-dismissible. */}
-          <InlineError message={error ?? 'Something went wrong'} />
+          <InlineError message={error ?? "Something went wrong"} />
           <Button
             variant="secondary"
             size="md"
             onPress={() => {
               void refresh();
               void loadMyProfile({ force: true }); // fresh jobCounts for the badge too
-            }}>
+            }}
+          >
             Retry
           </Button>
         </View>
@@ -486,12 +537,15 @@ export default function JobsScreen({ navigation, route }: Props) {
               explain why they may be stale. */}
           {showBanner ? (
             <View style={styles.bannerWrap}>
-              <InlineError message={error ?? ''} onDismiss={() => setErrorDismissed(true)} />
+              <InlineError
+                message={error ?? ""}
+                onDismiss={() => setErrorDismissed(true)}
+              />
             </View>
           ) : null}
           <FlatList
             data={jobs}
-            keyExtractor={item => item.id}
+            keyExtractor={(item) => item.id}
             renderItem={renderJob}
             onEndReached={() => void loadMoreJobs()}
             onEndReachedThreshold={0.4}
@@ -527,22 +581,34 @@ export default function JobsScreen({ navigation, route }: Props) {
               // strip pointing at the Overdue segment.
               <View style={styles.emptyList}>
                 <EmptyState
-                  icon={<EmptyIcon size={36} color={colors.primary} strokeWidth={1.5} />}
+                  icon={
+                    <EmptyIcon
+                      size={36}
+                      color={colors.primary}
+                      strokeWidth={1.5}
+                    />
+                  }
                   title={emptyTitle}
                   description={
-                    canWrite || filter !== 'all'
+                    canWrite || filter !== "all"
                       ? emptyDescription
-                      : 'Jobs your team creates will show up here.'
+                      : "Jobs your team creates will show up here."
                   }
-                  ctaLabel={canWrite && scope === 'upcoming' ? 'Schedule a job' : undefined}
+                  ctaLabel={
+                    canWrite && scope === "upcoming"
+                      ? "Schedule a job"
+                      : undefined
+                  }
                   ctaIcon={
-                    canWrite && scope === 'upcoming' ? (
+                    canWrite && scope === "upcoming" ? (
                       <PlusIcon size={20} color={colors.onPrimary} />
                     ) : undefined
                   }
-                  onPressCta={canWrite && scope === 'upcoming' ? handleNewJob : undefined}
+                  onPressCta={
+                    canWrite && scope === "upcoming" ? handleNewJob : undefined
+                  }
                 />
-                {scope === 'upcoming' && overdueCount > 0 ? (
+                {scope === "upcoming" && overdueCount > 0 ? (
                   <DispatchTip overdueCount={overdueCount} />
                 ) : null}
               </View>
@@ -562,9 +628,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surfacePage,
   },
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     paddingHorizontal: spacing.s4,
     paddingTop: spacing.s4,
     paddingBottom: spacing.s3,
@@ -572,8 +638,8 @@ const styles = StyleSheet.create({
   // The chevron and the title share the leading edge; the actions keep the
   // trailing one (the Attendance tab's header geometry).
   headerLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
     flex: 1,
   },
@@ -583,13 +649,13 @@ const styles = StyleSheet.create({
   },
   // Bell + "New job" grouped on the trailing edge of the header row.
   headerActions: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
   },
   // Unread count pill, overlaid on the bell's top-right corner.
   bellBadge: {
-    position: 'absolute',
+    position: "absolute",
     top: 2,
     right: 0,
     minWidth: 16,
@@ -597,8 +663,8 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     paddingHorizontal: 4,
     backgroundColor: colors.danger,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
   },
   bellBadgeText: {
     ...typography.captionStrong,
@@ -620,8 +686,8 @@ const styles = StyleSheet.create({
   },
   centered: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     gap: spacing.s3,
     padding: spacing.s4,
   },

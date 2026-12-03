@@ -11,9 +11,9 @@
  * default stays the dashboard's LOAD_ERROR_COPY, so the dashboard is
  * untouched (one implementation, two messages).
  */
-import { View, StyleSheet } from 'react-native';
-import { Button, InlineError } from '../../../components/ui';
-import { spacing } from '../../../theme';
+import { View, StyleSheet } from "react-native";
+import { Button, InlineError } from "../../../components/ui";
+import { spacing } from "../../../theme";
 
 /** The dashboard's error banner copy (spec copy table) — the default. */
 export const LOAD_ERROR_COPY =

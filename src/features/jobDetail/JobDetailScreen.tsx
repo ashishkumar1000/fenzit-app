@@ -12,7 +12,7 @@
  * shouldn't hit it) renders the friendly not-available view; other failures
  * get an inline error with Retry.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -23,17 +23,21 @@ import {
   StyleSheet,
   Text,
   View,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import {
   ChevronLeft,
   Copy,
   FileQuestion,
   Info,
   XCircle,
-} from 'lucide-react-native';
-import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
-import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
+} from "lucide-react-native";
+import {
+  useNavigation,
+  useRoute,
+  type RouteProp,
+} from "@react-navigation/native";
+import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import {
   Badge,
   Button,
@@ -42,42 +46,47 @@ import {
   EmptyState,
   IconButton,
   InlineError,
-} from '../../components/ui';
-import { colors, palette, radius, shadow, spacing, typography } from '../../theme';
-import { jobService, mergeJobIntoDetail } from '../../services';
-import type { ApiError, ApiJob, JobDetail } from '../../services';
-import type { RootStackParamList } from '../../navigation/types';
-import { upsertJob } from '../jobs';
-import { removeApprovalQueueItem } from '../jobs/useApprovalQueue';
-import { loadMyProfile, useMyProfile } from '../profile';
-import { useCanWrite } from '../auth';
-import { flattenApiMessage } from './editJobModel';
-import { PersonRow } from './components/PersonRow';
-import { ActivityTimeline } from './components/ActivityTimeline';
-import { AttachmentGrid } from './components/AttachmentGrid';
-import { EditJobSheet } from './components/EditJobSheet';
-import { SectionCard } from './components/SectionCard';
-import { WorkflowStatusCard } from './components/WorkflowStatus';
-import { JobHeaderCard } from './components/JobHeaderCard';
-import { JobActionsSection } from './components/JobActionsSection';
-import { RejectJobSheet } from './components/RejectJobSheet';
-import { eventLabel } from './eventLabels';
+} from "../../components/ui";
 import {
-  jobSiteCoords,
-  lastKnownTechnicianLocation,
-} from './locationMetadata';
-import { formatTimeLabel, statusToBadge } from '../jobs/format';
-import { jobDetailDecisionNote } from '../team/teamModel';
-import { formatPhone } from '../profile';
-import { isAbort, openMaps, openTel } from '../../utils';
+  colors,
+  palette,
+  radius,
+  shadow,
+  spacing,
+  typography,
+} from "../../theme";
+import { jobService, mergeJobIntoDetail } from "../../services";
+import type { ApiError, ApiJob, JobDetail } from "../../services";
+import type { RootStackParamList } from "../../navigation/types";
+import { upsertJob } from "../jobs";
+import { removeApprovalQueueItem } from "../jobs/useApprovalQueue";
+import { loadMyProfile, useMyProfile } from "../profile";
+import { useCanWrite } from "../auth";
+import { flattenApiMessage } from "./editJobModel";
+import { PersonRow } from "./components/PersonRow";
+import { ActivityTimeline } from "./components/ActivityTimeline";
+import { AttachmentGrid } from "./components/AttachmentGrid";
+import { EditJobSheet } from "./components/EditJobSheet";
+import { SectionCard } from "./components/SectionCard";
+import { WorkflowStatusCard } from "./components/WorkflowStatus";
+import { JobHeaderCard } from "./components/JobHeaderCard";
+import { JobActionsSection } from "./components/JobActionsSection";
+import { RejectJobSheet } from "./components/RejectJobSheet";
+import { eventLabel } from "./eventLabels";
+import { jobSiteCoords, lastKnownTechnicianLocation } from "./locationMetadata";
+import { formatTimeLabel, statusToBadge } from "../jobs/format";
+import { jobDetailDecisionNote } from "../team/teamModel";
+import { formatPhone } from "../profile";
+import { isAbort, openMaps, openTel } from "../../utils";
 
-type Navigation = NativeStackNavigationProp<RootStackParamList, 'JobDetail'>;
+type Navigation = NativeStackNavigationProp<RootStackParamList, "JobDetail">;
 
 export default function JobDetailScreen() {
   const navigation = useNavigation<Navigation>();
   // Route-params guard: a deep link that lands here without a jobId has
   // nothing to show — pop back (or to the tabs) instead of crashing.
-  const jobId = useRoute<RouteProp<RootStackParamList, 'JobDetail'>>().params?.jobId;
+  const jobId =
+    useRoute<RouteProp<RootStackParamList, "JobDetail">>().params?.jobId;
 
   const [detail, setDetail] = useState<JobDetail | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -102,7 +111,9 @@ export default function JobDetailScreen() {
   const [deciding, setDeciding] = useState(false);
   // Which decision is in flight — the tapped button shows the spinner, so
   // the owner can tell which call is running (Sally review 2026-11-13).
-  const [decidingKind, setDecidingKind] = useState<'approve' | 'reject' | null>(null);
+  const [decidingKind, setDecidingKind] = useState<"approve" | "reject" | null>(
+    null
+  );
   // A double-tap on Approve/Reject confirm must not fire the request twice —
   // same guard as the cancel PATCH.
   const isDecidingRef = useRef(false);
@@ -110,17 +121,21 @@ export default function JobDetailScreen() {
   // Copy affordances on the person cards (after the phone number): a brief
   // "Copied" note confirms the tap. Copies the raw diallable number.
   const [copiedPhone, setCopiedPhone] = useState<
-    'customer' | 'technician' | null
+    "customer" | "technician" | null
   >(null);
   const copyResetRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(
     () => () => {
       if (copyResetRef.current) clearTimeout(copyResetRef.current);
     },
-    [],
+    []
   );
   const copyPhone = useCallback(
-    (side: 'customer' | 'technician', countryCode: string, phoneNumber: string) => {
+    (
+      side: "customer" | "technician",
+      countryCode: string,
+      phoneNumber: string
+    ) => {
       // No number, nothing to copy — mirror openTel's guard so a blank
       // half never earns the "Copied" feedback.
       if (!countryCode.trim() || !phoneNumber.trim()) return;
@@ -129,7 +144,7 @@ export default function JobDetailScreen() {
       if (copyResetRef.current) clearTimeout(copyResetRef.current);
       copyResetRef.current = setTimeout(() => setCopiedPhone(null), 2000);
     },
-    [],
+    []
   );
 
   // One request at a time: a retry/refresh is ignored while a fetch is in
@@ -163,14 +178,14 @@ export default function JobDetailScreen() {
         } else {
           // A failed refresh keeps its content on screen (spec §3) — the
           // spinner ending is the only feedback; log so it isn't silent.
-          console.warn('[JobDetail] refresh failed →', apiError);
+          console.warn("[JobDetail] refresh failed →", apiError);
         }
       } finally {
         setIsLoading(false);
         isBusyRef.current = false;
       }
     },
-    [jobId],
+    [jobId]
   );
 
   // Fetch on mount; the in-flight request is aborted if the screen unmounts.
@@ -186,7 +201,7 @@ export default function JobDetailScreen() {
     if (navigation.canGoBack()) {
       navigation.goBack();
     } else {
-      navigation.navigate('MainTabs');
+      navigation.navigate("MainTabs");
     }
   }, [navigation]);
 
@@ -218,7 +233,7 @@ export default function JobDetailScreen() {
     // addresses and crashes the next render (`technician.skills.length` —
     // seen live in Crashlytics 2026-11). The helper keeps the detail's own
     // embeds; the silent refetch below brings fresh ones.
-    setDetail(prev => mergeJobIntoDetail(prev, updated));
+    setDetail((prev) => mergeJobIntoDetail(prev, updated));
     upsertJob(updated);
     // Force: a successful mutation must land on Home's tiles immediately,
     // bypassing the focus-refresh throttle. Fire-and-forget — a failure here
@@ -228,7 +243,7 @@ export default function JobDetailScreen() {
 
   const handleEditSaved = useCallback(
     (updated: ApiJob) => applyJobUpdate(updated),
-    [applyJobUpdate],
+    [applyJobUpdate]
   );
 
   const handleEditClosed = useCallback(() => {
@@ -248,12 +263,14 @@ export default function JobDetailScreen() {
     isCancellingRef.current = true;
     setCancelSubmitting(true);
     try {
-      const updated = await jobService.update(detail.id, { status: 'cancelled' });
+      const updated = await jobService.update(detail.id, {
+        status: "cancelled",
+      });
       applyJobUpdate(updated);
       void load(false);
     } catch (caught) {
       const apiError = caught as ApiError;
-      if (apiError.code === 'JOB_NOT_MODIFIABLE') {
+      if (apiError.code === "JOB_NOT_MODIFIABLE") {
         // The job started between opening the dialog and confirming — the
         // refreshed detail shows why the cancel didn't happen.
         void load(false);
@@ -264,7 +281,7 @@ export default function JobDetailScreen() {
       // dialog closes beneath it (the alert is the communication now).
       Alert.alert(
         "Couldn't cancel the job",
-        flattenApiMessage(apiError.message) || 'Please try again.',
+        flattenApiMessage(apiError.message) || "Please try again."
       );
     } finally {
       isCancellingRef.current = false;
@@ -284,7 +301,7 @@ export default function JobDetailScreen() {
   // detail so the screen shows the new state. A 409 means the owner already
   // decided (another device or a double fire) — the reload reconciles.
   const handleDecision = useCallback(
-    async (decision: 'approve' | 'reject', reason?: string) => {
+    async (decision: "approve" | "reject", reason?: string) => {
       if (!detail || isDecidingRef.current) return;
       isDecidingRef.current = true;
       setDeciding(true);
@@ -295,14 +312,18 @@ export default function JobDetailScreen() {
       // and the decision bar would linger on stale state (review 2026-11-13).
       latestControllerRef.current?.abort();
       try {
-        const updated = await jobService.decidePending(detail.id, decision, reason);
+        const updated = await jobService.decidePending(
+          detail.id,
+          decision,
+          reason
+        );
         applyJobUpdate(updated);
         removeApprovalQueueItem(updated.id);
         void load(false);
         setIsRejectOpen(false);
       } catch (caught) {
         const apiError = caught as ApiError;
-        if (apiError.code === 'JOB_NOT_PENDING') {
+        if (apiError.code === "JOB_NOT_PENDING") {
           // Already decided elsewhere — reconcile: the stale row leaves the
           // queue too (it may still be on screen), and the reload shows the
           // decision. No alert: nothing the owner did here failed.
@@ -313,7 +334,7 @@ export default function JobDetailScreen() {
         }
         Alert.alert(
           "Couldn't save the decision",
-          flattenApiMessage(apiError.message) || 'Please try again.',
+          flattenApiMessage(apiError.message) || "Please try again."
         );
       } finally {
         isDecidingRef.current = false;
@@ -321,16 +342,18 @@ export default function JobDetailScreen() {
         setDecidingKind(null);
       }
     },
-    [applyJobUpdate, detail, load],
+    [applyJobUpdate, detail, load]
   );
 
   const openRejectSheet = useCallback(() => setIsRejectOpen(true), []);
 
   if (!jobId) return null;
 
-  const notFound = Boolean(error && (error.status === 404 || error.status === 403));
+  const notFound = Boolean(
+    error && (error.status === 404 || error.status === 403)
+  );
   const failedWithNoDetail = Boolean(error && !detail && !notFound);
-  const urgent = detail?.priority === 'urgent';
+  const urgent = detail?.priority === "urgent";
   const statusBadge = detail ? statusToBadge(detail.status) : null;
   // Latest captured GPS fix from the activity log — null until the
   // technician has completed a location-required step; gates the Direction
@@ -343,28 +366,30 @@ export default function JobDetailScreen() {
   // the same "nothing to search → nothing to open" rule `openMaps` applies.
   const customerDirection = detail
     ? Boolean(
-        (detail.customer.latitude != null && detail.customer.longitude != null) ||
-          detail.customer.address?.trim() ||
-          detail.customer.city?.trim(),
+        (detail.customer.latitude != null &&
+          detail.customer.longitude != null) ||
+        detail.customer.address?.trim() ||
+        detail.customer.city?.trim()
       )
     : false;
 
   return (
-    <SafeAreaView style={styles.root} edges={['top']}>
+    <SafeAreaView style={styles.root} edges={["top"]}>
       <StatusBar barStyle="dark-content" />
       <View style={styles.header}>
         <IconButton
           variant="ghost"
           size="md"
           label="Go back"
-          onPress={goBackSafely}>
+          onPress={goBackSafely}
+        >
           <ChevronLeft size={22} color={colors.textStrong} strokeWidth={2} />
         </IconButton>
         <View style={styles.titleStack}>
           <Text style={styles.title} numberOfLines={1}>
             {/* The customer's name leads; the placeholder covers loading /
                 error views (deep-link safe). */}
-            {detail?.customer.name || 'Job details'}
+            {detail?.customer.name || "Job details"}
           </Text>
           {detail?.jobNumber ? (
             // The job's human reference as a persistent secondary line —
@@ -380,7 +405,13 @@ export default function JobDetailScreen() {
       {notFound ? (
         <View style={styles.centered}>
           <EmptyState
-            icon={<FileQuestion size={36} color={colors.primary} strokeWidth={1.5} />}
+            icon={
+              <FileQuestion
+                size={36}
+                color={colors.primary}
+                strokeWidth={1.5}
+              />
+            }
             title="This job isn't available"
             description="It may have been removed or reassigned."
           />
@@ -390,7 +421,7 @@ export default function JobDetailScreen() {
         </View>
       ) : failedWithNoDetail ? (
         <View style={styles.centered}>
-          <InlineError message={error?.message ?? 'Something went wrong'} />
+          <InlineError message={error?.message ?? "Something went wrong"} />
           <Button variant="secondary" size="md" onPress={() => void load()}>
             Retry
           </Button>
@@ -404,350 +435,404 @@ export default function JobDetailScreen() {
           <ScrollView
             style={styles.scrollFlex}
             contentContainerStyle={styles.content}
-          showsVerticalScrollIndicator={false}
-          refreshControl={
-            <RefreshControl
-              refreshing={isRefreshing}
-              onRefresh={handleRefresh}
-              colors={[colors.primary]}
-              tintColor={colors.primary}
-            />
-          }>
-          {/* 1. Header card: badges → service line → meta rows → progress →
+            showsVerticalScrollIndicator={false}
+            refreshControl={
+              <RefreshControl
+                refreshing={isRefreshing}
+                onRefresh={handleRefresh}
+                colors={[colors.primary]}
+                tintColor={colors.primary}
+              />
+            }
+          >
+            {/* 1. Header card: badges → service line → meta rows → progress →
               description / notes behind dividers. */}
-          <JobHeaderCard detail={detail} urgent={urgent} statusBadge={statusBadge} />
+            <JobHeaderCard
+              detail={detail}
+              urgent={urgent}
+              statusBadge={statusBadge}
+            />
 
-          {/* Epic 22 (CAP-5) — the owner sees the rejection reason they (or
+            {/* Epic 22 (CAP-5) — the owner sees the rejection reason they (or
               another admin) gave: the badge alone says "Rejected"; the
               reason is what the review promise made visible. A rejected job
               with NO reason still reads the badge honestly. */}
-          {detail.status === 'rejected' && detail.rejectionReason ? (
-            <View style={styles.rejectionNote}>
-              <Badge status="rejected" dot size="sm">
-                Owner's reason
-              </Badge>
-              <Text style={styles.rejectionText}>{detail.rejectionReason}</Text>
-            </View>
-          ) : null}
-
-          {/* 1.5. Workflow status — show progress through workflow steps when
-              the job has a template. Epic 22 — a pending/rejected job never
-              entered the workflow (the owner hasn't approved it), so the
-              chain stays hidden until it actually starts. */}
-          {detail.workflowTemplate?.steps &&
-          detail.status !== 'pending_approval' &&
-          detail.status !== 'rejected' ? (
-            <WorkflowStatusCard
-              steps={detail.workflowTemplate.steps}
-              currentStepIndex={detail.currentStepIndex ?? null}
-              jobStatus={detail.status}
-            />
-          ) : null}
-
-          {/* 2. Actions slot — edit + cancel for scheduled and pending jobs
-              (CAP-5: a pending employee job takes owner edits). Approve /
-              Reject live in the sticky decision bar below the scroll. */}
-          {canWrite ? (
-            <JobActionsSection
-              jobStatus={detail.status}
-              onEdit={() => setIsEditOpen(true)}
-              onCancel={confirmCancel}
-            />
-          ) : null}
-
-          {/* 3. Customer */}
-          <SectionCard title="Customer">
-            <PersonRow
-              name={detail.customer.name}
-              countryCode={detail.customer.countryCode}
-              phoneNumber={detail.customer.phoneNumber}
-              subLine={formatPhone(detail.customer)}
-              action={
-                <>
-                  <IconButton
-                    variant="ghost"
-                    size="sm"
-                    label="Copy customer phone number"
-                    onPress={() =>
-                      copyPhone(
-                        'customer',
-                        detail.customer.countryCode,
-                        detail.customer.phoneNumber,
-                      )
-                    }>
-                    <Copy size={15} color={colors.textMuted} strokeWidth={2} />
-                  </IconButton>
-                  {copiedPhone === 'customer' ? (
-                    <Text
-                      style={styles.copiedNote}
-                      accessibilityLiveRegion="polite">
-                      Copied
-                    </Text>
-                  ) : null}
-                </>
-              }
-            />
-            {detail.customer.addressDetails ? (
-              <Text style={styles.customerDetails} numberOfLines={2}>
-                {detail.customer.addressDetails}
-              </Text>
-            ) : null}
-            {/* Address + city now live only in the header card's bordered
-                box — no duplicate here. The details line above is different:
-                it's the user-entered flat/building/floor detail (CAP-5),
-                which the geocoded service location never carries. */}
-            <View style={styles.buttonRow}>
-              <Button
-                variant="secondary"
-                size="md"
-                style={{ flex: 1, gap: spacing.s1 }}
-                onPress={() =>
-                  void openTel(detail.customer.countryCode, detail.customer.phoneNumber)
-                }>
-                Call
-              </Button>
-              <Button
-                variant="primary"
-                size="md"
-                style={{ flex: 1, gap: spacing.s1 }}
-                disabled={!customerDirection}
-                onPress={() =>
-                  void openMaps(
-                    detail.customer.address ?? '',
-                    detail.customer.city,
-                    {
-                      latitude: detail.customer.latitude,
-                      longitude: detail.customer.longitude,
-                    },
-                  )
-                }>
-                Directions
-              </Button>
-            </View>
-            {!customerDirection ? (
-              <View style={styles.disabledHintRow}>
-                <Info size={13} color={colors.textMuted} strokeWidth={2} />
-                <Text style={styles.disabledHint}>
-                  No address or location is saved for this customer yet.
+            {detail.status === "rejected" && detail.rejectionReason ? (
+              <View style={styles.rejectionNote}>
+                <Badge status="rejected" dot size="sm">
+                  Owner's reason
+                </Badge>
+                <Text style={styles.rejectionText}>
+                  {detail.rejectionReason}
                 </Text>
               </View>
             ) : null}
-          </SectionCard>
 
-          {/* 4. Technician */}
-          <SectionCard title="Employee">
-            <PersonRow
-              name={detail.technician.name}
-              countryCode={detail.technician.countryCode}
-              phoneNumber={detail.technician.phoneNumber}
-              subLine={formatPhone(detail.technician)}
-              avatarUrl={detail.technician.avatarUrl ?? null}
-              action={
-                <>
-                  <IconButton
-                    variant="ghost"
-                    size="sm"
-                    label="Copy employee phone number"
-                    onPress={() =>
-                      copyPhone(
-                        'technician',
-                        detail.technician.countryCode,
-                        detail.technician.phoneNumber,
-                      )
-                    }>
-                    <Copy size={15} color={colors.textMuted} strokeWidth={2} />
-                  </IconButton>
-                  {copiedPhone === 'technician' ? (
-                    <Text
-                      style={styles.copiedNote}
-                      accessibilityLiveRegion="polite">
-                      Copied
-                    </Text>
-                  ) : null}
-                </>
-              }
-            />
-            {/* Optional-chained, not bare `.length`: the detail endpoint and
+            {/* 1.5. Workflow status — show progress through workflow steps when
+              the job has a template. Epic 22 — a pending/rejected job never
+              entered the workflow (the owner hasn't approved it), so the
+              chain stays hidden until it actually starts. */}
+            {detail.workflowTemplate?.steps &&
+            detail.status !== "pending_approval" &&
+            detail.status !== "rejected" ? (
+              <WorkflowStatusCard
+                steps={detail.workflowTemplate.steps}
+                currentStepIndex={detail.currentStepIndex ?? null}
+                jobStatus={detail.status}
+              />
+            ) : null}
+
+            {/* 2. Actions slot — edit + cancel for scheduled and pending jobs
+              (CAP-5: a pending employee job takes owner edits). Approve /
+              Reject live in the sticky decision bar below the scroll. */}
+            {canWrite ? (
+              <JobActionsSection
+                jobStatus={detail.status}
+                onEdit={() => setIsEditOpen(true)}
+                onCancel={confirmCancel}
+              />
+            ) : null}
+
+            {/* 3. Customer */}
+            <SectionCard title="Customer">
+              <PersonRow
+                name={detail.customer.name}
+                countryCode={detail.customer.countryCode}
+                phoneNumber={detail.customer.phoneNumber}
+                subLine={formatPhone(detail.customer)}
+                action={
+                  <>
+                    <IconButton
+                      variant="ghost"
+                      size="sm"
+                      label="Copy customer phone number"
+                      onPress={() =>
+                        copyPhone(
+                          "customer",
+                          detail.customer.countryCode,
+                          detail.customer.phoneNumber
+                        )
+                      }
+                    >
+                      <Copy
+                        size={15}
+                        color={colors.textMuted}
+                        strokeWidth={2}
+                      />
+                    </IconButton>
+                    {copiedPhone === "customer" ? (
+                      <Text
+                        style={styles.copiedNote}
+                        accessibilityLiveRegion="polite"
+                      >
+                        Copied
+                      </Text>
+                    ) : null}
+                  </>
+                }
+              />
+              {detail.customer.addressDetails ? (
+                <Text style={styles.customerDetails} numberOfLines={2}>
+                  {detail.customer.addressDetails}
+                </Text>
+              ) : null}
+              {/* Address + city now live only in the header card's bordered
+                box — no duplicate here. The details line above is different:
+                it's the user-entered flat/building/floor detail (CAP-5),
+                which the geocoded service location never carries. */}
+              <View style={styles.buttonRow}>
+                <Button
+                  variant="secondary"
+                  size="md"
+                  style={{ flex: 1, gap: spacing.s1 }}
+                  onPress={() =>
+                    void openTel(
+                      detail.customer.countryCode,
+                      detail.customer.phoneNumber
+                    )
+                  }
+                >
+                  Call
+                </Button>
+                <Button
+                  variant="primary"
+                  size="md"
+                  style={{ flex: 1, gap: spacing.s1 }}
+                  disabled={!customerDirection}
+                  onPress={() =>
+                    void openMaps(
+                      detail.customer.address ?? "",
+                      detail.customer.city,
+                      {
+                        latitude: detail.customer.latitude,
+                        longitude: detail.customer.longitude,
+                      }
+                    )
+                  }
+                >
+                  Directions
+                </Button>
+              </View>
+              {!customerDirection ? (
+                <View style={styles.disabledHintRow}>
+                  <Info size={13} color={colors.textMuted} strokeWidth={2} />
+                  <Text style={styles.disabledHint}>
+                    No address or location is saved for this customer yet.
+                  </Text>
+                </View>
+              ) : null}
+            </SectionCard>
+
+            {/* 4. Technician */}
+            <SectionCard title="Employee">
+              <PersonRow
+                name={detail.technician.name}
+                countryCode={detail.technician.countryCode}
+                phoneNumber={detail.technician.phoneNumber}
+                subLine={formatPhone(detail.technician)}
+                avatarUrl={detail.technician.avatarUrl ?? null}
+                action={
+                  <>
+                    <IconButton
+                      variant="ghost"
+                      size="sm"
+                      label="Copy employee phone number"
+                      onPress={() =>
+                        copyPhone(
+                          "technician",
+                          detail.technician.countryCode,
+                          detail.technician.phoneNumber
+                        )
+                      }
+                    >
+                      <Copy
+                        size={15}
+                        color={colors.textMuted}
+                        strokeWidth={2}
+                      />
+                    </IconButton>
+                    {copiedPhone === "technician" ? (
+                      <Text
+                        style={styles.copiedNote}
+                        accessibilityLiveRegion="polite"
+                      >
+                        Copied
+                      </Text>
+                    ) : null}
+                  </>
+                }
+              />
+              {/* Optional-chained, not bare `.length`: the detail endpoint and
                 the merge both guarantee the array today, but this line is
                 where the one embed-shape surprise already crashed in
                 production (Crashlytics 2026-11) — a missing chips row beats
                 a crash if any future path leaves `skills` undefined. */}
-            {detail.technician.skills?.length ? (
+              {detail.technician.skills?.length ? (
                 <View style={styles.skillsRow}>
                   <Text style={styles.skillsLabel}>Skills</Text>
                   <View style={styles.skillsChips}>
                     {(detail.technician.skills ?? []).map((skill) => (
-                        <Badge key={skill} status="scheduled" tone="soft" size="sm">
-                          {skill}
-                        </Badge>
+                      <Badge
+                        key={skill}
+                        status="scheduled"
+                        tone="soft"
+                        size="sm"
+                      >
+                        {skill}
+                      </Badge>
                     ))}
                   </View>
                 </View>
+              ) : null}
+              <View style={styles.buttonRow}>
+                <Button
+                  variant="secondary"
+                  size="md"
+                  style={{ flex: 1, gap: spacing.s1 }}
+                  onPress={() =>
+                    void openTel(
+                      detail.technician.countryCode,
+                      detail.technician.phoneNumber
+                    )
+                  }
+                >
+                  Call
+                </Button>
+                <Button
+                  variant="primary"
+                  size="md"
+                  style={{ flex: 1, gap: spacing.s1 }}
+                  disabled={!lastKnownLocation}
+                  onPress={() => void openMaps("", null, lastKnownLocation)}
+                >
+                  Directions
+                </Button>
+              </View>
+              {!lastKnownLocation ? (
+                <View style={styles.disabledHintRow}>
+                  <Info
+                    size={13}
+                    color={colors.textMuted}
+                    strokeWidth={2}
+                    style={{ marginTop: spacing.s1 }}
+                  />
+                  <Text style={styles.disabledHint}>
+                    Directions appear once the employee's location is captured
+                    on a step.
+                  </Text>
+                </View>
+              ) : (
+                // Enabled-state hint: make clear this is the position captured
+                // at step time, not live tracking (story 7.10 — display only).
+                <View style={styles.disabledHintRow}>
+                  <Info
+                    size={13}
+                    color={colors.textMuted}
+                    strokeWidth={2}
+                    style={{ marginTop: spacing.s1 }}
+                  />
+                  <Text style={styles.disabledHint}>
+                    Directions will take you to the employee's last known
+                    location, not live tracking.
+                  </Text>
+                </View>
+              )}
+            </SectionCard>
+
+            {/* 5. Photos & signature — only when the job has attachments. */}
+            {detail.attachments.length ? (
+              <SectionCard title="Photos & signature">
+                <AttachmentGrid
+                  attachments={detail.attachments}
+                  jobId={detail.id}
+                />
+              </SectionCard>
             ) : null}
-            <View style={styles.buttonRow}>
-              <Button
-                variant="secondary"
-                size="md"
-                style={{ flex: 1, gap: spacing.s1 }}
-                onPress={() =>
-                  void openTel(detail.technician.countryCode, detail.technician.phoneNumber)
-                }>
-                Call
-              </Button>
-              <Button
-                variant="primary"
-                size="md"
-                style={{ flex: 1, gap: spacing.s1 }}
-                disabled={!lastKnownLocation}
-                onPress={() =>
-                  void openMaps('', null, lastKnownLocation)
-                }>
-                Directions
-              </Button>
-            </View>
-            {!lastKnownLocation ? (
-              <View style={styles.disabledHintRow}>
-                <Info size={13} color={colors.textMuted} strokeWidth={2} style={{marginTop: spacing.s1}}/>
-                <Text style={styles.disabledHint}>
-                  Directions appear once the employee's location is
-                  captured on a step.
-                </Text>
-              </View>
-            ) : (
-              // Enabled-state hint: make clear this is the position captured
-              // at step time, not live tracking (story 7.10 — display only).
-              <View style={styles.disabledHintRow}>
-                <Info size={13} color={colors.textMuted} strokeWidth={2} style={{marginTop: spacing.s1}}/>
-                <Text style={styles.disabledHint}>
-                  Directions will take you to the employee's last known
-                  location, not live tracking.
-                </Text>
-              </View>
-            )}
 
-          </SectionCard>
+            {/* 6. Activity — oldest-first timeline; nothing logged yet → no card. */}
+            {detail.activityLog.length ? (
+              <SectionCard title="Activity Timeline">
+                <ActivityTimeline
+                  entries={detail.activityLog}
+                  workflowTemplate={detail.workflowTemplate}
+                  jobSite={jobSiteCoords(detail.customer)}
+                />
+              </SectionCard>
+            ) : null}
+          </ScrollView>
 
-          {/* 5. Photos & signature — only when the job has attachments. */}
-          {detail.attachments.length ? (
-            <SectionCard title="Photos & signature">
-              <AttachmentGrid attachments={detail.attachments} jobId={detail.id} />
-            </SectionCard>
-          ) : null}
-
-          {/* 6. Activity — oldest-first timeline; nothing logged yet → no card. */}
-          {detail.activityLog.length ? (
-            <SectionCard title="Activity Timeline">
-              <ActivityTimeline
-                entries={detail.activityLog}
-                workflowTemplate={detail.workflowTemplate}
-                jobSite={jobSiteCoords(detail.customer)}
-              />
-            </SectionCard>
-          ) : null}
-        </ScrollView>
-
-        {/* Epic 22 — the pending job's decision bar: sticky, loud (the amber
+          {/* Epic 22 — the pending job's decision bar: sticky, loud (the amber
             family the Pending badge wears, lifted off the page by the sheet
             shadow), and bottom safe-area inset so the buttons clear the
             gesture bar. Epic 24 (24-5): the bar is gated on the row's own
             `decision` when the caller is not an admin — a viewer manager
             decides their subtree's jobs, and a row somebody closer owns
             shows the quiet reason instead of a button that would 403. */}
-        {detail.status === 'pending_approval' &&
-        (canWrite || detail.decision?.canDecide === true) ? (
-          <SafeAreaView edges={['bottom']} style={styles.decisionFooter}>
-            <Text style={styles.decisionNote}>
-              {detail.technician?.name?.trim()
-                ? `${detail.technician.name.trim()} created this job.`
-                : 'An employee created this job.'}{' '}
-              Approve it to schedule it like any other job.
-            </Text>
-            <View style={styles.actionsRow}>
-              <Button
-                variant="secondary"
-                size="lg"
-                style={styles.decisionButton}
-                disabled={deciding}
-                loading={decidingKind === 'reject'}
-                onPress={openRejectSheet}>
-                Reject
-              </Button>
-              <Button
-                variant="primary"
-                size="lg"
-                style={styles.decisionButton}
-                disabled={deciding}
-                loading={decidingKind === 'approve'}
-                onPress={() => void handleDecision('approve')}>
-                Approve
-              </Button>
-            </View>
-          </SafeAreaView>
-        ) : detail.status === 'pending_approval' && detail.decision != null ? (
-          <SafeAreaView edges={['bottom']} style={styles.decisionFooter}>
-            <Text style={styles.decisionNote}>
-              {jobDetailDecisionNote(detail.decision, detail.technician?.name) ?? ''}
-            </Text>
-          </SafeAreaView>
-        ) : null}
+          {detail.status === "pending_approval" &&
+          (canWrite || detail.decision?.canDecide === true) ? (
+            <SafeAreaView edges={["bottom"]} style={styles.decisionFooter}>
+              <Text style={styles.decisionNote}>
+                {detail.technician?.name?.trim()
+                  ? `${detail.technician.name.trim()} created this job.`
+                  : "An employee created this job."}{" "}
+                Approve it to schedule it like any other job.
+              </Text>
+              <View style={styles.actionsRow}>
+                <Button
+                  variant="secondary"
+                  size="lg"
+                  style={styles.decisionButton}
+                  disabled={deciding}
+                  loading={decidingKind === "reject"}
+                  onPress={openRejectSheet}
+                >
+                  Reject
+                </Button>
+                <Button
+                  variant="primary"
+                  size="lg"
+                  style={styles.decisionButton}
+                  disabled={deciding}
+                  loading={decidingKind === "approve"}
+                  onPress={() => void handleDecision("approve")}
+                >
+                  Approve
+                </Button>
+              </View>
+            </SafeAreaView>
+          ) : detail.status === "pending_approval" &&
+            detail.decision != null ? (
+            <SafeAreaView edges={["bottom"]} style={styles.decisionFooter}>
+              <Text style={styles.decisionNote}>
+                {jobDetailDecisionNote(
+                  detail.decision,
+                  detail.technician?.name
+                ) ?? ""}
+              </Text>
+            </SafeAreaView>
+          ) : null}
 
-        {/* Gated on `detail`, never on `isEditOpen`: TrueSheet's unmount does
+          {/* Gated on `detail`, never on `isEditOpen`: TrueSheet's unmount does
             NOT dismiss a presented sheet, so unmounting on close would strand
             the native sheet on screen, frozen (seen live 2026-09-15 — the
             sheet stayed on "Saving…" after a successful save). Kept mounted
             while the detail exists, `visible` alone drives present/dismiss. */}
-        {detail && canWrite ? (
-          <>
-            <EditJobSheet
-              visible={isEditOpen}
-              job={detail}
-              technicians={profile?.technicians ?? []}
-              onClose={handleEditClosed}
-              onSaved={handleEditSaved}
-            />
+          {detail && canWrite ? (
+            <>
+              <EditJobSheet
+                visible={isEditOpen}
+                job={detail}
+                technicians={profile?.technicians ?? []}
+                onClose={handleEditClosed}
+                onSaved={handleEditSaved}
+              />
 
-            {/* Epic 22 — the reject path's reason sheet. The subtitle names
+              {/* Epic 22 — the reject path's reason sheet. The subtitle names
                 the employee who created the job (their id is the pending
                 job's technician — CAP-2 creator-assigned). */}
+              <RejectJobSheet
+                visible={isRejectOpen}
+                jobNumber={detail.jobNumber}
+                employeeName={detail.technician?.name ?? null}
+                submitting={deciding}
+                onClose={() => setIsRejectOpen(false)}
+                onConfirm={(reason) =>
+                  void handleDecision("reject", reason || undefined)
+                }
+              />
+            </>
+          ) : null}
+
+          {/* Epic 24 — a non-admin manager's reject sheet (the owner's copy
+            above stays inside the canWrite block, so the edit sheet and
+            every write affordance remain admin-only). */}
+          {detail && !canWrite && detail.decision?.canDecide === true ? (
             <RejectJobSheet
               visible={isRejectOpen}
               jobNumber={detail.jobNumber}
               employeeName={detail.technician?.name ?? null}
               submitting={deciding}
               onClose={() => setIsRejectOpen(false)}
-              onConfirm={reason => void handleDecision('reject', reason || undefined)}
+              onConfirm={(reason) =>
+                void handleDecision("reject", reason || undefined)
+              }
             />
-          </>
-        ) : null}
+          ) : null}
 
-        {/* Epic 24 — a non-admin manager's reject sheet (the owner's copy
-            above stays inside the canWrite block, so the edit sheet and
-            every write affordance remain admin-only). */}
-        {detail && !canWrite && detail.decision?.canDecide === true ? (
-          <RejectJobSheet
-            visible={isRejectOpen}
-            jobNumber={detail.jobNumber}
-            employeeName={detail.technician?.name ?? null}
-            submitting={deciding}
-            onClose={() => setIsRejectOpen(false)}
-            onConfirm={reason => void handleDecision('reject', reason || undefined)}
+          <ConfirmDialog
+            visible={cancelConfirmOpen && detail != null}
+            title="Cancel job"
+            message="The employee will no longer see this job."
+            confirmLabel="Cancel job"
+            confirmVariant="danger"
+            icon={<XCircle size={20} color={colors.danger} strokeWidth={2} />}
+            cancelLabel="Keep job"
+            submitting={cancelSubmitting}
+            onConfirm={() => void handleCancelJob()}
+            onCancel={() => setCancelConfirmOpen(false)}
           />
-        ) : null}
-
-        <ConfirmDialog
-          visible={cancelConfirmOpen && detail != null}
-          title="Cancel job"
-          message="The employee will no longer see this job."
-          confirmLabel="Cancel job"
-          confirmVariant="danger"
-          icon={<XCircle size={20} color={colors.danger} strokeWidth={2} />}
-          cancelLabel="Keep job"
-          submitting={cancelSubmitting}
-          onConfirm={() => void handleCancelJob()}
-          onCancel={() => setCancelConfirmOpen(false)}
-        />
-      </View>
-    )}
+        </View>
+      )}
     </SafeAreaView>
   );
 }
@@ -782,8 +867,8 @@ const styles = StyleSheet.create({
     color: colors.status.pendingApproval.fg,
   },
   actionsRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s3,
   },
   decisionButton: {
@@ -803,8 +888,8 @@ const styles = StyleSheet.create({
   },
   // Back header pattern (spec §0): icon button + title@20, hairline under.
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s3,
     paddingHorizontal: spacing.s4,
     paddingVertical: spacing.s2,
@@ -828,8 +913,8 @@ const styles = StyleSheet.create({
   },
   centered: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     gap: spacing.s3,
     padding: spacing.s4,
   },
@@ -839,7 +924,7 @@ const styles = StyleSheet.create({
   },
   // Extra air between a PersonRow and the meta rows below it in a section.
   skillsRow: {
-    alignItems: 'flex-start',
+    alignItems: "flex-start",
     gap: spacing.s1,
     marginTop: spacing.s2,
   },
@@ -855,12 +940,12 @@ const styles = StyleSheet.create({
   // The stray `flex: 1` went too — meaningless in an auto-height column.
   // The wrap already bounds growth — skills are a handful, not a list.
   skillsChips: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+    flexDirection: "row",
+    flexWrap: "wrap",
     gap: spacing.s2,
   },
   buttonRow: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: spacing.s2,
     marginTop: spacing.s3,
   },
@@ -878,8 +963,8 @@ const styles = StyleSheet.create({
   // Why a disabled Direction button is off — muted, same tier as metaText,
   // with a small Info glyph leading the line.
   disabledHintRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
+    flexDirection: "row",
+    alignItems: "flex-start",
     gap: spacing.s1,
     marginTop: spacing.s2,
   },

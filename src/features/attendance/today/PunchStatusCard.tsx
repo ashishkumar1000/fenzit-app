@@ -8,13 +8,13 @@
  * GONE — the card is just title + body in the tone's tint. Purely
  * presentational; the copy lives in the model's frozen table.
  */
-import { StyleSheet, Text, View } from 'react-native';
-import { colors, fontSize, radius, spacing, weight } from '../../../theme';
+import { StyleSheet, Text, View } from "react-native";
+import { colors, fontSize, radius, spacing, weight } from "../../../theme";
 import type {
   PunchCardTone,
   PunchStatusCardModel,
-} from './attendanceTodayModel';
-import { LostPinBackdrop } from './PunchCardBackdrop';
+} from "./attendanceTodayModel";
+import { LostPinBackdrop } from "./PunchCardBackdrop";
 
 const TONES: Record<
   PunchCardTone,
@@ -65,13 +65,14 @@ export function PunchStatusCard({ model }: { model: PunchStatusCardModel }) {
   // Owner decisions 2026-11-10: the "Location is off" blocker reads red
   // end to end — red text and its own motif. Every other posture keeps
   // dark text on its tint.
-  const blocker = model.tone === 'blocker';
+  const blocker = model.tone === "blocker";
   const ink = blocker ? { color: t.fg } : null;
   return (
     <View
       style={[styles.card, { backgroundColor: t.bg, borderColor: t.border }]}
       accessibilityLabel={model.announce}
-      accessibilityRole="text">
+      accessibilityRole="text"
+    >
       {blocker ? <LostPinBackdrop /> : null}
       {model.title ? (
         <Text style={[styles.title, ink]} numberOfLines={1}>
@@ -84,12 +85,13 @@ export function PunchStatusCard({ model }: { model: PunchStatusCardModel }) {
             <Text
               key={i}
               style={
-                s.emphasis === 'danger'
+                s.emphasis === "danger"
                   ? styles.danger
-                  : s.emphasis === 'strong'
+                  : s.emphasis === "strong"
                     ? styles.strong
                     : undefined
-              }>
+              }
+            >
               {s.text}
             </Text>
           ))}
@@ -102,7 +104,7 @@ export function PunchStatusCard({ model }: { model: PunchStatusCardModel }) {
 const styles = StyleSheet.create({
   card: {
     // overflow hidden clips the backdrop motif to the card's corners.
-    overflow: 'hidden',
+    overflow: "hidden",
     borderWidth: 1,
     borderRadius: radius.lg,
     paddingHorizontal: spacing.s3,

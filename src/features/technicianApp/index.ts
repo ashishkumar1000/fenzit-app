@@ -3,7 +3,7 @@
  * technician sees (as opposed to `features/technicians`, which is the
  * owner-side screen for managing their team).
  */
-export { default as TodayScreen } from './TodayScreen';
-export { default as TechJobsScreen } from './TechJobsScreen';
-export { default as ProfileScreen } from './ProfileScreen';
-export { default as TechJobDetailScreen } from './TechJobDetailScreen';
+export { default as TodayScreen } from "./TodayScreen";
+export { default as TechJobsScreen } from "./TechJobsScreen";
+export { default as ProfileScreen } from "./ProfileScreen";
+export { default as TechJobDetailScreen } from "./TechJobDetailScreen";

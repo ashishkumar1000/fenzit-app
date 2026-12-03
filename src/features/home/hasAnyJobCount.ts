@@ -10,7 +10,7 @@
  * `pending` counts (an account whose only jobs await approval is not a
  * first-run account). Optional-chained: an older backend omits the key.
  */
-import type { JobCounts } from '../../services';
+import type { JobCounts } from "../../services";
 
 export function hasAnyJobCount(jobCounts: JobCounts): boolean {
   return (

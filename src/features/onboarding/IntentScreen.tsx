@@ -6,21 +6,31 @@
  * hand-drawn journey scene (shop → van → pin) sits faded behind them as
  * background scenery.
  */
-import { useEffect, useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useEffect, useState, type ReactNode } from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import Animated, {
   Easing,
   useAnimatedStyle,
   useSharedValue,
   withSpring,
   withTiming,
-} from 'react-native-reanimated';
-import { ArrowLeft, Check } from 'lucide-react-native';
-import { Button } from '../../components/ui';
-import { colors, palette, radius, shadow, spacing, typography, fontSize, weight, leading } from '../../theme';
-import type { OnboardingIntent } from './intent';
-import { JourneyArt, OwnerArt, StaffArt } from './components/artwork';
+} from "react-native-reanimated";
+import { ArrowLeft, Check } from "lucide-react-native";
+import { Button } from "../../components/ui";
+import {
+  colors,
+  palette,
+  radius,
+  shadow,
+  spacing,
+  typography,
+  fontSize,
+  weight,
+  leading,
+} from "../../theme";
+import type { OnboardingIntent } from "./intent";
+import { JourneyArt, OwnerArt, StaffArt } from "./components/artwork";
 
 type Props = {
   onContinue: (intent: OnboardingIntent) => void;
@@ -34,13 +44,14 @@ export default function IntentScreen({ onContinue, onSkip, onBack }: Props) {
   const [selected, setSelected] = useState<OnboardingIntent | null>(null);
 
   return (
-    <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
+    <SafeAreaView style={styles.root} edges={["top", "bottom"]}>
       <View style={styles.header}>
         <Pressable
           onPress={onBack}
           hitSlop={12}
           accessibilityRole="button"
-          accessibilityLabel="Back to welcome">
+          accessibilityLabel="Back to welcome"
+        >
           <ArrowLeft size={22} color={colors.textStrong} strokeWidth={2} />
         </Pressable>
       </View>
@@ -59,8 +70,8 @@ export default function IntentScreen({ onContinue, onSkip, onBack }: Props) {
           tag="STAFF"
           title="I am an Employee"
           body="Get jobs, check in, close work with photo proof."
-          selected={selected === 'staff'}
-          onPress={() => setSelected('staff')}
+          selected={selected === "staff"}
+          onPress={() => setSelected("staff")}
         />
         <IntentCard
           index={1}
@@ -68,8 +79,8 @@ export default function IntentScreen({ onContinue, onSkip, onBack }: Props) {
           tag="OWNER"
           title="I run the business"
           body="Assign jobs, watch live status, run attendance."
-          selected={selected === 'owner'}
-          onPress={() => setSelected('owner')}
+          selected={selected === "owner"}
+          onPress={() => setSelected("owner")}
         />
       </View>
 
@@ -80,7 +91,8 @@ export default function IntentScreen({ onContinue, onSkip, onBack }: Props) {
           fullWidth
           disabled={selected === null}
           onPress={() => selected && onContinue(selected)}
-          accessibilityState={{ disabled: selected === null }}>
+          accessibilityState={{ disabled: selected === null }}
+        >
           Continue
         </Button>
         <Pressable onPress={onSkip} hitSlop={12} accessibilityRole="button">
@@ -101,7 +113,15 @@ type CardProps = {
   onPress: () => void;
 };
 
-function IntentCard({ index, art, tag, title, body, selected, onPress }: CardProps) {
+function IntentCard({
+  index,
+  art,
+  tag,
+  title,
+  body,
+  selected,
+  onPress,
+}: CardProps) {
   const enterY = useSharedValue(28);
   const enterOpacity = useSharedValue(0);
   const checkScale = useSharedValue(0);
@@ -112,7 +132,10 @@ function IntentCard({ index, art, tag, title, body, selected, onPress }: CardPro
       duration: 420,
       easing: Easing.out(Easing.quad),
     });
-    enterOpacity.value = withTiming(1, { duration: 300, easing: Easing.out(Easing.quad) });
+    enterOpacity.value = withTiming(1, {
+      duration: 300,
+      easing: Easing.out(Easing.quad),
+    });
   }, [index, enterY, enterOpacity]);
 
   useEffect(() => {
@@ -144,7 +167,8 @@ function IntentCard({ index, art, tag, title, body, selected, onPress }: CardPro
           onPressOut={() => {
             pressed.value = withTiming(0, { duration: 140 });
           }}
-          style={[styles.card, selected ? styles.cardSelected : null]}>
+          style={[styles.card, selected ? styles.cardSelected : null]}
+        >
           <View style={styles.iconWrap}>{art}</View>
           <View style={styles.cardText}>
             <View style={styles.titleRow}>
@@ -171,7 +195,7 @@ const styles = StyleSheet.create({
   },
   header: {
     height: 48,
-    justifyContent: 'center',
+    justifyContent: "center",
     paddingHorizontal: spacing.s5,
   },
   body: {
@@ -186,15 +210,15 @@ const styles = StyleSheet.create({
     marginBottom: spacing.s4,
   },
   bgArt: {
-    position: 'absolute',
+    position: "absolute",
     left: 0,
     right: 0,
     bottom: spacing.s2,
     opacity: 0.35,
   },
   card: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s4,
     padding: spacing.s5,
     borderRadius: radius.lg,
@@ -212,16 +236,16 @@ const styles = StyleSheet.create({
     width: 72,
     height: 72,
     borderRadius: radius.xl,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     backgroundColor: colors.primarySoft,
   },
   cardText: {
     flex: 1,
   },
   titleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
     marginBottom: 2,
   },
@@ -238,7 +262,7 @@ const styles = StyleSheet.create({
     color: colors.primary,
     backgroundColor: colors.surfaceCard,
     borderRadius: radius.pill,
-    overflow: 'hidden',
+    overflow: "hidden",
     paddingHorizontal: spacing.s2,
     paddingVertical: 2,
   },
@@ -251,8 +275,8 @@ const styles = StyleSheet.create({
     width: 26,
     height: 26,
     borderRadius: 13,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     backgroundColor: colors.surfaceSunken,
   },
   checkOn: {
@@ -262,7 +286,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.s6,
     paddingBottom: spacing.s6,
     gap: spacing.s4,
-    alignItems: 'center',
+    alignItems: "center",
   },
   skip: {
     fontSize: fontSize.sm,

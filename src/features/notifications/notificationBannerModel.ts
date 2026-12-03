@@ -14,14 +14,14 @@
  * duplicated, not shared (see stepperModel.ts's comment).
  */
 
-import type { StatusKey } from '../../theme';
-import type { WorkflowTemplateStep } from '../../services/resources/jobs';
+import type { StatusKey } from "../../theme";
+import type { WorkflowTemplateStep } from "../../services/resources/jobs";
 
 /** How long a banner stays visible before the hook dismisses it. */
 export const BANNER_VISIBLE_MS = 4000;
 
 /** Generic copy when the event payload doesn't carry the three fields. */
-export const BANNER_FALLBACK_TEXT = 'Job status updated';
+export const BANNER_FALLBACK_TEXT = "Job status updated";
 
 /**
  * The `payload` JSONB as Story 3.1's `advance_workflow_step` RPC builds it.
@@ -34,18 +34,21 @@ export interface JobStatusEventPayload {
 }
 
 const isText = (v: unknown): v is string =>
-  typeof v === 'string' && v.trim().length > 0;
+  typeof v === "string" && v.trim().length > 0;
 
 /**
  * Human label for one raw workflow-step value. Reads from template steps only
  * (Story 4.5 dynamic). If no template available, returns the raw step key.
  */
-export function notificationStepLabel(step: unknown, templateSteps?: WorkflowTemplateStep[] | null): string {
+export function notificationStepLabel(
+  step: unknown,
+  templateSteps?: WorkflowTemplateStep[] | null
+): string {
   if (!isText(step)) return BANNER_FALLBACK_TEXT;
 
   // If template steps provided, look up the label there (Story 4.5).
   if (templateSteps && Array.isArray(templateSteps)) {
-    const found = templateSteps.find(s => s.key === step);
+    const found = templateSteps.find((s) => s.key === step);
     if (found) return found.label;
   }
 
@@ -67,25 +70,32 @@ export function notificationStepLabel(step: unknown, templateSteps?: WorkflowTem
  * envelope, a bare row, or a bare field-object keep working — shape drift
  * lands on the fallback copy, never a crash.
  */
-export function eventRowPayload(message: unknown): JobStatusEventPayload | null {
+export function eventRowPayload(
+  message: unknown
+): JobStatusEventPayload | null {
   let candidate = message as Record<string, unknown> | null | undefined;
 
   // Level 0: channel wrapper → the broadcast_changes envelope. Gated on
   // `'event' in candidate` so the envelope/row below (which never carry an
   // `event` key) are not double-unwrapped by this branch.
-  if (candidate && typeof candidate === 'object' && 'event' in candidate && 'payload' in candidate) {
+  if (
+    candidate &&
+    typeof candidate === "object" &&
+    "event" in candidate &&
+    "payload" in candidate
+  ) {
     candidate = candidate.payload as typeof candidate;
   }
 
   // Level 1: broadcast_changes envelope → the notifications row.
-  if (candidate && typeof candidate === 'object' && 'record' in candidate) {
+  if (candidate && typeof candidate === "object" && "record" in candidate) {
     candidate = candidate.record as typeof candidate;
   }
 
   // Level 2: the notifications row → the RPC's JSONB payload.
-  if (candidate && typeof candidate === 'object' && 'payload' in candidate) {
+  if (candidate && typeof candidate === "object" && "payload" in candidate) {
     const inner = candidate.payload;
-    if (inner && typeof inner === 'object') {
+    if (inner && typeof inner === "object") {
       return inner as JobStatusEventPayload;
     }
   }
@@ -104,14 +114,19 @@ export function eventRowPayload(message: unknown): JobStatusEventPayload | null 
  */
 export function notificationEventType(message: unknown): string | null {
   let candidate = message as Record<string, unknown> | null | undefined;
-  if (candidate && typeof candidate === 'object' && 'event' in candidate && 'payload' in candidate) {
+  if (
+    candidate &&
+    typeof candidate === "object" &&
+    "event" in candidate &&
+    "payload" in candidate
+  ) {
     candidate = candidate.payload as typeof candidate;
   }
-  if (candidate && typeof candidate === 'object' && 'record' in candidate) {
+  if (candidate && typeof candidate === "object" && "record" in candidate) {
     candidate = candidate.record as typeof candidate;
   }
   const eventType = (candidate as { event_type?: unknown } | null)?.event_type;
-  return typeof eventType === 'string' ? eventType : null;
+  return typeof eventType === "string" ? eventType : null;
 }
 
 /**
@@ -133,7 +148,7 @@ export interface NotificationBannerParts {
  * generic line. Never returns non-string values (the `isText` gate above).
  */
 export function bannerPartsFromEvent(
-  payload: JobStatusEventPayload | null | undefined,
+  payload: JobStatusEventPayload | null | undefined
 ): NotificationBannerParts {
   const empty: NotificationBannerParts = {
     technicianName: null,
@@ -141,9 +156,13 @@ export function bannerPartsFromEvent(
     step: null,
     stepLabel: null,
   };
-  if (!payload || typeof payload !== 'object') return empty;
+  if (!payload || typeof payload !== "object") return empty;
 
-  const { job_number: jobNumber, step, technician_name: technicianName } = payload;
+  const {
+    job_number: jobNumber,
+    step,
+    technician_name: technicianName,
+  } = payload;
   const hasStep = isText(step);
 
   return {
@@ -160,20 +179,21 @@ export function bannerPartsFromEvent(
  */
 export function notificationStepStatus(
   step: string | null,
-  templateSteps?: WorkflowTemplateStep[] | null,
+  templateSteps?: WorkflowTemplateStep[] | null
 ): StatusKey {
-  if (step === null || !templateSteps || !Array.isArray(templateSteps)) return 'neutral';
+  if (step === null || !templateSteps || !Array.isArray(templateSteps))
+    return "neutral";
 
-  const found = templateSteps.find(s => s.key === step);
-  if (!found) return 'neutral';
+  const found = templateSteps.find((s) => s.key === step);
+  if (!found) return "neutral";
 
   switch (found.setsStatus) {
-    case 'completed':
-      return 'done';
-    case 'in_progress':
-      return 'progress';
+    case "completed":
+      return "done";
+    case "in_progress":
+      return "progress";
     default:
-      return 'scheduled';
+      return "scheduled";
   }
 }
 
@@ -187,6 +207,6 @@ export function notificationStepStatus(
 export function bannerTextFromParts(parts: NotificationBannerParts): string {
   const line = [parts.technicianName, parts.jobNumber, parts.stepLabel]
     .filter((v): v is string => v !== null && v.length > 0)
-    .join(' · ');
+    .join(" · ");
   return line.length > 0 ? line : BANNER_FALLBACK_TEXT;
 }

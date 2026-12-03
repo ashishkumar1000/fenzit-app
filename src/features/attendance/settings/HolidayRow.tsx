@@ -6,12 +6,12 @@
  * "(past)" subtitle but stay tappable for edit (FR-20 — past dates can be
  * edited/removed).
  */
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { MoreVertical } from 'lucide-react-native';
-import { Card, IconButton } from '../../../components/ui';
-import { colors, radius, spacing, typography } from '../../../theme';
-import type { Holiday } from '../../../services';
-import { MONTH_ABBR, formatLongDate, parseYmd } from './holidayDates';
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { MoreVertical } from "lucide-react-native";
+import { Card, IconButton } from "../../../components/ui";
+import { colors, radius, spacing, typography } from "../../../theme";
+import type { Holiday } from "../../../services";
+import { MONTH_ABBR, formatLongDate, parseYmd } from "./holidayDates";
 
 export type HolidayRowProps = {
   holiday: Holiday;
@@ -34,33 +34,35 @@ export default function HolidayRow({
   // renders: the meta line below shows the raw string the server sent, so
   // the bad data is visible rather than blanked (15-6 review P18).
   const isPast = valid && holiday.date < today;
-  const monthLabel = valid ? MONTH_ABBR[monthIdx] ?? '' : '';
+  const monthLabel = valid ? (MONTH_ABBR[monthIdx] ?? "") : "";
   return (
     <Card padding="none" style={isPast ? styles.cardPast : undefined}>
       <View style={styles.wrap}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`Holiday ${holiday.name}, ${formatLongDate(holiday.date)}${
-            isPast ? ', past' : ''
+            isPast ? ", past" : ""
           }`}
           onPress={onPress}
           style={({ pressed }) => [
             styles.row,
             styles.rowMain,
             pressed && styles.rowPressed,
-          ]}>
+          ]}
+        >
           <View style={[styles.badge, isPast && styles.badgePast]}>
             <Text style={[styles.badgeMonth, isPast && styles.badgeMonthPast]}>
               {monthLabel}
             </Text>
             <Text style={[styles.badgeDay, isPast && styles.badgeDayPast]}>
-              {valid ? day : '–'}
+              {valid ? day : "–"}
             </Text>
           </View>
           <View style={styles.texts}>
             <Text
               style={[styles.name, isPast && styles.namePast]}
-              numberOfLines={1}>
+              numberOfLines={1}
+            >
               {holiday.name}
             </Text>
             <Text style={styles.meta} numberOfLines={1}>
@@ -77,7 +79,8 @@ export default function HolidayRow({
           size="sm"
           label={`Options for ${holiday.name}`}
           onPress={onPress}
-          style={styles.more}>
+          style={styles.more}
+        >
           <MoreVertical size={18} color={colors.textMuted} strokeWidth={2} />
         </IconButton>
       </View>
@@ -87,8 +90,8 @@ export default function HolidayRow({
 
 const styles = StyleSheet.create({
   wrap: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
   },
   rowMain: {
     flex: 1,
@@ -97,8 +100,8 @@ const styles = StyleSheet.create({
     marginRight: spacing.s2,
   },
   row: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s3,
     padding: spacing.s4,
     borderRadius: radius.md,
@@ -113,8 +116,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.primarySoft,
     backgroundColor: colors.primarySoft,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   badgePast: {
     borderColor: colors.surfaceSunken,
@@ -129,7 +132,7 @@ const styles = StyleSheet.create({
   },
   badgeMonth: {
     ...typography.caption,
-    fontWeight: '600',
+    fontWeight: "600",
     color: colors.primary,
     letterSpacing: 0.4,
   },

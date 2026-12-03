@@ -6,9 +6,17 @@
  * maintenance pictograms' bolt-plus-rotation language; deliberately unlike
  * lucide's diagonal open-jaw stroke wrench).
  */
-import { Svg, Path } from 'react-native-svg';
+import { Svg, Path } from "react-native-svg";
 
-export function WrenchIcon({ size = 24, color = '#111827', strokeWidth = 2 }: { size?: number; color?: string; strokeWidth?: number }) {
+export function WrenchIcon({
+  size = 24,
+  color = "#111827",
+  strokeWidth = 2,
+}: {
+  size?: number;
+  color?: string;
+  strokeWidth?: number;
+}) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
       {/* Turn arrow: one sweeping arc around the bolt, arrowhead pointing down the rotation */}

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ElementRef } from 'react';
+import { useEffect, useRef, useState, type ElementRef } from "react";
 import {
   AccessibilityInfo,
   BackHandler,
@@ -9,21 +9,21 @@ import {
   Text,
   View,
   findNodeHandle,
-} from 'react-native';
-import { ArrowRight, Download } from 'lucide-react-native';
-import { installedAppVersion } from '../../services/clientMetadata';
-import { Badge } from '../../components/ui/Badge';
-import { Button } from '../../components/ui/Button';
-import { colors, radius, spacing, typography } from '../../theme';
-import { RoadblockModal } from './RoadblockModal';
-import { SoftBackdrop } from './SoftBackdrop';
-import { UpdateHeroIcon } from './UpdateHeroIcon';
+} from "react-native";
+import { ArrowRight, Download } from "lucide-react-native";
+import { installedAppVersion } from "../../services/clientMetadata";
+import { Badge } from "../../components/ui/Badge";
+import { Button } from "../../components/ui/Button";
+import { colors, radius, spacing, typography } from "../../theme";
+import { RoadblockModal } from "./RoadblockModal";
+import { SoftBackdrop } from "./SoftBackdrop";
+import { UpdateHeroIcon } from "./UpdateHeroIcon";
 
-const NOT_SET_TEXT = 'Update link is not set yet. Please try again later.';
+const NOT_SET_TEXT = "Update link is not set yet. Please try again later.";
 const OPEN_FAILED_TEXT =
-  Platform.OS === 'android'
-    ? 'Could not open the Play Store. Open it yourself and search for Fenzit.'
-    : 'Could not open the App Store. Open it yourself and search for Fenzit.';
+  Platform.OS === "android"
+    ? "Could not open the Play Store. Open it yourself and search for Fenzit."
+    : "Could not open the App Store. Open it yourself and search for Fenzit.";
 
 interface ForcedUpdateScreenProps {
   /** Server copy for this platform (from `getForceUpdateRule`). */
@@ -46,12 +46,12 @@ interface ForcedUpdateScreenProps {
  */
 export function ForcedUpdateScreen({
   message,
-  storeUrl = '',
+  storeUrl = "",
   requiredVersion,
 }: ForcedUpdateScreenProps) {
   const [openFailed, setOpenFailed] = useState(false);
   const titleRef = useRef<ElementRef<typeof View>>(null);
-  const linkMissing = storeUrl === '';
+  const linkMissing = storeUrl === "";
 
   // Focus moves to the title when the card appears, so a screen reader
   // starts with the reason for the block.
@@ -71,9 +71,16 @@ export function ForcedUpdateScreen({
 
   return (
     // Android back exits the app: the update is mandatory.
-    <RoadblockModal testID="forced-update-screen" onRequestClose={() => BackHandler.exitApp()}>
+    <RoadblockModal
+      testID="forced-update-screen"
+      onRequestClose={() => BackHandler.exitApp()}
+    >
       <SoftBackdrop />
-      <View style={styles.heroTile} importantForAccessibility="no" accessible={false}>
+      <View
+        style={styles.heroTile}
+        importantForAccessibility="no"
+        accessible={false}
+      >
         <UpdateHeroIcon size={34} />
       </View>
 
@@ -82,17 +89,23 @@ export function ForcedUpdateScreen({
       </Badge>
 
       <View ref={titleRef} accessible accessibilityRole="header">
-        <Text style={[typography.heading, styles.title]}>Exciting update ready!</Text>
+        <Text style={[typography.heading, styles.title]}>
+          Exciting update ready!
+        </Text>
       </View>
       <ScrollView style={styles.messageScroll} bounces={false}>
         <Text style={[typography.body, styles.message]}>{message}</Text>
       </ScrollView>
 
       <View style={styles.versionRow}>
-        <Text style={[typography.bodySm, styles.muted]}>{`Current: v${installedAppVersion()}`}</Text>
+        <Text
+          style={[typography.bodySm, styles.muted]}
+        >{`Current: v${installedAppVersion()}`}</Text>
         <ArrowRight size={16} color={colors.textMuted} />
         <View style={styles.requiredChip}>
-          <Text style={[typography.bodySm, styles.requiredText]}>{`Required: v${requiredVersion}`}</Text>
+          <Text
+            style={[typography.bodySm, styles.requiredText]}
+          >{`Required: v${requiredVersion}`}</Text>
         </View>
       </View>
 
@@ -105,14 +118,18 @@ export function ForcedUpdateScreen({
         testID="forced-update-button"
         accessibilityLabel="Update app now"
         accessibilityRole="button"
-        accessibilityHint={linkMissing ? NOT_SET_TEXT : undefined}>
+        accessibilityHint={linkMissing ? NOT_SET_TEXT : undefined}
+      >
         Update app now
       </Button>
       {linkMissing ? (
         <Text style={[typography.bodySm, styles.muted]}>{NOT_SET_TEXT}</Text>
       ) : null}
       {openFailed ? (
-        <Text style={[typography.bodySm, styles.error]} accessibilityRole="alert">
+        <Text
+          style={[typography.bodySm, styles.error]}
+          accessibilityRole="alert"
+        >
           {OPEN_FAILED_TEXT}
         </Text>
       ) : null}
@@ -125,31 +142,31 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: radius.lg,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     backgroundColor: colors.primary,
   },
   chip: {
-    alignSelf: 'center',
+    alignSelf: "center",
   },
   title: {
     color: colors.textStrong,
-    textAlign: 'center',
+    textAlign: "center",
   },
   // A long server message scrolls inside this height; the title and button stay put.
   messageScroll: {
-    width: '100%',
+    width: "100%",
     maxHeight: 200,
   },
   message: {
     color: colors.textBody,
-    textAlign: 'center',
+    textAlign: "center",
   },
   versionRow: {
-    width: '100%',
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
+    width: "100%",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
     gap: spacing.s2,
     paddingHorizontal: spacing.s4,
     paddingVertical: spacing.s3,
@@ -168,14 +185,14 @@ const styles = StyleSheet.create({
   },
   requiredText: {
     color: colors.primary,
-    fontWeight: '600',
+    fontWeight: "600",
   },
   muted: {
     color: colors.textMuted,
-    textAlign: 'center',
+    textAlign: "center",
   },
   error: {
     color: colors.danger,
-    textAlign: 'center',
+    textAlign: "center",
   },
 });

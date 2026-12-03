@@ -16,39 +16,41 @@
  * owner lands on JobDetail (the decision bar sits there), the creator on
  * TechJobDetail — exactly where the push tap lands (CAP-3's one mapping).
  */
-import type { ApiNotification } from '../../services';
+import type { ApiNotification } from "../../services";
 
 /** The approval-lifecycle event types (fenzit-be PENDING_JOB_EVENT), plus
  *  Epic 24's tree-change notices (`job.approver_added` / `_removed`). */
 export const JOB_APPROVAL_EVENTS = [
-  'job.submitted',
-  'job.approved',
-  'job.rejected',
-  'job.cancelled',
-  'job.edited',
-  'job.approver_added',
-  'job.approver_removed',
+  "job.submitted",
+  "job.approved",
+  "job.rejected",
+  "job.cancelled",
+  "job.edited",
+  "job.approver_added",
+  "job.approver_removed",
 ] as const;
 
 export type JobApprovalEventType = (typeof JOB_APPROVAL_EVENTS)[number];
 
-export function isJobApprovalEvent(eventType: string): eventType is JobApprovalEventType {
+export function isJobApprovalEvent(
+  eventType: string
+): eventType is JobApprovalEventType {
   return (JOB_APPROVAL_EVENTS as readonly string[]).includes(eventType);
 }
 
 /** Fixed titles — each event says the one thing it is. */
 const TITLES: Record<JobApprovalEventType, string> = {
-  'job.submitted': 'New job waiting for approval',
-  'job.approved': 'Your job was approved',
-  'job.rejected': 'Your job was rejected',
-  'job.cancelled': 'Your pending job was cancelled',
-  'job.edited': 'Your pending job was changed',
-  'job.approver_added': 'Now waiting for your approval',
-  'job.approver_removed': 'No longer yours to approve',
+  "job.submitted": "New job waiting for approval",
+  "job.approved": "Your job was approved",
+  "job.rejected": "Your job was rejected",
+  "job.cancelled": "Your pending job was cancelled",
+  "job.edited": "Your pending job was changed",
+  "job.approver_added": "Now waiting for your approval",
+  "job.approver_removed": "No longer yours to approve",
 };
 
 export interface JobApprovalNotificationCardData {
-  kind: 'job-approval';
+  kind: "job-approval";
   /** The notification row's id — the FlatList key. */
   key: string;
   /** The job's uuid — the deep-link target (the role's job viewer). */
@@ -66,7 +68,8 @@ export interface JobApprovalNotificationCardData {
   unreadIds: string[];
 }
 
-const isText = (v: unknown): v is string => typeof v === 'string' && v.trim().length > 0;
+const isText = (v: unknown): v is string =>
+  typeof v === "string" && v.trim().length > 0;
 
 /** Truncation caps — a rejection reason can be 500 chars; the card is not. */
 const NAME_CAP = 30;
@@ -77,13 +80,17 @@ function truncate(text: string, cap: number): string {
   // Never cut between the halves of a surrogate pair: a cap landing after
   // a high surrogate would print a lone half — a garbled glyph (review
   // 2026-11-13).
-  const end = text.charCodeAt(cap - 1) >= 0xd800 && text.charCodeAt(cap - 1) <= 0xdbff
-    ? cap - 1
-    : cap;
+  const end =
+    text.charCodeAt(cap - 1) >= 0xd800 && text.charCodeAt(cap - 1) <= 0xdbff
+      ? cap - 1
+      : cap;
   return `${text.slice(0, end)}…`;
 }
 
-function payloadField(payload: Record<string, unknown>, snake: string): string | null {
+function payloadField(
+  payload: Record<string, unknown>,
+  snake: string
+): string | null {
   const v = payload[snake];
   return isText(v) ? v : null;
 }
@@ -96,21 +103,23 @@ function payloadField(payload: Record<string, unknown>, snake: string): string |
  * builds no card rather than a dead one.
  */
 export function buildJobApprovalCards(
-  items: ApiNotification[],
+  items: ApiNotification[]
 ): JobApprovalNotificationCardData[] {
   return items
     .filter(
-      (n): n is ApiNotification & {
+      (
+        n
+      ): n is ApiNotification & {
         jobId: string;
         eventType: JobApprovalEventType;
-      } => isJobApprovalEvent(n.eventType) && n.jobId != null,
+      } => isJobApprovalEvent(n.eventType) && n.jobId != null
     )
-    .map(n => {
+    .map((n) => {
       const payload = (n.payload ?? {}) as Record<string, unknown>;
-      const jobNumber = payloadField(payload, 'job_number');
-      const customerName = payloadField(payload, 'customer_name');
-      const employeeName = payloadField(payload, 'employee_name');
-      const reason = payloadField(payload, 'reason');
+      const jobNumber = payloadField(payload, "job_number");
+      const customerName = payloadField(payload, "customer_name");
+      const employeeName = payloadField(payload, "employee_name");
+      const reason = payloadField(payload, "reason");
 
       // The job number leads every message (it is load-bearing); names
       // follow; the rejection's reason trails, capped.
@@ -119,21 +128,21 @@ export function buildJobApprovalCards(
         customerName !== null ? truncate(customerName, NAME_CAP) : null,
         employeeName !== null ? truncate(employeeName, NAME_CAP) : null,
       ].filter((v): v is string => v !== null);
-      const base = parts.length > 0 ? parts.join(' · ') : null;
+      const base = parts.length > 0 ? parts.join(" · ") : null;
       const message =
-        n.eventType === 'job.rejected' && isText(reason)
+        n.eventType === "job.rejected" && isText(reason)
           ? base !== null
             ? `${base} — ${truncate(reason, REASON_CAP)}`
             : truncate(reason, REASON_CAP)
           : base;
 
       return {
-        kind: 'job-approval' as const,
+        kind: "job-approval" as const,
         key: n.id,
         jobId: n.jobId,
         title: TITLES[n.eventType],
         message,
-        tappable: n.eventType !== 'job.approver_removed',
+        tappable: n.eventType !== "job.approver_removed",
         latestCreatedAt: n.createdAt,
         isUnread: n.readAt === null,
         unreadIds: n.readAt === null ? [n.id] : [],

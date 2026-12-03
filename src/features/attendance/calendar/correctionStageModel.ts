@@ -5,35 +5,33 @@
  * Date built from an instant. The component (CorrectionStage.tsx) renders;
  * this module derives.
  */
-import type {
-  CorrectionStatus,
-} from '../../../services/resources/attendanceCorrections';
-import type { DayStatusRow } from '../../../services/resources/attendanceDayStatus';
+import type { CorrectionStatus } from "../../../services/resources/attendanceCorrections";
+import type { DayStatusRow } from "../../../services/resources/attendanceDayStatus";
 
 export const NOTE_MAX = 500;
 export const NOTE_NEAR_LIMIT = 450;
 
 /** The XOR arms as UI (D2). */
-export type CorrectionMode = 'times' | 'status';
+export type CorrectionMode = "times" | "status";
 
 export const MODE_OPTIONS = [
-  { value: 'times' as const, label: 'Times' },
-  { value: 'status' as const, label: 'Status' },
+  { value: "times" as const, label: "Times" },
+  { value: "status" as const, label: "Status" },
 ];
 
 export const STATUS_OPTIONS = [
-  { value: 'present' as const, label: 'Present' },
-  { value: 'half_day' as const, label: 'Half day' },
-  { value: 'absent' as const, label: 'Absent' },
+  { value: "present" as const, label: "Present" },
+  { value: "half_day" as const, label: "Half day" },
+  { value: "absent" as const, label: "Absent" },
 ];
 
-const CORRECTABLE: readonly string[] = ['present', 'half_day', 'absent'];
+const CORRECTABLE: readonly string[] = ["present", "half_day", "absent"];
 
 /** The `HH:mm` wall-clock part of a carried instant (string surgery — the
  *  offsetInstant rules); null/unparseable → '' (no pre-fill). */
 export function wallTime(iso: string | null | undefined): string {
-  if (iso == null) return '';
-  return /^\d{4}-\d{2}-\d{2}T(\d{2}:\d{2})/.exec(iso)?.[1] ?? '';
+  if (iso == null) return "";
+  return /^\d{4}-\d{2}-\d{2}T(\d{2}:\d{2})/.exec(iso)?.[1] ?? "";
 }
 
 /** A checkout pre-fills only when its carried date IS the work date: the
@@ -45,10 +43,10 @@ export function wallTime(iso: string | null | undefined): string {
  *  Clear action on the picker field now expresses deliberately. */
 export function prefillCheckout(
   day: DayStatusRow | null,
-  workDate: string,
+  workDate: string
 ): string {
   const iso = day?.checkoutAt;
-  if (iso == null || iso.slice(0, 10) !== workDate) return '';
+  if (iso == null || iso.slice(0, 10) !== workDate) return "";
   return wallTime(iso);
 }
 
@@ -57,9 +55,9 @@ export function prefillCheckout(
  *  the engine's past-absent, a no-row day — opens in Status mode. */
 export function initialMode(day: DayStatusRow | null): CorrectionMode {
   if (day != null && (day.checkinAt != null || day.checkoutAt != null)) {
-    return 'times';
+    return "times";
   }
-  return 'status';
+  return "status";
 }
 
 /** Status mode pre-selects the day's CURRENT grade when the wire accepts it
@@ -70,5 +68,5 @@ export function initialMode(day: DayStatusRow | null): CorrectionMode {
 export function initialStatus(day: DayStatusRow | null): CorrectionStatus {
   return day != null && CORRECTABLE.includes(day.status)
     ? (day.status as CorrectionStatus)
-    : 'present';
+    : "present";
 }

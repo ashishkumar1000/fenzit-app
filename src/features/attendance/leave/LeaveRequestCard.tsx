@@ -17,7 +17,7 @@
  *              "No action needed"; rejected reads nothing (the rejection
  *              reason is not on the wire).
  */
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from "react-native";
 import {
   CalendarDays,
   CalendarX,
@@ -25,18 +25,18 @@ import {
   Clock,
   Undo2,
   XCircle,
-} from 'lucide-react-native';
-import { Avatar, Badge, Button, Card } from '../../../components/ui';
-import { colors, radius, spacing, typography } from '../../../theme';
-import { istTodayDate } from '../../../utils/istDate';
-import type { LeaveRequestRow as LeaveRequestRowData } from '../../../services/resources/attendanceLeave';
+} from "lucide-react-native";
+import { Avatar, Badge, Button, Card } from "../../../components/ui";
+import { colors, radius, spacing, typography } from "../../../theme";
+import { istTodayDate } from "../../../utils/istDate";
+import type { LeaveRequestRow as LeaveRequestRowData } from "../../../services/resources/attendanceLeave";
 import {
   formatLeaveRange,
   requestStatusChip,
   splitDaySummary,
   workingDaysCopy,
   type LeaveStatusIconName,
-} from './leaveStatusModel';
+} from "./leaveStatusModel";
 
 /** The D6 glyph map — one rendering for every chip site. */
 const CHIP_ICONS: Record<LeaveStatusIconName, typeof Clock> = {
@@ -49,13 +49,13 @@ const CHIP_ICONS: Record<LeaveStatusIconName, typeof Clock> = {
 
 /** Approved + future-dated → the card's "Planned absence" mini-tag. */
 function isPlannedAbsence(request: LeaveRequestRowData): boolean {
-  return request.status === 'approved' && request.startDate > istTodayDate();
+  return request.status === "approved" && request.startDate > istTodayDate();
 }
 
 /** The terminal row's quiet note — null for statuses that need none. */
 function terminalNote(status: string): string | null {
-  if (status === 'revoked') return 'Revoked by admin';
-  if (status === 'cancelled') return 'No action needed';
+  if (status === "revoked") return "Revoked by admin";
+  if (status === "cancelled") return "No action needed";
   return null;
 }
 
@@ -78,16 +78,24 @@ export function LeaveRequestCard(input: {
    */
   readOnlyNote?: string | null;
 }) {
-  const { request, approving = false, onPress, onApprove, onDecline, onRevoke, readOnlyNote } = input;
+  const {
+    request,
+    approving = false,
+    onPress,
+    onApprove,
+    onDecline,
+    onRevoke,
+    readOnlyNote,
+  } = input;
 
-  const name = request.employeeName ?? 'Team member';
+  const name = request.employeeName ?? "Team member";
   const chip = requestStatusChip(request.status);
   const Icon = CHIP_ICONS[chip.icon];
   const split = splitDaySummary(request.dates);
   const note = terminalNote(request.status);
-  const statusLine = `${chip.label}${request.employeeCode ? `, ${request.employeeCode}` : ''}`;
-  const pending = request.status === 'pending';
-  const approved = request.status === 'approved';
+  const statusLine = `${chip.label}${request.employeeCode ? `, ${request.employeeCode}` : ""}`;
+  const pending = request.status === "pending";
+  const approved = request.status === "approved";
   const busy = approving;
 
   return (
@@ -95,20 +103,34 @@ export function LeaveRequestCard(input: {
       interactive={onPress != null}
       disabled={busy && onPress != null}
       onPress={onPress}
-      accessibilityRole={onPress != null ? 'button' : undefined}
+      accessibilityRole={onPress != null ? "button" : undefined}
       accessibilityLabel={`Leave request for ${name}, ${formatLeaveRange(
         request.startDate,
-        request.endDate,
+        request.endDate
       )}, ${workingDaysCopy(request.workingDays)}${
-        request.leaveTypeName ? `, ${request.leaveTypeName}` : ''
+        request.leaveTypeName ? `, ${request.leaveTypeName}` : ""
       }, ${statusLine}${
-        request.reason.trim() !== '' ? `, reason: ${request.reason.trim()}` : ''
-      }`}>
+        request.reason.trim() !== "" ? `, reason: ${request.reason.trim()}` : ""
+      }`}
+    >
       <View style={styles.identityRow}>
         <View style={styles.avatarWrap}>
-          <Avatar name={name} uri={request.employeeAvatarUrl ?? null} size="md" />
-          <View style={[styles.glyph, { backgroundColor: colors.status[chip.badge].bg }]}>
-            <Icon size={11} color={colors.status[chip.badge].fg} strokeWidth={2.2} />
+          <Avatar
+            name={name}
+            uri={request.employeeAvatarUrl ?? null}
+            size="md"
+          />
+          <View
+            style={[
+              styles.glyph,
+              { backgroundColor: colors.status[chip.badge].bg },
+            ]}
+          >
+            <Icon
+              size={11}
+              color={colors.status[chip.badge].fg}
+              strokeWidth={2.2}
+            />
           </View>
         </View>
         <View style={styles.identityTexts}>
@@ -116,9 +138,9 @@ export function LeaveRequestCard(input: {
             {name}
           </Text>
           <Text style={styles.sub} numberOfLines={1}>
-            {request.employeeCode ? `${request.employeeCode}` : ''}
-            {request.employeeCode && request.officeName ? ' • ' : ''}
-            {request.officeName ?? ''}
+            {request.employeeCode ? `${request.employeeCode}` : ""}
+            {request.employeeCode && request.officeName ? " • " : ""}
+            {request.officeName ?? ""}
           </Text>
         </View>
         {/* The design's chip: a leading status dot + the word — the dot is
@@ -149,7 +171,7 @@ export function LeaveRequestCard(input: {
               </Text>
             </View>
           ) : null}
-          {request.reason.trim() !== '' ? (
+          {request.reason.trim() !== "" ? (
             <Text style={styles.reason} numberOfLines={1}>
               “{request.reason}”
             </Text>
@@ -165,7 +187,8 @@ export function LeaveRequestCard(input: {
             size="sm"
             disabled={busy}
             onPress={onDecline}
-            style={styles.actionBtn}>
+            style={styles.actionBtn}
+          >
             Decline
           </Button>
           <Button
@@ -174,7 +197,8 @@ export function LeaveRequestCard(input: {
             loading={approving}
             disabled={busy}
             onPress={onApprove}
-            style={styles.actionBtn}>
+            style={styles.actionBtn}
+          >
             Approve
           </Button>
         </View>
@@ -198,7 +222,8 @@ export function LeaveRequestCard(input: {
             size="sm"
             disabled={busy}
             onPress={onRevoke}
-            style={styles.actionBtn}>
+            style={styles.actionBtn}
+          >
             Revoke
           </Button>
         </View>
@@ -215,22 +240,22 @@ export function LeaveRequestCard(input: {
 
 const styles = StyleSheet.create({
   identityRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s3,
   },
   avatarWrap: {
-    position: 'relative',
+    position: "relative",
   },
   glyph: {
-    position: 'absolute',
+    position: "absolute",
     right: -3,
     bottom: -3,
     width: 18,
     height: 18,
     borderRadius: radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     borderWidth: 2,
     borderColor: colors.surfaceCard,
   },
@@ -255,8 +280,8 @@ const styles = StyleSheet.create({
     gap: spacing.s2,
   },
   dateLine: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
   },
   dates: {
@@ -265,7 +290,7 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   daysChip: {
-    marginLeft: 'auto',
+    marginLeft: "auto",
     backgroundColor: colors.surfaceCard,
     borderRadius: radius.sm,
     paddingHorizontal: spacing.s2,
@@ -273,12 +298,12 @@ const styles = StyleSheet.create({
   },
   daysChipText: {
     ...typography.caption,
-    fontWeight: '600',
+    fontWeight: "600",
     color: colors.primary,
   },
   metaLine: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
   },
   typeTag: {
@@ -289,7 +314,7 @@ const styles = StyleSheet.create({
   },
   typeTagText: {
     ...typography.caption,
-    fontWeight: '500',
+    fontWeight: "500",
     color: colors.primary,
   },
   reason: {
@@ -302,8 +327,8 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
   },
   actionRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s3,
     marginTop: spacing.s3,
   },
@@ -319,13 +344,13 @@ const styles = StyleSheet.create({
   plannedTagText: {
     ...typography.caption,
     color: colors.status.done.fg,
-    fontWeight: '500',
+    fontWeight: "500",
   },
   terminalNote: {
     ...typography.bodySm,
     color: colors.textMuted,
     marginTop: spacing.s3,
-    fontStyle: 'italic',
+    fontStyle: "italic",
   },
   decisionNote: {
     ...typography.bodySm,

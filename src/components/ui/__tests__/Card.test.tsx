@@ -13,10 +13,10 @@
  * under the RN jest preset `Pressable`'s type identity is not stable across
  * module accesses (same workaround as the QuickActions tests).
  */
-import React from 'react';
-import { act, create } from 'react-test-renderer';
-import type { ReactTestInstance, ReactTestRenderer } from 'react-test-renderer';
-import { Card } from '../Card';
+import React from "react";
+import { act, create } from "react-test-renderer";
+import type { ReactTestInstance, ReactTestRenderer } from "react-test-renderer";
+import { Card } from "../Card";
 
 const mountedRenderers: ReactTestRenderer[] = [];
 
@@ -31,7 +31,7 @@ function renderCard(props: Record<string, unknown>) {
 
 afterEach(() => {
   act(() => {
-    mountedRenderers.forEach(renderer => renderer.unmount());
+    mountedRenderers.forEach((renderer) => renderer.unmount());
   });
   mountedRenderers.length = 0;
 });
@@ -39,22 +39,25 @@ afterEach(() => {
 /** The interactive card's Pressable, matched by handler identity. The root
  * Card element also carries `onPress`, so exclude it — we want the inner
  * press target the prop was forwarded to. */
-function pressableOf(root: ReactTestInstance, onPress: unknown): ReactTestInstance {
+function pressableOf(
+  root: ReactTestInstance,
+  onPress: unknown
+): ReactTestInstance {
   const match = root.findAll(
-    node => node !== root && node.props.onPress === onPress,
+    (node) => node !== root && node.props.onPress === onPress
   );
   expect(match.length).toBe(1);
   return match[0];
 }
 
-it('an interactive card forwards onPress to its Pressable', () => {
+it("an interactive card forwards onPress to its Pressable", () => {
   const onPress = jest.fn();
   const root = renderCard({ interactive: true, onPress });
 
   expect(pressableOf(root, onPress).props.disabled).toBeFalsy();
 });
 
-it('a disabled interactive card passes disabled to the Pressable', () => {
+it("a disabled interactive card passes disabled to the Pressable", () => {
   const onPress = jest.fn();
   const root = renderCard({
     interactive: true,
@@ -71,30 +74,31 @@ it('a disabled interactive card passes disabled to the Pressable', () => {
   expect(pressable.props.accessibilityState).toEqual({ disabled: true });
 });
 
-it('a non-interactive card renders no press target, so disabled is moot', () => {
+it("a non-interactive card renders no press target, so disabled is moot", () => {
   const onPress = jest.fn();
   const root = renderCard({ disabled: true, onPress });
 
   // (Length, not toEqual — deep equality against renderer instances blows up.)
   expect(
-    root.findAll(node => node !== root && node.props.onPress === onPress).length,
+    root.findAll((node) => node !== root && node.props.onPress === onPress)
+      .length
   ).toBe(0);
-  expect(root.findByProps({ children: 'Tile' })).toBeTruthy();
+  expect(root.findByProps({ children: "Tile" })).toBeTruthy();
 });
 
-it('forwards accessibilityRole to the press target and the plain view', () => {
+it("forwards accessibilityRole to the press target and the plain view", () => {
   const onPress = jest.fn();
   const interactive = renderCard({
     interactive: true,
     onPress,
-    accessibilityRole: 'button',
+    accessibilityRole: "button",
   });
   expect(pressableOf(interactive, onPress).props.accessibilityRole).toBe(
-    'button',
+    "button"
   );
 
-  const plain = renderCard({ accessibilityRole: 'button' });
-  expect(plain.findByProps({ children: 'Tile' }).props.accessibilityRole).toBe(
-    'button',
+  const plain = renderCard({ accessibilityRole: "button" });
+  expect(plain.findByProps({ children: "Tile" }).props.accessibilityRole).toBe(
+    "button"
   );
 });

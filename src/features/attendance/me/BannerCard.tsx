@@ -7,11 +7,18 @@
  * onPrimarySoft/onPrimaryFaint tints the 19-4 dashboard's Tracked tile
  * already tokenised. One shared component so the two banners never drift.
  */
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { ChevronRight, type LucideIcon } from 'lucide-react-native';
-import { colors, fontSize, radius, spacing, touch, typography } from '../../../theme';
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { ChevronRight, type LucideIcon } from "lucide-react-native";
+import {
+  colors,
+  fontSize,
+  radius,
+  spacing,
+  touch,
+  typography,
+} from "../../../theme";
 
-type BannerTone = 'success' | 'primary';
+type BannerTone = "success" | "primary";
 
 const TONE_BG: Record<BannerTone, string> = {
   success: colors.status.done.solid,
@@ -28,7 +35,14 @@ type Props = {
   onOpen: () => void;
 };
 
-export function BannerCard({ tone, icon, title, chipLabel, subtitle, onOpen }: Props) {
+export function BannerCard({
+  tone,
+  icon,
+  title,
+  chipLabel,
+  subtitle,
+  onOpen,
+}: Props) {
   const Icon = icon;
   return (
     <Pressable
@@ -39,7 +53,8 @@ export function BannerCard({ tone, icon, title, chipLabel, subtitle, onOpen }: P
         styles.card,
         { backgroundColor: TONE_BG[tone] },
         pressed && styles.pressed,
-      ]}>
+      ]}
+    >
       <View style={styles.iconTile}>
         <Icon size={20} color={colors.onPrimary} strokeWidth={2.2} />
       </View>
@@ -67,8 +82,8 @@ export function BannerCard({ tone, icon, title, chipLabel, subtitle, onOpen }: P
 
 const styles = StyleSheet.create({
   card: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s3,
     minHeight: touch.large,
     borderRadius: radius.lg,
@@ -82,16 +97,16 @@ const styles = StyleSheet.create({
     height: 44,
     borderRadius: radius.lg,
     backgroundColor: colors.onPrimarySoft,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   textCol: {
     flex: 1,
     gap: spacing.s1,
   },
   titleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
   },
   title: {

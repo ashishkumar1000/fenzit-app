@@ -5,18 +5,18 @@
  *
  * No lifetime value: `GET /customers` doesn't return one.
  */
-import { StyleSheet, Text, View } from 'react-native';
-import { Avatar, Card } from '../../../components/ui';
-import { colors, spacing, typography } from '../../../theme';
+import { StyleSheet, Text, View } from "react-native";
+import { Avatar, Card } from "../../../components/ui";
+import { colors, spacing, typography } from "../../../theme";
 import {
   customerLocation,
   customerPhone,
   formatShortDate,
   jobCountLabel,
-} from '../format';
-import { hasMapPin } from '../locationStatus';
-import type { Customer } from '../types';
-import { NoPinNotice } from './NoPinNotice';
+} from "../format";
+import { hasMapPin } from "../locationStatus";
+import type { Customer } from "../types";
+import { NoPinNotice } from "./NoPinNotice";
 
 type Props = {
   customer: Customer;
@@ -25,14 +25,17 @@ type Props = {
 
 export function CustomerRow({ customer, onPress }: Props) {
   const location = customerLocation(customer);
-  const lastJob = customer.lastJobDate ? formatShortDate(customer.lastJobDate) : '';
+  const lastJob = customer.lastJobDate
+    ? formatShortDate(customer.lastJobDate)
+    : "";
 
   return (
     <Card
       padding="md"
       interactive={Boolean(onPress)}
       onPress={onPress ? () => onPress(customer) : undefined}
-      style={styles.card}>
+      style={styles.card}
+    >
       <Avatar name={customer.name} size="md" />
 
       <View style={styles.info}>
@@ -62,8 +65,8 @@ const styles = StyleSheet.create({
   // Top-aligned: the avatar, name and job count line up on the first row,
   // even when the no-pin warning adds a line under the text.
   card: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
+    flexDirection: "row",
+    alignItems: "flex-start",
     gap: spacing.s3,
   },
   info: {
@@ -79,7 +82,7 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
   },
   stats: {
-    alignItems: 'flex-end',
+    alignItems: "flex-end",
     gap: 2,
   },
   jobCount: {

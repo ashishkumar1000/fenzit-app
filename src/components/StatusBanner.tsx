@@ -17,12 +17,12 @@
  * fallback line renders alone. Non-interactive by design — the deep-link
  * tap-through is Story 3.4's scope.
  */
-import { Text, View, StyleSheet } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Avatar } from './ui/Avatar';
-import { Badge } from './ui/Badge';
-import { colors, layout, radius, shadow, spacing, typography } from '../theme';
-import type { OwnerNotificationBanner } from '../features/notifications/useRealtimeNotifications';
+import { Text, View, StyleSheet } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Avatar } from "./ui/Avatar";
+import { Badge } from "./ui/Badge";
+import { colors, layout, radius, shadow, spacing, typography } from "../theme";
+import type { OwnerNotificationBanner } from "../features/notifications/useRealtimeNotifications";
 
 interface StatusBannerProps {
   /** `null` → render nothing (banner dismissed / no event yet). */
@@ -48,7 +48,11 @@ export function StatusBanner({ banner }: StatusBannerProps) {
   return (
     <View
       pointerEvents="box-none"
-      style={[styles.overlay, { bottom: insets.bottom + layout.bottomNavH + spacing.s2 }]}>
+      style={[
+        styles.overlay,
+        { bottom: insets.bottom + layout.bottomNavH + spacing.s2 },
+      ]}
+    >
       {/* The card is ONE accessibility element (role alert, composed label):
           without `accessible` a screen reader reads the label and then
           re-reads every fragment inside. `accessibilityLiveRegion` gives
@@ -59,7 +63,8 @@ export function StatusBanner({ banner }: StatusBannerProps) {
         accessible
         accessibilityRole="alert"
         accessibilityLabel={banner.text}
-        accessibilityLiveRegion="polite">
+        accessibilityLiveRegion="polite"
+      >
         {hasName && (
           <View>
             <Avatar name={technicianName} size="sm" variant="onColor" />
@@ -88,7 +93,9 @@ export function StatusBanner({ banner }: StatusBannerProps) {
                   {jobNumber}
                 </Badge>
               )}
-              {(hasName || hasJob) && hasCustomer && <View style={styles.separator} />}
+              {(hasName || hasJob) && hasCustomer && (
+                <View style={styles.separator} />
+              )}
               {hasCustomer && (
                 <Badge status="neutral" size="sm" style={styles.jobBadge}>
                   {customerName}
@@ -114,13 +121,13 @@ export function StatusBanner({ banner }: StatusBannerProps) {
 
 const styles = StyleSheet.create({
   overlay: {
-    position: 'absolute',
+    position: "absolute",
     left: spacing.s3,
     right: spacing.s3,
   },
   card: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
     backgroundColor: colors.primary,
     borderRadius: radius.lg,
@@ -133,8 +140,8 @@ const styles = StyleSheet.create({
     gap: spacing.s1,
   },
   row: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
   },
   name: {
@@ -155,7 +162,7 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   statusDot: {
-    position: 'absolute',
+    position: "absolute",
     top: -1,
     right: -1,
     width: 9,

@@ -11,10 +11,10 @@
  * employees to create jobs yet) and re-runs on every Home focus through the
  * caller's `refresh`.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { addIstDays, istTodayDate } from '../../utils/istDate';
-import { jobReportService } from '../../services';
-import type { OwnerReportSummary } from '../../services';
+import { useCallback, useEffect, useRef, useState } from "react";
+import { addIstDays, istTodayDate } from "../../utils/istDate";
+import { jobReportService } from "../../services";
+import type { OwnerReportSummary } from "../../services";
 
 export interface OwnerJobSummaryState {
   summary: OwnerReportSummary | null;
@@ -47,15 +47,19 @@ export function useOwnerJobSummary(enabled: boolean): OwnerJobSummaryState {
     setError(null);
     jobReportService
       .ownerReport({ from, to })
-      .then(data => {
+      .then((data) => {
         if (seqRef.current === seq) {
           setSummary(data);
           setIsLoading(false);
         }
       })
-      .catch(err => {
+      .catch((err) => {
         if (seqRef.current === seq) {
-          setError(err instanceof Error ? err.message : 'Failed to load your job summary.');
+          setError(
+            err instanceof Error
+              ? err.message
+              : "Failed to load your job summary."
+          );
           setIsLoading(false);
         }
       });
@@ -64,7 +68,7 @@ export function useOwnerJobSummary(enabled: boolean): OwnerJobSummaryState {
     };
   }, [enabled, refreshTick]);
 
-  const refresh = useCallback(() => setRefreshTick(t => t + 1), []);
+  const refresh = useCallback(() => setRefreshTick((t) => t + 1), []);
 
   return { summary, isLoading, error, refresh };
 }

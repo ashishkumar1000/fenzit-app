@@ -5,11 +5,11 @@
  * calendar icon. All the art is one SVG behind the text — decorative, never
  * carrying meaning.
  */
-import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import Svg, { Circle, G, Rect } from 'react-native-svg';
-import { Card } from '../../../components/ui';
-import { colors, radius, spacing, typography } from '../../../theme';
+import { useState } from "react";
+import { StyleSheet, Text, View } from "react-native";
+import Svg, { Circle, G, Rect } from "react-native-svg";
+import { Card } from "../../../components/ui";
+import { colors, radius, spacing, typography } from "../../../theme";
 
 type Props = {
   /** Drives the hint: assign a job, or add a technician first. */
@@ -54,12 +54,44 @@ function Backdrop({ width, height }: { width: number; height: number }) {
 
       {/* Clipboard: board, clip, three checklist rows. */}
       <G x={cx - CLIP_W / 2} y={clipTop}>
-        <Rect width={CLIP_W} height={CLIP_H} rx={12} fill={colors.surfaceCard} stroke={colors.primary} strokeOpacity={0.22} strokeWidth={1.5} />
-        <Rect x={20} y={-6} width={24} height={12} rx={5} fill={colors.primary} fillOpacity={0.55} />
-        {[0, 1, 2].map(row => (
+        <Rect
+          width={CLIP_W}
+          height={CLIP_H}
+          rx={12}
+          fill={colors.surfaceCard}
+          stroke={colors.primary}
+          strokeOpacity={0.22}
+          strokeWidth={1.5}
+        />
+        <Rect
+          x={20}
+          y={-6}
+          width={24}
+          height={12}
+          rx={5}
+          fill={colors.primary}
+          fillOpacity={0.55}
+        />
+        {[0, 1, 2].map((row) => (
           <G key={row} y={22 + row * 16}>
-            <Circle cx={16} cy={5} r={4.5} fill="none" stroke={colors.primary} strokeOpacity={0.4} strokeWidth={1.5} />
-            <Rect x={27} y={2.5} width={row === 1 ? 20 : 26} height={5} rx={2.5} fill={colors.primary} fillOpacity={0.18} />
+            <Circle
+              cx={16}
+              cy={5}
+              r={4.5}
+              fill="none"
+              stroke={colors.primary}
+              strokeOpacity={0.4}
+              strokeWidth={1.5}
+            />
+            <Rect
+              x={27}
+              y={2.5}
+              width={row === 1 ? 20 : 26}
+              height={5}
+              rx={2.5}
+              fill={colors.primary}
+              fillOpacity={0.18}
+            />
           </G>
         ))}
       </G>
@@ -72,16 +104,18 @@ export function NoJobsCard({ hasTechnicians, canWrite = true }: Props) {
   const [size, setSize] = useState({ width: 0, height: 0 });
   return (
     <Card padding="none" style={styles.card}>
-      <View onLayout={e => setSize(e.nativeEvent.layout)} style={styles.body}>
-        {size.width > 0 ? <Backdrop width={size.width} height={size.height} /> : null}
+      <View onLayout={(e) => setSize(e.nativeEvent.layout)} style={styles.body}>
+        {size.width > 0 ? (
+          <Backdrop width={size.width} height={size.height} />
+        ) : null}
         <View style={styles.art} />
         <Text style={styles.title}>No jobs yet</Text>
         <Text style={styles.hint}>
           {!canWrite
-            ? 'Jobs your team creates will show up here.'
+            ? "Jobs your team creates will show up here."
             : hasTechnicians
-              ? 'Create your first job to assign it to an employee.'
-              : 'Add an employee first, then you can create and assign jobs.'}
+              ? "Create your first job to assign it to an employee."
+              : "Add an employee first, then you can create and assign jobs."}
         </Text>
       </View>
     </Card>
@@ -90,11 +124,11 @@ export function NoJobsCard({ hasTechnicians, canWrite = true }: Props) {
 
 const styles = StyleSheet.create({
   card: {
-    overflow: 'hidden',
+    overflow: "hidden",
     borderRadius: radius.lg,
   },
   body: {
-    alignItems: 'center',
+    alignItems: "center",
     gap: spacing.s1,
     paddingHorizontal: spacing.s5,
     paddingBottom: spacing.s6,
@@ -111,6 +145,6 @@ const styles = StyleSheet.create({
   hint: {
     ...typography.bodySm,
     color: colors.textMuted,
-    textAlign: 'center',
+    textAlign: "center",
   },
 });

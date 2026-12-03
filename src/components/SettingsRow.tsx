@@ -9,13 +9,13 @@
  * The accessibility label carries the trailing value too — a screen reader
  * hears "Leave, 2 to review", never a separate number node.
  */
-import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { ChevronRight } from 'lucide-react-native';
-import { Badge } from './ui';
-import { colors, radius, spacing, typography, layout } from '../theme';
+import type { ReactNode } from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { ChevronRight } from "lucide-react-native";
+import { Badge } from "./ui";
+import { colors, radius, spacing, typography, layout } from "../theme";
 
-export type SettingsTrailingTone = 'danger' | 'warning' | 'success' | 'neutral';
+export type SettingsTrailingTone = "danger" | "warning" | "success" | "neutral";
 
 type Props = {
   icon: ReactNode;
@@ -36,10 +36,10 @@ type Props = {
 };
 
 const BADGE_STATUS = {
-  danger: { status: 'cancelled', tone: 'solid' },
-  warning: { status: 'scheduled', tone: 'soft' },
-  success: { status: 'done', tone: 'soft' },
-  neutral: { status: 'neutral', tone: 'soft' },
+  danger: { status: "cancelled", tone: "solid" },
+  warning: { status: "scheduled", tone: "soft" },
+  success: { status: "done", tone: "soft" },
+  neutral: { status: "neutral", tone: "soft" },
 } as const;
 
 export function SettingsRow({
@@ -55,23 +55,30 @@ export function SettingsRow({
   testID,
 }: Props) {
   const trailingLabel = trailingBadge?.text ?? trailingText;
-  const label = accessibilityLabel ?? (trailingLabel ? `${title}, ${trailingLabel}` : title);
+  const label =
+    accessibilityLabel ??
+    (trailingLabel ? `${title}, ${trailingLabel}` : title);
   const badge = trailingBadge ? BADGE_STATUS[trailingBadge.tone] : null;
 
   return (
     <Pressable
       testID={testID}
-      accessibilityRole={onPress ? 'button' : undefined}
+      accessibilityRole={onPress ? "button" : undefined}
       accessibilityLabel={label}
       disabled={!onPress}
       onPress={onPress}
-      style={({ pressed }) => [styles.row, pressed && onPress ? styles.pressed : null]}>
+      style={({ pressed }) => [
+        styles.row,
+        pressed && onPress ? styles.pressed : null,
+      ]}
+    >
       <View style={[styles.iconBox, { backgroundColor: iconBg }]}>{icon}</View>
 
       <View style={styles.texts}>
         <Text
           style={[styles.title, danger ? styles.dangerText : null]}
-          numberOfLines={2}>
+          numberOfLines={2}
+        >
           {title}
         </Text>
         {subtitle ? (
@@ -107,8 +114,8 @@ export function SettingsRow({
 const styles = StyleSheet.create({
   row: {
     minHeight: layout.settingsRowH,
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s3,
     paddingHorizontal: spacing.s4,
     paddingVertical: spacing.s2,
@@ -120,8 +127,8 @@ const styles = StyleSheet.create({
     width: spacing.s8,
     height: spacing.s8,
     borderRadius: radius.md,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   texts: {
     flex: 1,

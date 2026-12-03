@@ -8,21 +8,21 @@
  *
  * Mocks only the save call and the success banner; the hook runs for real.
  */
-import type ReactTestRenderer from 'react-test-renderer';
-import { act, create } from 'react-test-renderer';
+import type ReactTestRenderer from "react-test-renderer";
+import { act, create } from "react-test-renderer";
 import type {
   IsoWeekday,
   SetWeeklyOffRequest,
   WeeklyOffDefaultResponse,
   WeeklyOffView,
-} from '../../../services';
+} from "../../../services";
 import {
   useWeeklyOffDefaultForm,
   type UseWeeklyOffDefaultFormOptions,
-} from './useWeeklyOffDefaultForm';
+} from "./useWeeklyOffDefaultForm";
 
-const TODAY = '2026-10-20';
-const view = (days: IsoWeekday[], validFrom = '2026-01-01'): WeeklyOffView => ({
+const TODAY = "2026-10-20";
+const view = (days: IsoWeekday[], validFrom = "2026-01-01"): WeeklyOffView => ({
   days,
   validFrom,
   validTo: null,
@@ -35,7 +35,10 @@ const NO_RULE_SAVED: WeeklyOffDefaultResponse = {
   history: [],
 };
 
-const saveDefault = jest.fn<Promise<WeeklyOffDefaultResponse>, [SetWeeklyOffRequest]>();
+const saveDefault = jest.fn<
+  Promise<WeeklyOffDefaultResponse>,
+  [SetWeeklyOffRequest]
+>();
 const onSaved = jest.fn();
 
 const BASE: UseWeeklyOffDefaultFormOptions = {
@@ -66,8 +69,8 @@ afterEach(() => {
   jest.clearAllMocks();
 });
 
-describe('no rule in effect (never configured)', () => {
-  it('an untouched form keeps Save disabled', () => {
+describe("no rule in effect (never configured)", () => {
+  it("an untouched form keeps Save disabled", () => {
     mount({ configured: false });
     expect(probe.saveDisabled).toBe(true);
   });
@@ -87,11 +90,14 @@ describe('no rule in effect (never configured)', () => {
     await act(async () => {
       await probe.onSave();
     });
-    expect(saveDefault).toHaveBeenCalledWith({ days: [], effectiveFrom: undefined });
-    expect(onSaved).toHaveBeenCalledWith('Weekly off saved');
+    expect(saveDefault).toHaveBeenCalledWith({
+      days: [],
+      effectiveFrom: undefined,
+    });
+    expect(onSaved).toHaveBeenCalledWith("Weekly off saved");
   });
 
-  it('after a confirmed save, Save is off again until the owner changes something', async () => {
+  it("after a confirmed save, Save is off again until the owner changes something", async () => {
     saveDefault.mockResolvedValue(NO_RULE_SAVED);
     mount({ configured: false });
     act(() => probe.onDayToggle([]));
@@ -102,21 +108,21 @@ describe('no rule in effect (never configured)', () => {
   });
 });
 
-describe('no rule in effect (cleared)', () => {
-  it('an untouched cleared rule keeps Save disabled', () => {
+describe("no rule in effect (cleared)", () => {
+  it("an untouched cleared rule keeps Save disabled", () => {
     mount({ configured: true });
     expect(probe.saveDisabled).toBe(true);
   });
 
-  it('the owner can pick a day and save it after the rule was cleared', () => {
+  it("the owner can pick a day and save it after the rule was cleared", () => {
     mount({ configured: true });
     act(() => probe.onDayToggle([7]));
     expect(probe.saveDisabled).toBe(false);
   });
 });
 
-describe('a rule is in effect', () => {
-  it('toggling back to the saved days leaves Save disabled', () => {
+describe("a rule is in effect", () => {
+  it("toggling back to the saved days leaves Save disabled", () => {
     mount({ configured: true, defaultView: view([6, 7]) });
     act(() => probe.onDayToggle([1, 6, 7]));
     expect(probe.saveDisabled).toBe(false);
@@ -124,7 +130,7 @@ describe('a rule is in effect', () => {
     expect(probe.saveDisabled).toBe(true);
   });
 
-  it('an untouched rule keeps Save disabled', () => {
+  it("an untouched rule keeps Save disabled", () => {
     mount({ configured: true, defaultView: view([6, 7]) });
     expect(probe.saveDisabled).toBe(true);
   });

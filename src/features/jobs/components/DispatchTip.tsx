@@ -5,9 +5,9 @@
  * segmented control above. Purely presentational — the live count
  * (`profile.jobCounts.overdue`) is passed in by the screen.
  */
-import { StyleSheet, Text, View } from 'react-native';
-import { LightbulbIcon } from '../icons';
-import { colors, radius, spacing, typography } from '../../../theme';
+import { StyleSheet, Text, View } from "react-native";
+import { LightbulbIcon } from "../icons";
+import { colors, radius, spacing, typography } from "../../../theme";
 
 type Props = {
   /** Live overdue count — rendered so the tip matches the segment badge. */
@@ -30,8 +30,8 @@ export function DispatchTip({ overdueCount }: Props) {
 
 const styles = StyleSheet.create({
   root: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s3,
     paddingHorizontal: spacing.s6,
     paddingBottom: spacing.s6,
@@ -41,8 +41,8 @@ const styles = StyleSheet.create({
     height: spacing.s8,
     borderRadius: radius.md,
     backgroundColor: colors.primarySoft,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   text: {
     ...typography.bodySm,

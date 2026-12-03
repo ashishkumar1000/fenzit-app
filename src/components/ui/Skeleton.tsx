@@ -19,9 +19,9 @@
  * Rows carry the `colors.borderSubtle` block colour (never a status hue):
  * a skeleton promises "content is coming", not "content is fine".
  */
-import { useEffect, useRef } from 'react';
-import { Animated, Easing, StyleSheet, View } from 'react-native';
-import { colors, spacing } from '../../theme';
+import { useEffect, useRef } from "react";
+import { Animated, Easing, StyleSheet, View } from "react-native";
+import { colors, spacing } from "../../theme";
 
 const SKELETON_HEIGHT = 80;
 const ANIMATION_DURATION = 800;
@@ -50,7 +50,7 @@ function SkeletonRow({ height }: { height: number }) {
           easing: Easing.inOut(Easing.ease),
           useNativeDriver: true,
         }),
-      ]),
+      ])
     );
     pulse.start();
     // The loops NEVER stop on their own — an unmounted skeleton still
@@ -68,7 +68,7 @@ function SkeletonRow({ height }: { height: number }) {
         duration: SWEEP_DURATION,
         easing: Easing.inOut(Easing.ease),
         useNativeDriver: true,
-      }),
+      })
     );
     sweepAnim.start();
     return () => {
@@ -80,11 +80,15 @@ function SkeletonRow({ height }: { height: number }) {
     <Animated.View
       style={[
         styles.skeletonRow,
-        { height, opacity, backgroundColor: colors.borderSubtle, overflow: 'hidden' },
-      ]}>
-      <Animated.View
-        style={StyleSheet.absoluteFill}
-        pointerEvents="none">
+        {
+          height,
+          opacity,
+          backgroundColor: colors.borderSubtle,
+          overflow: "hidden",
+        },
+      ]}
+    >
+      <Animated.View style={StyleSheet.absoluteFill} pointerEvents="none">
         <Animated.View
           style={[
             styles.sheen,
@@ -94,7 +98,7 @@ function SkeletonRow({ height }: { height: number }) {
                 {
                   translateX: sweep.interpolate({
                     inputRange: [-1, 1],
-                    outputRange: ['-110%', '160%'],
+                    outputRange: ["-110%", "160%"],
                   }),
                 },
               ],
@@ -134,11 +138,11 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   sheen: {
-    position: 'absolute',
+    position: "absolute",
     top: 0,
     bottom: 0,
     left: 0,
-    width: '55%',
+    width: "55%",
     borderRadius: 8,
   },
 });

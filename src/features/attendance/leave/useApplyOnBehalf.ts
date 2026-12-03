@@ -33,25 +33,25 @@
  * back on Your team · Leave. A viewer manager never reaches this screen
  * (the People segment hides the action) — there is no viewer branch here.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo } from 'react-native';
-import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { useMyProfileSnapshot } from '../../profile/useMyProfile';
-import { enrolmentsService } from '../../../services';
-import { attendanceLeaveService } from '../../../services';
+import { useCallback, useEffect, useRef, useState } from "react";
+import { AccessibilityInfo } from "react-native";
+import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { useMyProfileSnapshot } from "../../profile/useMyProfile";
+import { enrolmentsService } from "../../../services";
+import { attendanceLeaveService } from "../../../services";
 import type {
   LeaveBalanceView,
   LeaveTypeView,
-} from '../../../services/resources/attendanceLeave';
-import type { ApiError } from '../../../services/api/apiError';
-import type { LeavePickerEmployee } from './EmployeePickerSheet';
-import { generateIdempotencyKey } from '../../../utils/idempotency';
-import { istTodayDate } from '../../../utils/istDate';
+} from "../../../services/resources/attendanceLeave";
+import type { ApiError } from "../../../services/api/apiError";
+import type { LeavePickerEmployee } from "./EmployeePickerSheet";
+import { generateIdempotencyKey } from "../../../utils/idempotency";
+import { istTodayDate } from "../../../utils/istDate";
 import type {
   ApplyOnBehalfParams,
   RootStackParamList,
   TechnicianRootStackParamList,
-} from '../../../navigation/types';
+} from "../../../navigation/types";
 import {
   buildApplyBody,
   buildWireDates,
@@ -67,7 +67,7 @@ import {
   typeOptions,
   type LeaveFormState,
   type LeaveFormStep,
-} from './leaveApplyModel';
+} from "./leaveApplyModel";
 import {
   BALANCES_ERROR_MESSAGE,
   GENERIC_ERROR_MESSAGE,
@@ -75,14 +75,14 @@ import {
   PREVIEW_TRANSPORT_MESSAGE,
   SUBMIT_OFFLINE_MESSAGE,
   type LeavePreviewState,
-} from './useLeaveApply';
+} from "./useLeaveApply";
 
 export const EMPLOYEE_NOT_FOUND_MESSAGE =
   "This person isn't in your team anymore.";
 /** A manager's non-tracked/non-employee target: neutral, not "removed". */
 export const EMPLOYEE_NOT_SET_UP_MESSAGE =
   "This person isn't set up for leave requests.";
-export const APPLIED_ANNOUNCEMENT_PREFIX = 'Leave applied for';
+export const APPLIED_ANNOUNCEMENT_PREFIX = "Leave applied for";
 
 /** D4 — the picker keeps TRACKED rows only (`attendanceStartDate != null`),
  *  carrying the identity fields the picker's search matches on (code,
@@ -96,10 +96,10 @@ export function trackedEmployees(
     officeName: string | null;
     attendanceStartDate: string | null;
     avatarUrl?: string | null;
-  }[],
+  }[]
 ): LeavePickerEmployee[] {
   return rows
-    .filter(row => row.attendanceStartDate != null)
+    .filter((row) => row.attendanceStartDate != null)
     .map(
       ({
         employeeId,
@@ -112,27 +112,27 @@ export function trackedEmployees(
         employeeId,
         employeeName,
         employeeCode: employeeCode ?? null,
-        phone: phone ?? '',
+        phone: phone ?? "",
         officeName,
         avatarUrl: avatarUrl ?? null,
-      }),
+      })
     );
 }
 
 type Navigation = NativeStackNavigationProp<
   RootStackParamList & TechnicianRootStackParamList,
-  'ApplyOnBehalf'
+  "ApplyOnBehalf"
 >;
 
 function messageForSubmitError(err: ApiError, isAdmin: boolean): string {
-  if (err.code === 'ATTENDANCE_EMPLOYEE_NOT_FOUND') {
+  if (err.code === "ATTENDANCE_EMPLOYEE_NOT_FOUND") {
     // An admin's roster was filtered from the enrolments read, so the person
     // really did leave the team; a manager's `team.members` can also hold a
     // viewer or an untracked report, for whom "not in your team" would be a
     // lie.
     return isAdmin ? EMPLOYEE_NOT_FOUND_MESSAGE : EMPLOYEE_NOT_SET_UP_MESSAGE;
   }
-  if (err.code === 'NETWORK_ERROR' || err.code === 'TIMEOUT') {
+  if (err.code === "NETWORK_ERROR" || err.code === "TIMEOUT") {
     return SUBMIT_OFFLINE_MESSAGE;
   }
   return err.message || GENERIC_ERROR_MESSAGE;
@@ -154,7 +154,7 @@ export function useApplyOnBehalf(input: {
   // behaviour, so a cold deep link never switches a manager onto the
   // enrolment route by accident.
   const profile = useMyProfileSnapshot();
-  const isAdmin = profile == null || profile.role === 'company_admin';
+  const isAdmin = profile == null || profile.role === "company_admin";
   // The manager branch's source; a primitive-ish dep so a profile object
   // identity change for an unrelated field does not reload the roster and
   // flip the picker back to its loading state mid-use.
@@ -165,7 +165,11 @@ export function useApplyOnBehalf(input: {
   const [employee, setEmployee] = useState<LeavePickerEmployee | null>(() => {
     const p = route.params;
     return p?.employeeId && p.employeeName
-      ? { employeeId: p.employeeId, employeeName: p.employeeName, officeName: p.officeName ?? null }
+      ? {
+          employeeId: p.employeeId,
+          employeeName: p.employeeName,
+          officeName: p.officeName ?? null,
+        }
       : null;
   });
   const [pickerVisible, setPickerVisible] = useState(false);
@@ -185,12 +189,12 @@ export function useApplyOnBehalf(input: {
       // no office or phone, so the picker's caption degrades to the EMP code
       // (EmployeePickerSheet's documented fallback).
       const members = (teamMembers ?? [])
-        .filter(member => member.status === 'active')
-        .map(member => ({
+        .filter((member) => member.status === "active")
+        .map((member) => ({
           employeeId: member.userId,
-          employeeName: member.name?.trim() || 'Team member',
+          employeeName: member.name?.trim() || "Team member",
           employeeCode: member.employeeCode ?? null,
-          phone: '',
+          phone: "",
           officeName: null,
           avatarUrl: member.avatarUrl ?? null,
         }));
@@ -200,7 +204,7 @@ export function useApplyOnBehalf(input: {
     }
     enrolmentsService
       .list()
-      .then(rows => {
+      .then((rows) => {
         if (!mounted.current) return;
         setRoster(trackedEmployees(rows));
       })
@@ -228,7 +232,7 @@ export function useApplyOnBehalf(input: {
 
   const [step, setStep] = useState<LeaveFormStep>(initialLeaveForm);
   const state = step.state;
-  const [reason, setReason] = useState('');
+  const [reason, setReason] = useState("");
   const [footerError, setFooterError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -260,9 +264,9 @@ export function useApplyOnBehalf(input: {
       ? attendanceLeaveService.listCompanyLeaveTypes()
       : attendanceLeaveService.listMyLeaveTypes();
     catalog
-      .then(types => {
+      .then((types) => {
         if (!mounted.current) return;
-        setLeaveTypes(types.filter(type => type.enabled));
+        setLeaveTypes(types.filter((type) => type.enabled));
       })
       .catch(() => {
         // Non-blocking — an empty list renders the picker's neutral
@@ -276,10 +280,10 @@ export function useApplyOnBehalf(input: {
   /** Every form transition clears the message area (the 17-5 D6 rule). */
   const transition = useCallback(
     (next: (state: LeaveFormState) => LeaveFormStep) => {
-      setStep(prev => next(prev.state));
+      setStep((prev) => next(prev.state));
       setFooterError(null);
     },
-    [],
+    []
   );
 
   // --- The DatePicker return channel: read once, then clear (F4). ----------
@@ -294,38 +298,38 @@ export function useApplyOnBehalf(input: {
     if (lastPickRef.current === signature) return;
     lastPickRef.current = signature;
     navigation.setParams({ pickedDate: null, context: null });
-    if (context === 'from') transition(s => pickFrom(s, pickedDate));
-    else if (context === 'to') transition(s => pickTo(s, pickedDate));
+    if (context === "from") transition((s) => pickFrom(s, pickedDate));
+    else if (context === "to") transition((s) => pickTo(s, pickedDate));
   }, [pickedDate, context, navigation, transition]);
 
   const openPicker = useCallback(
-    (slot: 'from' | 'to') => {
-      navigation.navigate('DatePicker', {
-        title: slot === 'from' ? 'Choose start date' : 'Choose end date',
-        value: slot === 'from' ? state.from : state.to,
+    (slot: "from" | "to") => {
+      navigation.navigate("DatePicker", {
+        title: slot === "from" ? "Choose start date" : "Choose end date",
+        value: slot === "from" ? state.from : state.to,
         // CONVENIENCE floor only (device-local today−7) — there is NO
         // server `today` on this route; the authoritative past-date and
         // staleness ladders are the server's, rendered verbatim on submit.
         minDate:
-          slot === 'from'
+          slot === "from"
             ? minSelectableDate(istTodayDate())
             : (state.from ?? undefined),
-        returnTo: 'ApplyOnBehalf',
+        returnTo: "ApplyOnBehalf",
         context: slot,
       });
     },
-    [state, navigation],
+    [state, navigation]
   );
 
   const onPickEmployee = useCallback(
     (employeeId: string) => {
       const picked =
-        roster.find(row => row.employeeId === employeeId) ?? null;
+        roster.find((row) => row.employeeId === employeeId) ?? null;
       setEmployee(picked);
       setPickerVisible(false);
       setFooterError(null);
     },
-    [roster],
+    [roster]
   );
 
   // --- 23-14: the target's balances — on employee change AND on focus ------
@@ -333,35 +337,32 @@ export function useApplyOnBehalf(input: {
   // on OwnerLeave, and Android-back into this still-mounted form, so a
   // balance card that never refetches would show pre-apply numbers).
   const balancesSeq = useRef(0);
-  const loadBalances = useCallback(
-    (employeeId: string | null) => {
-      if (employeeId == null) {
-        setBalances([]);
+  const loadBalances = useCallback((employeeId: string | null) => {
+    if (employeeId == null) {
+      setBalances([]);
+      setBalancesError(null);
+      setBalancesLoading(false);
+      return;
+    }
+    const requestSeq = ++balancesSeq.current;
+    setBalancesLoading(true);
+    attendanceLeaveService
+      .getEmployeeBalances(employeeId)
+      .then((rows) => {
+        if (!mounted.current || requestSeq !== balancesSeq.current) return;
+        setBalances(rows);
         setBalancesError(null);
-        setBalancesLoading(false);
-        return;
-      }
-      const requestSeq = ++balancesSeq.current;
-      setBalancesLoading(true);
-      attendanceLeaveService
-        .getEmployeeBalances(employeeId)
-        .then(rows => {
-          if (!mounted.current || requestSeq !== balancesSeq.current) return;
-          setBalances(rows);
-          setBalancesError(null);
-        })
-        .catch(() => {
-          if (!mounted.current || requestSeq !== balancesSeq.current) return;
-          // Includes the 404 for a since-removed employee — a quiet
-          // notice, never a blocking failure.
-          setBalancesError(BALANCES_ERROR_MESSAGE);
-        })
-        .finally(() => {
-          if (requestSeq === balancesSeq.current) setBalancesLoading(false);
-        });
-    },
-    [],
-  );
+      })
+      .catch(() => {
+        if (!mounted.current || requestSeq !== balancesSeq.current) return;
+        // Includes the 404 for a since-removed employee — a quiet
+        // notice, never a blocking failure.
+        setBalancesError(BALANCES_ERROR_MESSAGE);
+      })
+      .finally(() => {
+        if (requestSeq === balancesSeq.current) setBalancesLoading(false);
+      });
+  }, []);
   useEffect(() => {
     loadBalances(employee?.employeeId ?? null);
   }, [employee, loadBalances]);
@@ -369,7 +370,7 @@ export function useApplyOnBehalf(input: {
   // navigation-prop listener, not useFocusEffect, for the same
   // testability reason as the technician hook.
   useEffect(() => {
-    return navigation.addListener('focus', () => {
+    return navigation.addListener("focus", () => {
       if (employee?.employeeId) loadBalances(employee.employeeId);
     });
   }, [navigation, employee, loadBalances]);
@@ -382,14 +383,18 @@ export function useApplyOnBehalf(input: {
    *  itself is the preview's verdict below — one server truth, no FE
    *  balance math. */
   const sortedTypes = sortLeaveTypes(leaveTypes);
-  const leaveTypePickerOptions = sortedTypes.map(type => {
+  const leaveTypePickerOptions = sortedTypes.map((type) => {
     const remaining =
-      balances.find(row => row.typeId === type.id)?.remaining ?? null;
+      balances.find((row) => row.typeId === type.id)?.remaining ?? null;
     return {
       id: type.id,
       name: type.name,
-      caption: leaveTypeOptionCaption(type.accrualMode, remaining, 'owner'),
-      disabled: !typeSelectable(type.accrualMode, type.allowOverBalance, remaining),
+      caption: leaveTypeOptionCaption(type.accrualMode, remaining, "owner"),
+      disabled: !typeSelectable(
+        type.accrualMode,
+        type.allowOverBalance,
+        remaining
+      ),
     };
   });
 
@@ -397,11 +402,11 @@ export function useApplyOnBehalf(input: {
    *  else the first pickable type (the default), else null — an empty
    *  catalog means the wire request carries no type. */
   const firstPickableId: string | null =
-    leaveTypePickerOptions.find(option => !option.disabled)?.id ?? null;
+    leaveTypePickerOptions.find((option) => !option.disabled)?.id ?? null;
   const selectedTypeId: string | null =
     pickedTypeId != null &&
     leaveTypePickerOptions.some(
-      option => option.id === pickedTypeId && !option.disabled,
+      (option) => option.id === pickedTypeId && !option.disabled
     )
       ? pickedTypeId
       : firstPickableId;
@@ -445,8 +450,8 @@ export function useApplyOnBehalf(input: {
       return;
     }
     const requestSeq = ++previewSeq.current;
-    setPreview(prev => ({
-      status: 'loading',
+    setPreview((prev) => ({
+      status: "loading",
       workingDays: prev.workingDays, // the dim-in-place previous value
       message: null,
     }));
@@ -458,17 +463,17 @@ export function useApplyOnBehalf(input: {
         ...dates,
         ...(selectedTypeId ? { leaveTypeId: selectedTypeId } : {}),
       })
-      .then(res => {
+      .then((res) => {
         if (!mounted.current || requestSeq !== previewSeq.current) return;
         if (!res.ok) {
           setPreview({
-            status: 'rejected',
+            status: "rejected",
             workingDays: null,
             message: res.message,
           });
         } else {
           setPreview({
-            status: 'ok',
+            status: "ok",
             workingDays: res.workingDays,
             message: null,
           });
@@ -477,7 +482,7 @@ export function useApplyOnBehalf(input: {
       .catch(() => {
         if (!mounted.current || requestSeq !== previewSeq.current) return;
         setPreview({
-          status: 'transport',
+          status: "transport",
           workingDays: null,
           message: PREVIEW_TRANSPORT_MESSAGE,
         });
@@ -493,12 +498,12 @@ export function useApplyOnBehalf(input: {
   const canSubmit =
     employee != null &&
     state.from != null &&
-    reason.trim() !== '' &&
-    preview.status !== 'rejected';
+    reason.trim() !== "" &&
+    preview.status !== "rejected";
   const submit = useCallback(() => {
     if (submitLatch.current) return; // double-tap no-op while in flight
-    if (employee == null || !state.from || reason.trim() === '') return;
-    if (preview.status === 'rejected') return; // the server's refusal stands
+    if (employee == null || !state.from || reason.trim() === "") return;
+    if (preview.status === "rejected") return; // the server's refusal stands
     submitLatch.current = true;
     setSubmitting(true);
     setFooterError(null);
@@ -509,7 +514,7 @@ export function useApplyOnBehalf(input: {
           employeeId: employee.employeeId,
           ...buildApplyBody(state, reason.trim(), selectedTypeId),
         },
-        idempotencyKey,
+        idempotencyKey
       )
       // 201 = success for BOTH the create and the replay; the count is
       // discovered from the returned view (no live preview exists here).
@@ -519,18 +524,18 @@ export function useApplyOnBehalf(input: {
         AccessibilityInfo.announceForAccessibility(
           isAdmin
             ? `${APPLIED_ANNOUNCEMENT_PREFIX} ${name}`
-            : `${APPLIED_ANNOUNCEMENT_PREFIX} ${name}. It's waiting for approval.`,
+            : `${APPLIED_ANNOUNCEMENT_PREFIX} ${name}. It's waiting for approval.`
         );
         if (isAdmin) {
           // Param merge pops back to the owner's Leave screen, landing on the
           // Requests pane's All filter so the born-approved request is visible
           // immediately (spec D4).
-          navigation.navigate('OwnerLeave', { tab: 'requests', filter: 'all' });
+          navigation.navigate("OwnerLeave", { tab: "requests", filter: "all" });
         } else {
           // A manager's filing is PENDING and routes to the nearest eligible
           // manager above the subject — not the actor. Land back on the team
           // surface, Leave segment, where its fate will show.
-          navigation.navigate('YourTeam', { segment: 'leave' });
+          navigation.navigate("YourTeam", { segment: "leave" });
         }
       })
       .catch((err: ApiError) => {
@@ -546,7 +551,15 @@ export function useApplyOnBehalf(input: {
         submitLatch.current = false;
         if (mounted.current) setSubmitting(false);
       });
-  }, [employee, state, reason, selectedTypeId, navigation, preview.status, isAdmin]);
+  }, [
+    employee,
+    state,
+    reason,
+    selectedTypeId,
+    navigation,
+    preview.status,
+    isAdmin,
+  ]);
 
   return {
     employee,
@@ -587,12 +600,12 @@ export function useApplyOnBehalf(input: {
     submitting,
     footerError,
     changePart: useCallback(
-      (next: LeaveFormState['part']) => transition(s => changePart(s, next)),
-      [transition],
+      (next: LeaveFormState["part"]) => transition((s) => changePart(s, next)),
+      [transition]
     ),
     clearTo: useCallback(() => transition(clearTo), [transition]),
-    openFromPicker: useCallback(() => openPicker('from'), [openPicker]),
-    openToPicker: useCallback(() => openPicker('to'), [openPicker]),
+    openFromPicker: useCallback(() => openPicker("from"), [openPicker]),
+    openToPicker: useCallback(() => openPicker("to"), [openPicker]),
     submit,
   };
 }

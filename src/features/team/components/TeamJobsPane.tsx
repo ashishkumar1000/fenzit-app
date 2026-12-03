@@ -4,7 +4,7 @@
  * the job detail's decision bar (the row tap). A decline opens the shipped
  * RejectJobSheet for the optional reason.
  */
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
@@ -12,15 +12,20 @@ import {
   StyleSheet,
   Text,
   View,
-} from 'react-native';
-import { CheckCircle2 } from 'lucide-react-native';
-import { Button, EmptyState, InlineError, Skeleton } from '../../../components/ui';
-import { colors, spacing, typography } from '../../../theme';
-import type { ApiJob, TeamSummary } from '../../../services';
-import { RejectJobSheet } from '../../jobDetail/components/RejectJobSheet';
-import { useTeamJobQueue } from '../useTeamJobQueue';
-import { jobDecisionNote } from '../teamModel';
-import { TeamJobApprovalCard } from './TeamJobApprovalCard';
+} from "react-native";
+import { CheckCircle2 } from "lucide-react-native";
+import {
+  Button,
+  EmptyState,
+  InlineError,
+  Skeleton,
+} from "../../../components/ui";
+import { colors, spacing, typography } from "../../../theme";
+import type { ApiJob, TeamSummary } from "../../../services";
+import { RejectJobSheet } from "../../jobDetail/components/RejectJobSheet";
+import { useTeamJobQueue } from "../useTeamJobQueue";
+import { jobDecisionNote } from "../teamModel";
+import { TeamJobApprovalCard } from "./TeamJobApprovalCard";
 
 export function TeamJobsPane(input: {
   team: TeamSummary | undefined;
@@ -35,7 +40,9 @@ export function TeamJobsPane(input: {
   const [submittingReject, setSubmittingReject] = useState(false);
   const [rejectError, setRejectError] = useState<string | null>(null);
 
-  const actionableCount = queue.items.filter(job => job.decision?.canDecide === true).length;
+  const actionableCount = queue.items.filter(
+    (job) => job.decision?.canDecide === true
+  ).length;
   useEffect(() => {
     onCountChange?.(queue.loading ? null : actionableCount);
   }, [onCountChange, queue.loading, actionableCount]);
@@ -43,14 +50,17 @@ export function TeamJobsPane(input: {
   const names = useMemo(() => {
     const map = new Map<string, string>();
     for (const member of team?.members ?? []) {
-      map.set(member.userId, member.name?.trim() || 'Team member');
+      map.set(member.userId, member.name?.trim() || "Team member");
     }
     return map;
   }, [team]);
 
   const fromName = useCallback(
-    (job: ApiJob) => (job.createdBy != null ? names.get(job.createdBy) ?? 'Team member' : 'Team member'),
-    [names],
+    (job: ApiJob) =>
+      job.createdBy != null
+        ? (names.get(job.createdBy) ?? "Team member")
+        : "Team member",
+    [names]
   );
 
   const confirmReject = useCallback(
@@ -58,9 +68,9 @@ export function TeamJobsPane(input: {
       if (rejecting == null) return;
       setSubmittingReject(true);
       setRejectError(null);
-      const result = await queue.decide(rejecting, 'reject', reason);
+      const result = await queue.decide(rejecting, "reject", reason);
       setSubmittingReject(false);
-      if (result.ok || result.kind === 'handled') {
+      if (result.ok || result.kind === "handled") {
         // Success removes the row; handled is the server's already-decided
         // truth. Either way the sheet has said all it can.
         setRejecting(null);
@@ -71,7 +81,7 @@ export function TeamJobsPane(input: {
       // the message sits above the buttons.
       setRejectError(result.message);
     },
-    [queue, rejecting],
+    [queue, rejecting]
   );
 
   if (queue.loading) {
@@ -97,7 +107,7 @@ export function TeamJobsPane(input: {
     <>
       <FlatList
         data={queue.items}
-        keyExtractor={job => job.id}
+        keyExtractor={(job) => job.id}
         contentContainerStyle={[
           styles.list,
           queue.items.length === 0 ? styles.listEmpty : null,
@@ -118,16 +128,28 @@ export function TeamJobsPane(input: {
               <InlineError message={queue.error} />
             ) : null}
             {queue.notice != null ? (
-              <InlineError message={queue.notice} onDismiss={queue.clearNotice} />
+              <InlineError
+                message={queue.notice}
+                onDismiss={queue.clearNotice}
+              />
             ) : null}
             {queue.actionError != null ? (
-              <InlineError message={queue.actionError} onDismiss={queue.clearActionError} />
+              <InlineError
+                message={queue.actionError}
+                onDismiss={queue.clearActionError}
+              />
             ) : null}
           </View>
         }
         ListEmptyComponent={
           <EmptyState
-            icon={<CheckCircle2 size={26} color={colors.status.done.fg} strokeWidth={2} />}
+            icon={
+              <CheckCircle2
+                size={26}
+                color={colors.status.done.fg}
+                strokeWidth={2}
+              />
+            }
             title="Nothing waiting for you"
             description="Jobs your team submits for approval will show up here."
             style={styles.empty}
@@ -143,15 +165,21 @@ export function TeamJobsPane(input: {
             <TeamJobApprovalCard
               job={item}
               fromName={fromName(item)}
-              customerName={item.customer?.name?.trim() || 'Customer'}
+              customerName={item.customer?.name?.trim() || "Customer"}
               approving={queue.busyId === item.id}
               readOnlyNote={note}
               onPress={() => onOpenJob(item.id)}
-              onApprove={canDecide ? () => void queue.decide(item, 'approve') : undefined}
-              onDecline={canDecide ? () => {
-                setRejectError(null);
-                setRejecting(item);
-              } : undefined}
+              onApprove={
+                canDecide ? () => void queue.decide(item, "approve") : undefined
+              }
+              onDecline={
+                canDecide
+                  ? () => {
+                      setRejectError(null);
+                      setRejecting(item);
+                    }
+                  : undefined
+              }
             />
           );
         }}
@@ -162,8 +190,14 @@ export function TeamJobsPane(input: {
                 <ActivityIndicator color={colors.primary} />
               ) : queue.loadMoreError ? (
                 <>
-                  <Text style={styles.footerText}>Couldn&apos;t load more jobs.</Text>
-                  <Button variant="ghost" size="sm" onPress={() => void queue.loadMore()}>
+                  <Text style={styles.footerText}>
+                    Couldn&apos;t load more jobs.
+                  </Text>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onPress={() => void queue.loadMore()}
+                  >
                     Retry
                   </Button>
                 </>
@@ -185,7 +219,7 @@ export function TeamJobsPane(input: {
             setRejectError(null);
           }
         }}
-        onConfirm={reason => void confirmReject(reason)}
+        onConfirm={(reason) => void confirmReject(reason)}
       />
     </>
   );
@@ -205,7 +239,7 @@ const styles = StyleSheet.create({
   },
   listEmpty: {
     flexGrow: 1,
-    justifyContent: 'center',
+    justifyContent: "center",
   },
   header: {
     gap: spacing.s3,
@@ -214,7 +248,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.s6,
   },
   footer: {
-    alignItems: 'center',
+    alignItems: "center",
     gap: spacing.s2,
     paddingVertical: spacing.s3,
   },

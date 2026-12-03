@@ -8,10 +8,10 @@
  * apply screen is visible on return; a load-more failure keeps the rows
  * AND the cursor so the button simply retries.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { useFocusEffect } from '@react-navigation/native';
-import { attendanceLeaveService } from '../../../services';
-import type { LeaveRequestRow } from '../../../services/resources/attendanceLeave';
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useFocusEffect } from "@react-navigation/native";
+import { attendanceLeaveService } from "../../../services";
+import type { LeaveRequestRow } from "../../../services/resources/attendanceLeave";
 
 const PAGE_SIZE = 10;
 
@@ -42,10 +42,10 @@ export function useMyLeaveHistory() {
     setError(false);
     attendanceLeaveService
       .listMyLeave({ limit: PAGE_SIZE })
-      .then(res => {
+      .then((res) => {
         if (!mounted.current) return;
         loadedRef.current = true;
-        loadedIdsRef.current = new Set(res.data.map(row => row.id));
+        loadedIdsRef.current = new Set(res.data.map((row) => row.id));
         setItems(res.data);
         setCursor(res.nextCursor);
         setEndReached(!res.hasMore);
@@ -73,7 +73,7 @@ export function useMyLeaveHistory() {
     useCallback(() => {
       if (loadedRef.current) fetchFirst();
       return undefined;
-    }, [fetchFirst]),
+    }, [fetchFirst])
   );
 
   /** Appends the next page; resolves with the appended count (0 on a
@@ -86,17 +86,17 @@ export function useMyLeaveHistory() {
     setLoadingMore(true);
     return attendanceLeaveService
       .listMyLeave({ cursor, limit: PAGE_SIZE })
-      .then(res => {
+      .then((res) => {
         if (!mounted.current) return 0;
         const appended = res.data.filter(
-          row => !loadedIdsRef.current.has(row.id),
+          (row) => !loadedIdsRef.current.has(row.id)
         );
         loadedIdsRef.current = new Set([
           ...loadedIdsRef.current,
-          ...appended.map(row => row.id),
+          ...appended.map((row) => row.id),
         ]);
-        setItems(prev => [
-          ...prev.filter(item => !res.data.some(r => r.id === item.id)),
+        setItems((prev) => [
+          ...prev.filter((item) => !res.data.some((r) => r.id === item.id)),
           ...res.data,
         ]);
         setCursor(res.nextCursor);
@@ -117,12 +117,12 @@ export function useMyLeaveHistory() {
    *  place (17-7's cancel) — the write view carries no `employeeName`, so
    *  the row's own value is kept (the 17-6 replaceRow discipline). */
   const applyWriteView = useCallback((view: LeaveRequestRow) => {
-    setItems(prev =>
-      prev.map(item =>
+    setItems((prev) =>
+      prev.map((item) =>
         item.id === view.id
           ? { ...view, employeeName: view.employeeName ?? item.employeeName }
-          : item,
-      ),
+          : item
+      )
     );
   }, []);
 

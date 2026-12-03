@@ -12,9 +12,9 @@
  * automatically by `apiClient`'s response interceptor — no manual wiring
  * needed there.
  */
-import { storage } from './storage';
+import { storage } from "./storage";
 
-const KEY = 'fenzit.authToken';
+const KEY = "fenzit.authToken";
 
 /** Returns the stored session token, or `null` if the user isn't logged in. */
 export function getAuthToken(): string | null {
@@ -30,14 +30,14 @@ export function getAuthToken(): string | null {
 /** Persists the session token after a successful login. */
 export function setAuthToken(token: string): void {
   if (!token) {
-    throw new Error('setAuthToken: token must be a non-empty string. Use clearAuthToken() to log out.');
+    throw new Error(
+      "setAuthToken: token must be a non-empty string. Use clearAuthToken() to log out."
+    );
   }
   storage.set(KEY, token);
 }
-
 
 /** Clears the session token — call on logout, or let a 401 response do it automatically. */
 export function clearAuthToken(): void {
   storage.remove(KEY);
 }
-

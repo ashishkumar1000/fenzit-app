@@ -18,20 +18,19 @@
  * fresh GET, which is what makes an expired (~10 min TTL) URL
  * unreachable from the UI.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { payslipsService } from '../../services';
-import type { PayslipView } from '../../services';
-import type { ApiError } from '../../services/api/apiError';
-import { generateIdempotencyKey } from '../../utils/idempotency';
-import { openUrl } from '../../utils/linking';
-import { PAYSLIP_POLL_MAX_TICKS, PAYSLIP_POLL_MS } from './payslipModel';
+import { useCallback, useEffect, useRef, useState } from "react";
+import { payslipsService } from "../../services";
+import type { PayslipView } from "../../services";
+import type { ApiError } from "../../services/api/apiError";
+import { generateIdempotencyKey } from "../../utils/idempotency";
+import { openUrl } from "../../utils/linking";
+import { PAYSLIP_POLL_MAX_TICKS, PAYSLIP_POLL_MS } from "./payslipModel";
 
 export const PDF_OPEN_ERROR = "Couldn't open the PDF. Try again.";
 export const PDF_LINK_ERROR = "Couldn't prepare the PDF link. Try again.";
 export const PDF_REQUEST_ERROR =
   "Couldn't start the PDF. Check your connection and try again.";
-export const PDF_STILL_GENERATING =
-  'Still generating — try again in a bit.';
+export const PDF_STILL_GENERATING = "Still generating — try again in a bit.";
 
 export type PayslipDetailState = {
   payslip: PayslipView | null;
@@ -50,13 +49,13 @@ export type PayslipDetailState = {
 };
 
 function transportMessage(err: ApiError, fallback: string): string {
-  if (err.code === 'NETWORK_ERROR' || err.code === 'TIMEOUT') {
+  if (err.code === "NETWORK_ERROR" || err.code === "TIMEOUT") {
     return fallback;
   }
   return err.message || fallback;
 }
 
-const sleep = (ms: number) => new Promise<void>(r => setTimeout(r, ms));
+const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 export function usePayslipDetail(month: string) {
   const [state, setState] = useState<PayslipDetailState>({
@@ -85,7 +84,7 @@ export function usePayslipDetail(month: string) {
 
   const patch = useCallback((next: Partial<PayslipDetailState>) => {
     if (!mounted.current) return;
-    setState(prev => {
+    setState((prev) => {
       const merged = { ...prev, ...next };
       latest.current = merged;
       return merged;
@@ -101,7 +100,7 @@ export function usePayslipDetail(month: string) {
     const requestSeq = ++seq.current;
     return payslipsService
       .getMyPayslip(month)
-      .then(payslip => {
+      .then((payslip) => {
         if (requestSeq !== seq.current || !mounted.current) return null;
         patch({ payslip, isLoading: false, error: null });
         return payslip;
@@ -142,7 +141,7 @@ export function usePayslipDetail(month: string) {
       // generating. Only a REAL read settles — `none` on a real payslip
       // means the generation vanished (back to the request state).
       const status = payslip?.pdf.status ?? null;
-      if (status === 'ready' || status === 'failed' || status === 'none') {
+      if (status === "ready" || status === "failed" || status === "none") {
         // Terminal: the button flips (Open PDF / Try again) — no toast.
         patch({ pdfBusy: false, pdfNotice: null });
         return;
@@ -161,16 +160,17 @@ export function usePayslipDetail(month: string) {
     () => () => {
       pollToken.current += 1; // unmount / month change kills the loop
     },
-    [month],
+    [month]
   );
 
   // --- The open flow: fresh GET (fresh presign) → system viewer. -----------
   const openPdf = useCallback(() => {
     patch({ isOpening: true, openError: null });
     fetchDetail()
-      .then(payslip => {
+      .then((payslip) => {
         if (!mounted.current) return;
-        const url = payslip?.pdf.status === 'ready' ? payslip.pdf.url : undefined;
+        const url =
+          payslip?.pdf.status === "ready" ? payslip.pdf.url : undefined;
         if (!url) {
           patch({ isOpening: false, openError: PDF_LINK_ERROR });
           return;
@@ -187,12 +187,12 @@ export function usePayslipDetail(month: string) {
 
   // --- The three-state tap (plan review P1). -------------------------------
   const downloadPdf = useCallback(() => {
-    const status = latest.current.payslip?.pdf.status ?? 'none';
-    if (status === 'ready') {
+    const status = latest.current.payslip?.pdf.status ?? "none";
+    if (status === "ready") {
       openPdf(); // fresh GET → open — never a re-POST of a finished PDF
       return;
     }
-    if (status === 'queued' || status === 'running') {
+    if (status === "queued" || status === "running") {
       runPoll(); // resume watching — the request already exists
       return;
     }

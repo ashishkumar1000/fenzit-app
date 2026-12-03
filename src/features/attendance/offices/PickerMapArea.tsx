@@ -9,11 +9,22 @@
  * Search stays functional when the map fails — the fallback panel renders
  * behind it.
  */
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
-import MapView, { Circle, type Details, type LatLng, type Region } from 'react-native-maps';
-import { Crosshair, MapPin, Search } from 'lucide-react-native';
-import { Button } from '../../../components/ui';
-import PickerCentrePin from './PickerCentrePin';
+import {
+  ActivityIndicator,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import MapView, {
+  Circle,
+  type Details,
+  type LatLng,
+  type Region,
+} from "react-native-maps";
+import { Crosshair, MapPin, Search } from "lucide-react-native";
+import { Button } from "../../../components/ui";
+import PickerCentrePin from "./PickerCentrePin";
 import {
   colors,
   radius,
@@ -22,7 +33,7 @@ import {
   touch,
   typography,
   LIGHT_MAP_STYLE,
-} from '../../../theme';
+} from "../../../theme";
 
 type Props = {
   mapRef: React.RefObject<MapView | null>;
@@ -76,8 +87,11 @@ export default function PickerMapArea({
           </Text>
           <Button
             variant="secondary"
-            leadingIcon={<MapPin size={16} color={colors.primary} strokeWidth={2} />}
-            onPress={onRetry}>
+            leadingIcon={
+              <MapPin size={16} color={colors.primary} strokeWidth={2} />
+            }
+            onPress={onRetry}
+          >
             Retry map
           </Button>
         </View>
@@ -93,7 +107,8 @@ export default function PickerMapArea({
           initialRegion={{ ...pin, latitudeDelta: 0.01, longitudeDelta: 0.01 }}
           onRegionChange={onRegionChange}
           onRegionChangeComplete={onRegionChangeComplete}
-          onMapLoaded={onMapLoaded}>
+          onMapLoaded={onMapLoaded}
+        >
           {radiusM != null ? (
             <Circle
               center={pin}
@@ -107,7 +122,12 @@ export default function PickerMapArea({
         </MapView>
       )}
 
-      <PickerCentrePin servicesOff={servicesOff} hasPin={pinPlaced} isPanning={isPanning} mapFailed={mapFailed} />
+      <PickerCentrePin
+        servicesOff={servicesOff}
+        hasPin={pinPlaced}
+        isPanning={isPanning}
+        mapFailed={mapFailed}
+      />
 
       {/* Floating controls: search bar on top, locate-me pill bottom-right. */}
       <View style={styles.searchWrap}>
@@ -115,7 +135,8 @@ export default function PickerMapArea({
           accessibilityRole="search"
           accessibilityLabel="Search address, street, landmark"
           onPress={onOpenSearch}
-          style={styles.searchBar}>
+          style={styles.searchBar}
+        >
           <Search size={16} color={colors.textMuted} strokeWidth={2} />
           <Text style={styles.searchPlaceholder} numberOfLines={1}>
             Search address, street, landmark…
@@ -135,7 +156,8 @@ export default function PickerMapArea({
             accessibilityLabel="Use current location"
             accessibilityState={{ busy: locating }}
             onPress={locating ? undefined : onLocate}
-            style={styles.locatePill}>
+            style={styles.locatePill}
+          >
             {locating ? (
               <ActivityIndicator size="small" color={colors.primary} />
             ) : (
@@ -158,8 +180,8 @@ const styles = StyleSheet.create({
   },
   mapFallback: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     gap: spacing.s2,
     padding: spacing.s6,
     backgroundColor: colors.surfaceCard,
@@ -171,17 +193,17 @@ const styles = StyleSheet.create({
   mapFallbackHint: {
     ...typography.bodySm,
     color: colors.textMuted,
-    textAlign: 'center',
+    textAlign: "center",
   },
   searchWrap: {
-    position: 'absolute',
+    position: "absolute",
     top: spacing.s3,
     left: spacing.s4,
     right: spacing.s4,
   },
   searchBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
     minHeight: touch.min,
     paddingHorizontal: spacing.s4,
@@ -201,21 +223,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.s3,
     borderRadius: radius.pill,
     backgroundColor: colors.primarySoft,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   searchChipText: {
     ...typography.labelStrong,
     color: colors.primary,
   },
   locateWrap: {
-    position: 'absolute',
+    position: "absolute",
     bottom: spacing.s4,
     right: spacing.s4,
   },
   locatePill: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
     minHeight: touch.min,
     paddingHorizontal: spacing.s4,

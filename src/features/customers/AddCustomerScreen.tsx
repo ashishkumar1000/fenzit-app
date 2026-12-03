@@ -42,8 +42,8 @@
  * server-side. A `draft` param (the previous capture) seeds the form when
  * the employee reopens it to change the details.
  */
-import { colors, spacing, touch, typography, radius } from '../../theme';
-import { useEffect, useRef, useState } from 'react';
+import { colors, spacing, touch, typography, radius } from "../../theme";
+import { useEffect, useRef, useState } from "react";
 import {
   AccessibilityInfo,
   ActivityIndicator,
@@ -54,8 +54,8 @@ import {
   StyleSheet,
   Text,
   View,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import {
   AlertTriangle,
   ArrowLeft,
@@ -67,43 +67,45 @@ import {
   MapPin,
   Phone,
   User,
-} from 'lucide-react-native';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Button, ConfirmDialog, InlineError, Input } from '../../components/ui';
-import { customerService } from '../../services';
-import type { ApiError } from '../../services';
+} from "lucide-react-native";
+import type { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { Button, ConfirmDialog, InlineError, Input } from "../../components/ui";
+import { customerService } from "../../services";
+import type { ApiError } from "../../services";
 import {
   buildCustomerUpdatePatch,
   toCreateCustomerRequest,
   toCustomerFormSeed,
   type CustomerUpdateBaseline,
-} from './requestMapping';
+} from "./requestMapping";
 import {
   NO_PIN_DIALOG_BODY,
   NO_PIN_DIALOG_CONFIRM,
   NO_PIN_DIALOG_SAVE_ANYWAY,
   NO_PIN_DIALOG_TITLE,
-} from './locationStatus';
+} from "./locationStatus";
 import type {
   NewCustomerInput,
   NewCustomerDraft,
   PickedAddress,
   PickedAddressSnapshot,
-} from './types';
+} from "./types";
 import type {
   RootStackParamList,
   TechnicianRootStackParamList,
-} from '../../navigation/types';
-import { FormSectionCard } from './components/FormSectionCard';
-import { NoPinNotice } from './components/NoPinNotice';
-import { useCreateCustomer } from './useCreateCustomer';
-import { DIAL_CODE, PHONE_LENGTH } from './constants';
-import { pickContact } from 'react-native-pick-contact';
-import { toLocalMobile } from '../technicians/pickedPhone';
-import { PickContactButton } from '../../components/ui';
+} from "../../navigation/types";
+import { FormSectionCard } from "./components/FormSectionCard";
+import { NoPinNotice } from "./components/NoPinNotice";
+import { useCreateCustomer } from "./useCreateCustomer";
+import { DIAL_CODE, PHONE_LENGTH } from "./constants";
+import { pickContact } from "react-native-pick-contact";
+import { toLocalMobile } from "../technicians/pickedPhone";
+import { PickContactButton } from "../../components/ui";
 
-const NOT_MOBILE_COPY = "This number isn't a 10-digit mobile number. Type the number instead.";
-const PICK_FAILED_COPY = "Couldn't open your contacts. Type the number instead.";
+const NOT_MOBILE_COPY =
+  "This number isn't a 10-digit mobile number. Type the number instead.";
+const PICK_FAILED_COPY =
+  "Couldn't open your contacts. Type the number instead.";
 
 /**
  * Dual-registered (Epic 22): the owner stack since Story 11-8 — and the
@@ -116,7 +118,7 @@ const PICK_FAILED_COPY = "Couldn't open your contacts. Type the number instead."
  */
 type Props = NativeStackScreenProps<
   RootStackParamList & TechnicianRootStackParamList,
-  'AddCustomer'
+  "AddCustomer"
 >;
 
 export default function AddCustomerScreen({ navigation, route }: Props) {
@@ -126,7 +128,7 @@ export default function AddCustomerScreen({ navigation, route }: Props) {
   // params). The technician stack instead passes `returnTo: 'TechNewJob'`
   // and never `returnRouteName`.
   const {
-    returnRouteName = 'Customers',
+    returnRouteName = "Customers",
     pickedAddress: pickedAddressParam,
     customerId,
     returnTo,
@@ -135,33 +137,33 @@ export default function AddCustomerScreen({ navigation, route }: Props) {
   // Presence of `customerId` = edit mode (see navigation/types.ts).
   const isEdit = Boolean(customerId);
   // Draft mode (technician stack): collect, return, never save.
-  const isDraft = returnTo === 'TechNewJob';
+  const isDraft = returnTo === "TechNewJob";
 
   // A draft seed (the previous capture, passed back in on a re-open) is a
   // fresh push's initial state — TechNewJob always pushes a fresh instance,
   // so plain initializers need no effect and no clear-once dance.
-  const [name, setName] = useState(draft?.name ?? '');
-  const [phone, setPhone] = useState(draft?.phone ?? '');
-  const [pickError, setPickError] = useState('');
+  const [name, setName] = useState(draft?.name ?? "");
+  const [phone, setPhone] = useState(draft?.phone ?? "");
+  const [pickError, setPickError] = useState("");
   const [picking, setPicking] = useState(false);
   const pickingRef = useRef(false);
-  const [city, setCity] = useState(draft?.city ?? '');
-  const [area, setArea] = useState(draft?.area ?? '');
+  const [city, setCity] = useState(draft?.city ?? "");
+  const [area, setArea] = useState(draft?.area ?? "");
   // Street, Landmark or Locality — the user's own navigational text; the
   // free-text `address` column. The resolved line is never copied here.
-  const [street, setStreet] = useState(draft?.street ?? '');
+  const [street, setStreet] = useState(draft?.street ?? "");
   // The user's extra location detail (flat/building/wing — CAP-5).
   const [addressDetails, setAddressDetails] = useState(
-    draft?.addressDetails ?? '',
+    draft?.addressDetails ?? ""
   );
   // Structured snapshot from a located pick — independent of the free text
   // above (a hand-edit never clears it; additive backend columns).
   const [snapshot, setSnapshot] = useState<PickedAddressSnapshot | null>(
-    draft?.snapshot ?? null,
+    draft?.snapshot ?? null
   );
   // What the preview box shows: the last pick's display line (resolved
   // formattedAddress / coordinate fallback, or a manual entry's line).
-  const [previewLine, setPreviewLine] = useState(draft?.previewLine ?? '');
+  const [previewLine, setPreviewLine] = useState(draft?.previewLine ?? "");
   // Discard guard (CAP-6): leaving with unsaved input asks first.
   const [discardVisible, setDiscardVisible] = useState(false);
   // No-pin confirm (text-only save): shown before the save goes through.
@@ -176,15 +178,15 @@ export default function AddCustomerScreen({ navigation, route }: Props) {
   // guard. Null until the seed lands (and always in add mode).
   const [baseline, setBaseline] = useState<CustomerUpdateBaseline | null>(null);
   const removeActionRef = useRef<{ data: { action: { type: string } } } | null>(
-    null,
+    null
   );
 
   const { submitting, submitError, clearSubmitError, handleSubmit } =
     useCreateCustomer({
-    navigation,
-    returnRouteName,
-    customerId,
-  });
+      navigation,
+      returnRouteName,
+      customerId,
+    });
 
   /**
    * Any edit clears a previous submit error — the user is most likely fixing
@@ -196,9 +198,9 @@ export default function AddCustomerScreen({ navigation, route }: Props) {
     setter(text);
   };
 
-  const handlePhoneChange = editField(text => {
-    setPickError('');
-    setPhone(text.replace(/[^0-9]/g, '').slice(0, PHONE_LENGTH));
+  const handlePhoneChange = editField((text) => {
+    setPickError("");
+    setPhone(text.replace(/[^0-9]/g, "").slice(0, PHONE_LENGTH));
   });
 
   // Phone-book picker (same behaviour as the employee invite). Only the one
@@ -208,7 +210,7 @@ export default function AddCustomerScreen({ navigation, route }: Props) {
     if (pickingRef.current || submitting) return;
     pickingRef.current = true;
     setPicking(true);
-    setPickError('');
+    setPickError("");
     try {
       const contact = await pickContact();
       if (!contact) return;
@@ -222,7 +224,9 @@ export default function AddCustomerScreen({ navigation, route }: Props) {
       const pickedName = contact.name.trim();
       if (pickedName) setName(pickedName);
       setPhone(local);
-      AccessibilityInfo.announceForAccessibility('Filled in from your contacts.');
+      AccessibilityInfo.announceForAccessibility(
+        "Filled in from your contacts."
+      );
     } catch {
       setPickError(PICK_FAILED_COPY);
       AccessibilityInfo.announceForAccessibility(PICK_FAILED_COPY);
@@ -241,7 +245,7 @@ export default function AddCustomerScreen({ navigation, route }: Props) {
     // A manual entry has NO snapshot to carry its line — prefill Street with
     // it (keeping anything the user already typed) so it reaches the payload.
     if (!picked.snapshot) {
-      setStreet(prev => (prev ? prev : picked.addressLine));
+      setStreet((prev) => (prev ? prev : picked.addressLine));
     }
   };
 
@@ -253,7 +257,7 @@ export default function AddCustomerScreen({ navigation, route }: Props) {
     let active = true;
     customerService
       .getById(customerId)
-      .then(detail => {
+      .then((detail) => {
         if (!active) return;
         const seed = toCustomerFormSeed(detail);
         setName(seed.name);
@@ -274,9 +278,7 @@ export default function AddCustomerScreen({ navigation, route }: Props) {
         if (err.status === 404 || err.status === 403) {
           setNotFound(true);
         } else {
-          setLoadError(
-            'Could not load this customer. Go back and try again.',
-          );
+          setLoadError("Could not load this customer. Go back and try again.");
         }
         setIsLoading(false);
       });
@@ -301,7 +303,7 @@ export default function AddCustomerScreen({ navigation, route }: Props) {
   // it. While a save is in flight the submit hook's own guard blocks
   // leaving and this one stays out of the way.
   useEffect(() => {
-    return navigation.addListener('beforeRemove', e => {
+    return navigation.addListener("beforeRemove", (e) => {
       if (submittingRef.current) return;
       if (draftSaveRef.current) return;
       if (!isDirtyRef.current) return;
@@ -341,12 +343,19 @@ export default function AddCustomerScreen({ navigation, route }: Props) {
   const baselineHadLocation =
     baseline !== null &&
     (baseline.snapshot !== null ||
-      (baseline.address ?? '').length > 0 ||
+      (baseline.address ?? "").length > 0 ||
       baseline.city.length > 0);
 
   // The live form values in the patch builder's shape — the dirty check and
   // the Save patch must read the exact same snapshot of the state.
-  const formValues = () => ({ name, street, city, area, addressDetails, snapshot });
+  const formValues = () => ({
+    name,
+    street,
+    city,
+    area,
+    addressDetails,
+    snapshot,
+  });
 
   // "The user has filled something" (add) / "changed something" (edit):
   // add reads entered fields or a picked location; edit diffs against the
@@ -387,8 +396,9 @@ export default function AddCustomerScreen({ navigation, route }: Props) {
   // the button so a disabled Save never leaves the person guessing.
   const missingHint = (() => {
     if (submitting || canSubmit) return null;
-    if (name.trim().length === 0) return "Enter the customer's name to continue";
-    if (!phoneOk) return 'Enter a 10-digit phone number to continue';
+    if (name.trim().length === 0)
+      return "Enter the customer's name to continue";
+    if (!phoneOk) return "Enter a 10-digit phone number to continue";
     return "Add the customer's location to continue";
   })();
 
@@ -456,9 +466,9 @@ export default function AddCustomerScreen({ navigation, route }: Props) {
       // IS the save — flag it so the discard guard lets it through.
       draftSaveRef.current = true;
       navigation.popTo(
-        'TechNewJob',
+        "TechNewJob",
         { newCustomerDraft: buildDraft() },
-        { merge: true },
+        { merge: true }
       );
       return;
     }
@@ -487,8 +497,8 @@ export default function AddCustomerScreen({ navigation, route }: Props) {
   // The set-location screen (MapPinPicker). Used by the address box and by
   // "Pin on map" in the no-pin confirm, so both open the same screen.
   const openPinPicker = () => {
-    navigation.navigate('MapPinPicker', {
-      mode: 'customer',
+    navigation.navigate("MapPinPicker", {
+      mode: "customer",
       // CAP-2 prefill: the CURRENT snapshot (seeded or freshly picked)
       // centres the picker; a manual-entry customer opens cold, exactly as
       // add mode always has.
@@ -512,7 +522,7 @@ export default function AddCustomerScreen({ navigation, route }: Props) {
   // customer. Add mode never enters either (isLoading starts false).
   if (isLoading) {
     return (
-      <SafeAreaView style={styles.root} edges={['top']}>
+      <SafeAreaView style={styles.root} edges={["top"]}>
         <StatusBar barStyle="dark-content" />
         <View style={styles.center}>
           <ActivityIndicator size="large" color={colors.primary} />
@@ -523,7 +533,7 @@ export default function AddCustomerScreen({ navigation, route }: Props) {
 
   if (notFound) {
     return (
-      <SafeAreaView style={styles.root} edges={['top']}>
+      <SafeAreaView style={styles.root} edges={["top"]}>
         <StatusBar barStyle="dark-content" />
         <View style={styles.header}>
           <Pressable
@@ -531,14 +541,19 @@ export default function AddCustomerScreen({ navigation, route }: Props) {
             hitSlop={8}
             accessibilityRole="button"
             accessibilityLabel="Go back"
-            style={styles.backButton}>
+            style={styles.backButton}
+          >
             <ArrowLeft size={24} color={colors.textStrong} strokeWidth={2} />
           </Pressable>
           <Text style={styles.title}>Edit customer</Text>
         </View>
         <View style={styles.center}>
           <InlineError message="This customer is no longer available. It may have been removed." />
-          <Button variant="secondary" size="md" onPress={() => navigation.goBack()}>
+          <Button
+            variant="secondary"
+            size="md"
+            onPress={() => navigation.goBack()}
+          >
             Go back
           </Button>
         </View>
@@ -547,7 +562,7 @@ export default function AddCustomerScreen({ navigation, route }: Props) {
   }
 
   return (
-    <SafeAreaView style={styles.root} edges={['top']}>
+    <SafeAreaView style={styles.root} edges={["top"]}>
       <StatusBar barStyle="dark-content" />
 
       <View style={styles.header}>
@@ -557,10 +572,13 @@ export default function AddCustomerScreen({ navigation, route }: Props) {
           hitSlop={8}
           accessibilityRole="button"
           accessibilityLabel="Go back"
-          style={styles.backButton}>
+          style={styles.backButton}
+        >
           <ArrowLeft size={24} color={colors.textStrong} strokeWidth={2} />
         </Pressable>
-        <Text style={styles.title}>{isEdit ? 'Edit customer' : 'Add customer'}</Text>
+        <Text style={styles.title}>
+          {isEdit ? "Edit customer" : "Add customer"}
+        </Text>
       </View>
 
       <KeyboardAvoidingView
@@ -568,12 +586,13 @@ export default function AddCustomerScreen({ navigation, route }: Props) {
         // Pad on BOTH platforms: Android 15+ enforces edge-to-edge, so the
         // manifest's adjustResize never resizes the window and the keyboard
         // would cover the lower fields (Flat/Street/City) entirely.
-        behavior="padding">
+        behavior="padding"
+      >
         <ScrollView
           contentContainerStyle={styles.form}
           keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}>
-
+          showsVerticalScrollIndicator={false}
+        >
           {/* A non-404 load failure leaves the form unseeded — say so instead
               of a silent blank edit form (the office-form placement). */}
           {loadError ? <InlineError message={loadError} /> : null}
@@ -587,7 +606,9 @@ export default function AddCustomerScreen({ navigation, route }: Props) {
             onChangeText={editField(setName)}
             placeholder="e.g. Ramesh Kumar"
             autoCapitalize="words"
-            leadingIcon={<User size={18} color={colors.textMuted} strokeWidth={2} />}
+            leadingIcon={
+              <User size={18} color={colors.textMuted} strokeWidth={2} />
+            }
           />
 
           {/* The phone is the identity key — immutable in v1
@@ -615,7 +636,10 @@ export default function AddCustomerScreen({ navigation, route }: Props) {
             }
             trailingAdornment={
               isEdit ? null : (
-                <PickContactButton onPress={handlePickContact} disabled={submitting || picking} />
+                <PickContactButton
+                  onPress={handlePickContact}
+                  disabled={submitting || picking}
+                />
               )
             }
           />
@@ -624,7 +648,8 @@ export default function AddCustomerScreen({ navigation, route }: Props) {
             icon={<MapPin size={18} color={colors.primary} strokeWidth={2} />}
             title="Customer address"
             subtitle="Where your employee will visit"
-            required>
+            required
+          >
             {/* Resolved-address preview: read-only box + Change — the whole
                 box opens the map picker. Empty until a pick lands. */}
             <Pressable
@@ -632,7 +657,8 @@ export default function AddCustomerScreen({ navigation, route }: Props) {
               disabled={submitting}
               accessibilityRole="button"
               accessibilityLabel="Open the map to set the customer's location"
-              style={styles.previewBox}>
+              style={styles.previewBox}
+            >
               {previewLine ? (
                 <Text style={styles.previewText}>{previewLine}</Text>
               ) : (
@@ -642,9 +668,13 @@ export default function AddCustomerScreen({ navigation, route }: Props) {
               )}
               <View style={styles.changeButton}>
                 <Text style={styles.changeButtonText}>
-                  {previewLine ? 'Change' : 'Set location'}
+                  {previewLine ? "Change" : "Set location"}
                 </Text>
-                <ChevronRight size={14} color={colors.primary} strokeWidth={2.5} />
+                <ChevronRight
+                  size={14}
+                  color={colors.primary}
+                  strokeWidth={2.5}
+                />
               </View>
             </Pressable>
             {/* Edit only: a saved customer with no pin shows the chip under the map box. */}
@@ -704,8 +734,8 @@ export default function AddCustomerScreen({ navigation, route }: Props) {
             <View style={styles.infoRow}>
               <Info size={13} color={colors.textMuted} strokeWidth={2} />
               <Text style={styles.infoText}>
-                Your employee will use this address and the map pin to reach
-                the customer.
+                Your employee will use this address and the map pin to reach the
+                customer.
               </Text>
             </View>
           </FormSectionCard>
@@ -713,14 +743,14 @@ export default function AddCustomerScreen({ navigation, route }: Props) {
 
         {/* Footer sits outside the ScrollView so Save is always reachable
             without scrolling to the bottom. */}
-        <SafeAreaView edges={['bottom']} style={styles.footer}>
-          {submitError ? <Text style={styles.submitError}>{submitError}</Text> : null}
+        <SafeAreaView edges={["bottom"]} style={styles.footer}>
+          {submitError ? (
+            <Text style={styles.submitError}>{submitError}</Text>
+          ) : null}
           {!submitError && missingHint ? (
-            <Text
-            style={styles.missingHint}
-            accessibilityLiveRegion="polite">
-            {missingHint}
-          </Text>
+            <Text style={styles.missingHint} accessibilityLiveRegion="polite">
+              {missingHint}
+            </Text>
           ) : null}
           <Button
             variant="primary"
@@ -730,16 +760,21 @@ export default function AddCustomerScreen({ navigation, route }: Props) {
             onPress={onSubmit}
             leadingIcon={
               submitting ? undefined : (
-                <CheckCircle2 size={20} color={colors.onPrimary} strokeWidth={2.5} />
+                <CheckCircle2
+                  size={20}
+                  color={colors.onPrimary}
+                  strokeWidth={2.5}
+                />
               )
-            }>
+            }
+          >
             {submitting
-              ? 'Saving…'
+              ? "Saving…"
               : isEdit
-                ? 'Save changes'
+                ? "Save changes"
                 : isDraft
-                  ? 'Use customer'
-                  : 'Save customer'}
+                  ? "Use customer"
+                  : "Save customer"}
           </Button>
         </SafeAreaView>
       </KeyboardAvoidingView>
@@ -755,7 +790,9 @@ export default function AddCustomerScreen({ navigation, route }: Props) {
         confirmLabel="Don't save"
         confirmVariant="danger"
         cancelLabel="Keep editing"
-        icon={<AlertTriangle size={18} color={colors.primary} strokeWidth={2} />}
+        icon={
+          <AlertTriangle size={18} color={colors.primary} strokeWidth={2} />
+        }
         onConfirm={handleDiscard}
         onCancel={handleKeepEditing}
       />
@@ -788,14 +825,14 @@ const styles = StyleSheet.create({
   // as CustomerDetailScreen's, with the error views' breathing room.
   center: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     padding: spacing.s4,
     gap: spacing.s2,
   },
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
     paddingHorizontal: spacing.s4,
     paddingTop: spacing.s4,
@@ -809,8 +846,8 @@ const styles = StyleSheet.create({
     // system's ≥44px minimum.
     minWidth: touch.min,
     minHeight: touch.min,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     marginLeft: -spacing.s1,
   },
   title: {
@@ -840,9 +877,9 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
   },
   changeButton: {
-    alignSelf: 'flex-start',
-    flexDirection: 'row',
-    alignItems: 'center',
+    alignSelf: "flex-start",
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s1,
     paddingHorizontal: spacing.s3,
     paddingVertical: spacing.s1 + 2,
@@ -856,7 +893,7 @@ const styles = StyleSheet.create({
     color: colors.primary,
   },
   row: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: spacing.s3,
     marginTop: spacing.s5,
   },
@@ -871,8 +908,8 @@ const styles = StyleSheet.create({
     marginTop: spacing.s5,
   },
   infoRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
+    flexDirection: "row",
+    alignItems: "flex-start",
     gap: spacing.s2,
     marginTop: spacing.s4,
   },
@@ -882,8 +919,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   dialRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     // Icon-to-text gap — the `spacing.s1` convention used by other
     // icon + text rows (see `Input`'s leading icon, AttachmentGrid).
     gap: spacing.s1,
@@ -907,6 +944,6 @@ const styles = StyleSheet.create({
   missingHint: {
     ...typography.bodySm,
     color: colors.textMuted,
-    textAlign: 'center',
+    textAlign: "center",
   },
 });

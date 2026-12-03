@@ -39,39 +39,39 @@
  * chain). `enabled: false` (no session) means zero Realtime code runs: no
  * listener, no subscription, no token exchange.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState } from 'react-native';
-import type { RealtimeChannel } from '@supabase/supabase-js';
-import { useAuth } from '../auth/useAuth';
-import { isCompanyWideRole } from '../auth/roles';
-import { loadMyProfile, useMyProfile } from '../profile/useMyProfile';
-import { loadJobs } from '../jobs/useJobs';
+import { useCallback, useEffect, useRef, useState } from "react";
+import { AppState } from "react-native";
+import type { RealtimeChannel } from "@supabase/supabase-js";
+import { useAuth } from "../auth/useAuth";
+import { isCompanyWideRole } from "../auth/roles";
+import { loadMyProfile, useMyProfile } from "../profile/useMyProfile";
+import { loadJobs } from "../jobs/useJobs";
 // Story 12-6: report terminal events (`report_ready` / `report_failed`)
 // ride the same channel — they force-refetch the reports store instead of
 // raising the job-status banner (owner branch only).
-import { loadReports } from '../reports/useReports';
+import { loadReports } from "../reports/useReports";
 // Story 3.4: a broadcast is the cheapest unread-count signal there is —
 // refresh the bell's badge alongside the stores it already force-refetches.
 // Story 14-3: the notification list itself joins it on the technician
 // branch — the inbox is a technician's only consumer of these events.
-import { loadNotifications, loadUnreadCount } from './useNotifications';
+import { loadNotifications, loadUnreadCount } from "./useNotifications";
 // Firebase plan (user decision 2026-11-07): `job.assigned` refreshes the
 // technician's job list (Today) — the same cross-feature-loader pattern the
 // owner branch's loadJobs uses; no import cycle (technicianApp never
 // imports notifications).
-import { loadToday } from '../technicianApp/useTechnicianJobs';
+import { loadToday } from "../technicianApp/useTechnicianJobs";
 import {
   emitAttendanceAccessRefresh,
   isAttendanceEventType,
-} from '../../services/attendanceAccessEvents';
+} from "../../services/attendanceAccessEvents";
 import {
   getRealtimeToken,
   getUserChannel,
   registerReset,
   teardownChannel,
   userNotificationsTopic,
-} from '../../services';
-import type { UserRole } from '../../services';
+} from "../../services";
+import type { UserRole } from "../../services";
 import {
   BANNER_VISIBLE_MS,
   bannerPartsFromEvent,
@@ -80,12 +80,12 @@ import {
   notificationEventType,
   notificationStepStatus,
   type JobStatusEventPayload,
-} from './notificationBannerModel';
+} from "./notificationBannerModel";
 import {
   JOB_ASSIGNED_TITLE,
   readJobAssignedParts,
-} from './jobAssignedNotificationModel';
-import type { StatusKey } from '../../theme';
+} from "./jobAssignedNotificationModel";
+import type { StatusKey } from "../../theme";
 
 export interface OwnerNotificationBanner {
   /** Render-ready line (all fields joined), e.g. "Priya · JOB-1042 · On my way" — also the accessibility label. */
@@ -107,7 +107,7 @@ export interface OwnerNotificationBanner {
 export function shouldSubscribe(appState: string | null | undefined): boolean {
   // RN 0.87 types AppState.currentState as string | null | undefined
   // (transient states) — anything that isn't 'active' is not foreground.
-  return appState === 'active';
+  return appState === "active";
 }
 
 /**
@@ -133,7 +133,7 @@ export function shouldSubscribe(appState: string | null | undefined): boolean {
  */
 export function refreshStoresForEvent(
   eventType: string | null,
-  role: UserRole | null,
+  role: UserRole | null
 ): void {
   if (!isCompanyWideRole(role)) {
     if (eventType !== null && isAttendanceEventType(eventType)) {
@@ -144,14 +144,14 @@ export function refreshStoresForEvent(
     // shows up, and its TTL would otherwise hide the new job on the next
     // focus. Realtime and foreground push share this seam, so both paths
     // refresh.
-    if (eventType === 'job.assigned') {
+    if (eventType === "job.assigned") {
       void loadToday({ force: true });
     }
     void loadNotifications({ force: true });
     void loadUnreadCount({ force: true });
     return;
   }
-  if (eventType === 'report_ready' || eventType === 'report_failed') {
+  if (eventType === "report_ready" || eventType === "report_failed") {
     void loadReports({ force: true });
     void loadUnreadCount({ force: true });
     return;
@@ -167,7 +167,7 @@ interface UseRealtimeNotificationsOptions {
 }
 
 export function useRealtimeNotifications(
-  options: UseRealtimeNotificationsOptions = {},
+  options: UseRealtimeNotificationsOptions = {}
 ): { banner: OwnerNotificationBanner | null } {
   const { enabled = true } = options;
   const { session } = useAuth();
@@ -229,19 +229,19 @@ export function useRealtimeNotifications(
    */
   const showAssignedBanner = (payload: JobStatusEventPayload | null) => {
     const { jobNumber, customerName } =
-      payload && typeof payload === 'object'
+      payload && typeof payload === "object"
         ? readJobAssignedParts(payload as Record<string, unknown>)
         : { jobNumber: null, customerName: null };
     const line = [JOB_ASSIGNED_TITLE, jobNumber, customerName]
       .filter((v): v is string => v !== null)
-      .join(' · ');
+      .join(" · ");
     raiseBanner({
       text: line.length > 0 ? line : JOB_ASSIGNED_TITLE,
       technicianName: null,
       jobNumber,
       customerName,
       stepLabel: JOB_ASSIGNED_TITLE,
-      stepStatus: 'neutral',
+      stepStatus: "neutral",
     });
   };
 
@@ -268,11 +268,14 @@ export function useRealtimeNotifications(
     //     (UX spec Open Question 2 — the mirror of the owner's toast).
     if (
       isCompanyWideRole(roleRef.current) &&
-      eventType !== 'report_ready' &&
-      eventType !== 'report_failed'
+      eventType !== "report_ready" &&
+      eventType !== "report_failed"
     ) {
       showBanner(eventRowPayload(message));
-    } else if (!isCompanyWideRole(roleRef.current) && eventType === 'job.assigned') {
+    } else if (
+      !isCompanyWideRole(roleRef.current) &&
+      eventType === "job.assigned"
+    ) {
       showAssignedBanner(eventRowPayload(message));
     }
     refreshStoresForEvent(eventType, roleRef.current);
@@ -306,13 +309,15 @@ export function useRealtimeNotifications(
       if (!shouldSubscribe(AppState.currentState)) return;
 
       const channel = getUserChannel(userId)
-        .on('broadcast', { event: 'INSERT' }, (message: unknown) =>
-          handleJobStatusEvent(topic, message),
+        .on("broadcast", { event: "INSERT" }, (message: unknown) =>
+          handleJobStatusEvent(topic, message)
         )
-        .subscribe(status => {
+        .subscribe((status) => {
           // Log-only — connect failures are silent to the user.
-          if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
-            console.warn(`[useRealtimeNotifications] socket ${status} on ${topic}`);
+          if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+            console.warn(
+              `[useRealtimeNotifications] socket ${status} on ${topic}`
+            );
           }
         });
       // Re-check everything the await may have invalidated (a rapid
@@ -335,7 +340,7 @@ export function useRealtimeNotifications(
       else teardownCurrentChannel();
     };
 
-    const subscription = AppState.addEventListener('change', onAppStateChange);
+    const subscription = AppState.addEventListener("change", onAppStateChange);
     if (shouldSubscribe(AppState.currentState)) void setupChannel();
 
     // Global 401 reset: socket gone, banner gone. Registered while mounted

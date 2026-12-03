@@ -15,28 +15,32 @@
  * navigate-first contract as the job card's tap). Unread cards carry the
  * primary dot top-right, like the job card.
  */
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { FileText } from 'lucide-react-native';
-import { Button } from '../../../components/ui';
-import { colors, radius, shadow, spacing, typography } from '../../../theme';
-import { relativeTime } from '../../../utils';
-import type { ReportNotificationCardData } from '../reportNotificationModel';
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { FileText } from "lucide-react-native";
+import { Button } from "../../../components/ui";
+import { colors, radius, shadow, spacing, typography } from "../../../theme";
+import { relativeTime } from "../../../utils";
+import type { ReportNotificationCardData } from "../reportNotificationModel";
 
 interface ReportNotificationCardProps {
   card: ReportNotificationCardData;
   onPress: (card: ReportNotificationCardData) => void;
 }
 
-export function ReportNotificationCard({ card, onPress }: ReportNotificationCardProps) {
+export function ReportNotificationCard({
+  card,
+  onPress,
+}: ReportNotificationCardProps) {
   const statusColors = colors.status[card.statusKey];
   const time = relativeTime(card.latestCreatedAt);
 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${card.isUnread ? 'Unread. ' : ''}${card.title}, ${card.statusLabel}, ${time}`}
+      accessibilityLabel={`${card.isUnread ? "Unread. " : ""}${card.title}, ${card.statusLabel}, ${time}`}
       onPress={() => onPress(card)}
-      style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}>
+      style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}
+    >
       {/* Unread marker — the job card's static primary dot. */}
       {card.isUnread ? <View style={styles.unreadDot} /> : null}
 
@@ -46,7 +50,8 @@ export function ReportNotificationCard({ card, onPress }: ReportNotificationCard
         </View>
         <Text
           style={[styles.title, card.isUnread ? styles.titleUnread : null]}
-          numberOfLines={1}>
+          numberOfLines={1}
+        >
           {card.title}
         </Text>
       </View>
@@ -57,14 +62,31 @@ export function ReportNotificationCard({ card, onPress }: ReportNotificationCard
           banner repeated itself. Failed keeps the banner. */}
       {card.isFailed ? (
         <View
-          style={[styles.banner, { backgroundColor: statusColors.bg, borderColor: statusColors.border }]}>
+          style={[
+            styles.banner,
+            {
+              backgroundColor: statusColors.bg,
+              borderColor: statusColors.border,
+            },
+          ]}
+        >
           <View style={styles.bannerLead}>
-            <View style={[styles.bannerDot, { backgroundColor: statusColors.solid }]} />
-            <Text numberOfLines={1} style={[styles.bannerLabel, { color: statusColors.fg }]}>
+            <View
+              style={[
+                styles.bannerDot,
+                { backgroundColor: statusColors.solid },
+              ]}
+            />
+            <Text
+              numberOfLines={1}
+              style={[styles.bannerLabel, { color: statusColors.fg }]}
+            >
               {card.statusLabel}
             </Text>
           </View>
-          <Text style={[styles.bannerTime, { color: statusColors.fg }]}>{time}</Text>
+          <Text style={[styles.bannerTime, { color: statusColors.fg }]}>
+            {time}
+          </Text>
         </View>
       ) : null}
 
@@ -72,7 +94,12 @@ export function ReportNotificationCard({ card, onPress }: ReportNotificationCard
         {card.message}
       </Text>
 
-      <Button variant="secondary" size="md" fullWidth onPress={() => onPress(card)}>
+      <Button
+        variant="secondary"
+        size="md"
+        fullWidth
+        onPress={() => onPress(card)}
+      >
         View report
       </Button>
     </Pressable>
@@ -93,7 +120,7 @@ const styles = StyleSheet.create({
     opacity: 0.8,
   },
   unreadDot: {
-    position: 'absolute',
+    position: "absolute",
     top: spacing.s4,
     right: spacing.s4,
     width: 10,
@@ -102,8 +129,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
   },
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     // Room for the absolute unread dot at the top-right corner.
     paddingRight: spacing.s4,
     gap: spacing.s3,
@@ -113,8 +140,8 @@ const styles = StyleSheet.create({
     height: 36,
     borderRadius: radius.pill,
     backgroundColor: colors.surfaceSunken,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   title: {
     ...typography.body,
@@ -126,9 +153,9 @@ const styles = StyleSheet.create({
     color: colors.textStrong,
   },
   banner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     borderRadius: radius.md,
     borderWidth: 1,
     paddingHorizontal: spacing.s3,
@@ -142,15 +169,15 @@ const styles = StyleSheet.create({
   },
   bannerLabel: {
     ...typography.caption,
-    fontWeight: '700',
+    fontWeight: "700",
     flexShrink: 1,
   },
   bannerTime: {
     ...typography.caption,
   },
   bannerLead: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
     flexShrink: 1,
   },

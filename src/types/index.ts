@@ -6,4 +6,4 @@ export type {
   OfficeDetail,
   OfficeRule,
   PickedOfficeLocation,
-} from './office';
+} from "./office";

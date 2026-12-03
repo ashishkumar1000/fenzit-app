@@ -8,13 +8,19 @@
  * card shows `pendingNext` instead of "Not set yet", so an enabled
  * Continue never sits under a self-contradicting summary.
  */
-import { StyleSheet, Text, View } from 'react-native';
-import { CalendarDays } from 'lucide-react-native';
-import { Button, Card, Eyebrow, InlineError, Skeleton } from '../../../components/ui';
-import { colors, radius, spacing, typography } from '../../../theme';
-import type { ApiError, IsoWeekday, WeeklyOffView } from '../../../services';
-import { formatLongDate } from '../../../utils';
-import { describeDays, describeDaysOff } from '../settings/weeklyOffModel';
+import { StyleSheet, Text, View } from "react-native";
+import { CalendarDays } from "lucide-react-native";
+import {
+  Button,
+  Card,
+  Eyebrow,
+  InlineError,
+  Skeleton,
+} from "../../../components/ui";
+import { colors, radius, spacing, typography } from "../../../theme";
+import type { ApiError, IsoWeekday, WeeklyOffView } from "../../../services";
+import { formatLongDate } from "../../../utils";
+import { describeDays, describeDaysOff } from "../settings/weeklyOffModel";
 
 type Props = {
   /** The saved default's days, or null when no rule is in force today
@@ -83,14 +89,14 @@ export function WeeklyOffStep({
               ? describeDays(pendingNext.days)
               : configured
                 ? describeDays([])
-                : 'Not set yet'}
+                : "Not set yet"}
         </Text>
         <Text style={styles.helper}>
           {defaultDays !== null
-            ? 'Everyone works the other days. Individual overrides can be set per employee later.'
+            ? "Everyone works the other days. Individual overrides can be set per employee later."
             : pendingNext !== null
               ? `Starts ${formatLongDate(pendingNext.validFrom)} — everyone works all days until then.`
-              : 'Pick the days your team is off each week — everyone works the rest.'}
+              : "Pick the days your team is off each week — everyone works the rest."}
         </Text>
         {noteHops.length > 0 && (
           // Queued changes behind the visible rule: without this the card
@@ -122,7 +128,8 @@ export function WeeklyOffStep({
         leadingIcon={
           <CalendarDays size={16} color={colors.primary} strokeWidth={2} />
         }
-        onPress={onManageWeeklyOff}>
+        onPress={onManageWeeklyOff}
+      >
         Set weekly off
       </Button>
     </View>

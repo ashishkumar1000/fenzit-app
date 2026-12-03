@@ -6,10 +6,10 @@
  * few percent opacity so the text above never loses contrast; purely
  * decorative, so it takes no touches and is hidden from screen readers.
  */
-import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
-import Svg, { Circle, Rect } from 'react-native-svg';
-import { colors, radius, spacing } from '../../../theme';
+import { useState } from "react";
+import { StyleSheet, View } from "react-native";
+import Svg, { Circle, Rect } from "react-native-svg";
+import { colors, radius, spacing } from "../../../theme";
 
 const RINGS = [34, 62, 90, 118];
 
@@ -32,8 +32,9 @@ export default function OfficeCardBackdrop() {
       pointerEvents="none"
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      onLayout={e => setSize(e.nativeEvent.layout)}
-      style={styles.clip}>
+      onLayout={(e) => setSize(e.nativeEvent.layout)}
+      style={styles.clip}
+    >
       {width > 0 && height > 0 ? (
         <Svg style={StyleSheet.absoluteFill} width={width} height={height}>
           {RINGS.map((r, i) => (
@@ -72,7 +73,7 @@ export default function OfficeCardBackdrop() {
             );
           })}
           {BUILDINGS.map(([fromRight, w, h]) =>
-            [0, 1, 2].map(row => (
+            [0, 1, 2].map((row) => (
               <Rect
                 key={`${fromRight}-${row}`}
                 x={width - fromRight - w + (w - WINDOW) / 2}
@@ -83,7 +84,7 @@ export default function OfficeCardBackdrop() {
                 fill={colors.surfaceCard}
                 fillOpacity={row * 8 + 12 < h ? 0.9 : 0}
               />
-            )),
+            ))
           )}
         </Svg>
       ) : null}
@@ -93,12 +94,12 @@ export default function OfficeCardBackdrop() {
 
 const styles = StyleSheet.create({
   clip: {
-    position: 'absolute',
+    position: "absolute",
     top: 0,
     left: 0,
     right: 0,
     bottom: 0,
     borderRadius: radius.lg,
-    overflow: 'hidden',
+    overflow: "hidden",
   },
 });

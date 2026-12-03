@@ -3,9 +3,9 @@
  * photo is shown in a circle, so a non-square image is centre-cropped by the
  * display. The stored file is not cropped (see the spec).
  */
-import { StyleSheet, Text, View } from 'react-native';
-import { Avatar, Button, InlineError } from '../../../components/ui';
-import { colors, spacing, typography } from '../../../theme';
+import { StyleSheet, Text, View } from "react-native";
+import { Avatar, Button, InlineError } from "../../../components/ui";
+import { colors, spacing, typography } from "../../../theme";
 
 type Props = {
   name: string | null;
@@ -15,7 +15,13 @@ type Props = {
   onChangePhoto: () => void;
 };
 
-export function ProfilePhotoField({ name, uri, busy, error, onChangePhoto }: Props) {
+export function ProfilePhotoField({
+  name,
+  uri,
+  busy,
+  error,
+  onChangePhoto,
+}: Props) {
   return (
     <View style={styles.root}>
       <Avatar name={name ?? undefined} uri={uri} size="xl" />
@@ -28,8 +34,9 @@ export function ProfilePhotoField({ name, uri, busy, error, onChangePhoto }: Pro
           loading={busy}
           disabled={busy}
           onPress={onChangePhoto}
-          accessibilityLabel={uri ? 'Change photo' : 'Add photo'}>
-          {uri ? 'Change photo' : 'Add photo'}
+          accessibilityLabel={uri ? "Change photo" : "Add photo"}
+        >
+          {uri ? "Change photo" : "Add photo"}
         </Button>
         {error ? <InlineError message={error} /> : null}
       </View>
@@ -39,14 +46,14 @@ export function ProfilePhotoField({ name, uri, busy, error, onChangePhoto }: Pro
 
 const styles = StyleSheet.create({
   root: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s4,
   },
   body: {
     flex: 1,
     gap: spacing.s1,
-    alignItems: 'flex-start',
+    alignItems: "flex-start",
   },
   label: {
     // Same role as the field labels beside it (Input's notched label).

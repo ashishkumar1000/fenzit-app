@@ -6,12 +6,15 @@
  * pre-selected, a pick is a radio (switch, never toggle), and all three
  * exits work — Continue carries the pick, Decide later, back.
  */
-import React from 'react';
-import { Text } from 'react-native';
-import ReactTestRenderer, { act, type ReactTestInstance } from 'react-test-renderer';
+import React from "react";
+import { Text } from "react-native";
+import ReactTestRenderer, {
+  act,
+  type ReactTestInstance,
+} from "react-test-renderer";
 
-import IntentScreen from './IntentScreen';
-import { Button } from '../../components/ui';
+import IntentScreen from "./IntentScreen";
+import { Button } from "../../components/ui";
 
 const baseProps = {
   onContinue: jest.fn(),
@@ -31,21 +34,28 @@ function render(props: Partial<typeof baseProps> = {}) {
  *  only the instances that actually carry the handler. */
 const radios = (r: ReactTestRenderer.ReactTestRenderer) =>
   r.root
-    .findAllByProps({ accessibilityRole: 'radio' })
-    .filter(n => typeof n.props.onPress === 'function');
+    .findAllByProps({ accessibilityRole: "radio" })
+    .filter((n) => typeof n.props.onPress === "function");
 
 function continueBtn(r: ReactTestRenderer.ReactTestRenderer) {
-  const btn = r.root.findAllByType(Button).find(b => b.props.children === 'Continue');
-  if (!btn) throw new Error('Continue button not found');
+  const btn = r.root
+    .findAllByType(Button)
+    .find((b) => b.props.children === "Continue");
+  if (!btn) throw new Error("Continue button not found");
   return btn;
 }
 
 /** Walks UP from a Text leaf to its nearest pressable ancestor. */
-function pressableFor(root: ReactTestInstance, label: string): ReactTestInstance {
-  const leaf = root.findAll(n => n.type === Text && String(n.props.children) === label)[0];
+function pressableFor(
+  root: ReactTestInstance,
+  label: string
+): ReactTestInstance {
+  const leaf = root.findAll(
+    (n) => n.type === Text && String(n.props.children) === label
+  )[0];
   if (!leaf) throw new Error(`no text "${label}" on screen`);
   let node: ReactTestInstance | null = leaf;
-  while (node != null && typeof node.props.onPress !== 'function') {
+  while (node != null && typeof node.props.onPress !== "function") {
     node = node.parent;
   }
   if (node == null) throw new Error(`no pressable behind "${label}"`);
@@ -54,17 +64,17 @@ function pressableFor(root: ReactTestInstance, label: string): ReactTestInstance
 
 beforeEach(() => jest.clearAllMocks());
 
-describe('the two cards', () => {
-  it('the employee card comes first, the owner card second', () => {
+describe("the two cards", () => {
+  it("the employee card comes first, the owner card second", () => {
     const r = render();
 
-    expect(radios(r).map(card => card.props.accessibilityLabel)).toEqual([
-      'I am an Employee',
-      'I run the business',
+    expect(radios(r).map((card) => card.props.accessibilityLabel)).toEqual([
+      "I am an Employee",
+      "I run the business",
     ]);
   });
 
-  it('nothing is pre-selected — Continue waits for a pick', () => {
+  it("nothing is pre-selected — Continue waits for a pick", () => {
     const r = render();
 
     for (const card of radios(r)) {
@@ -74,8 +84,8 @@ describe('the two cards', () => {
   });
 });
 
-describe('picking', () => {
-  it('a pick enables Continue and rides along', () => {
+describe("picking", () => {
+  it("a pick enables Continue and rides along", () => {
     const r = render();
 
     act(() => {
@@ -87,10 +97,10 @@ describe('picking', () => {
     act(() => {
       continueBtn(r).props.onPress();
     });
-    expect(baseProps.onContinue).toHaveBeenCalledWith('staff');
+    expect(baseProps.onContinue).toHaveBeenCalledWith("staff");
   });
 
-  it('switching the pick replaces it — a radio, not a toggle', () => {
+  it("switching the pick replaces it — a radio, not a toggle", () => {
     const r = render();
 
     act(() => {
@@ -106,10 +116,10 @@ describe('picking', () => {
     act(() => {
       continueBtn(r).props.onPress();
     });
-    expect(baseProps.onContinue).toHaveBeenCalledWith('owner');
+    expect(baseProps.onContinue).toHaveBeenCalledWith("owner");
   });
 
-  it('tapping the same card twice never deselects it', () => {
+  it("tapping the same card twice never deselects it", () => {
     const r = render();
 
     act(() => {
@@ -124,23 +134,25 @@ describe('picking', () => {
   });
 });
 
-describe('the exits', () => {
+describe("the exits", () => {
   it('"Decide later" skips without a pick', () => {
     const r = render();
 
     act(() => {
-      pressableFor(r.root, 'Decide later').props.onPress();
+      pressableFor(r.root, "Decide later").props.onPress();
     });
 
     expect(baseProps.onSkip).toHaveBeenCalledTimes(1);
     expect(baseProps.onContinue).not.toHaveBeenCalled();
   });
 
-  it('back returns to the welcome', () => {
+  it("back returns to the welcome", () => {
     const r = render();
 
     act(() => {
-      r.root.findByProps({ accessibilityLabel: 'Back to welcome' }).props.onPress();
+      r.root
+        .findByProps({ accessibilityLabel: "Back to welcome" })
+        .props.onPress();
     });
 
     expect(baseProps.onBack).toHaveBeenCalledTimes(1);

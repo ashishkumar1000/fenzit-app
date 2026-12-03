@@ -5,12 +5,12 @@
  * — checkout-missing must read as an oversight, not an attack), and the
  * count badge mirrors the count the model computed.
  */
-import type ReactTestRenderer from 'react-test-renderer';
-import { act, create } from 'react-test-renderer';
-import { Text } from 'react-native';
-import { FlagStrip } from './FlagStrip';
+import type ReactTestRenderer from "react-test-renderer";
+import { act, create } from "react-test-renderer";
+import { Text } from "react-native";
+import { FlagStrip } from "./FlagStrip";
 
-const CHIP = { bg: '#eee', fg: '#333', solid: '#999' };
+const CHIP = { bg: "#eee", fg: "#333", solid: "#999" };
 
 function render(critical?: boolean, count = 2) {
   let renderer!: ReactTestRenderer.ReactTestRenderer;
@@ -26,7 +26,7 @@ function render(critical?: boolean, count = 2) {
         critical={critical}
         onPress={onPress}
         a11yLabel="Fake location attempt, 2 days"
-      />,
+      />
     );
   });
   return { renderer, onPress };
@@ -35,47 +35,52 @@ function render(critical?: boolean, count = 2) {
 function textContents(renderer: ReactTestRenderer.ReactTestRenderer): string[] {
   return renderer.root
     .findAllByType(Text)
-    .map(t =>
+    .map((t) =>
       Array.isArray(t.props.children)
-        ? t.props.children.join('')
-        : String(t.props.children ?? ''),
+        ? t.props.children.join("")
+        : String(t.props.children ?? "")
     );
 }
 
 /** The composite mirrors accessibility onto host Views — label + role + a
  *  real onPress is the only unambiguous match (the house idiom). */
-function stripPress(renderer: ReactTestRenderer.ReactTestRenderer): ReactTestRenderer.ReactTestInstance {
+function stripPress(
+  renderer: ReactTestRenderer.ReactTestRenderer
+): ReactTestRenderer.ReactTestInstance {
   const matches = renderer.root.findAll(
-    node => node.props.accessibilityRole === 'button' &&
-      typeof node.props.onPress === 'function',
+    (node) =>
+      node.props.accessibilityRole === "button" &&
+      typeof node.props.onPress === "function"
   );
   expect(matches).toHaveLength(1);
   return matches[0];
 }
 
-describe('FlagStrip', () => {
+describe("FlagStrip", () => {
   it("renders as a button with the model's a11y label and fires onPress", () => {
     const { renderer, onPress } = render();
     const carries = stripPress(renderer);
-    expect(carries.props.accessibilityRole).toBe('button');
-    expect(carries.props.accessibilityLabel).toBe('Fake location attempt, 2 days');
+    expect(carries.props.accessibilityRole).toBe("button");
+    expect(carries.props.accessibilityLabel).toBe(
+      "Fake location attempt, 2 days"
+    );
     act(() => {
       carries.props.onPress();
     });
     expect(onPress).toHaveBeenCalledTimes(1);
   });
 
-  it('CRITICAL appears ONLY on the fake-location strip (critical=true)', () => {
+  it("CRITICAL appears ONLY on the fake-location strip (critical=true)", () => {
     const fake = textContents(render(true).renderer);
-    expect(fake).toContain('CRITICAL');
+    expect(fake).toContain("CRITICAL");
     const checkout = textContents(render(false).renderer);
-    expect(checkout).not.toContain('CRITICAL');
+    expect(checkout).not.toContain("CRITICAL");
   });
 
-  it('shows the title, the one-line detail, and the count badge', () => {
+  it("shows the title, the one-line detail, and the count badge", () => {
     const shown = textContents(render(false, 3).renderer);
-    expect(shown).toContain('Fake location attempt');
-    expect(shown).toContain('A fake-location app was used on 2 days.');
-    expect(shown).toContain('3');
+    expect(shown).toContain("Fake location attempt");
+    expect(shown).toContain("A fake-location app was used on 2 days.");
+    expect(shown).toContain("3");
   });
 });

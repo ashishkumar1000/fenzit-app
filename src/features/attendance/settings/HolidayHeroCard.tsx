@@ -4,12 +4,17 @@
  * and how far away it is, and a translucent month/day badge. Shows only
  * what a holiday really has (name and date) — no type or office scope.
  */
-import { StyleSheet, Text, View } from 'react-native';
-import { Star } from 'lucide-react-native';
-import { GradientSurface } from '../../../components/ui';
-import { colors, radius, spacing, typography } from '../../../theme';
-import type { Holiday } from '../../../services';
-import { MONTH_ABBR, daysUntilLabel, formatLongDate, parseYmd } from './holidayDates';
+import { StyleSheet, Text, View } from "react-native";
+import { Star } from "lucide-react-native";
+import { GradientSurface } from "../../../components/ui";
+import { colors, radius, spacing, typography } from "../../../theme";
+import type { Holiday } from "../../../services";
+import {
+  MONTH_ABBR,
+  daysUntilLabel,
+  formatLongDate,
+  parseYmd,
+} from "./holidayDates";
 
 type Props = {
   holiday: Holiday;
@@ -25,10 +30,16 @@ export default function HolidayHeroCard({ holiday, today }: Props) {
       <View
         style={styles.row}
         accessible
-        accessibilityLabel={`Next upcoming holiday: ${holiday.name}, ${formatLongDate(holiday.date)}${away ? `, ${away.toLowerCase()}` : ''}`}>
+        accessibilityLabel={`Next upcoming holiday: ${holiday.name}, ${formatLongDate(holiday.date)}${away ? `, ${away.toLowerCase()}` : ""}`}
+      >
         <View style={styles.texts}>
           <View style={styles.pill}>
-            <Star size={12} color={colors.warning} fill={colors.warning} strokeWidth={2} />
+            <Star
+              size={12}
+              color={colors.warning}
+              fill={colors.warning}
+              strokeWidth={2}
+            />
             <Text style={styles.pillText}>Next upcoming holiday</Text>
           </View>
           <Text style={styles.name} numberOfLines={2}>
@@ -55,9 +66,9 @@ const styles = StyleSheet.create({
     padding: spacing.s4,
   },
   row: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "flex-start",
+    justifyContent: "space-between",
     gap: spacing.s3,
   },
   texts: {
@@ -65,9 +76,9 @@ const styles = StyleSheet.create({
     gap: spacing.s2,
   },
   pill: {
-    alignSelf: 'flex-start',
-    flexDirection: 'row',
-    alignItems: 'center',
+    alignSelf: "flex-start",
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s1,
     paddingHorizontal: spacing.s2,
     paddingVertical: spacing.s1,
@@ -93,7 +104,7 @@ const styles = StyleSheet.create({
   badge: {
     width: 64,
     paddingVertical: spacing.s2,
-    alignItems: 'center',
+    alignItems: "center",
     borderRadius: radius.lg,
     borderWidth: 1,
     borderColor: colors.onPrimarySoft,

@@ -9,9 +9,9 @@
  * A failed save keeps the stage open with the server's line above the
  * buttons.
  */
-import { StyleSheet, View } from 'react-native';
-import { Button, InlineError } from '../../../components/ui';
-import { colors, spacing } from '../../../theme';
+import { StyleSheet, View } from "react-native";
+import { Button, InlineError } from "../../../components/ui";
+import { colors, spacing } from "../../../theme";
 
 export type ManagerPickerFooterProps = {
   /** A manager write is in flight — both actions wait for it. */
@@ -39,7 +39,8 @@ export function ManagerPickerFooter({
           variant="secondary"
           style={styles.cancel}
           disabled={saving}
-          onPress={onCancel}>
+          onPress={onCancel}
+        >
           Cancel
         </Button>
         <Button
@@ -47,7 +48,8 @@ export function ManagerPickerFooter({
           style={styles.save}
           disabled={saveDisabled}
           loading={saving}
-          onPress={onSave}>
+          onPress={onSave}
+        >
           Save
         </Button>
       </View>
@@ -68,7 +70,7 @@ const styles = StyleSheet.create({
     borderTopColor: colors.borderSubtle,
   },
   actions: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: spacing.s3,
   },
   // Cancel stays visibly secondary; Save takes the larger share (2:1).

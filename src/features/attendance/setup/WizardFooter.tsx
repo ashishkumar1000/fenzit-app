@@ -5,9 +5,9 @@
  * caption that explains a disabled primary in plain business English (the
  * client gates mirror the server 1:1 — never a submit-then-fail).
  */
-import { StyleSheet, Text, View } from 'react-native';
-import { Button } from '../../../components/ui';
-import { colors, spacing, typography } from '../../../theme';
+import { StyleSheet, Text, View } from "react-native";
+import { Button } from "../../../components/ui";
+import { colors, spacing, typography } from "../../../theme";
 
 type Props = {
   /** Omitted on a step whose only action is the secondary (Holidays:
@@ -39,7 +39,8 @@ export function WizardFooter({
           size="lg"
           onPress={onPrimary}
           disabled={primaryDisabled}
-          loading={primaryLoading}>
+          loading={primaryLoading}
+        >
           {primaryLabel}
         </Button>
       ) : null}
@@ -50,7 +51,8 @@ export function WizardFooter({
           size="lg"
           onPress={onSecondary}
           disabled={primaryLoading}
-          style={styles.secondary}>
+          style={styles.secondary}
+        >
           {secondaryLabel}
         </Button>
       ) : null}
@@ -66,7 +68,7 @@ const styles = StyleSheet.create({
   caption: {
     ...typography.bodySm,
     color: colors.textMuted,
-    textAlign: 'center',
+    textAlign: "center",
     paddingTop: spacing.s1,
   },
 });

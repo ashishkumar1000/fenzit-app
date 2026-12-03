@@ -19,8 +19,8 @@
  * pieces are kept separate so other consumers (e.g. a websocket or a
  * media/asset URL builder) can reuse the origin without re-hardcoding it.
  */
-export const API_HOST = 'https://api.fenzit.com';
-export const API_VERSION_PREFIX = '/api/v1';
+export const API_HOST = "https://api.fenzit.com";
+export const API_VERSION_PREFIX = "/api/v1";
 export const API_BASE_URL = `${API_HOST}${API_VERSION_PREFIX}`;
 
 /**
@@ -43,16 +43,17 @@ export const API_TIMEOUT = 30000;
  * Used only by `src/services/supabaseRealtime.ts` for the Realtime socket;
  * all REST traffic keeps going through `API_BASE_URL` / apiClient.
  */
-export const SUPABASE_URL = 'https://pnlvreaijzslfymlnoti.supabase.co';
+export const SUPABASE_URL = "https://pnlvreaijzslfymlnoti.supabase.co";
 
-export const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_PysMKIKlQIul6KyAh8-58w_ArsfVh3L';
+export const SUPABASE_PUBLISHABLE_KEY =
+  "sb_publishable_PysMKIKlQIul6KyAh8-58w_ArsfVh3L";
 
 /**
  * Sentry project DSN. A DSN is public by design (it can only send events,
  * not read them). Empty disables Sentry entirely.
  */
 export const SENTRY_DSN =
-  'https://8fd5c8dc4bae0432114a6efcd9e26e1c@o4512395948916736.ingest.de.sentry.io/4512395959992400';
+  "https://8fd5c8dc4bae0432114a6efcd9e26e1c@o4512395948916736.ingest.de.sentry.io/4512395959992400";
 
 /**
  * Public pages on the marketing site (fenzit.com). The privacy-policy link
@@ -61,6 +62,5 @@ export const SENTRY_DSN =
  * routes. (Account deletion does not open the web page; the in-app flow
  * files the request itself.)
  */
-export const PRIVACY_POLICY_URL = 'https://fenzit.com/privacy-policy';
-export const TERMS_URL = 'https://fenzit.com/terms';
-
+export const PRIVACY_POLICY_URL = "https://fenzit.com/privacy-policy";
+export const TERMS_URL = "https://fenzit.com/terms";

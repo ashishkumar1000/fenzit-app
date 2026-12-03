@@ -8,5 +8,5 @@
  * `AttendanceTabScreen.tsx` is the technician's tab screen in
  * features/attendance/me/.
  */
-export { default as AttendanceHomeScreen } from './AttendanceHomeScreen';
-export { default as AttendanceTabHomeScreen } from './AttendanceTabHomeScreen';
+export { default as AttendanceHomeScreen } from "./AttendanceHomeScreen";
+export { default as AttendanceTabHomeScreen } from "./AttendanceTabHomeScreen";

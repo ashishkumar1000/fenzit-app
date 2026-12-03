@@ -13,11 +13,11 @@
  * 8 states, in strict precedence, so `AddressPickerSheet` only has to
  * switch on one value instead of re-deriving this logic itself.
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useDebounce } from '../../hooks';
-import { placesService } from '../../services';
-import type { ApiError, PlaceSuggestion, ResolvedPlace } from '../../services';
-import { generateIdempotencyKey, isAbort } from '../../utils';
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useDebounce } from "../../hooks";
+import { placesService } from "../../services";
+import type { ApiError, PlaceSuggestion, ResolvedPlace } from "../../services";
+import { generateIdempotencyKey, isAbort } from "../../utils";
 
 /** Trimmed input shorter than this never fires a network call. */
 const MIN_QUERY_LENGTH = 3;
@@ -25,14 +25,14 @@ const MIN_QUERY_LENGTH = 3;
 const DEBOUNCE_MS = 300;
 
 export type AddressPickerPhase =
-  | 'idle'
-  | 'below-threshold'
-  | 'loading'
-  | 'results'
-  | 'no-results'
-  | 'error'
-  | 'resolving'
-  | 'resolve-failed';
+  | "idle"
+  | "below-threshold"
+  | "loading"
+  | "results"
+  | "no-results"
+  | "error"
+  | "resolving"
+  | "resolve-failed";
 
 export function useAddressAutosuggest() {
   // Minted once per mount, never regenerated — shared by every autosuggest
@@ -47,7 +47,9 @@ export function useAddressAutosuggest() {
   // recompute, never a correctness guarantee — `useState`'s initializer is
   // guaranteed to run exactly once per component instance, which is what
   // "never regenerated" actually requires.
-  const [sessionToken, setSessionToken] = useState(() => generateIdempotencyKey());
+  const [sessionToken, setSessionToken] = useState(() =>
+    generateIdempotencyKey()
+  );
   // Mirrored into a ref so `fetchSuggestions`/`resolvePlace` can read the
   // latest token without depending on the state value itself: `reset()`
   // changes `sessionToken` and `query` in the same render, and if
@@ -59,7 +61,7 @@ export function useAddressAutosuggest() {
   const sessionTokenRef = useRef(sessionToken);
   sessionTokenRef.current = sessionToken;
 
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState("");
   const debouncedQuery = useDebounce(query, DEBOUNCE_MS);
 
   const [suggestions, setSuggestions] = useState<PlaceSuggestion[]>([]);
@@ -83,43 +85,42 @@ export function useAddressAutosuggest() {
   // unmounts doesn't try to update state on a dead component.
   const resolveControllerRef = useRef<AbortController | null>(null);
 
-  const fetchSuggestions = useCallback(
-    async (trimmedQuery: string) => {
-      const seq = ++requestSeqRef.current;
-      // A newer request always wins — abort whatever the previous one left
-      // in flight rather than letting two responses race.
-      latestControllerRef.current?.abort();
-      const controller = new AbortController();
-      latestControllerRef.current = controller;
-      lastFiredQueryRef.current = trimmedQuery;
+  const fetchSuggestions = useCallback(async (trimmedQuery: string) => {
+    const seq = ++requestSeqRef.current;
+    // A newer request always wins — abort whatever the previous one left
+    // in flight rather than letting two responses race.
+    latestControllerRef.current?.abort();
+    const controller = new AbortController();
+    latestControllerRef.current = controller;
+    lastFiredQueryRef.current = trimmedQuery;
 
-      setIsLoading(true);
-      setAutosuggestError(null);
-      // A fresh search means a fresh attempt — a stale resolve failure from
-      // a previous selection shouldn't linger over new results.
-      setResolveError(null);
+    setIsLoading(true);
+    setAutosuggestError(null);
+    // A fresh search means a fresh attempt — a stale resolve failure from
+    // a previous selection shouldn't linger over new results.
+    setResolveError(null);
 
-      try {
-        const results = await placesService.autosuggest(
-          trimmedQuery,
-          sessionTokenRef.current,
-          controller.signal,
-        );
-        if (seq !== requestSeqRef.current) return;
-        setSuggestions(results);
-        setIsLoading(false);
-        setHasLoadedOnce(true);
-      } catch (caught) {
-        if (isAbort(caught, controller.signal)) return;
-        if (seq !== requestSeqRef.current) return;
-        setSuggestions([]);
-        setIsLoading(false);
-        setHasLoadedOnce(true);
-        setAutosuggestError((caught as ApiError)?.message || 'Something went wrong');
-      }
-    },
-    [],
-  );
+    try {
+      const results = await placesService.autosuggest(
+        trimmedQuery,
+        sessionTokenRef.current,
+        controller.signal
+      );
+      if (seq !== requestSeqRef.current) return;
+      setSuggestions(results);
+      setIsLoading(false);
+      setHasLoadedOnce(true);
+    } catch (caught) {
+      if (isAbort(caught, controller.signal)) return;
+      if (seq !== requestSeqRef.current) return;
+      setSuggestions([]);
+      setIsLoading(false);
+      setHasLoadedOnce(true);
+      setAutosuggestError(
+        (caught as ApiError)?.message || "Something went wrong"
+      );
+    }
+  }, []);
 
   useEffect(() => {
     const trimmed = debouncedQuery.trim();
@@ -193,7 +194,7 @@ export function useAddressAutosuggest() {
     resolveControllerRef.current?.abort();
     requestSeqRef.current += 1;
     lastFiredQueryRef.current = null;
-    setQuery('');
+    setQuery("");
     setSuggestions([]);
     setIsLoading(false);
     setHasLoadedOnce(false);
@@ -226,7 +227,7 @@ export function useAddressAutosuggest() {
         const resolved = await placesService.resolve(
           placeId,
           sessionTokenRef.current,
-          controller.signal,
+          controller.signal
         );
         // The screen may have unmounted (or this call may have been
         // superseded) while the request was in flight — don't touch state
@@ -237,24 +238,26 @@ export function useAddressAutosuggest() {
       } catch (caught) {
         if (isAbort(caught, controller.signal)) return null;
         setResolvingPlaceId(null);
-        setResolveError((caught as ApiError)?.message || 'Something went wrong');
+        setResolveError(
+          (caught as ApiError)?.message || "Something went wrong"
+        );
         return null;
       }
     },
-    [resolvingPlaceId],
+    [resolvingPlaceId]
   );
 
   const trimmedLength = query.trim().length;
 
   const phase: AddressPickerPhase = useMemo(() => {
-    if (resolvingPlaceId) return 'resolving';
-    if (resolveError) return 'resolve-failed';
-    if (trimmedLength === 0) return 'idle';
-    if (trimmedLength < MIN_QUERY_LENGTH) return 'below-threshold';
-    if (isLoading) return 'loading';
-    if (autosuggestError) return 'error';
-    if (hasLoadedOnce && suggestions.length === 0) return 'no-results';
-    return 'results';
+    if (resolvingPlaceId) return "resolving";
+    if (resolveError) return "resolve-failed";
+    if (trimmedLength === 0) return "idle";
+    if (trimmedLength < MIN_QUERY_LENGTH) return "below-threshold";
+    if (isLoading) return "loading";
+    if (autosuggestError) return "error";
+    if (hasLoadedOnce && suggestions.length === 0) return "no-results";
+    return "results";
   }, [
     resolvingPlaceId,
     resolveError,
@@ -271,7 +274,11 @@ export function useAddressAutosuggest() {
     phase,
     suggestions,
     errorMessage:
-      phase === 'error' ? autosuggestError : phase === 'resolve-failed' ? resolveError : null,
+      phase === "error"
+        ? autosuggestError
+        : phase === "resolve-failed"
+          ? resolveError
+          : null,
     resolvingPlaceId,
     retry,
     resolvePlace,

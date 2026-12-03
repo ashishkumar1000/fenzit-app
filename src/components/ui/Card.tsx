@@ -41,7 +41,7 @@
  * caller can mark a card as disabled/selected for screen readers — visual
  * greying alone conveys nothing to them.
  */
-import { useRef, type ReactNode } from 'react';
+import { useRef, type ReactNode } from "react";
 import {
   Animated,
   Pressable,
@@ -52,10 +52,10 @@ import {
   type PressableProps,
   type StyleProp,
   type ViewStyle,
-} from 'react-native';
-import { colors, radius, shadow, spacing, motion } from '../../theme';
+} from "react-native";
+import { colors, radius, shadow, spacing, motion } from "../../theme";
 
-type Padding = 'none' | 'sm' | 'md' | 'lg';
+type Padding = "none" | "sm" | "md" | "lg";
 
 export type CardProps = {
   /** Content rendered inside the Card. Accepts any React node. */
@@ -69,7 +69,7 @@ export type CardProps = {
    * match that visually in the caller's style). No effect without `interactive`. */
   disabled?: boolean;
   elevated?: boolean;
-  onPress?: PressableProps['onPress'];
+  onPress?: PressableProps["onPress"];
   style?: StyleProp<ViewStyle>;
   accessibilityLabel?: string;
   accessibilityHint?: string;
@@ -94,7 +94,7 @@ const padMap: Record<Padding, number> = {
 export function Card({
   children,
   view,
-  padding = 'md',
+  padding = "md",
   interactive = false,
   disabled = false,
   elevated = true,
@@ -131,7 +131,8 @@ export function Card({
         accessibilityLabel={accessibilityLabel}
         accessibilityHint={accessibilityHint}
         accessibilityState={accessibilityState}
-        accessibilityRole={accessibilityRole}>
+        accessibilityRole={accessibilityRole}
+      >
         {content}
       </View>
     );
@@ -144,12 +145,13 @@ export function Card({
         disabled={disabled}
         onPressIn={() => animateTo(0.99)}
         onPressOut={() => animateTo(1)}
-        android_ripple={{ color: 'transparent' }}
+        android_ripple={{ color: "transparent" }}
         accessibilityLabel={accessibilityLabel}
         accessibilityHint={accessibilityHint}
         accessibilityState={accessibilityState}
         accessibilityRole={accessibilityRole}
-        style={containerStyle}>
+        style={containerStyle}
+      >
         {content}
       </Pressable>
     </Animated.View>

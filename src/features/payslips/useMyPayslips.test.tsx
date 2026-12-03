@@ -7,7 +7,7 @@
  * rows, and the refresh flag semantics (isRefreshing only when rows
  * exist to dim).
  */
-jest.mock('../../services', () => ({
+jest.mock("../../services", () => ({
   payslipsService: {
     listMyPayslips: jest.fn(),
     getMyPayslip: jest.fn(),
@@ -15,24 +15,24 @@ jest.mock('../../services', () => ({
   },
 }));
 
-import React from 'react';
-import { act, create, type ReactTestRenderer } from 'react-test-renderer';
-import { payslipsService } from '../../services';
-import type { PayslipView } from '../../services';
-import type { ApiError } from '../../services/api/apiError';
-import { PAYSLIPS_LOAD_ERROR, useMyPayslips } from './useMyPayslips';
+import React from "react";
+import { act, create, type ReactTestRenderer } from "react-test-renderer";
+import { payslipsService } from "../../services";
+import type { PayslipView } from "../../services";
+import type { ApiError } from "../../services/api/apiError";
+import { PAYSLIPS_LOAD_ERROR, useMyPayslips } from "./useMyPayslips";
 
 const listMyPayslips = payslipsService.listMyPayslips as jest.Mock;
 
 function makePayslip(overrides: Partial<PayslipView> = {}): PayslipView {
   return {
-    id: 'ps-1',
-    membershipId: 'm-1',
-    runId: 'run-1',
-    month: '2026-10',
-    slipNumber: 'PS-2026-10-0001',
-    employeeName: 'Ajay Sharma',
-    employeeCode: 'EMP-042',
+    id: "ps-1",
+    membershipId: "m-1",
+    runId: "run-1",
+    month: "2026-10",
+    slipNumber: "PS-2026-10-0001",
+    employeeName: "Ajay Sharma",
+    employeeCode: "EMP-042",
     fatherName: null,
     motherName: null,
     spouseName: null,
@@ -62,18 +62,18 @@ function makePayslip(overrides: Partial<PayslipView> = {}): PayslipView {
     otherDeductions: 0,
     totalDeductions: 1900,
     netWages: 48100,
-    earningLines: [{ name: 'Basic', amount: 20000 }],
-    deductionLines: [{ source: 'pf_employee', amount: 1800 }],
+    earningLines: [{ name: "Basic", amount: 20000 }],
+    deductionLines: [{ source: "pf_employee", amount: 1800 }],
     leaveBalances: [],
     warnings: [],
-    createdAt: '2026-11-05T10:00:00.000Z',
-    pdf: { status: 'none' },
+    createdAt: "2026-11-05T10:00:00.000Z",
+    pdf: { status: "none" },
     ...overrides,
   };
 }
 
 function apiErr(overrides: Partial<ApiError> = {}): ApiError {
-  return { status: 0, code: 'NETWORK_ERROR', message: '', ...overrides };
+  return { status: 0, code: "NETWORK_ERROR", message: "", ...overrides };
 }
 
 type Hook = ReturnType<typeof useMyPayslips>;
@@ -96,7 +96,7 @@ function makeListResult(rows: PayslipView[]) {
   return () => Promise.resolve(rows);
 }
 
-describe('useMyPayslips', () => {
+describe("useMyPayslips", () => {
   beforeEach(() => {
     jest.clearAllMocks();
   });
@@ -106,7 +106,7 @@ describe('useMyPayslips', () => {
     root?.unmount();
   });
 
-  it('starts on the skeleton state (isLoading true, no rows, no error)', async () => {
+  it("starts on the skeleton state (isLoading true, no rows, no error)", async () => {
     listMyPayslips.mockImplementation(makeListResult([]));
     await mount();
     expect(latest.isLoading).toBe(true);
@@ -115,7 +115,7 @@ describe('useMyPayslips', () => {
     expect(latest.isRefreshing).toBe(false);
   });
 
-  it('a successful load fills the rows and clears loading', async () => {
+  it("a successful load fills the rows and clears loading", async () => {
     listMyPayslips.mockImplementation(makeListResult([makePayslip()]));
     await mount();
     await act(async () => {
@@ -127,7 +127,7 @@ describe('useMyPayslips', () => {
     expect(latest.error).toBeNull();
   });
 
-  it('an empty list is the honest no-locks state — never an error', async () => {
+  it("an empty list is the honest no-locks state — never an error", async () => {
     listMyPayslips.mockImplementation(makeListResult([]));
     await mount();
     await act(async () => {
@@ -138,8 +138,8 @@ describe('useMyPayslips', () => {
     expect(latest.error).toBeNull();
   });
 
-  it('the second load inside the TTL window is throttled (one GET)', async () => {
-    const nowSpy = jest.spyOn(Date, 'now');
+  it("the second load inside the TTL window is throttled (one GET)", async () => {
+    const nowSpy = jest.spyOn(Date, "now");
     nowSpy.mockReturnValue(1_000);
     listMyPayslips.mockImplementation(makeListResult([makePayslip()]));
     await mount();
@@ -156,8 +156,8 @@ describe('useMyPayslips', () => {
     expect(listMyPayslips).toHaveBeenCalledTimes(1);
   });
 
-  it('a load past the TTL window re-fetches', async () => {
-    const nowSpy = jest.spyOn(Date, 'now');
+  it("a load past the TTL window re-fetches", async () => {
+    const nowSpy = jest.spyOn(Date, "now");
     nowSpy.mockReturnValue(1_000);
     listMyPayslips.mockImplementation(makeListResult([makePayslip()]));
     await mount();
@@ -172,8 +172,8 @@ describe('useMyPayslips', () => {
     expect(listMyPayslips).toHaveBeenCalledTimes(2);
   });
 
-  it('refresh() bypasses the TTL throttle', async () => {
-    const nowSpy = jest.spyOn(Date, 'now');
+  it("refresh() bypasses the TTL throttle", async () => {
+    const nowSpy = jest.spyOn(Date, "now");
     nowSpy.mockReturnValue(1_000);
     listMyPayslips.mockImplementation(makeListResult([makePayslip()]));
     await mount();
@@ -189,13 +189,13 @@ describe('useMyPayslips', () => {
     expect(latest.error).toBeNull();
   });
 
-  it('a load while one is pending is a no-op (the in-flight latch)', async () => {
+  it("a load while one is pending is a no-op (the in-flight latch)", async () => {
     let resolveList: (rows: PayslipView[]) => void = () => {};
     listMyPayslips.mockImplementation(
       () =>
-        new Promise<PayslipView[]>(resolve => {
+        new Promise<PayslipView[]>((resolve) => {
           resolveList = resolve;
-        }),
+        })
     );
     await mount();
     await act(async () => {
@@ -211,8 +211,8 @@ describe('useMyPayslips', () => {
     expect(latest.isLoading).toBe(false);
   });
 
-  it('refresh with rows dims via isRefreshing while isLoading stays false', async () => {
-    const nowSpy = jest.spyOn(Date, 'now');
+  it("refresh with rows dims via isRefreshing while isLoading stays false", async () => {
+    const nowSpy = jest.spyOn(Date, "now");
     nowSpy.mockReturnValue(1_000);
     listMyPayslips.mockResolvedValue([makePayslip()]);
     await mount();
@@ -226,9 +226,9 @@ describe('useMyPayslips', () => {
     let resolveRefresh: (rows: PayslipView[]) => void = () => {};
     listMyPayslips.mockImplementation(
       () =>
-        new Promise<PayslipView[]>(resolve => {
+        new Promise<PayslipView[]>((resolve) => {
           resolveRefresh = resolve;
-        }),
+        })
     );
     await act(async () => {
       latest.refresh();
@@ -243,8 +243,8 @@ describe('useMyPayslips', () => {
     expect(latest.payslips).toHaveLength(1);
   });
 
-  it('a transport failure renders the FE-owned copy verbatim', async () => {
-    listMyPayslips.mockRejectedValue(apiErr({ code: 'NETWORK_ERROR' }));
+  it("a transport failure renders the FE-owned copy verbatim", async () => {
+    listMyPayslips.mockRejectedValue(apiErr({ code: "NETWORK_ERROR" }));
     await mount();
     await act(async () => {
       latest.load();
@@ -254,8 +254,8 @@ describe('useMyPayslips', () => {
     expect(latest.isRefreshing).toBe(false);
   });
 
-  it('a timeout maps to the same transport copy', async () => {
-    listMyPayslips.mockRejectedValue(apiErr({ code: 'TIMEOUT' }));
+  it("a timeout maps to the same transport copy", async () => {
+    listMyPayslips.mockRejectedValue(apiErr({ code: "TIMEOUT" }));
     await mount();
     await act(async () => {
       latest.load();
@@ -263,19 +263,24 @@ describe('useMyPayslips', () => {
     expect(latest.error).toBe(PAYSLIPS_LOAD_ERROR);
   });
 
-  it('a server failure renders the server message VERBATIM (render-never-reword)', async () => {
+  it("a server failure renders the server message VERBATIM (render-never-reword)", async () => {
     listMyPayslips.mockRejectedValue(
-      apiErr({ code: 'SERVER_ERROR', message: 'Payslips are unavailable right now.' }),
+      apiErr({
+        code: "SERVER_ERROR",
+        message: "Payslips are unavailable right now.",
+      })
     );
     await mount();
     await act(async () => {
       latest.load();
     });
-    expect(latest.error).toBe('Payslips are unavailable right now.');
+    expect(latest.error).toBe("Payslips are unavailable right now.");
   });
 
-  it('a server failure with an empty message falls back to the transport copy', async () => {
-    listMyPayslips.mockRejectedValue(apiErr({ code: 'SERVER_ERROR', message: '' }));
+  it("a server failure with an empty message falls back to the transport copy", async () => {
+    listMyPayslips.mockRejectedValue(
+      apiErr({ code: "SERVER_ERROR", message: "" })
+    );
     await mount();
     await act(async () => {
       latest.load();
@@ -283,8 +288,8 @@ describe('useMyPayslips', () => {
     expect(latest.error).toBe(PAYSLIPS_LOAD_ERROR);
   });
 
-  it('a failed load keeps the rows already on screen', async () => {
-    const nowSpy = jest.spyOn(Date, 'now');
+  it("a failed load keeps the rows already on screen", async () => {
+    const nowSpy = jest.spyOn(Date, "now");
     nowSpy.mockReturnValue(1_000);
     listMyPayslips.mockImplementation(makeListResult([makePayslip()]));
     await mount();
@@ -293,7 +298,7 @@ describe('useMyPayslips', () => {
     });
 
     nowSpy.mockReturnValue(1_000 + 15_001);
-    listMyPayslips.mockRejectedValue(apiErr({ code: 'NETWORK_ERROR' }));
+    listMyPayslips.mockRejectedValue(apiErr({ code: "NETWORK_ERROR" }));
     await act(async () => {
       latest.load();
     });

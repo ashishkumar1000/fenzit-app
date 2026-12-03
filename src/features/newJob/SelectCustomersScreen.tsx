@@ -17,7 +17,7 @@
  * never disagree with the ones on the Customers screen. Rows keep the
  * store's order; only the caller's tiles are recency-sorted.
  */
-import { useMemo, useState } from 'react';
+import { useMemo, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
@@ -28,23 +28,23 @@ import {
   StyleSheet,
   Text,
   View,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { ArrowLeft, Check, Search } from 'lucide-react-native';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Avatar, Button, Input } from '../../components/ui';
-import { colors, radius, spacing, touch, typography } from '../../theme';
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { ArrowLeft, Check, Search } from "lucide-react-native";
+import type { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { Avatar, Button, Input } from "../../components/ui";
+import { colors, radius, spacing, touch, typography } from "../../theme";
 import {
   customerLocation,
   customerPhone,
   filterCustomers,
   useCustomers,
-} from '../customers';
-import type { Customer } from '../customers';
+} from "../customers";
+import type { Customer } from "../customers";
 import type {
   RootStackParamList,
   TechnicianRootStackParamList,
-} from '../../navigation/types';
+} from "../../navigation/types";
 
 /**
  * Dual-registered (Epic 22): the owner stack since Story 11-8, the
@@ -55,7 +55,7 @@ import type {
  */
 type Props = NativeStackScreenProps<
   RootStackParamList & TechnicianRootStackParamList,
-  'SelectCustomers'
+  "SelectCustomers"
 >;
 
 const CIRCLE = 26;
@@ -64,9 +64,9 @@ export default function SelectCustomersScreen({ navigation, route }: Props) {
   // The id the caller came in with — tap rows to replace it, "Clear" to
   // empty it. Only Apply sends it back.
   const [pendingId, setPendingId] = useState<string | null>(
-    route.params?.selectedCustomerId ?? null,
+    route.params?.selectedCustomerId ?? null
   );
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState("");
 
   const { customers, isLoading, error, refresh } = useCustomers();
 
@@ -74,7 +74,7 @@ export default function SelectCustomersScreen({ navigation, route }: Props) {
 
   const filtered = useMemo(
     () => filterCustomers(customers, trimmedQuery),
-    [customers, trimmedQuery],
+    [customers, trimmedQuery]
   );
 
   // Where to return: `NewJob` (the owner flow, the default) or `TechNewJob`
@@ -84,13 +84,21 @@ export default function SelectCustomersScreen({ navigation, route }: Props) {
   // screen, it PUSHES a new one. The popTo call is BRANCHED, not passed a
   // union screen name: popTo's arg tuple type distributes per route, so
   // `popTo(returnTo, …)` cannot typecheck.
-  const returnTo = route.params?.returnTo ?? 'NewJob';
+  const returnTo = route.params?.returnTo ?? "NewJob";
 
   const popBack = (pickedId: string | null) => {
-    if (returnTo === 'TechNewJob') {
-      navigation.popTo('TechNewJob', { selectedCustomerId: pickedId }, { merge: true });
+    if (returnTo === "TechNewJob") {
+      navigation.popTo(
+        "TechNewJob",
+        { selectedCustomerId: pickedId },
+        { merge: true }
+      );
     } else {
-      navigation.popTo('NewJob', { selectedCustomerId: pickedId }, { merge: true });
+      navigation.popTo(
+        "NewJob",
+        { selectedCustomerId: pickedId },
+        { merge: true }
+      );
     }
   };
 
@@ -117,7 +125,8 @@ export default function SelectCustomersScreen({ navigation, route }: Props) {
         // announce them with the name, not just the name alone.
         accessibilityLabel={`${item.name}. ${location}. ${customerPhone(item)}`}
         onPress={() => setPendingId(item.id)}
-        style={styles.row}>
+        style={styles.row}
+      >
         <Avatar name={item.name} size="md" />
         <View style={styles.rowText}>
           <Text style={styles.rowName}>{item.name}</Text>
@@ -131,7 +140,11 @@ export default function SelectCustomersScreen({ navigation, route }: Props) {
           </Text>
         </View>
         <View
-          style={[styles.toggle, isSelected ? styles.toggleOn : styles.toggleOff]}>
+          style={[
+            styles.toggle,
+            isSelected ? styles.toggleOn : styles.toggleOff,
+          ]}
+        >
           {isSelected ? (
             <Check size={16} strokeWidth={3} color={colors.onPrimary} />
           ) : null}
@@ -141,7 +154,7 @@ export default function SelectCustomersScreen({ navigation, route }: Props) {
   };
 
   return (
-    <SafeAreaView style={styles.root} edges={['top']}>
+    <SafeAreaView style={styles.root} edges={["top"]}>
       <StatusBar barStyle="dark-content" />
 
       <View style={styles.header}>
@@ -150,7 +163,8 @@ export default function SelectCustomersScreen({ navigation, route }: Props) {
           hitSlop={8}
           accessibilityRole="button"
           accessibilityLabel="Go back"
-          style={styles.backButton}>
+          style={styles.backButton}
+        >
           <ArrowLeft size={24} color={colors.textStrong} strokeWidth={2} />
         </Pressable>
         <Text style={styles.title}>Select customers</Text>
@@ -164,19 +178,19 @@ export default function SelectCustomersScreen({ navigation, route }: Props) {
           accessibilityRole="button"
           accessibilityLabel="Clear selection"
           disabled={pendingId === null}
-          onPress={clearAndReturn}>
+          onPress={clearAndReturn}
+        >
           <Text
             style={[
               styles.clearText,
               pendingId === null && styles.clearTextDisabled,
-            ]}>
+            ]}
+          >
             Clear
           </Text>
         </Pressable>
       </View>
-      <Text style={styles.subtitle}>
-        Choose who this job is for.
-      </Text>
+      <Text style={styles.subtitle}>Choose who this job is for.</Text>
 
       <View style={styles.searchWrap}>
         <Input
@@ -184,7 +198,9 @@ export default function SelectCustomersScreen({ navigation, route }: Props) {
           onChangeText={setQuery}
           placeholder="Search customers"
           accessibilityLabel="Search customers"
-          leadingIcon={<Search size={18} color={colors.textMuted} strokeWidth={2} />}
+          leadingIcon={
+            <Search size={18} color={colors.textMuted} strokeWidth={2} />
+          }
         />
       </View>
 
@@ -192,7 +208,8 @@ export default function SelectCustomersScreen({ navigation, route }: Props) {
           same padding behaviour as NewJobScreen. */}
       <KeyboardAvoidingView
         style={styles.flex}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+      >
         {isLoading && customers.length === 0 ? (
           <View style={styles.status}>
             <ActivityIndicator color={colors.primary} />
@@ -207,7 +224,7 @@ export default function SelectCustomersScreen({ navigation, route }: Props) {
         ) : (
           <FlatList
             data={filtered}
-            keyExtractor={customer => customer.id}
+            keyExtractor={(customer) => customer.id}
             renderItem={renderRow}
             keyboardShouldPersistTaps="handled"
             contentContainerStyle={styles.list}
@@ -216,14 +233,14 @@ export default function SelectCustomersScreen({ navigation, route }: Props) {
               // states — the copy must not assume a search is active.
               <Text style={styles.empty}>
                 {customers.length === 0
-                  ? 'No customers yet. Add your first customer to create a job.'
+                  ? "No customers yet. Add your first customer to create a job."
                   : `No customers match "${query.trim()}"`}
               </Text>
             }
           />
         )}
 
-        <SafeAreaView edges={['bottom']} style={styles.footer}>
+        <SafeAreaView edges={["bottom"]} style={styles.footer}>
           {/* Nothing selected → nothing to apply: the button stays disabled
               until a row is picked. */}
           <Button
@@ -231,7 +248,8 @@ export default function SelectCustomersScreen({ navigation, route }: Props) {
             size="lg"
             fullWidth
             disabled={pendingId === null}
-            onPress={apply}>
+            onPress={apply}
+          >
             Apply selection
           </Button>
         </SafeAreaView>
@@ -249,8 +267,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
     paddingHorizontal: spacing.s4,
     paddingTop: spacing.s4,
@@ -261,8 +279,8 @@ const styles = StyleSheet.create({
   backButton: {
     minWidth: touch.min,
     minHeight: touch.min,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     marginLeft: -spacing.s1,
   },
   title: {
@@ -270,9 +288,9 @@ const styles = StyleSheet.create({
     color: colors.textStrong,
   },
   subHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     paddingHorizontal: spacing.s4,
     paddingTop: spacing.s4,
   },
@@ -311,8 +329,8 @@ const styles = StyleSheet.create({
     gap: spacing.s1,
   },
   row: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s3,
     paddingVertical: spacing.s3,
     paddingHorizontal: spacing.s2,
@@ -335,8 +353,8 @@ const styles = StyleSheet.create({
     width: CIRCLE,
     height: CIRCLE,
     borderRadius: CIRCLE / 2,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   toggleOff: {
     borderWidth: 2,
@@ -347,20 +365,20 @@ const styles = StyleSheet.create({
   },
   status: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     gap: spacing.s3,
     padding: spacing.s4,
   },
   statusText: {
     ...typography.body,
     color: colors.textMuted,
-    textAlign: 'center',
+    textAlign: "center",
   },
   empty: {
     ...typography.body,
     color: colors.textMuted,
-    textAlign: 'center',
+    textAlign: "center",
     paddingTop: spacing.s6,
   },
   footer: {

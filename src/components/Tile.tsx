@@ -10,9 +10,9 @@
  * primitive — hence `src/components/`, alongside HomeHeader and
  * TechnicianPicker. Visual output is identical to the in-screen copies.
  */
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Card } from './ui';
-import { colors, radius, spacing, typography } from '../theme';
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Card } from "./ui";
+import { colors, radius, spacing, typography } from "../theme";
 
 export type TileProps = {
   icon: React.ReactNode;
@@ -54,7 +54,8 @@ export function Tile({
         style={({ pressed }) => [
           styles.tilePress,
           pressed && !disabled && styles.tilePressed,
-        ]}>
+        ]}
+      >
         <View style={[styles.iconMedallion, { backgroundColor: iconBg }]}>
           {icon}
         </View>
@@ -69,8 +70,8 @@ export function Tile({
 
 const styles = StyleSheet.create({
   tilePress: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s3,
     padding: spacing.s4,
     borderRadius: radius.md,
@@ -82,8 +83,8 @@ const styles = StyleSheet.create({
     width: spacing.s10,
     height: spacing.s10,
     borderRadius: radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   tileTexts: {
     flex: 1,

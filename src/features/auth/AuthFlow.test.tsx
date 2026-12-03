@@ -9,10 +9,10 @@
  * assertions stay on the submit payload rather than the screens' internals.
  * `authApi` is mocked at the services barrel.
  */
-import React from 'react';
-import ReactTestRenderer from 'react-test-renderer';
+import React from "react";
+import ReactTestRenderer from "react-test-renderer";
 
-jest.mock('../../services', () => ({
+jest.mock("../../services", () => ({
   authApi: {
     sendOtp: jest.fn(),
     verifyOtp: jest.fn(),
@@ -21,20 +21,20 @@ jest.mock('../../services', () => ({
   setAuthToken: jest.fn(),
 }));
 
-jest.mock('./useAuth', () => ({
+jest.mock("./useAuth", () => ({
   useSessionExpired: jest.fn(() => false),
   clearSessionExpired: jest.fn(),
 }));
 
-jest.mock('./screens/PhoneScreen', () => ({ PhoneScreen: () => null }));
-jest.mock('./screens/OtpScreen', () => ({ OtpScreen: () => null }));
-jest.mock('./screens/ProfileScreen', () => ({ ProfileScreen: () => null }));
+jest.mock("./screens/PhoneScreen", () => ({ PhoneScreen: () => null }));
+jest.mock("./screens/OtpScreen", () => ({ OtpScreen: () => null }));
+jest.mock("./screens/ProfileScreen", () => ({ ProfileScreen: () => null }));
 
-import AuthFlow from './AuthFlow';
-import { authApi } from '../../services';
-import { PhoneScreen } from './screens/PhoneScreen';
-import { OtpScreen } from './screens/OtpScreen';
-import { ProfileScreen } from './screens/ProfileScreen';
+import AuthFlow from "./AuthFlow";
+import { authApi } from "../../services";
+import { PhoneScreen } from "./screens/PhoneScreen";
+import { OtpScreen } from "./screens/OtpScreen";
+import { ProfileScreen } from "./screens/ProfileScreen";
 
 const sendOtp = authApi.sendOtp as jest.Mock;
 const verifyOtp = authApi.verifyOtp as jest.Mock;
@@ -42,10 +42,16 @@ const setupCompany = authApi.setupCompany as jest.Mock;
 
 beforeEach(() => {
   jest.clearAllMocks();
-  sendOtp.mockResolvedValue({ otp_session_id: 'sess-1' });
+  sendOtp.mockResolvedValue({ otp_session_id: "sess-1" });
   verifyOtp.mockResolvedValue({
-    token: 'token-1',
-    user: { userId: 'u-1', tenantId: null, role: null, name: null, platformAdmin: false },
+    token: "token-1",
+    user: {
+      userId: "u-1",
+      tenantId: null,
+      role: null,
+      name: null,
+      platformAdmin: false,
+    },
   });
 });
 
@@ -65,7 +71,7 @@ async function renderAtProfileStep() {
   });
   const otpScreen = renderer.root.findByType(OtpScreen);
   await ReactTestRenderer.act(async () => {
-    otpScreen.props.onChangeCode('1234');
+    otpScreen.props.onChangeCode("1234");
   });
   await ReactTestRenderer.act(async () => {
     await otpScreen.props.onVerify();
@@ -73,10 +79,10 @@ async function renderAtProfileStep() {
   return renderer;
 }
 
-it('the setupCompany payload carries no serviceCategories key', async () => {
+it("the setupCompany payload carries no serviceCategories key", async () => {
   setupCompany.mockResolvedValueOnce({
-    token: 'token-2',
-    tenant: { id: 't-1' },
+    token: "token-2",
+    tenant: { id: "t-1" },
   });
 
   const renderer = await renderAtProfileStep();
@@ -86,9 +92,9 @@ it('the setupCompany payload carries no serviceCategories key', async () => {
   // ProfileScreen calls it on every field edit), then submit.
   await ReactTestRenderer.act(async () => {
     profileScreen.props.onChange({
-      ownerName: 'Kumar Selvan',
-      businessName: 'Fenzit Services',
-      stateCode: 'TN',
+      ownerName: "Kumar Selvan",
+      businessName: "Fenzit Services",
+      stateCode: "TN",
     });
   });
   await ReactTestRenderer.act(async () => {
@@ -98,12 +104,12 @@ it('the setupCompany payload carries no serviceCategories key', async () => {
   expect(setupCompany).toHaveBeenCalledTimes(1);
   const payload = setupCompany.mock.calls[0][0];
   // The old vocabulary is gone from the wire.
-  expect(payload).not.toHaveProperty('serviceCategories');
+  expect(payload).not.toHaveProperty("serviceCategories");
   // The fields the API does expect go out as before.
   expect(payload).toMatchObject({
-    name: 'Kumar Selvan',
-    companyName: 'Fenzit Services',
-    stateCode: 'TN',
+    name: "Kumar Selvan",
+    companyName: "Fenzit Services",
+    stateCode: "TN",
   });
 
   await ReactTestRenderer.act(async () => {

@@ -25,13 +25,13 @@
  * The hook's own response echo is recorded on the data but is NOT the
  * section's clock — the pane's report is (one canonical echo per D3).
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState } from 'react-native';
-import { useFocusEffect } from '@react-navigation/native';
-import { fetchMyMonthly } from '../../../services';
-import type { MeMonthlyData } from '../../../services';
-import { monthlyWindow } from '../monthly/monthlyModel';
-import { ACCESS_REFRESH_MIN_GAP_MS } from './attendanceAccessStore';
+import { useCallback, useEffect, useRef, useState } from "react";
+import { AppState } from "react-native";
+import { useFocusEffect } from "@react-navigation/native";
+import { fetchMyMonthly } from "../../../services";
+import type { MeMonthlyData } from "../../../services";
+import { monthlyWindow } from "../monthly/monthlyModel";
+import { ACCESS_REFRESH_MIN_GAP_MS } from "./attendanceAccessStore";
 
 /** The fixed error copy (spec copy table) — never err.message (the
  *  normalizer's throw strings are developer-shaped). */
@@ -83,7 +83,7 @@ export function useMyMonthly(input: {
     setData(null);
     const { from, to } = monthlyWindow(fetchYearMonth, fetchToday);
     fetchMyMonthly(from, to)
-      .then(res => {
+      .then((res) => {
         if (!mounted.current || seq !== seqRef.current) return;
         setData(res);
         setLoading(false);
@@ -103,7 +103,7 @@ export function useMyMonthly(input: {
     runFetch(yearMonth, today);
   }, [yearMonth, today, retryTick, runFetch]);
 
-  const retry = useCallback(() => setRetryTick(t => t + 1), []);
+  const retry = useCallback(() => setRetryTick((t) => t + 1), []);
 
   // The silent refresh reads the CURRENT month/echo through refs (the
   // todayRef idiom) so its identity stays stable for the host effects.
@@ -128,7 +128,7 @@ export function useMyMonthly(input: {
     // 20-1: the promise is returned for the pull-to-refresh spinner; the
     // focus/AppState callers ignore it as before.
     return fetchMyMonthly(from, to)
-      .then(res => {
+      .then((res) => {
         if (!mounted.current || seq !== seqRef.current) return;
         setData(res);
         setError(null);
@@ -152,15 +152,15 @@ export function useMyMonthly(input: {
       }
       lastFocusRefreshAt.current = Date.now();
       refresh();
-    }, [refresh]),
+    }, [refresh])
   );
 
   // Foreground return (the useAttendanceSummary D12 rationale): a screen
   // held across midnight must not keep yesterday's so-far total — focus
   // never fires at 00:00, AppState 'active' does.
   useEffect(() => {
-    const sub = AppState.addEventListener('change', appState => {
-      if (appState === 'active') refresh();
+    const sub = AppState.addEventListener("change", (appState) => {
+      if (appState === "active") refresh();
     });
     return () => sub?.remove();
   }, [refresh]);

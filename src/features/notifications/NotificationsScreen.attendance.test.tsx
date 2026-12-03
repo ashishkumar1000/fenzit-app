@@ -6,15 +6,15 @@
  * guard must consult FIRST so a `none` employee's tap is a strict no-op
  * (no navigation, no badge mutation).
  */
-jest.mock('@react-navigation/native', () => ({
+jest.mock("@react-navigation/native", () => ({
   useFocusEffect: jest.fn(),
 }));
 
-jest.mock('../auth/useAuth', () => ({
-  useAuth: () => ({ session: { role: 'employee', tenantId: 't1' } }),
+jest.mock("../auth/useAuth", () => ({
+  useAuth: () => ({ session: { role: "employee", tenantId: "t1" } }),
 }));
 
-jest.mock('./useNotifications', () => ({
+jest.mock("./useNotifications", () => ({
   useNotifications: jest.fn(),
   loadNotifications: jest.fn(),
   loadUnreadCount: jest.fn(),
@@ -23,38 +23,39 @@ jest.mock('./useNotifications', () => ({
   markNotificationRead: jest.fn(),
 }));
 
-jest.mock('./useJobTemplateCache', () => ({
+jest.mock("./useJobTemplateCache", () => ({
   useJobTemplateCache: () => ({ getTemplate: () => null, updateTrigger: 0 }),
 }));
 
-jest.mock('../../services/attendanceAccessEvents', () => ({
-  ...jest.requireActual('../../services/attendanceAccessEvents'),
+jest.mock("../../services/attendanceAccessEvents", () => ({
+  ...jest.requireActual("../../services/attendanceAccessEvents"),
   isAttendanceReachable: jest.fn(),
 }));
 
-import type ReactTestRenderer from 'react-test-renderer';
-import { act, create } from 'react-test-renderer';
-import { Pressable } from 'react-native';
-import { useFocusEffect } from '@react-navigation/native';
-import NotificationsScreen from './NotificationsScreen';
-import { markNotificationRead } from './useNotifications';
-import { isAttendanceReachable } from '../../services/attendanceAccessEvents';
-import type { ApiNotification } from '../../services';
+import type ReactTestRenderer from "react-test-renderer";
+import { act, create } from "react-test-renderer";
+import { Pressable } from "react-native";
+import { useFocusEffect } from "@react-navigation/native";
+import NotificationsScreen from "./NotificationsScreen";
+import { markNotificationRead } from "./useNotifications";
+import { isAttendanceReachable } from "../../services/attendanceAccessEvents";
+import type { ApiNotification } from "../../services";
 
-const useNotificationsMock = require('./useNotifications').useNotifications as jest.Mock;
+const useNotificationsMock = require("./useNotifications")
+  .useNotifications as jest.Mock;
 const isReachableMock = isAttendanceReachable as jest.Mock;
 const markReadMock = markNotificationRead as jest.Mock;
 
 function attendanceRow(): ApiNotification {
   return {
-    id: 'n-att-1',
+    id: "n-att-1",
     jobId: null,
-    eventType: 'attendance.holiday_added',
-    entityType: 'attendance',
-    entityId: 'h1',
-    payload: { holidayName: 'Diwali', holidayDate: '2026-11-08' },
+    eventType: "attendance.holiday_added",
+    entityType: "attendance",
+    entityId: "h1",
+    payload: { holidayName: "Diwali", holidayDate: "2026-11-08" },
     readAt: null,
-    createdAt: '2026-09-28T12:00:00Z',
+    createdAt: "2026-09-28T12:00:00Z",
   } as unknown as ApiNotification;
 }
 
@@ -81,17 +82,19 @@ function renderScreen() {
       <NotificationsScreen
         navigation={navigation as never}
         route={{} as never}
-      />,
+      />
     );
   });
   return { navigation, renderer };
 }
 
 function attendancePressables(root: ReactTestRenderer.ReactTestInstance) {
-  return root.findAllByType(Pressable).filter(p => p.props.accessibilityRole === 'button');
+  return root
+    .findAllByType(Pressable)
+    .filter((p) => p.props.accessibilityRole === "button");
 }
 
-describe('the attendance card tap (device-found bug #2 regression lock)', () => {
+describe("the attendance card tap (device-found bug #2 regression lock)", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     // useFocusEffect captured but not auto-fired — the store data is what
@@ -99,7 +102,7 @@ describe('the attendance card tap (device-found bug #2 regression lock)', () => 
     (useFocusEffect as jest.Mock).mockImplementation(() => undefined);
   });
 
-  it('marks read and navigates via the NESTED-DELEGATE form when reachable', () => {
+  it("marks read and navigates via the NESTED-DELEGATE form when reachable", () => {
     isReachableMock.mockReturnValue(true);
     mockStore([attendanceRow()]);
     const { navigation, renderer } = renderScreen();
@@ -107,30 +110,32 @@ describe('the attendance card tap (device-found bug #2 regression lock)', () => 
     // Query by the card's accessibilityLabel (the OfficesScreen predicate
     // idiom) — type-based findAll is brittle across the list virtualizer.
     const cardNode = renderer.root.findAll(
-      n => typeof n.props?.onPress === 'function' &&
-        String(n.props?.accessibilityLabel ?? '').includes('Holiday added'),
+      (n) =>
+        typeof n.props?.onPress === "function" &&
+        String(n.props?.accessibilityLabel ?? "").includes("Holiday added")
     );
     expect(cardNode.length).toBeGreaterThan(0);
     act(() => {
       cardNode[0].props.onPress();
     });
 
-    expect(markReadMock).toHaveBeenCalledWith('n-att-1');
+    expect(markReadMock).toHaveBeenCalledWith("n-att-1");
     // The device-found bug: a plain navigate('Attendance') from the root
     // stack is "not handled" — the delegate form is the contract.
-    expect(navigation.navigate).toHaveBeenCalledWith('TechnicianTabs', {
-      screen: 'Attendance',
+    expect(navigation.navigate).toHaveBeenCalledWith("TechnicianTabs", {
+      screen: "Attendance",
     });
   });
 
-  it('is a strict NO-OP when the seam says the tab does not exist', () => {
+  it("is a strict NO-OP when the seam says the tab does not exist", () => {
     isReachableMock.mockReturnValue(false);
     mockStore([attendanceRow()]);
     const { navigation, renderer } = renderScreen();
 
     const tapTarget = renderer.root.findAll(
-      n => typeof n.props?.onPress === 'function' &&
-        String(n.props?.accessibilityLabel ?? '').includes('Holiday added'),
+      (n) =>
+        typeof n.props?.onPress === "function" &&
+        String(n.props?.accessibilityLabel ?? "").includes("Holiday added")
     )[0];
     expect(tapTarget).toBeDefined();
     act(() => {

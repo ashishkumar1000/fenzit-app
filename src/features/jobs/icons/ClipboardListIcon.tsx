@@ -5,11 +5,11 @@
 // The single-element-silhouette tip from Bas Milius's clipboard icon
 // writing (via Noun Project's icon-craft notes) shapes the torn edge:
 // no clip at all, so it never reads as a generic clipboard.
-import { Svg, Path } from 'react-native-svg';
+import { Svg, Path } from "react-native-svg";
 
 export function ClipboardListIcon({
   size = 24,
-  color = '#111827',
+  color = "#111827",
   strokeWidth = 2,
 }: {
   size?: number;
@@ -62,10 +62,7 @@ export function ClipboardListIcon({
         fill="none"
       />
       {/* filled nib — the only solid shape, the pen's point of intent */}
-      <Path
-        d="M12.7 16.9 L14.94 17.16 L13.76 18.9 Z"
-        fill={color}
-      />
+      <Path d="M12.7 16.9 L14.94 17.16 L13.76 18.9 Z" fill={color} />
       {/* cap ring near the pen tail */}
       <Path
         d="M19.67 20.13 L18.49 21.87"

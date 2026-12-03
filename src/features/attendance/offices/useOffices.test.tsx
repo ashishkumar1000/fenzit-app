@@ -6,21 +6,21 @@
  * overwriting a newer one, and `refresh()`. `officesService` is mocked at
  * the `services` barrel, same convention as the other hooks.
  */
-jest.mock('@react-navigation/native', () => ({
+jest.mock("@react-navigation/native", () => ({
   useFocusEffect: jest.fn(),
 }));
 
-jest.mock('../../../services', () => ({
+jest.mock("../../../services", () => ({
   officesService: {
     list: jest.fn(),
   },
 }));
 
-import type ReactTestRenderer from 'react-test-renderer';
-import { act, create } from 'react-test-renderer';
-import { useFocusEffect } from '@react-navigation/native';
-import { officesService } from '../../../services';
-import { useOffices } from './useOffices';
+import type ReactTestRenderer from "react-test-renderer";
+import { act, create } from "react-test-renderer";
+import { useFocusEffect } from "@react-navigation/native";
+import { officesService } from "../../../services";
+import { useOffices } from "./useOffices";
 
 const list = officesService.list as jest.Mock;
 const useFocusEffectMock = useFocusEffect as jest.Mock;
@@ -32,7 +32,7 @@ function office(id: string, archived: boolean) {
     latitude: 19.1,
     longitude: 72.8,
     radiusM: 100,
-    archivedAt: archived ? '2026-09-20T00:00:00Z' : null,
+    archivedAt: archived ? "2026-09-20T00:00:00Z" : null,
     rule: null,
     nextRule: null,
   };
@@ -79,9 +79,13 @@ beforeEach(() => {
   jest.resetAllMocks();
 });
 
-describe('list fetch and split', () => {
-  it('fetches the FULL list including archived and splits the groups', async () => {
-    list.mockResolvedValueOnce([office('a', false), office('b', true), office('c', false)]);
+describe("list fetch and split", () => {
+  it("fetches the FULL list including archived and splits the groups", async () => {
+    list.mockResolvedValueOnce([
+      office("a", false),
+      office("b", true),
+      office("c", false),
+    ]);
     renderProbe();
 
     expect(probe.isLoading).toBe(true);
@@ -90,16 +94,21 @@ describe('list fetch and split', () => {
 
     expect(list).toHaveBeenCalledWith(true);
     expect(probe.offices).toHaveLength(3);
-    expect(probe.activeOffices.map((o) => o.id)).toEqual(['a', 'c']);
-    expect(probe.archivedOffices.map((o) => o.id)).toEqual(['b']);
+    expect(probe.activeOffices.map((o) => o.id)).toEqual(["a", "c"]);
+    expect(probe.archivedOffices.map((o) => o.id)).toEqual(["b"]);
     expect(probe.hasLoaded).toBe(true);
     expect(probe.error).toBeNull();
     expect(probe.isLoading).toBe(false);
   });
 
-  it('surfaces the ApiError without clearing previous rows', async () => {
-    const apiError = { status: 500, code: 'INTERNAL', message: 'boom', details: null };
-    list.mockResolvedValueOnce([office('a', false)]);
+  it("surfaces the ApiError without clearing previous rows", async () => {
+    const apiError = {
+      status: 500,
+      code: "INTERNAL",
+      message: "boom",
+      details: null,
+    };
+    list.mockResolvedValueOnce([office("a", false)]);
     renderProbe();
     await focusAndFlush();
 
@@ -111,8 +120,13 @@ describe('list fetch and split', () => {
     expect(probe.isLoading).toBe(false);
   });
 
-  it('surfaces a FIRST-fetch rejection as the error state', async () => {
-    const apiError = { status: 500, code: 'INTERNAL', message: 'boom', details: null };
+  it("surfaces a FIRST-fetch rejection as the error state", async () => {
+    const apiError = {
+      status: 500,
+      code: "INTERNAL",
+      message: "boom",
+      details: null,
+    };
     list.mockRejectedValueOnce(apiError);
     renderProbe();
 
@@ -125,8 +139,8 @@ describe('list fetch and split', () => {
   });
 });
 
-describe('focus refresh', () => {
-  it('every focus refetches — a form-return is never skipped', async () => {
+describe("focus refresh", () => {
+  it("every focus refetches — a form-return is never skipped", async () => {
     list.mockResolvedValue([]);
     renderProbe();
 
@@ -137,7 +151,7 @@ describe('focus refresh', () => {
     expect(list).toHaveBeenCalledTimes(3);
   });
 
-  it('refresh() re-fetches on demand', async () => {
+  it("refresh() re-fetches on demand", async () => {
     list.mockResolvedValue([]);
     renderProbe();
     await focusAndFlush();
@@ -151,14 +165,14 @@ describe('focus refresh', () => {
   });
 });
 
-describe('latest-wins guard', () => {
-  it('a slow earlier refetch never overwrites a newer one\'s rows', async () => {
+describe("latest-wins guard", () => {
+  it("a slow earlier refetch never overwrites a newer one's rows", async () => {
     let resolveFirst!: (rows: ReturnType<typeof office>[]) => void;
     const first = new Promise((resolve) => {
       resolveFirst = resolve;
     });
     list.mockImplementationOnce(() => first);
-    list.mockResolvedValueOnce([office('second', false)]);
+    list.mockResolvedValueOnce([office("second", false)]);
     renderProbe();
 
     fireFocus();
@@ -168,26 +182,26 @@ describe('latest-wins guard', () => {
     });
 
     // The second fetch resolved — its rows are the current state.
-    expect(probe.offices.map((o) => o.id)).toEqual(['second']);
+    expect(probe.offices.map((o) => o.id)).toEqual(["second"]);
     expect(probe.isLoading).toBe(false);
 
     // Only NOW the slow first fetch resolves with different rows.
     await act(async () => {
-      resolveFirst([office('stale', false)]);
+      resolveFirst([office("stale", false)]);
       await flush();
     });
 
-    expect(probe.offices.map((o) => o.id)).toEqual(['second']);
+    expect(probe.offices.map((o) => o.id)).toEqual(["second"]);
     expect(probe.error).toBeNull();
   });
 
-  it('a slow earlier refetch failing after a newer success stays silent', async () => {
+  it("a slow earlier refetch failing after a newer success stays silent", async () => {
     let rejectFirst!: (err: unknown) => void;
     const first = new Promise((_, reject) => {
       rejectFirst = reject;
     });
     list.mockImplementationOnce(() => first);
-    list.mockResolvedValueOnce([office('second', false)]);
+    list.mockResolvedValueOnce([office("second", false)]);
     renderProbe();
 
     fireFocus();
@@ -198,7 +212,12 @@ describe('latest-wins guard', () => {
     expect(probe.offices).toHaveLength(1);
 
     await act(async () => {
-      rejectFirst({ status: 500, code: 'INTERNAL', message: 'stale', details: null });
+      rejectFirst({
+        status: 500,
+        code: "INTERNAL",
+        message: "stale",
+        details: null,
+      });
       await flush();
     });
 

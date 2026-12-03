@@ -8,8 +8,8 @@
  * Used by Input when `floatingLabel` is set. The parent positions it inside a
  * relatively positioned field.
  */
-import { StyleSheet, Text } from 'react-native';
-import { colors, typography } from '../../theme';
+import { StyleSheet, Text } from "react-native";
+import { colors, typography } from "../../theme";
 
 export type FloatingLabelProps = {
   label: string;
@@ -19,7 +19,12 @@ export type FloatingLabelProps = {
   maskColor: string;
 };
 
-export function FloatingLabel({ label, required = false, focused, maskColor }: FloatingLabelProps) {
+export function FloatingLabel({
+  label,
+  required = false,
+  focused,
+  maskColor,
+}: FloatingLabelProps) {
   return (
     <Text
       pointerEvents="none"
@@ -29,13 +34,23 @@ export function FloatingLabel({ label, required = false, focused, maskColor }: F
       numberOfLines={1}
       style={[
         styles.label,
-        { backgroundColor: maskColor, color: focused ? colors.primary : colors.textStrong },
-      ]}>
+        {
+          backgroundColor: maskColor,
+          color: focused ? colors.primary : colors.textStrong,
+        },
+      ]}
+    >
       {/* No null sibling: when a label is not required the Text's child is
           the bare string, so consumers that read `props.children` get the
           label itself rather than `["From", null]`. */}
       {required
-        ? [label, <Text key="required" style={styles.required}> *</Text>]
+        ? [
+            label,
+            <Text key="required" style={styles.required}>
+              {" "}
+              *
+            </Text>,
+          ]
         : label}
     </Text>
   );
@@ -44,7 +59,7 @@ export function FloatingLabel({ label, required = false, focused, maskColor }: F
 const styles = StyleSheet.create({
   label: {
     ...typography.label,
-    position: 'absolute',
+    position: "absolute",
     top: -9,
     left: 10,
     paddingHorizontal: 4,

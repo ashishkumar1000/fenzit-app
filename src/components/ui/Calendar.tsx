@@ -18,13 +18,13 @@
  * field that bundles the value, label, helper, error and calendar in one
  * component, use `DatePickerField` (which composes this internally).
  */
-import { useMemo } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useMemo } from "react";
+import { StyleSheet, View } from "react-native";
 import RNCDateTimePicker, {
   useDefaultStyles,
   type DateType,
-} from 'react-native-ui-datepicker';
-import { colors, radius, spacing } from '../../theme';
+} from "react-native-ui-datepicker";
+import { colors, radius, spacing } from "../../theme";
 
 export type CalendarProps = {
   /** Selected date as YYYY-MM-DD. Empty/undefined = no selection. */
@@ -50,14 +50,14 @@ export type CalendarProps = {
 function toLocalDate(yyyyMmDd: string): Date {
   // Local-noon anchor: avoids any DST edge where midnight on a spring-
   // forward day would roll to the previous day.
-  const [y, m, d] = yyyyMmDd.split('-').map(Number);
+  const [y, m, d] = yyyyMmDd.split("-").map(Number);
   return new Date(y, m - 1, d, 12, 0, 0, 0);
 }
 
 function fromLocalDate(d: Date): string {
   const yyyy = d.getFullYear();
-  const mm = String(d.getMonth() + 1).padStart(2, '0');
-  const dd = String(d.getDate()).padStart(2, '0');
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  const dd = String(d.getDate()).padStart(2, "0");
   return `${yyyy}-${mm}-${dd}`;
 }
 
@@ -68,9 +68,9 @@ function fromLocalDate(d: Date): string {
 type HasToDate = { toDate: () => Date };
 function isDayjsLike(value: unknown): value is HasToDate {
   return (
-    typeof value === 'object' &&
+    typeof value === "object" &&
     value !== null &&
-    typeof (value as HasToDate).toDate === 'function'
+    typeof (value as HasToDate).toDate === "function"
   );
 }
 
@@ -86,7 +86,7 @@ function coerceDateOut(value: DateType | undefined): Date | undefined {
   if (value instanceof Date) {
     return Number.isNaN(value.getTime()) ? undefined : value;
   }
-  if (typeof value === 'string') {
+  if (typeof value === "string") {
     // Bare YYYY-MM-DD, or an ISO datetime whose date part we keep. The
     // round-trip check rejects impossible calendar dates ("2026-02-31"
     // rolls over to March inside the Date constructor).
@@ -121,11 +121,11 @@ export function Calendar({
       // surface; the library's wrapper is layout-only.
       days: {
         ...defaultStyles.days,
-        backgroundColor: 'transparent',
+        backgroundColor: "transparent",
       },
       header: {
         ...defaultStyles.header,
-        backgroundColor: 'transparent',
+        backgroundColor: "transparent",
       },
       month_selector_label: {
         ...defaultStyles.month_selector_label,
@@ -162,7 +162,7 @@ export function Calendar({
       // visible ring on the page surface instead.)
       today: {
         ...defaultStyles.today,
-        backgroundColor: 'transparent',
+        backgroundColor: "transparent",
         borderColor: colors.primary,
         borderWidth: 1.5,
         borderRadius: radius.pill,
@@ -182,7 +182,7 @@ export function Calendar({
         color: colors.onPrimary,
         // `as const` keeps the literal type — the library's Styles type
         // widens to `string` and would reject a plain `'600'`.
-        fontWeight: '600' as const,
+        fontWeight: "600" as const,
       },
       // Disabled (out of range) — muted.
       disabled_label: {
@@ -201,7 +201,7 @@ export function Calendar({
         tintColor: colors.textBody,
       },
     }),
-    [defaultStyles],
+    [defaultStyles]
   );
 
   // Anchor on `value` when set AND interpretable (well-formed,
@@ -243,6 +243,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.borderSubtle,
     padding: spacing.s2,
-    overflow: 'hidden',
+    overflow: "hidden",
   },
 });

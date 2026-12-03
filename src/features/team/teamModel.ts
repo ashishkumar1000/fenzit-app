@@ -11,16 +11,20 @@
  * show a second, narrower "Your team" beside it. A person with no reports
  * sees no team UI anywhere (CAP-5).
  */
-import type { TeamMember, TeamSummary } from '../../services/resources/users';
-import type { MemberRole, CompanyMember } from '../../services/resources/members';
-import type { DecisionView } from '../../services/resources/decision';
+import type { TeamMember, TeamSummary } from "../../services/resources/users";
+import type {
+  MemberRole,
+  CompanyMember,
+} from "../../services/resources/members";
+import type { DecisionView } from "../../services/resources/decision";
 
 /** The gate: only a server-endorsed "you have reports" opens the surface,
  *  and never for a company admin (their console is the company surface). */
 export function hasTeam(
-  profile: { team?: TeamSummary; role?: string | null } | null | undefined,
+  profile: { team?: TeamSummary; role?: string | null } | null | undefined
 ): boolean {
-  if (profile?.role === 'company_admin' || profile?.role === 'platform_admin') return false;
+  if (profile?.role === "company_admin" || profile?.role === "platform_admin")
+    return false;
   return (profile?.team?.headcount ?? 0) > 0;
 }
 
@@ -34,16 +38,16 @@ export function hasTeam(
  */
 export function withoutOwnRows<T extends { employeeId: string }>(
   rows: T[],
-  myId: string | null,
+  myId: string | null
 ): T[] {
   if (myId == null) return rows;
-  return rows.filter(row => row.employeeId !== myId);
+  return rows.filter((row) => row.employeeId !== myId);
 }
 
 /** The first word of a display name, for the read-only reason lines. */
 export function firstName(name: string | null | undefined): string {
-  const trimmed = (name ?? '').trim();
-  return trimmed === '' ? 'this person' : trimmed.split(/\s+/)[0];
+  const trimmed = (name ?? "").trim();
+  return trimmed === "" ? "this person" : trimmed.split(/\s+/)[0];
 }
 
 /**
@@ -53,14 +57,14 @@ export function firstName(name: string | null | undefined): string {
  */
 export function decisionNote(
   decision: DecisionView | undefined,
-  personName: string | null | undefined,
+  personName: string | null | undefined
 ): string | null {
   if (decision == null || decision.canDecide) return null;
-  if (decision.reason === 'higher_manager') {
+  if (decision.reason === "higher_manager") {
     return `Someone closer to ${firstName(personName)} decides this.`;
   }
-  if (decision.reason === 'unresolved') {
-    return 'No approver is set up for this request. Ask your admin.';
+  if (decision.reason === "unresolved") {
+    return "No approver is set up for this request. Ask your admin.";
   }
   return null;
 }
@@ -73,51 +77,54 @@ export function decisionNote(
 function blockedJobNote(
   decision: DecisionView | undefined,
   personName: string | null | undefined,
-  object: 'this' | 'this job',
+  object: "this" | "this job"
 ): string | null {
   if (decision == null || decision.canDecide) return null;
-  if (decision.reason === 'higher_manager') {
+  if (decision.reason === "higher_manager") {
     return `Someone closer to ${firstName(personName)} decides ${object}.`;
   }
-  if (decision.reason === 'unresolved') {
-    return 'No approver is set up for this job. Ask your admin.';
+  if (decision.reason === "unresolved") {
+    return "No approver is set up for this job. Ask your admin.";
   }
   return null;
 }
 
 export function jobDecisionNote(
   decision: DecisionView | undefined,
-  personName: string | null | undefined,
+  personName: string | null | undefined
 ): string | null {
-  return blockedJobNote(decision, personName, 'this');
+  return blockedJobNote(decision, personName, "this");
 }
 
 /** The job DETAIL's variant ("… decides this job."). */
 export function jobDetailDecisionNote(
   decision: DecisionView | undefined,
-  personName: string | null | undefined,
+  personName: string | null | undefined
 ): string | null {
-  return blockedJobNote(decision, personName, 'this job');
+  return blockedJobNote(decision, personName, "this job");
 }
 
 /** The "also off" line: 0 names, 1–3 names, or the first three plus a count. */
 export function teammatesOffLine(names: string[]): string {
-  const clean = names.map(name => name.trim()).filter(name => name !== '');
-  if (clean.length === 0) return 'Nobody else in your team is off on these days.';
-  if (clean.length <= 3) return `Also off on these days: ${clean.join(', ')}`;
-  const shown = clean.slice(0, 3).join(', ');
+  const clean = names.map((name) => name.trim()).filter((name) => name !== "");
+  if (clean.length === 0)
+    return "Nobody else in your team is off on these days.";
+  if (clean.length <= 3) return `Also off on these days: ${clean.join(", ")}`;
+  const shown = clean.slice(0, 3).join(", ");
   const rest = clean.length - 3;
   return `Also off on these days: ${shown} and ${rest} more`;
 }
 
 /** The apply-on-behalf / directory list: active people only. */
 export function activeTeamMembers(members: TeamMember[]): TeamMember[] {
-  return members.filter(member => member.status === 'active');
+  return members.filter((member) => member.status === "active");
 }
 
 /** "1 person in your team" / "3 people in your team". */
 export function teamHeadcountLine(headcount: number): string {
-  return headcount === 1 ? '1 person in your team' : `${headcount} people in your team`;
+  return headcount === 1
+    ? "1 person in your team"
+    : `${headcount} people in your team`;
 }
 
 /**
@@ -125,16 +132,18 @@ export function teamHeadcountLine(headcount: number): string {
  * manager when they have one. Never "Reports to —": the clause is omitted.
  */
 export function teamHeaderLine(team: TeamSummary | undefined): string {
-  if (team == null) return '';
+  if (team == null) return "";
   const base = teamHeadcountLine(team.headcount);
-  return team.managerName ? `${base} · You report to ${team.managerName}` : base;
+  return team.managerName
+    ? `${base} · You report to ${team.managerName}`
+    : base;
 }
 
 /** "3 people report to them" / "1 person reports to them" / null at 0. */
 export function reportHeadcountLine(headcount: number): string | null {
   if (headcount <= 0) return null;
   return headcount === 1
-    ? '1 person reports to them'
+    ? "1 person reports to them"
     : `${headcount} people report to them`;
 }
 
@@ -145,13 +154,17 @@ export function reportHeadcountLine(headcount: number): string | null {
  */
 export function chainLine(
   chain: { userId: string; name: string }[],
-  members: CompanyMember[] = [],
+  members: CompanyMember[] = []
 ): string | null {
   if (chain.length === 0) return null;
-  const roles = new Map(members.map(member => [member.userId, member.role]));
+  const roles = new Map(members.map((member) => [member.userId, member.role]));
   return chain
-    .map(link => (roles.get(link.userId) === 'company_admin' ? `${link.name} (Owner)` : link.name))
-    .join(' → ');
+    .map((link) =>
+      roles.get(link.userId) === "company_admin"
+        ? `${link.name} (Owner)`
+        : link.name
+    )
+    .join(" → ");
 }
 
 /**
@@ -161,13 +174,13 @@ export function chainLine(
  */
 export function managerCandidates(
   members: CompanyMember[],
-  memberId: string,
+  memberId: string
 ): CompanyMember[] {
   return members.filter(
-    member =>
-      member.status === 'active' &&
+    (member) =>
+      member.status === "active" &&
       member.userId !== memberId &&
-      !member.chain.some(link => link.userId === memberId),
+      !member.chain.some((link) => link.userId === memberId)
   );
 }
 
@@ -176,12 +189,16 @@ export function managerCandidates(
  * not an error. Null for every other role.
  */
 export function viewerManagerNote(role: MemberRole): string | null {
-  return role === 'viewer'
+  return role === "viewer"
     ? "Viewers can't normally see leave or job requests. As a reporting manager, they will see their team's and can decide them."
     : null;
 }
 
 /** The three role words the picker shows (never "Technician"). */
 export function roleWord(role: MemberRole): string {
-  return role === 'company_admin' ? 'Owner' : role === 'viewer' ? 'Viewer' : 'Employee';
+  return role === "company_admin"
+    ? "Owner"
+    : role === "viewer"
+      ? "Viewer"
+      : "Employee";
 }

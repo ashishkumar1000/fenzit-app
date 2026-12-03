@@ -8,7 +8,7 @@
  * The queue never guesses permission: no `decision.canDecide` means no
  * buttons, and the server re-checks every write.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
@@ -16,21 +16,26 @@ import {
   StyleSheet,
   Text,
   View,
-} from 'react-native';
-import { CheckCircle2 } from 'lucide-react-native';
-import { Button, EmptyState, InlineError, Skeleton } from '../../../components/ui';
-import { colors, spacing, typography } from '../../../theme';
-import type { LeaveRequestRow } from '../../../services';
+} from "react-native";
+import { CheckCircle2 } from "lucide-react-native";
+import {
+  Button,
+  EmptyState,
+  InlineError,
+  Skeleton,
+} from "../../../components/ui";
+import { colors, spacing, typography } from "../../../theme";
+import type { LeaveRequestRow } from "../../../services";
 import {
   LeaveDetailSheet,
   type LeaveDetailActionState,
-} from '../../attendance/leave/LeaveDetailSheet';
-import { LeaveBalancesCard } from '../../attendance/leave/LeaveBalancesCard';
-import { LeaveRequestCard } from '../../attendance/leave/LeaveRequestCard';
-import { useDetailBalances } from '../../attendance/leave/useDetailBalances';
-import { useTeamLeaveQueue } from '../useTeamLeaveQueue';
-import { useTeammatesOff } from '../useTeammatesOff';
-import { decisionNote, firstName } from '../teamModel';
+} from "../../attendance/leave/LeaveDetailSheet";
+import { LeaveBalancesCard } from "../../attendance/leave/LeaveBalancesCard";
+import { LeaveRequestCard } from "../../attendance/leave/LeaveRequestCard";
+import { useDetailBalances } from "../../attendance/leave/useDetailBalances";
+import { useTeamLeaveQueue } from "../useTeamLeaveQueue";
+import { useTeammatesOff } from "../useTeammatesOff";
+import { decisionNote, firstName } from "../teamModel";
 
 export function TeamLeavePane(input: {
   myId: string | null;
@@ -41,11 +46,15 @@ export function TeamLeavePane(input: {
   const { myId, enabled, onCountChange } = input;
   const queue = useTeamLeaveQueue({ myId, enabled });
   const [detail, setDetail] = useState<LeaveRequestRow | null>(null);
-  const [detailStage, setDetailStage] = useState<'detail' | 'reject'>('detail');
-  const [actionState, setActionState] = useState<LeaveDetailActionState>({ kind: 'idle' });
+  const [detailStage, setDetailStage] = useState<"detail" | "reject">("detail");
+  const [actionState, setActionState] = useState<LeaveDetailActionState>({
+    kind: "idle",
+  });
   const writeLatch = useRef(false);
 
-  const actionableCount = queue.items.filter(row => row.decision?.canDecide === true).length;
+  const actionableCount = queue.items.filter(
+    (row) => row.decision?.canDecide === true
+  ).length;
   useEffect(() => {
     onCountChange?.(queue.loading ? null : actionableCount);
   }, [onCountChange, queue.loading, actionableCount]);
@@ -64,33 +73,36 @@ export function TeamLeavePane(input: {
     enabled: detail != null,
   });
 
-  const openDetail = useCallback((row: LeaveRequestRow, stage: 'detail' | 'reject' = 'detail') => {
-    setActionState({ kind: 'idle' });
-    setDetailStage(stage);
-    setDetail(row);
-  }, []);
+  const openDetail = useCallback(
+    (row: LeaveRequestRow, stage: "detail" | "reject" = "detail") => {
+      setActionState({ kind: "idle" });
+      setDetailStage(stage);
+      setDetail(row);
+    },
+    []
+  );
 
   const runWrite = useCallback(
-    async (action: 'approve' | 'reject', reason?: string) => {
+    async (action: "approve" | "reject", reason?: string) => {
       if (detail == null || writeLatch.current) return;
       writeLatch.current = true;
-      setActionState({ kind: 'submitting', action });
+      setActionState({ kind: "submitting", action });
       const result = await queue.decide(detail, action, reason);
       writeLatch.current = false;
       if (result.ok) {
         setDetail(null);
-        setActionState({ kind: 'idle' });
+        setActionState({ kind: "idle" });
         return;
       }
       // handled → the sheet's neutral notice + OK; error → the server's
       // message stays above the buttons and the sheet stays open.
       setActionState(
-        result.kind === 'handled'
-          ? { kind: 'handled' }
-          : { kind: 'error', message: result.message },
+        result.kind === "handled"
+          ? { kind: "handled" }
+          : { kind: "error", message: result.message }
       );
     },
-    [detail, queue],
+    [detail, queue]
   );
 
   const approvingId = queue.busyId;
@@ -115,13 +127,15 @@ export function TeamLeavePane(input: {
   }
 
   const readOnlyNoteFor = (row: LeaveRequestRow) =>
-    row.decision?.canDecide === false ? decisionNote(row.decision, row.employeeName) : null;
+    row.decision?.canDecide === false
+      ? decisionNote(row.decision, row.employeeName)
+      : null;
 
   return (
     <>
       <FlatList
         data={queue.items}
-        keyExtractor={row => row.id}
+        keyExtractor={(row) => row.id}
         contentContainerStyle={[
           styles.list,
           queue.items.length === 0 ? styles.listEmpty : null,
@@ -142,16 +156,28 @@ export function TeamLeavePane(input: {
               <InlineError message={queue.error} />
             ) : null}
             {queue.notice != null ? (
-              <InlineError message={queue.notice} onDismiss={queue.clearNotice} />
+              <InlineError
+                message={queue.notice}
+                onDismiss={queue.clearNotice}
+              />
             ) : null}
             {queue.actionError != null ? (
-              <InlineError message={queue.actionError} onDismiss={queue.clearActionError} />
+              <InlineError
+                message={queue.actionError}
+                onDismiss={queue.clearActionError}
+              />
             ) : null}
           </View>
         }
         ListEmptyComponent={
           <EmptyState
-            icon={<CheckCircle2 size={26} color={colors.status.done.fg} strokeWidth={2} />}
+            icon={
+              <CheckCircle2
+                size={26}
+                color={colors.status.done.fg}
+                strokeWidth={2}
+              />
+            }
             title="Nothing waiting for you"
             description="Leave requests from your team will show up here."
             style={styles.empty}
@@ -166,8 +192,12 @@ export function TeamLeavePane(input: {
               approving={approvingId === item.id}
               readOnlyNote={note}
               onPress={() => openDetail(item)}
-              onApprove={canDecide ? () => void queue.decide(item, 'approve') : undefined}
-              onDecline={canDecide ? () => openDetail(item, 'reject') : undefined}
+              onApprove={
+                canDecide ? () => void queue.decide(item, "approve") : undefined
+              }
+              onDecline={
+                canDecide ? () => openDetail(item, "reject") : undefined
+              }
             />
           );
         }}
@@ -178,8 +208,14 @@ export function TeamLeavePane(input: {
                 <ActivityIndicator color={colors.primary} />
               ) : queue.loadMoreError ? (
                 <>
-                  <Text style={styles.footerText}>Couldn&apos;t load more requests.</Text>
-                  <Button variant="ghost" size="sm" onPress={() => void queue.loadMore()}>
+                  <Text style={styles.footerText}>
+                    Couldn&apos;t load more requests.
+                  </Text>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onPress={() => void queue.loadMore()}
+                  >
                     Retry
                   </Button>
                 </>
@@ -210,21 +246,21 @@ export function TeamLeavePane(input: {
               title={
                 detail.employeeName
                   ? `${firstName(detail.employeeName)}'s leave balances`
-                  : 'Leave balances'
+                  : "Leave balances"
               }
             />
           ) : undefined
         }
         onClose={() => {
           setDetail(null);
-          setDetailStage('detail');
-          setActionState({ kind: 'idle' });
+          setDetailStage("detail");
+          setActionState({ kind: "idle" });
         }}
-        onApprove={() => void runWrite('approve')}
-        onReject={reason => void runWrite('reject', reason)}
+        onApprove={() => void runWrite("approve")}
+        onReject={(reason) => void runWrite("reject", reason)}
         onDismissHandled={() => {
           setDetail(null);
-          setActionState({ kind: 'idle' });
+          setActionState({ kind: "idle" });
         }}
       />
     </>
@@ -245,7 +281,7 @@ const styles = StyleSheet.create({
   },
   listEmpty: {
     flexGrow: 1,
-    justifyContent: 'center',
+    justifyContent: "center",
   },
   header: {
     gap: spacing.s3,
@@ -254,7 +290,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.s6,
   },
   footer: {
-    alignItems: 'center',
+    alignItems: "center",
     gap: spacing.s2,
     paddingVertical: spacing.s3,
   },

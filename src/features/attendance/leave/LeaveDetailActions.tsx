@@ -13,11 +13,11 @@
  *   dismissing action).
  * Terminal statuses render nothing.
  */
-import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, Text, View, type TextInputInstance } from 'react-native';
-import { Button, Input } from '../../../components/ui';
-import { colors, spacing, typography } from '../../../theme';
-import type { LeaveRequestRow } from '../../../services/resources/attendanceLeave';
+import { useEffect, useRef, useState } from "react";
+import { StyleSheet, Text, View, type TextInputInstance } from "react-native";
+import { Button, Input } from "../../../components/ui";
+import { colors, spacing, typography } from "../../../theme";
+import type { LeaveRequestRow } from "../../../services/resources/attendanceLeave";
 
 const REASON_MAX = 500;
 const REASON_NEAR_LIMIT = 450;
@@ -50,7 +50,19 @@ export function LeaveDetailActions(input: {
   /** The cancel entry renders only when the host owns the write. */
   onEnterCancel?: () => void;
 }) {
-  const { request, readOnly, visible, initialReject = false, submitting, approveInFlight, rejectInFlight, onApprove, onReject, onEnterRevoke, onEnterCancel } = input;
+  const {
+    request,
+    readOnly,
+    visible,
+    initialReject = false,
+    submitting,
+    approveInFlight,
+    rejectInFlight,
+    onApprove,
+    onReject,
+    onEnterRevoke,
+    onEnterCancel,
+  } = input;
 
   // Stage 2 (reveal the reason input) is action-local state unless the
   // sheet controls it (see `rejectStage` above) — a stale stage from the
@@ -62,13 +74,13 @@ export function LeaveDetailActions(input: {
     setLocalStage(next);
     input.onRejectStageChange?.(next);
   };
-  const [reason, setReason] = useState('');
+  const [reason, setReason] = useState("");
   const reasonRef = useRef<TextInputInstance>(null);
 
   useEffect(() => {
     if (visible) {
       setRejectStage(initialReject ? 2 : 1);
-      setReason('');
+      setReason("");
     }
     // `setRejectStage` is re-created each render on purpose (it reads the
     // live callback); the reset runs on PRESENTATION only.
@@ -82,7 +94,7 @@ export function LeaveDetailActions(input: {
   if (readOnly) {
     if (
       onEnterCancel == null ||
-      (request.status !== 'pending' && request.status !== 'approved')
+      (request.status !== "pending" && request.status !== "approved")
     ) {
       return null;
     }
@@ -93,13 +105,14 @@ export function LeaveDetailActions(input: {
         fullWidth
         labelColor={colors.danger}
         onPress={onEnterCancel}
-        disabled={submitting}>
+        disabled={submitting}
+      >
         Cancel request
       </Button>
     );
   }
 
-  if (request.status === 'pending') {
+  if (request.status === "pending") {
     if (rejectStage === 1) {
       return (
         <View style={styles.actions}>
@@ -110,7 +123,8 @@ export function LeaveDetailActions(input: {
             style={styles.actionBtn}
             onPress={() => setRejectStage(2)}
             disabled={submitting}
-            loading={rejectInFlight}>
+            loading={rejectInFlight}
+          >
             Reject
           </Button>
           <Button
@@ -118,7 +132,8 @@ export function LeaveDetailActions(input: {
             style={styles.actionBtn}
             onPress={onApprove}
             disabled={submitting}
-            loading={approveInFlight}>
+            loading={approveInFlight}
+          >
             Approve
           </Button>
         </View>
@@ -139,7 +154,8 @@ export function LeaveDetailActions(input: {
           style={[
             styles.counter,
             reason.length >= REASON_NEAR_LIMIT ? styles.counterNearLimit : null,
-          ]}>
+          ]}
+        >
           {reason.length} / {REASON_MAX}
         </Text>
         <Button
@@ -148,7 +164,8 @@ export function LeaveDetailActions(input: {
           fullWidth
           onPress={() => onReject(reason.trim())}
           disabled={submitting}
-          loading={rejectInFlight}>
+          loading={rejectInFlight}
+        >
           Reject request
         </Button>
         <Button
@@ -156,14 +173,15 @@ export function LeaveDetailActions(input: {
           size="lg"
           fullWidth
           onPress={() => setRejectStage(1)}
-          disabled={submitting}>
+          disabled={submitting}
+        >
           Back
         </Button>
       </View>
     );
   }
 
-  if (request.status === 'approved') {
+  if (request.status === "approved") {
     if (onEnterRevoke == null) return null;
     return (
       <Button
@@ -172,7 +190,8 @@ export function LeaveDetailActions(input: {
         fullWidth
         labelColor={colors.danger}
         onPress={onEnterRevoke}
-        disabled={submitting}>
+        disabled={submitting}
+      >
         Revoke leave
       </Button>
     );
@@ -183,7 +202,7 @@ export function LeaveDetailActions(input: {
 
 const styles = StyleSheet.create({
   actions: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: spacing.s3,
   },
   actionBtn: {
@@ -195,7 +214,7 @@ const styles = StyleSheet.create({
   counter: {
     ...typography.caption,
     color: colors.textMuted,
-    alignSelf: 'flex-end',
+    alignSelf: "flex-end",
   },
   counterNearLimit: {
     color: colors.status.scheduled.fg,

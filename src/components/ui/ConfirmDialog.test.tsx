@@ -10,11 +10,11 @@
  *    spinner shows, the X is disabled and BOTH the scrim tap and the
  *    Android back gesture are no-ops (the write must settle).
  */
-import type ReactTestRenderer from 'react-test-renderer';
-import { Modal, StyleSheet, Text, View } from 'react-native';
-import { act, create } from 'react-test-renderer';
-import { Button, ConfirmDialog, IconButton } from './index';
-import { colors } from '../../theme';
+import type ReactTestRenderer from "react-test-renderer";
+import { Modal, StyleSheet, Text, View } from "react-native";
+import { act, create } from "react-test-renderer";
+import { Button, ConfirmDialog, IconButton } from "./index";
+import { colors } from "../../theme";
 
 let onConfirm: jest.Mock;
 let onCancel: jest.Mock;
@@ -25,7 +25,7 @@ beforeEach(() => {
 });
 
 function renderDialog(
-  props: Partial<React.ComponentProps<typeof ConfirmDialog>> = {},
+  props: Partial<React.ComponentProps<typeof ConfirmDialog>> = {}
 ): ReactTestRenderer.ReactTestRenderer {
   let renderer!: ReactTestRenderer.ReactTestRenderer;
   act(() => {
@@ -39,7 +39,7 @@ function renderDialog(
         onConfirm={onConfirm}
         onCancel={onCancel}
         {...props}
-      />,
+      />
     );
   });
   // Modal children keep an animation running in the tree — unmount so the
@@ -57,88 +57,107 @@ afterEach(() => {
   }
 });
 
-function button(root: ReactTestRenderer.ReactTestRenderer['root'], label: string) {
-  return root.findAllByType(Button).find(b => b.props.children === label);
+function button(
+  root: ReactTestRenderer.ReactTestRenderer["root"],
+  label: string
+) {
+  return root.findAllByType(Button).find((b) => b.props.children === label);
 }
 
-function dialogModal(renderer: ReactTestRenderer.ReactTestRenderer): ReactTestRenderer.ReactTestInstance {
+function dialogModal(
+  renderer: ReactTestRenderer.ReactTestRenderer
+): ReactTestRenderer.ReactTestInstance {
   // Exactly one Modal carries the dialog; the find throws if two match.
-  return renderer.root.find(n => n.type === Modal && n.props.visible === true);
-}
-
-function scrimOf(renderer: ReactTestRenderer.ReactTestRenderer): ReactTestRenderer.ReactTestInstance {
-  // The scrim is the OUTERMOST Pressable: the tree's first Pressable that
-  // labels itself with the cancel label (Buttons nest deeper inside).
   return renderer.root.find(
-    n =>
-      String(n.type).includes('Pressable') &&
-      ['Keep request', 'Close dialog'].includes(n.props.accessibilityLabel),
+    (n) => n.type === Modal && n.props.visible === true
   );
 }
 
-describe('anatomy', () => {
-  it('renders the title, the message and both buttons', () => {
+function scrimOf(
+  renderer: ReactTestRenderer.ReactTestRenderer
+): ReactTestRenderer.ReactTestInstance {
+  // The scrim is the OUTERMOST Pressable: the tree's first Pressable that
+  // labels itself with the cancel label (Buttons nest deeper inside).
+  return renderer.root.find(
+    (n) =>
+      String(n.type).includes("Pressable") &&
+      ["Keep request", "Close dialog"].includes(n.props.accessibilityLabel)
+  );
+}
+
+describe("anatomy", () => {
+  it("renders the title, the message and both buttons", () => {
     const root = renderDialog().root;
-    expect(button(root, 'Cancel request')).toBeDefined();
-    expect(button(root, 'Keep request')).toBeDefined();
+    expect(button(root, "Cancel request")).toBeDefined();
+    expect(button(root, "Keep request")).toBeDefined();
     const texts = root
       .findAllByType(Text)
-      .map(t => (typeof t.props.children === 'string' ? t.props.children : ''));
-    expect(texts).toContain('Cancel leave request?');
-    expect(texts).toContain('Your owner will be notified.');
+      .map((t) =>
+        typeof t.props.children === "string" ? t.props.children : ""
+      );
+    expect(texts).toContain("Cancel leave request?");
+    expect(texts).toContain("Your owner will be notified.");
   });
 
-  it('renders the optional rows card ONLY when rows are passed', () => {
+  it("renders the optional rows card ONLY when rows are passed", () => {
     const withRows = renderDialog({
-      rows: [{ label: 'Status', value: 'Pending → Cancelled' }],
+      rows: [{ label: "Status", value: "Pending → Cancelled" }],
     }).root;
     const rowsCards = withRows
       .findAllByType(View)
-      .filter(v => StyleSheet.flatten(v.props.style)?.backgroundColor === colors.surfacePage);
+      .filter(
+        (v) =>
+          StyleSheet.flatten(v.props.style)?.backgroundColor ===
+          colors.surfacePage
+      );
     expect(rowsCards).toHaveLength(1);
 
     const without = renderDialog().root;
     const stray = without
       .findAllByType(View)
-      .filter(v => StyleSheet.flatten(v.props.style)?.backgroundColor === colors.surfacePage);
+      .filter(
+        (v) =>
+          StyleSheet.flatten(v.props.style)?.backgroundColor ===
+          colors.surfacePage
+      );
     expect(stray).toHaveLength(0);
   });
 });
 
-describe('the confirm routing', () => {
-  it('the confirm press fires onConfirm and nothing else', () => {
+describe("the confirm routing", () => {
+  it("the confirm press fires onConfirm and nothing else", () => {
     const root = renderDialog().root;
     act(() => {
-      button(root, 'Cancel request')!.props.onPress();
+      button(root, "Cancel request")!.props.onPress();
     });
     expect(onConfirm).toHaveBeenCalledTimes(1);
     expect(onCancel).not.toHaveBeenCalled();
   });
 
   it("confirmVariant 'danger' hands the danger variant to the confirm button (the destructive vocabulary)", () => {
-    const renderer = renderDialog({ confirmVariant: 'danger' });
-    const confirm = button(renderer.root, 'Cancel request')!;
-    expect(confirm.props.variant).toBe('danger');
+    const renderer = renderDialog({ confirmVariant: "danger" });
+    const confirm = button(renderer.root, "Cancel request")!;
+    expect(confirm.props.variant).toBe("danger");
   });
 
-  it('the default confirmVariant stays primary (a forward action, not a destructive one)', () => {
+  it("the default confirmVariant stays primary (a forward action, not a destructive one)", () => {
     const renderer = renderDialog();
-    const confirm = button(renderer.root, 'Cancel request')!;
-    expect(confirm.props.variant).toBe('primary');
+    const confirm = button(renderer.root, "Cancel request")!;
+    expect(confirm.props.variant).toBe("primary");
   });
 });
 
-describe('the cancel routing (every non-confirm exit resolves once)', () => {
-  it('the secondary fires onCancel', () => {
+describe("the cancel routing (every non-confirm exit resolves once)", () => {
+  it("the secondary fires onCancel", () => {
     const root = renderDialog().root;
     act(() => {
-      button(root, 'Keep request')!.props.onPress();
+      button(root, "Keep request")!.props.onPress();
     });
     expect(onCancel).toHaveBeenCalledTimes(1);
     expect(onConfirm).not.toHaveBeenCalled();
   });
 
-  it('a tap on the SCRIM fires onCancel', () => {
+  it("a tap on the SCRIM fires onCancel", () => {
     const renderer = renderDialog();
     act(() => {
       scrimOf(renderer).props.onPress();
@@ -146,7 +165,7 @@ describe('the cancel routing (every non-confirm exit resolves once)', () => {
     expect(onCancel).toHaveBeenCalledTimes(1);
   });
 
-  it('the Android back gesture routes to onCancel', () => {
+  it("the Android back gesture routes to onCancel", () => {
     const renderer = renderDialog();
     act(() => {
       dialogModal(renderer).props.onRequestClose();
@@ -155,47 +174,47 @@ describe('the cancel routing (every non-confirm exit resolves once)', () => {
   });
 });
 
-describe('the submitting guard (the write must settle)', () => {
-  it('a scrim tap is a NO-OP while submitting', () => {
+describe("the submitting guard (the write must settle)", () => {
+  it("a scrim tap is a NO-OP while submitting", () => {
     const renderer = renderDialog({ submitting: true });
     const scrim = scrimOf(renderer);
     expect(scrim.props.onPress).toBeUndefined();
     expect(onCancel).not.toHaveBeenCalled();
   });
 
-  it('the buttons are disabled while submitting (the confirm spinner shows)', () => {
+  it("the buttons are disabled while submitting (the confirm spinner shows)", () => {
     const root = renderDialog({ submitting: true }).root;
-    const confirm = button(root, 'Cancel request')!;
-    const secondary = button(root, 'Keep request')!;
+    const confirm = button(root, "Cancel request")!;
+    const secondary = button(root, "Keep request")!;
     expect(confirm.props.disabled).toBe(true);
     expect(confirm.props.loading).toBe(true);
     expect(secondary.props.disabled).toBe(true);
   });
 
-  it('the header X is disabled while submitting (it cannot fire a hidden cancel)', () => {
+  it("the header X is disabled while submitting (it cannot fire a hidden cancel)", () => {
     const renderer = renderDialog({ submitting: true });
     const x = renderer.root.findAllByType(IconButton)[0];
     expect(x.props.disabled).toBe(true);
   });
 
-  it('the Android back gesture is a no-op while submitting', () => {
+  it("the Android back gesture is a no-op while submitting", () => {
     const renderer = renderDialog({ submitting: true });
     const modal = dialogModal(renderer);
     expect(modal.props.onRequestClose).toBeUndefined();
   });
 });
-describe('onSecondary (the secondary is a real action; X and scrim still close)', () => {
-  it('the secondary calls onSecondary and not onCancel', () => {
+describe("onSecondary (the secondary is a real action; X and scrim still close)", () => {
+  it("the secondary calls onSecondary and not onCancel", () => {
     const onSecondary = jest.fn();
     const root = renderDialog({ onSecondary }).root;
     act(() => {
-      button(root, 'Keep request')!.props.onPress();
+      button(root, "Keep request")!.props.onPress();
     });
     expect(onSecondary).toHaveBeenCalledTimes(1);
     expect(onCancel).not.toHaveBeenCalled();
   });
 
-  it('the header X and the scrim call onCancel, never onSecondary', () => {
+  it("the header X and the scrim call onCancel, never onSecondary", () => {
     const onSecondary = jest.fn();
     const renderer = renderDialog({ onSecondary });
     act(() => {
@@ -209,37 +228,53 @@ describe('onSecondary (the secondary is a real action; X and scrim still close)'
   });
 
   it('with titleInHeader the X and the scrim are labelled "Close dialog", not the secondary label', () => {
-    const renderer = renderDialog({ cancelLabel: 'Save anyway', titleInHeader: true });
-    expect(renderer.root.findAllByType(IconButton)[0].props.label).toBe('Close dialog');
-    expect(scrimOf(renderer).props.accessibilityLabel).toBe('Close dialog');
+    const renderer = renderDialog({
+      cancelLabel: "Save anyway",
+      titleInHeader: true,
+    });
+    expect(renderer.root.findAllByType(IconButton)[0].props.label).toBe(
+      "Close dialog"
+    );
+    expect(scrimOf(renderer).props.accessibilityLabel).toBe("Close dialog");
   });
 
-  it('other dialogs keep their cancel label on the X and the scrim', () => {
-    const renderer = renderDialog({ cancelLabel: 'Keep request' });
-    expect(renderer.root.findAllByType(IconButton)[0].props.label).toBe('Keep request');
-    expect(scrimOf(renderer).props.accessibilityLabel).toBe('Keep request');
+  it("other dialogs keep their cancel label on the X and the scrim", () => {
+    const renderer = renderDialog({ cancelLabel: "Keep request" });
+    expect(renderer.root.findAllByType(IconButton)[0].props.label).toBe(
+      "Keep request"
+    );
+    expect(scrimOf(renderer).props.accessibilityLabel).toBe("Keep request");
   });
 });
 
-describe('titleInHeader (opt-in: the title sits beside the X, no icon only)', () => {
-  const TITLE = 'Cancel leave request?';
+describe("titleInHeader (opt-in: the title sits beside the X, no icon only)", () => {
+  const TITLE = "Cancel leave request?";
 
-  function titleInHeaderRow(renderer: ReactTestRenderer.ReactTestRenderer): boolean {
+  function titleInHeaderRow(
+    renderer: ReactTestRenderer.ReactTestRenderer
+  ): boolean {
     const row = renderer.root.findAllByType(IconButton)[0].parent!;
-    return row.findAll(n => n.type === Text && n.props.children === TITLE).length > 0;
+    return (
+      row.findAll((n) => n.type === Text && n.props.children === TITLE).length >
+      0
+    );
   }
 
-  it('with no icon and titleInHeader, the title is in the header row', () => {
+  it("with no icon and titleInHeader, the title is in the header row", () => {
     expect(titleInHeaderRow(renderDialog({ titleInHeader: true }))).toBe(true);
   });
 
-  it('by default the title stays below the header row, unchanged for other dialogs', () => {
+  it("by default the title stays below the header row, unchanged for other dialogs", () => {
     expect(titleInHeaderRow(renderDialog())).toBe(false);
   });
 
-  it('with an icon, the title stays below even when titleInHeader is set', () => {
+  it("with an icon, the title stays below even when titleInHeader is set", () => {
     const renderer = renderDialog({ titleInHeader: true, icon: <View /> });
     expect(titleInHeaderRow(renderer)).toBe(false);
-    expect(renderer.root.findAll(n => n.type === Text && n.props.children === TITLE).length).toBe(1);
+    expect(
+      renderer.root.findAll(
+        (n) => n.type === Text && n.props.children === TITLE
+      ).length
+    ).toBe(1);
   });
 });

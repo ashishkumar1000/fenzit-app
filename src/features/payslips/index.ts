@@ -1,2 +1,2 @@
-export { default } from './PayslipsScreen';
-export { default as PayslipDetailScreen } from './PayslipDetailScreen';
+export { default } from "./PayslipsScreen";
+export { default as PayslipDetailScreen } from "./PayslipDetailScreen";

@@ -17,11 +17,11 @@
  * door is untouched — so the section renders the apply row alone (and
  * nothing at all when that row is off too).
  */
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { ChevronRight } from 'lucide-react-native';
-import { SectionHead } from '../../../components/ui';
-import { colors, spacing, touch, typography } from '../../../theme';
-import { LeaveHistorySection } from '../leave/LeaveHistorySection';
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { ChevronRight } from "lucide-react-native";
+import { SectionHead } from "../../../components/ui";
+import { colors, spacing, touch, typography } from "../../../theme";
+import { LeaveHistorySection } from "../leave/LeaveHistorySection";
 
 export function AttendanceLeaveSection({
   applyable,
@@ -46,7 +46,11 @@ export function AttendanceLeaveSection({
         accessibilityRole="button"
         accessibilityLabel="Apply for leave"
         onPress={onApply}
-        style={({ pressed }) => [styles.applyRow, pressed && styles.applyRowPressed]}>
+        style={({ pressed }) => [
+          styles.applyRow,
+          pressed && styles.applyRowPressed,
+        ]}
+      >
         <Text style={styles.applyRowText}>Apply for leave</Text>
         <ChevronRight size={18} color={colors.textMuted} strokeWidth={2} />
       </Pressable>
@@ -63,7 +67,10 @@ export function AttendanceLeaveSection({
   }
 
   return (
-    <LeaveHistorySection head={<SectionHead title="Leave" />} applyRow={applyRow} />
+    <LeaveHistorySection
+      head={<SectionHead title="Leave" />}
+      applyRow={applyRow}
+    />
   );
 }
 
@@ -73,8 +80,8 @@ const styles = StyleSheet.create({
     gap: spacing.s2,
   },
   applyRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
     minHeight: touch.comfort,
   },

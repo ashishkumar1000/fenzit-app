@@ -17,41 +17,41 @@
  * cap) BEFORE touching any file, so a bad version never leaves a half-synced
  * tree.
  */
-const fs = require('fs');
-const path = require('path');
+const fs = require("fs");
+const path = require("path");
 const {
   SEMVER_RE,
   expectedCodeFor,
   STORE_VERSIONCODE_MAX,
-} = require('./verify-version-sync');
+} = require("./verify-version-sync");
 
-const GRADLE_PATH = ['android', 'app', 'build.gradle'];
-const PBXPROJ_PATH = ['ios', 'FenzitApp.xcodeproj', 'project.pbxproj'];
+const GRADLE_PATH = ["android", "app", "build.gradle"];
+const PBXPROJ_PATH = ["ios", "FenzitApp.xcodeproj", "project.pbxproj"];
 
 function syncVersion(root) {
   const pkg = JSON.parse(
-    fs.readFileSync(path.join(root, 'package.json'), 'utf8'),
+    fs.readFileSync(path.join(root, "package.json"), "utf8")
   );
   const version = pkg && pkg.version;
-  const semver = typeof version === 'string' ? version.match(SEMVER_RE) : null;
+  const semver = typeof version === "string" ? version.match(SEMVER_RE) : null;
   if (!semver) {
     throw new Error(
       `package.json version "${version}" is not MAJOR.MINOR.PATCH — ` +
-        `fix it before syncing`,
+        `fix it before syncing`
     );
   }
   const [major, minor, patch] = semver.slice(1).map(Number);
   if (minor >= 100 || patch >= 100) {
     throw new Error(
       `${version} has minor/patch >= 100 — the versionCode formula only ` +
-        `stays collision-free below that (bump major instead)`,
+        `stays collision-free below that (bump major instead)`
     );
   }
   const expectedCode = expectedCodeFor(major, minor, patch);
   if (expectedCode > STORE_VERSIONCODE_MAX) {
     throw new Error(
       `${version} computes build number ${expectedCode} — over the stores' ` +
-        `${STORE_VERSIONCODE_MAX} build-number limit`,
+        `${STORE_VERSIONCODE_MAX} build-number limit`
     );
   }
 
@@ -68,58 +68,58 @@ function syncVersion(root) {
     const file = path.join(root, ...rel);
     let before;
     try {
-      before = fs.readFileSync(file, 'utf8');
+      before = fs.readFileSync(file, "utf8");
     } catch (e) {
-      throw new Error(`cannot read ${rel.join('/')}: ${e.code || e.message}`);
+      throw new Error(`cannot read ${rel.join("/")}: ${e.code || e.message}`);
     }
     if (!re.test(before)) {
       throw new Error(
-        `no ${key} line found in ${rel.join('/')} — sync cannot re-add ` +
-          `lost keys; restore it by hand or from git`,
+        `no ${key} line found in ${rel.join("/")} — sync cannot re-add ` +
+          `lost keys; restore it by hand or from git`
       );
     }
     const after = before.replace(re, replacement);
     if (after !== before) {
       fs.writeFileSync(file, after);
-      changes.add(rel.join('/'));
+      changes.add(rel.join("/"));
     }
   };
 
   rewrite(
     GRADLE_PATH,
-    'versionCode',
+    "versionCode",
     /^(\s*)versionCode\s+\d+/gm,
-    `$1versionCode ${expectedCode}`,
+    `$1versionCode ${expectedCode}`
   );
   rewrite(
     GRADLE_PATH,
-    'versionName',
+    "versionName",
     /^(\s*)versionName\s+"[^"\r\n]*"/gm,
-    `$1versionName "${version}"`,
+    `$1versionName "${version}"`
   );
   rewrite(
     PBXPROJ_PATH,
-    'CURRENT_PROJECT_VERSION',
+    "CURRENT_PROJECT_VERSION",
     /^(\s*)CURRENT_PROJECT_VERSION = \d+;/gm,
-    `$1CURRENT_PROJECT_VERSION = ${expectedCode};`,
+    `$1CURRENT_PROJECT_VERSION = ${expectedCode};`
   );
   rewrite(
     PBXPROJ_PATH,
-    'MARKETING_VERSION',
+    "MARKETING_VERSION",
     /^(\s*)MARKETING_VERSION = [^;\r\n]+;/gm,
-    `$1MARKETING_VERSION = ${version};`,
+    `$1MARKETING_VERSION = ${version};`
   );
 
   return { version, expectedCode, changes: [...changes] };
 }
 
 function main() {
-  const root = path.join(__dirname, '..');
+  const root = path.join(__dirname, "..");
   try {
     const { version, expectedCode, changes } = syncVersion(root);
     if (changes.length === 0) {
       console.log(
-        `sync-version: already in sync at ${version} (build ${expectedCode})`,
+        `sync-version: already in sync at ${version} (build ${expectedCode})`
       );
       process.exit(0);
     }

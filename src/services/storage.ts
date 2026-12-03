@@ -5,6 +5,6 @@
  * during render without an async "loading" state. Re-use this single instance
  * across the app rather than creating new ones.
  */
-import { createMMKV } from 'react-native-mmkv';
+import { createMMKV } from "react-native-mmkv";
 
 export const storage = createMMKV();

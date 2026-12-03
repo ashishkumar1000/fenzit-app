@@ -11,56 +11,81 @@
  *
  * Purely presentational: the screen owns the advance call and the error state.
  */
-import { StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Camera, CheckCircle2 } from 'lucide-react-native';
-import { Button, InlineError } from '../../../components/ui';
-import { colors, radius, shadow, spacing, typography } from '../../../theme';
-import { PHOTO_HINT_MESSAGE, type ActionBarAction } from '../workflowActionBarModel';
+import { StyleSheet, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Camera, CheckCircle2 } from "lucide-react-native";
+import { Button, InlineError } from "../../../components/ui";
+import { colors, radius, shadow, spacing, typography } from "../../../theme";
+import {
+  PHOTO_HINT_MESSAGE,
+  type ActionBarAction,
+} from "../workflowActionBarModel";
 
 type Props = {
-  action: Exclude<ActionBarAction, { kind: 'none' }>;
+  action: Exclude<ActionBarAction, { kind: "none" }>;
   /** True while the advance request for this step is in flight (button loading). */
   pending: boolean;
-  onAdvance: (step: Extract<ActionBarAction, { kind: 'button' }>['step']) => void;
+  onAdvance: (
+    step: Extract<ActionBarAction, { kind: "button" }>["step"]
+  ) => void;
   /** InlineError line above the bar content; null hides it. */
   error: string | null;
   onDismissError: () => void;
 };
 
-export function WorkflowActionBar({ action, pending, onAdvance, error, onDismissError }: Props) {
+export function WorkflowActionBar({
+  action,
+  pending,
+  onAdvance,
+  error,
+  onDismissError,
+}: Props) {
   const insets = useSafeAreaInsets();
 
   return (
     <View style={styles.overlay} pointerEvents="box-none">
-      {error ? <InlineError message={error} onDismiss={onDismissError} /> : null}
-      <SafeAreaView edges={['bottom']} style={styles.bar}>
-        {action.kind === 'button' ? (
+      {error ? (
+        <InlineError message={error} onDismiss={onDismissError} />
+      ) : null}
+      <SafeAreaView edges={["bottom"]} style={styles.bar}>
+        {action.kind === "button" ? (
           <Button
             variant="primary"
             size="lg"
             fullWidth
             loading={pending}
             testID="workflow-advance-button"
-            onPress={() => onAdvance(action.step)}>
+            onPress={() => onAdvance(action.step)}
+          >
             {action.label}
           </Button>
-        ) : action.kind === 'photoHint' ? (
+        ) : action.kind === "photoHint" ? (
           // No photos on the job yet: Photos are required before the next
           // step unlocks, and the pill is NOT tappable — the Photos card
           // above carries the capture action, and the server auto-advances
           // photos_uploaded on the confirm. (With photos already uploaded,
           // the model returns a button instead — see actionBarAction.)
-          <View style={styles.photoHint} accessibilityLabel={PHOTO_HINT_MESSAGE}>
-            <Camera size={18} color={colors.status.progress.fg} strokeWidth={2} />
+          <View
+            style={styles.photoHint}
+            accessibilityLabel={PHOTO_HINT_MESSAGE}
+          >
+            <Camera
+              size={18}
+              color={colors.status.progress.fg}
+              strokeWidth={2}
+            />
             <Text style={styles.photoHintText}>{PHOTO_HINT_MESSAGE}</Text>
           </View>
         ) : (
           // The completed moment (spec §9): static, no animation loops — the
           // button disappears and the tick explains the settled state.
           <View style={styles.completed} accessibilityLabel="Job completed">
-            <CheckCircle2 size={20} color={colors.status.done.solid} strokeWidth={2} />
+            <CheckCircle2
+              size={20}
+              color={colors.status.done.solid}
+              strokeWidth={2}
+            />
             <Text style={styles.completedText}>Job completed</Text>
           </View>
         )}
@@ -72,7 +97,7 @@ export function WorkflowActionBar({ action, pending, onAdvance, error, onDismiss
 const styles = StyleSheet.create({
   // box-none keeps the gaps beside the pill/tick rows tap-transparent.
   overlay: {
-    position: 'absolute',
+    position: "absolute",
     bottom: 0,
     left: 0,
     right: 0,
@@ -90,9 +115,9 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.s4,
   },
   photoHint: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
     gap: spacing.s2,
     backgroundColor: colors.status.progress.bg,
     borderRadius: radius.md,
@@ -103,9 +128,9 @@ const styles = StyleSheet.create({
     color: colors.textBody,
   },
   completed: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
     gap: spacing.s2,
   },
   completedText: {

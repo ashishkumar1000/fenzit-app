@@ -16,17 +16,17 @@
  *   customer, so dropping it is a decision the caller must react to;
  * - the back arrow is a plain goBack that discards the pending state.
  */
-jest.mock('../customers', () => ({
-  ...jest.requireActual('../customers'),
+jest.mock("../customers", () => ({
+  ...jest.requireActual("../customers"),
   useCustomers: jest.fn(),
 }));
 
-import type ReactTestRenderer from 'react-test-renderer';
-import React from 'react';
-import { act, create } from 'react-test-renderer';
-import { ActivityIndicator, Text } from 'react-native';
-import SelectCustomersScreen from './SelectCustomersScreen';
-import { useCustomers } from '../customers';
+import type ReactTestRenderer from "react-test-renderer";
+import React from "react";
+import { act, create } from "react-test-renderer";
+import { ActivityIndicator, Text } from "react-native";
+import SelectCustomersScreen from "./SelectCustomersScreen";
+import { useCustomers } from "../customers";
 
 const useCustomersMock = useCustomers as jest.Mock;
 
@@ -48,20 +48,20 @@ type MockCustomersState = {
 
 const CUSTOMERS = [
   {
-    id: 'c-1',
-    name: 'Ravi Kumar',
-    countryCode: '+91',
-    phoneNumber: '9000000001',
-    address: '12 Beach Rd',
-    city: 'Chennai',
+    id: "c-1",
+    name: "Ravi Kumar",
+    countryCode: "+91",
+    phoneNumber: "9000000001",
+    address: "12 Beach Rd",
+    city: "Chennai",
     jobCount: 3,
-    lastJobDate: '2026-09-19T10:00:00Z',
+    lastJobDate: "2026-09-19T10:00:00Z",
   },
   {
-    id: 'c-2',
-    name: 'Anita Sharma',
-    countryCode: '+91',
-    phoneNumber: '9000000002',
+    id: "c-2",
+    name: "Anita Sharma",
+    countryCode: "+91",
+    phoneNumber: "9000000002",
     address: null,
     city: null,
     jobCount: 0,
@@ -88,7 +88,8 @@ function renderScreen(selectedCustomerId?: string | null) {
     navigate: jest.fn(),
   };
   const route = {
-    params: selectedCustomerId === undefined ? undefined : { selectedCustomerId },
+    params:
+      selectedCustomerId === undefined ? undefined : { selectedCustomerId },
   };
   let renderer!: ReactTestRenderer.ReactTestRenderer;
   act(() => {
@@ -96,7 +97,7 @@ function renderScreen(selectedCustomerId?: string | null) {
       <SelectCustomersScreen
         navigation={navigation as never}
         route={route as never}
-      />,
+      />
     );
   });
   mountedRenderers.push(renderer);
@@ -116,26 +117,26 @@ afterEach(() => {
  * (nested host views get an auto-injected all-undefined accessibilityState). */
 function rows(root: ReactTestRenderer.ReactTestInstance) {
   return root
-    .findAllByProps({ accessibilityRole: 'button' })
+    .findAllByProps({ accessibilityRole: "button" })
     .filter(
-      t =>
-        typeof t.props.onPress === 'function' &&
-        t.props.accessibilityState !== undefined,
+      (t) =>
+        typeof t.props.onPress === "function" &&
+        t.props.accessibilityState !== undefined
     );
 }
 
 /** Joins a Text node's children — JSX interpolation yields arrays. */
 function nodeText(children: unknown): string {
-  if (typeof children === 'string' || typeof children === 'number')
+  if (typeof children === "string" || typeof children === "number")
     return String(children);
-  if (Array.isArray(children)) return children.map(nodeText).join('');
-  return '';
+  if (Array.isArray(children)) return children.map(nodeText).join("");
+  return "";
 }
 
 function hasText(root: ReactTestRenderer.ReactTestInstance, text: string) {
   return root
     .findAllByType(Text)
-    .some(t => nodeText(t.props.children) === text);
+    .some((t) => nodeText(t.props.children) === text);
 }
 
 /**
@@ -145,16 +146,16 @@ function hasText(root: ReactTestRenderer.ReactTestInstance, text: string) {
  */
 function applyButton(root: ReactTestRenderer.ReactTestInstance) {
   return root
-    .findAll(node => typeof node.props.onPress === 'function')
-    .find(node =>
+    .findAll((node) => typeof node.props.onPress === "function")
+    .find((node) =>
       node
         .findAllByType(Text)
-        .some(t => t.props.children === 'Apply selection'),
+        .some((t) => t.props.children === "Apply selection")
     );
 }
 
 function clearButton(root: ReactTestRenderer.ReactTestInstance) {
-  return root.findAllByProps({ accessibilityLabel: 'Clear selection' })[0];
+  return root.findAllByProps({ accessibilityLabel: "Clear selection" })[0];
 }
 
 beforeEach(() => {
@@ -167,60 +168,60 @@ beforeEach(() => {
   });
 });
 
-it('renders every store row with name, location and phone, and the total chip', () => {
+it("renders every store row with name, location and phone, and the total chip", () => {
   const { root } = renderScreen();
-  expect(hasText(root, '2 total')).toBe(true);
-  expect(hasText(root, 'Ravi Kumar')).toBe(true);
-  expect(hasText(root, 'Chennai · 12 Beach Rd')).toBe(true);
-  expect(hasText(root, '+91 9000000001')).toBe(true);
+  expect(hasText(root, "2 total")).toBe(true);
+  expect(hasText(root, "Ravi Kumar")).toBe(true);
+  expect(hasText(root, "Chennai · 12 Beach Rd")).toBe(true);
+  expect(hasText(root, "+91 9000000001")).toBe(true);
   // A customer with no address still renders its phone, without a location line.
-  expect(hasText(root, 'Anita Sharma')).toBe(true);
-  expect(hasText(root, '+91 9000000002')).toBe(true);
+  expect(hasText(root, "Anita Sharma")).toBe(true);
+  expect(hasText(root, "+91 9000000002")).toBe(true);
 });
 
-it('pre-selects the id the caller arrived with', () => {
-  const { root } = renderScreen('c-2');
-  expect(rows(root).map(r => r.props.accessibilityState)).toEqual([
+it("pre-selects the id the caller arrived with", () => {
+  const { root } = renderScreen("c-2");
+  expect(rows(root).map((r) => r.props.accessibilityState)).toEqual([
     { selected: false },
     { selected: true },
   ]);
 });
 
-it('filters rows on search and shows a no-match message', () => {
+it("filters rows on search and shows a no-match message", () => {
   const { root } = renderScreen();
-  const input = root.findAllByProps({ placeholder: 'Search customers' })[0];
+  const input = root.findAllByProps({ placeholder: "Search customers" })[0];
 
   act(() => {
-    input.props.onChangeText('anita');
+    input.props.onChangeText("anita");
   });
-  expect(hasText(root, 'Ravi Kumar')).toBe(false);
-  expect(hasText(root, 'Anita Sharma')).toBe(true);
+  expect(hasText(root, "Ravi Kumar")).toBe(false);
+  expect(hasText(root, "Anita Sharma")).toBe(true);
 
   act(() => {
-    input.props.onChangeText('zzz-none');
+    input.props.onChangeText("zzz-none");
   });
-  expect(hasText(root, 'Anita Sharma')).toBe(false);
+  expect(hasText(root, "Anita Sharma")).toBe(false);
   expect(
     root
       .findAllByType(Text)
-      .some(t => nodeText(t.props.children).includes('No customers match')),
+      .some((t) => nodeText(t.props.children).includes("No customers match"))
   ).toBe(true);
 });
 
-it('matches a phone-digit search', () => {
+it("matches a phone-digit search", () => {
   // Same semantics as the Customers tab — digits of the query against the
   // stored bare number.
   const { root } = renderScreen();
-  const input = root.findAllByProps({ placeholder: 'Search customers' })[0];
+  const input = root.findAllByProps({ placeholder: "Search customers" })[0];
 
   act(() => {
-    input.props.onChangeText('9000000002');
+    input.props.onChangeText("9000000002");
   });
-  expect(hasText(root, 'Anita Sharma')).toBe(true);
-  expect(hasText(root, 'Ravi Kumar')).toBe(false);
+  expect(hasText(root, "Anita Sharma")).toBe(true);
+  expect(hasText(root, "Ravi Kumar")).toBe(false);
 });
 
-it('replaces the pending selection when another row is tapped (single-select)', () => {
+it("replaces the pending selection when another row is tapped (single-select)", () => {
   const { root } = renderScreen();
   act(() => {
     rows(root)[0].props.onPress();
@@ -228,20 +229,20 @@ it('replaces the pending selection when another row is tapped (single-select)', 
   act(() => {
     rows(root)[1].props.onPress();
   });
-  expect(rows(root).map(r => r.props.accessibilityState)).toEqual([
+  expect(rows(root).map((r) => r.props.accessibilityState)).toEqual([
     { selected: false },
     { selected: true },
   ]);
 });
 
-it('keeps the selection when the already-selected row is tapped again', () => {
+it("keeps the selection when the already-selected row is tapped again", () => {
   // Re-tapping the current pick must stay a plain id set — the screen holds
   // the pending id, so Apply still returns exactly what was selected.
-  const { root, navigation } = renderScreen('c-2');
+  const { root, navigation } = renderScreen("c-2");
   act(() => {
     rows(root)[1].props.onPress();
   });
-  expect(rows(root).map(r => r.props.accessibilityState)).toEqual([
+  expect(rows(root).map((r) => r.props.accessibilityState)).toEqual([
     { selected: false },
     { selected: true },
   ]);
@@ -250,20 +251,20 @@ it('keeps the selection when the already-selected row is tapped again', () => {
     applyButton(root)?.props.onPress();
   });
   expect(navigation.popTo).toHaveBeenCalledWith(
-    'NewJob',
-    { selectedCustomerId: 'c-2' },
-    { merge: true },
+    "NewJob",
+    { selectedCustomerId: "c-2" },
+    { merge: true }
   );
 });
 
-it('starts with Apply disabled while nothing is pending', () => {
+it("starts with Apply disabled while nothing is pending", () => {
   const { root } = renderScreen();
   // Calling onPress directly would bypass Pressable's disabled gating — the
   // disabled flag itself is the contract under test here.
   expect(applyButton(root)?.props.disabled).toBe(true);
 });
 
-it('enables Apply once a row is picked and pops back with the pending id', () => {
+it("enables Apply once a row is picked and pops back with the pending id", () => {
   const { root, navigation } = renderScreen();
   act(() => {
     rows(root)[0].props.onPress();
@@ -275,14 +276,14 @@ it('enables Apply once a row is picked and pops back with the pending id', () =>
   });
   // popTo, not navigate — v7's navigate pushes a duplicate NewJob.
   expect(navigation.popTo).toHaveBeenCalledWith(
-    'NewJob',
-    { selectedCustomerId: 'c-1' },
-    { merge: true },
+    "NewJob",
+    { selectedCustomerId: "c-1" },
+    { merge: true }
   );
   expect(navigation.goBack).not.toHaveBeenCalled();
 });
 
-it('keeps Clear disabled until a selection exists, then pops back with null', () => {
+it("keeps Clear disabled until a selection exists, then pops back with null", () => {
   const { root, navigation } = renderScreen();
   expect(clearButton(root).props.disabled).toBe(true);
 
@@ -295,22 +296,22 @@ it('keeps Clear disabled until a selection exists, then pops back with null', ()
     clearButton(root).props.onPress();
   });
   expect(navigation.popTo).toHaveBeenCalledWith(
-    'NewJob',
+    "NewJob",
     { selectedCustomerId: null },
-    { merge: true },
+    { merge: true }
   );
 });
 
-it('back arrow discards the pending selection with a plain goBack', () => {
-  const { root, navigation } = renderScreen('c-1');
+it("back arrow discards the pending selection with a plain goBack", () => {
+  const { root, navigation } = renderScreen("c-1");
   act(() => {
-    root.findAllByProps({ accessibilityLabel: 'Go back' })[0].props.onPress();
+    root.findAllByProps({ accessibilityLabel: "Go back" })[0].props.onPress();
   });
   expect(navigation.goBack).toHaveBeenCalledTimes(1);
   expect(navigation.popTo).not.toHaveBeenCalled();
 });
 
-it('shows a spinner on the first load instead of an empty list', () => {
+it("shows a spinner on the first load instead of an empty list", () => {
   useCustomersMock.mockReturnValue({
     customers: [],
     isLoading: true,
@@ -323,11 +324,11 @@ it('shows a spinner on the first load instead of an empty list', () => {
   expect(root.findAllByType(ActivityIndicator).length).toBeGreaterThan(0);
   // Neither the empty-book copy nor the search-failure copy may preempt
   // the load.
-  expect(hasText(root, 'No customers yet')).toBe(false);
-  expect(hasText(root, 'No customers match')).toBe(false);
+  expect(hasText(root, "No customers yet")).toBe(false);
+  expect(hasText(root, "No customers match")).toBe(false);
 });
 
-it('shows the empty-address-book copy when the owner has no customers', () => {
+it("shows the empty-address-book copy when the owner has no customers", () => {
   useCustomersMock.mockReturnValue({
     customers: [],
     isLoading: false,
@@ -340,28 +341,28 @@ it('shows the empty-address-book copy when the owner has no customers', () => {
   // An empty book is a different state from a failed search — the copy must
   // not assume a query is active.
   expect(
-    hasText(root, 'No customers yet. Add your first customer to create a job.'),
+    hasText(root, "No customers yet. Add your first customer to create a job.")
   ).toBe(true);
-  expect(hasText(root, 'No customers match')).toBe(false);
+  expect(hasText(root, "No customers match")).toBe(false);
 });
 
-it('shows the error with a retry while the store failed to load', () => {
+it("shows the error with a retry while the store failed to load", () => {
   const refresh = jest.fn();
   useCustomersMock.mockReturnValue({
     customers: [],
     isLoading: false,
-    error: 'Network error',
+    error: "Network error",
     hasLoaded: true,
     refresh,
   });
   const { root } = renderScreen();
 
-  expect(hasText(root, 'Network error')).toBe(true);
+  expect(hasText(root, "Network error")).toBe(true);
   // DS Button exposes no accessibilityRole — match on the label instead.
   const retry = root
-    .findAll(node => typeof node.props.onPress === 'function')
-    .find(node =>
-      node.findAllByType(Text).some(t => t.props.children === 'Try again'),
+    .findAll((node) => typeof node.props.onPress === "function")
+    .find((node) =>
+      node.findAllByType(Text).some((t) => t.props.children === "Try again")
     );
   act(() => {
     retry?.props.onPress();

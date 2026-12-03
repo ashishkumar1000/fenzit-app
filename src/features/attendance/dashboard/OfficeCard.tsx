@@ -5,9 +5,9 @@
  * Anatomy (left to right): icon chip, title + subtitle, optional "Active"
  * chip, radio circle.
  */
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Check } from 'lucide-react-native';
-import { colors, radius, spacing, typography } from '../../../theme';
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Check } from "lucide-react-native";
+import { colors, radius, spacing, typography } from "../../../theme";
 
 export function OfficeCard({
   leading,
@@ -41,15 +41,14 @@ export function OfficeCard({
         styles.card,
         pressed && styles.cardPressed,
         selected && styles.cardSelected,
-      ]}>
+      ]}
+    >
       <View style={[styles.chip, { backgroundColor: chipBg }]}>{leading}</View>
       <View style={styles.cardText}>
         <Text style={styles.cardTitle} numberOfLines={1}>
           {title}
         </Text>
-        {subtitle ? (
-          <Text style={styles.cardSubtitle}>{subtitle}</Text>
-        ) : null}
+        {subtitle ? <Text style={styles.cardSubtitle}>{subtitle}</Text> : null}
       </View>
       {activeChip ? (
         <View style={styles.activeChip}>
@@ -69,8 +68,8 @@ export function OfficeCard({
 
 const styles = StyleSheet.create({
   card: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s3,
     minHeight: 56,
     padding: spacing.s3,
@@ -90,8 +89,8 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: radius.lg,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   cardText: {
     flex: 1,
@@ -121,8 +120,8 @@ const styles = StyleSheet.create({
     height: 22,
     borderRadius: 11,
     backgroundColor: colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   radioEmpty: {
     width: 22,

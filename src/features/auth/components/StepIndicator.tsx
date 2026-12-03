@@ -3,8 +3,8 @@
  * Completed and current steps fill primary-blue; the connector to a reached
  * step also fills. Purely presentational, driven by `current` (1-based).
  */
-import { StyleSheet, Text, View } from 'react-native';
-import { colors, fontSize, weight } from '../../../theme';
+import { StyleSheet, Text, View } from "react-native";
+import { colors, fontSize, weight } from "../../../theme";
 
 type Props = {
   /** 1-based index of the active step. */
@@ -47,13 +47,13 @@ export function StepIndicator({ current, total }: Props) {
 
 const styles = StyleSheet.create({
   row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
   },
   group: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
   },
   connector: {
     width: 56,
@@ -68,8 +68,8 @@ const styles = StyleSheet.create({
     height: SIZE,
     borderRadius: SIZE / 2,
     backgroundColor: colors.surfaceSunken,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   dotActive: {
     backgroundColor: colors.primary,

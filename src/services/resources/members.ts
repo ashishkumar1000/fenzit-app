@@ -12,10 +12,10 @@
  *   list    401 · 403 (not a company admin)
  *   patch   400 NOT_AN_EMPLOYEE · 403 · 404 (not an active member)
  */
-import { apiClient } from '../api/apiClient';
+import { apiClient } from "../api/apiClient";
 
 /** A membership role. `viewer` reads; only employees work jobs. */
-export type MemberRole = 'company_admin' | 'employee' | 'viewer';
+export type MemberRole = "company_admin" | "employee" | "viewer";
 
 /** One step up the reporting tree: the manager's id and their name. */
 export interface MemberChainLink {
@@ -48,7 +48,7 @@ export interface CompanyMember extends MemberHierarchy {
   /** Per-tenant human reference (`EMP-004`). */
   employeeCode: string;
   role: MemberRole;
-  status: 'invited' | 'active' | 'deactivated' | 'removed';
+  status: "invited" | "active" | "deactivated" | "removed";
   createdAt: string;
   /** Short-lived photo link, or null. */
   avatarUrl: string | null;
@@ -67,17 +67,17 @@ export interface MemberJobSettings {
 export type MemberJobSettingsResponse = MemberJobSettings & { userId: string };
 
 async function listMembers(): Promise<CompanyMember[]> {
-  const res = await apiClient.get<CompanyMember[]>('/members');
+  const res = await apiClient.get<CompanyMember[]>("/members");
   return res.data;
 }
 
 async function setJobSettings(
   userId: string,
-  settings: MemberJobSettings,
+  settings: MemberJobSettings
 ): Promise<MemberJobSettingsResponse> {
   const res = await apiClient.patch<MemberJobSettingsResponse>(
     `/members/${userId}/job-settings`,
-    settings,
+    settings
   );
   return res.data;
 }
@@ -95,11 +95,11 @@ async function setJobSettings(
  */
 async function setManager(
   userId: string,
-  managerId: string | null,
+  managerId: string | null
 ): Promise<CompanyMember> {
   const res = await apiClient.patch<CompanyMember>(
     `/members/${userId}/manager`,
-    { managerId },
+    { managerId }
   );
   return res.data;
 }

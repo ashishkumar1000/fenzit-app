@@ -18,14 +18,14 @@
  * `profile` stays `null` and `error` carries the `ApiError` message for the
  * screen to show.
  */
-import { useCallback, useEffect, useSyncExternalStore } from 'react';
-import { usersApi } from '../../services';
-import { registerReset } from '../../services/resetRegistry';
-import type { ApiError, MyProfile } from '../../services';
-import { FOCUS_REFRESH_TTL_MS } from '../../constants';
-import { hydrateTechnicianRoster } from '../technicians/useTechnicians';
-import { seedAccessFromProfile } from '../attendance/me/attendanceAccessStore';
-import { seedModulesFromProfile } from '../appModules/visibilityStore';
+import { useCallback, useEffect, useSyncExternalStore } from "react";
+import { usersApi } from "../../services";
+import { registerReset } from "../../services/resetRegistry";
+import type { ApiError, MyProfile } from "../../services";
+import { FOCUS_REFRESH_TTL_MS } from "../../constants";
+import { hydrateTechnicianRoster } from "../technicians/useTechnicians";
+import { seedAccessFromProfile } from "../attendance/me/attendanceAccessStore";
+import { seedModulesFromProfile } from "../appModules/visibilityStore";
 
 export interface MyProfileState {
   profile: MyProfile | null;
@@ -68,7 +68,7 @@ let requestSeq = 0;
 
 function setState(next: Partial<MyProfileState>) {
   state = { ...state, ...next };
-  subscribers.forEach(notify => notify());
+  subscribers.forEach((notify) => notify());
 }
 
 /**
@@ -80,7 +80,7 @@ function setState(next: Partial<MyProfileState>) {
  * company-wide only on the backend), so employees are skipped.
  */
 function syncTechnicianRoster(profile: MyProfile): void {
-  if (profile.role !== 'employee' && Array.isArray(profile.technicians)) {
+  if (profile.role !== "employee" && Array.isArray(profile.technicians)) {
     hydrateTechnicianRoster(profile.technicians);
   }
 }
@@ -106,7 +106,7 @@ async function fetchProfile(): Promise<void> {
     // 'today' — Home's dispatch section renders only today's jobs (Story 1.7);
     // More/profile screens never read `jobs`, so the shared fetch narrowing
     // here doesn't cost them anything.
-    const profile = await usersApi.getMe(undefined, 'today');
+    const profile = await usersApi.getMe(undefined, "today");
     // A forced request can supersede this one (both run in parallel); a late
     // settling response from the older request must not overwrite the newer
     // state or stamp an older success.
@@ -114,7 +114,12 @@ async function fetchProfile(): Promise<void> {
     // `lastLoadedAt` records SUCCESS only: a failed refresh must leave the
     // throttle window based on the data actually on screen, so the next
     // focus (or pull-to-refresh) can retry immediately if it wants to.
-    setState({ profile, isLoading: false, error: null, lastLoadedAt: Date.now() });
+    setState({
+      profile,
+      isLoading: false,
+      error: null,
+      lastLoadedAt: Date.now(),
+    });
     syncTechnicianRoster(profile);
     seedAccessFromProfile(profile);
     // The employee-app components ride the same payload (SPEC-employee-app-
@@ -122,7 +127,7 @@ async function fetchProfile(): Promise<void> {
     // render after this point already hides what is off.
     seedModulesFromProfile(profile);
   } catch (error) {
-    console.warn('[useMyProfile] GET /users/me failed →', error);
+    console.warn("[useMyProfile] GET /users/me failed →", error);
     if (seq !== requestSeq) return;
     // `profile` is deliberately retained: a failed refresh keeps the stale
     // data on screen and surfaces `error` as the dismissible banner.
@@ -132,7 +137,7 @@ async function fetchProfile(): Promise<void> {
     // banner instead of silently looking like success.
     setState({
       isLoading: false,
-      error: (error as ApiError)?.message || 'Something went wrong',
+      error: (error as ApiError)?.message || "Something went wrong",
     });
   }
 }
@@ -160,7 +165,12 @@ async function fetchProfile(): Promise<void> {
 export function setProfileFromServer(profile: MyProfile) {
   requestSeq += 1;
   const jobs = state.profile?.jobs ?? profile.jobs;
-  setState({ profile: { ...profile, jobs }, error: null, isLoading: false, lastLoadedAt: Date.now() });
+  setState({
+    profile: { ...profile, jobs },
+    error: null,
+    isLoading: false,
+    lastLoadedAt: Date.now(),
+  });
   // A PATCH response carries the same roster as a GET — treat it like one.
   syncTechnicianRoster(profile);
   // A no-op once the boot seed has landed; correct if a PATCH somehow got

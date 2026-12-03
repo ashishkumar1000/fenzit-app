@@ -11,23 +11,23 @@
  * before (start ≤ end, ≤ 92 days inclusive, nothing future on the IST
  * clock); the backend re-validates every id.
  */
-import { useMemo } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import { FileText } from 'lucide-react-native';
+import { useMemo } from "react";
+import { StyleSheet, Text, View } from "react-native";
+import { FileText } from "lucide-react-native";
 import {
   Button,
   InlineError,
   MultiSelect,
   Select,
-} from '../../../components/ui';
-import { colors, spacing, typography } from '../../../theme';
-import type { Technician } from '../../technicians/types';
+} from "../../../components/ui";
+import { colors, spacing, typography } from "../../../theme";
+import type { Technician } from "../../technicians/types";
 import {
   MAX_RANGE_DAYS,
   validateRange,
   type ReportTypeOption,
-} from '../reportModel';
-import { ReportRangeFields } from './ReportRangeFields';
+} from "../reportModel";
+import { ReportRangeFields } from "./ReportRangeFields";
 
 type Props = {
   /** The selected registry type (availableTypes[0] until changed). */
@@ -81,25 +81,29 @@ export function ReportRequestForm({
   onSubmit,
 }: Props) {
   const selectedType =
-    availableTypes.find(t => t.type === reportType) ?? availableTypes[0];
+    availableTypes.find((t) => t.type === reportType) ?? availableTypes[0];
   const isAttendance = selectedType?.requiresAttendance === true;
 
   const technicianOptions = useMemo(
-    () => technicians.map(t => ({ value: t.id, label: t.name })),
-    [technicians],
+    () => technicians.map((t) => ({ value: t.id, label: t.name })),
+    [technicians]
   );
   const employeeOptions = useMemo(
-    () => employees.map(e => ({ value: e.id, label: e.name })),
-    [employees],
+    () => employees.map((e) => ({ value: e.id, label: e.name })),
+    [employees]
   );
   const officeOptions = useMemo(
-    () => offices.map(o => ({ value: o.id, label: o.name })),
-    [offices],
+    () => offices.map((o) => ({ value: o.id, label: o.name })),
+    [offices]
   );
 
   // The same gate the backend runs (DTO-level failures would 400 anyway) —
   // validating here keeps the button honest without a wasted round trip.
-  const validationError = validateRange(startDate, endDate, `${todayIso}T00:00:00Z`);
+  const validationError = validateRange(
+    startDate,
+    endDate,
+    `${todayIso}T00:00:00Z`
+  );
   const canSubmit = validationError === null && !isSubmitting;
 
   return (
@@ -108,7 +112,7 @@ export function ReportRequestForm({
         label="Report type"
         value={selectedType?.type}
         onChange={onSelectType}
-        options={availableTypes.map(t => ({ value: t.type, label: t.label }))}
+        options={availableTypes.map((t) => ({ value: t.type, label: t.label }))}
         disabled={availableTypes.length < 2}
       />
       <View style={styles.typeRow}>
@@ -133,7 +137,7 @@ export function ReportRequestForm({
           <MultiSelect
             label="Offices"
             value={selectedOfficeIds}
-            onChange={ids => onChange({ officeIds: ids })}
+            onChange={(ids) => onChange({ officeIds: ids })}
             options={officeOptions}
             placeholder="All offices"
             helper="Leave empty to include every office"
@@ -141,13 +145,13 @@ export function ReportRequestForm({
           <MultiSelect
             label="Employees"
             value={selectedEmployeeIds}
-            onChange={ids => onChange({ employeeIds: ids })}
+            onChange={(ids) => onChange({ employeeIds: ids })}
             options={employeeOptions}
             placeholder="All employees"
             helper={
               isLoadingScope
-                ? 'Loading your team…'
-                : 'Enrolled employees · leave empty to include everyone'
+                ? "Loading your team…"
+                : "Enrolled employees · leave empty to include everyone"
             }
           />
         </>
@@ -155,7 +159,7 @@ export function ReportRequestForm({
         <MultiSelect
           label="Technicians"
           value={selectedTechnicianIds}
-          onChange={ids => onChange({ technicianIds: ids })}
+          onChange={(ids) => onChange({ technicianIds: ids })}
           options={technicianOptions}
           placeholder="All employees"
           helper={`Leave empty to include everyone · up to ${MAX_RANGE_DAYS}-day range`}
@@ -170,7 +174,8 @@ export function ReportRequestForm({
         fullWidth
         loading={isSubmitting}
         disabled={!canSubmit}
-        onPress={onSubmit}>
+        onPress={onSubmit}
+      >
         Generate report
       </Button>
       {!canSubmit && !isSubmitting && validationError ? (
@@ -185,8 +190,8 @@ const styles = StyleSheet.create({
     gap: spacing.s4,
   },
   typeRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s3,
   },
   typeIcon: {
@@ -194,8 +199,8 @@ const styles = StyleSheet.create({
     height: 40,
     borderRadius: 12,
     backgroundColor: colors.primarySoft,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   typeInfo: {
     flex: 1,

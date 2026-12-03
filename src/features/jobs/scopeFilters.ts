@@ -13,7 +13,7 @@
  * Today→Upcoming→Today walk loses the chip (Upcoming forces `all`) —
  * accepted, since Upcoming shows no chip row to re-select it.
  */
-import type { JobFilter, JobScope } from './types';
+import type { JobFilter, JobScope } from "./types";
 
 /**
  * The chips Today can still show — the five day-scope statuses. Passed
@@ -22,21 +22,21 @@ import type { JobFilter, JobScope } from './types';
  * empty list is indistinguishable from a genuinely empty scope.
  */
 export const TODAY_FILTERS: JobFilter[] = [
-  'all',
-  'scheduled',
-  'in_progress',
-  'completed',
-  'cancelled',
+  "all",
+  "scheduled",
+  "in_progress",
+  "completed",
+  "cancelled",
 ];
 
 /** The chips History can still show (its server statuses, plus `all`). */
 export const HISTORY_FILTERS: JobFilter[] = [
-  'all',
-  'completed',
-  'cancelled',
+  "all",
+  "completed",
+  "cancelled",
   // Epic 22 — a rejected job stays in the creator's history for good
   // (CAP-7), so the bar can isolate it.
-  'rejected',
+  "rejected",
 ];
 
 /** The chip to load when switching to `next`, given the chip on screen. */
@@ -45,11 +45,11 @@ export function filterForScope(current: JobFilter, next: JobScope): JobFilter {
   // (the server excludes pending from every scope but `all`), so a walk
   // through the Pending segment must not carry it into Today. `rejected`
   // is the same: today excludes it (CAP-4).
-  if (next === 'today') {
-    return current === 'pending_approval' || current === 'rejected'
-      ? 'all'
+  if (next === "today") {
+    return current === "pending_approval" || current === "rejected"
+      ? "all"
       : current;
   }
-  if (next === 'history' && HISTORY_FILTERS.includes(current)) return current;
-  return 'all';
+  if (next === "history" && HISTORY_FILTERS.includes(current)) return current;
+  return "all";
 }

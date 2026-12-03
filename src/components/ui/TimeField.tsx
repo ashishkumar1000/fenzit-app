@@ -18,7 +18,7 @@
  * clears the stored one — a filled picker field could otherwise never
  * express that).
  */
-import { useState } from 'react';
+import { useState } from "react";
 import {
   Pressable,
   StyleSheet,
@@ -26,11 +26,11 @@ import {
   View,
   type StyleProp,
   type ViewStyle,
-} from 'react-native';
-import { Clock } from 'lucide-react-native';
-import { FloatingLabel } from './FloatingLabel';
-import { TimePickerSheet } from './TimePickerSheet';
-import { colors, radius, typography, touch } from '../../theme';
+} from "react-native";
+import { Clock } from "lucide-react-native";
+import { FloatingLabel } from "./FloatingLabel";
+import { TimePickerSheet } from "./TimePickerSheet";
+import { colors, radius, typography, touch } from "../../theme";
 
 export type TimeFieldProps = {
   label: string;
@@ -64,7 +64,7 @@ const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
 function startingValue(value: string, placeholder?: string): string {
   if (HHMM.test(value)) return value;
   if (placeholder != null && HHMM.test(placeholder)) return placeholder;
-  return '09:00';
+  return "09:00";
 }
 
 export function TimeField({
@@ -72,8 +72,8 @@ export function TimeField({
   value,
   onChangeValue,
   placeholder,
-  error = '',
-  helper = '',
+  error = "",
+  helper = "",
   clearable = false,
   pickerSubtitle,
   presets,
@@ -89,13 +89,14 @@ export function TimeField({
       {!floatingLabel ? (
         <View style={styles.labelRow}>
           <Text style={styles.label}>{label}</Text>
-          {clearable && value !== '' ? (
+          {clearable && value !== "" ? (
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={`Clear ${label}`}
-              onPress={() => onChangeValue('')}
+              onPress={() => onChangeValue("")}
               hitSlop={8}
-              style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}>
+              style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}
+            >
               <Text style={styles.clearText}>Clear</Text>
             </Pressable>
           ) : null}
@@ -104,29 +105,32 @@ export function TimeField({
 
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${label}, ${value || placeholder || ''}`}
+        accessibilityLabel={`${label}, ${value || placeholder || ""}`}
         accessibilityHint="Opens the time picker."
         onPress={() => setSheetOpen(true)}
         style={({ pressed }) => [
           styles.field,
           floatingLabel ? styles.fieldLarge : null,
           { borderColor, opacity: pressed ? 0.85 : 1 },
-        ]}>
+        ]}
+      >
         <Text
-          style={[styles.value, value === '' ? styles.valuePlaceholder : null]}
-          numberOfLines={1}>
-          {value || placeholder || ''}
+          style={[styles.value, value === "" ? styles.valuePlaceholder : null]}
+          numberOfLines={1}
+        >
+          {value || placeholder || ""}
         </Text>
-        {floatingLabel && clearable && value !== '' ? (
+        {floatingLabel && clearable && value !== "" ? (
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={`Clear ${label}`}
-            onPress={() => onChangeValue('')}
+            onPress={() => onChangeValue("")}
             hitSlop={8}
             style={({ pressed }) => [
               styles.clearAction,
               { opacity: pressed ? 0.6 : 1 },
-            ]}>
+            ]}
+          >
             <Text style={styles.clearText}>Clear</Text>
           </Pressable>
         ) : null}
@@ -167,12 +171,12 @@ export function TimeField({
 const styles = StyleSheet.create({
   wrap: {
     gap: 6,
-    width: '100%',
+    width: "100%",
   },
   labelRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
   },
   label: {
     ...typography.label,
@@ -183,8 +187,8 @@ const styles = StyleSheet.create({
     color: colors.primary,
   },
   field: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 10,
     height: touch.comfort,
     paddingHorizontal: 14,
@@ -212,8 +216,8 @@ const styles = StyleSheet.create({
   icon: {
     width: touch.min,
     height: touch.min,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   helper: {
     ...typography.caption,

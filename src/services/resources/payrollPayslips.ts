@@ -34,13 +34,15 @@
  *   get      404 RESOURCE_NOT_FOUND (branched copy) · 422 bad month
  *   request  404 · 429 REPORT_IN_FLIGHT_LIMIT
  */
-import { apiClient } from '../api/apiClient';
+import { apiClient } from "../api/apiClient";
 
 /** The GET `pdf` field's status (`PayslipPdfStatus` on the BE). */
-export type PayslipPdfStatus = 'none' | 'queued' | 'running' | 'ready' | 'failed';
+export type PayslipPdfStatus =
+  "none" | "queued" | "running" | "ready" | "failed";
 
 /** The POST response's status (the raw report-request enum). */
-export type PayslipPdfRequestStatus = 'queued' | 'generating' | 'ready' | 'failed';
+export type PayslipPdfRequestStatus =
+  "queued" | "generating" | "ready" | "failed";
 
 export interface PayslipPdf {
   status: PayslipPdfStatus;
@@ -130,26 +132,26 @@ export interface PayslipPdfRequestView {
 }
 
 async function listMyPayslips(): Promise<PayslipView[]> {
-  const res = await apiClient.get<PayslipView[]>('/payroll/payslips/me');
+  const res = await apiClient.get<PayslipView[]>("/payroll/payslips/me");
   return res.data;
 }
 
 async function getMyPayslip(month: string): Promise<PayslipView> {
   const res = await apiClient.get<PayslipView>(
-    `/payroll/payslips/me/${encodeURIComponent(month)}`,
+    `/payroll/payslips/me/${encodeURIComponent(month)}`
   );
   return res.data;
 }
 
 async function requestMyPayslipPdf(
   month: string,
-  idempotencyKey: string,
+  idempotencyKey: string
 ): Promise<PayslipPdfRequestView> {
   const res = await apiClient.post<PayslipPdfRequestView>(
     `/payroll/payslips/me/${encodeURIComponent(month)}/pdf`,
     undefined,
     // Caller-minted fresh key per tap, the house write idiom (reports.ts).
-    { headers: { 'X-Idempotency-Key': idempotencyKey } },
+    { headers: { "X-Idempotency-Key": idempotencyKey } }
   );
   return res.data;
 }

@@ -14,26 +14,35 @@
  * The probe re-runs on every screen focus, so returning from Settings hides
  * the card the moment the permission is granted.
  */
-import { useCallback, useState } from 'react';
-import { Linking, StyleSheet, Text, View } from 'react-native';
-import { useFocusEffect } from '@react-navigation/native';
-import { BellRing } from 'lucide-react-native';
-import { Button } from '../../components/ui';
-import { colors, radius, shadow, spacing, typography, weight } from '../../theme';
-import PushCardBackdrop from './PushCardBackdrop';
+import { useCallback, useState } from "react";
+import { Linking, StyleSheet, Text, View } from "react-native";
+import { useFocusEffect } from "@react-navigation/native";
+import { BellRing } from "lucide-react-native";
+import { Button } from "../../components/ui";
+import {
+  colors,
+  radius,
+  shadow,
+  spacing,
+  typography,
+  weight,
+} from "../../theme";
+import PushCardBackdrop from "./PushCardBackdrop";
 import {
   notificationPermissionState,
   requestNotificationPermission,
-} from './notificationPermission';
+} from "./notificationPermission";
 
 // Copy: the inbox card's push-facing strings, named, in one place.
-const CARD_TITLE = 'Notifications are off';
-const CARD_BODY = 'Job and leave alerts, even when the app is closed.';
-const ALLOW_LABEL = 'Allow';
+const CARD_TITLE = "Notifications are off";
+const CARD_BODY = "Job and leave alerts, even when the app is closed.";
+const ALLOW_LABEL = "Allow";
 
 export function PushPermissionCard() {
   // 'checking' renders nothing — no flash of a card that's about to hide.
-  const [state, setState] = useState<'checking' | 'off' | 'granted'>('checking');
+  const [state, setState] = useState<"checking" | "off" | "granted">(
+    "checking"
+  );
   const [asking, setAsking] = useState(false);
 
   // Focus (not mount): returning from Settings refreshes the state the
@@ -41,13 +50,13 @@ export function PushPermissionCard() {
   useFocusEffect(
     useCallback(() => {
       let active = true;
-      void notificationPermissionState().then(granted => {
-        if (active) setState(granted === 'granted' ? 'granted' : 'off');
+      void notificationPermissionState().then((granted) => {
+        if (active) setState(granted === "granted" ? "granted" : "off");
       });
       return () => {
         active = false;
       };
-    }, []),
+    }, [])
   );
 
   const handleAllow = async () => {
@@ -55,17 +64,17 @@ export function PushPermissionCard() {
     try {
       const result = await requestNotificationPermission();
       // Blocked for good: the OS will not prompt again, so Settings is the way back.
-      if (result === 'never_ask') {
+      if (result === "never_ask") {
         await Linking.openSettings();
       }
       const granted = await notificationPermissionState();
-      setState(granted === 'granted' ? 'granted' : 'off');
+      setState(granted === "granted" ? "granted" : "off");
     } finally {
       setAsking(false);
     }
   };
 
-  if (state !== 'off') return null;
+  if (state !== "off") return null;
 
   return (
     <View style={styles.card}>
@@ -76,8 +85,12 @@ export function PushPermissionCard() {
         <BellRing size={18} color={colors.primary} strokeWidth={2} />
       </View>
       <View style={styles.textWrap}>
-        <Text style={styles.title} numberOfLines={1} accessibilityRole="header">{CARD_TITLE}</Text>
-        <Text style={styles.body} numberOfLines={1}>{CARD_BODY}</Text>
+        <Text style={styles.title} numberOfLines={1} accessibilityRole="header">
+          {CARD_TITLE}
+        </Text>
+        <Text style={styles.body} numberOfLines={1}>
+          {CARD_BODY}
+        </Text>
       </View>
       <View style={styles.actions}>
         <Button
@@ -85,8 +98,9 @@ export function PushPermissionCard() {
           size="md"
           disabled={asking}
           accessibilityLabel="Allow Notifications"
-          onPress={() => void handleAllow()}>
-          {asking ? 'Please wait…' : ALLOW_LABEL}
+          onPress={() => void handleAllow()}
+        >
+          {asking ? "Please wait…" : ALLOW_LABEL}
         </Button>
       </View>
     </View>
@@ -95,8 +109,8 @@ export function PushPermissionCard() {
 
 const styles = StyleSheet.create({
   card: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s3,
     marginHorizontal: spacing.s4,
     marginTop: spacing.s3,
@@ -106,15 +120,15 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.borderDefault,
     backgroundColor: colors.surfaceCard,
-    overflow: 'hidden',
+    overflow: "hidden",
     ...shadow.xs,
   },
   iconWrap: {
     width: 32,
     height: 32,
     borderRadius: radius.md,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     backgroundColor: colors.primarySoft,
   },
   textWrap: {
@@ -131,8 +145,8 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
   },
   actions: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
   },
 });

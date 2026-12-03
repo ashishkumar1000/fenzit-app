@@ -21,10 +21,18 @@
  * alone doesn't. Pressing the already-active segment is a no-op (no
  * redundant `onChange`).
  */
-import { Fragment } from 'react';
-import type { ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { colors, fontSize, radius, shadow, spacing, touch, weight } from '../../theme';
+import { Fragment } from "react";
+import type { ReactNode } from "react";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+  colors,
+  fontSize,
+  radius,
+  shadow,
+  spacing,
+  touch,
+  weight,
+} from "../../theme";
 
 export type SegmentOption<V extends string> = {
   value: V;
@@ -53,14 +61,14 @@ type Props<V extends string> = {
    * the labels. The visual language (sunken track, raised active pill) is
    * the same either way.
    */
-  sizing?: 'equal' | 'content';
+  sizing?: "equal" | "content";
 };
 
 export function SegmentedControl<V extends string>({
   options,
   value,
   onChange,
-  sizing = 'equal',
+  sizing = "equal",
 }: Props<V>) {
   const track = (
     <View style={styles.track}>
@@ -73,43 +81,49 @@ export function SegmentedControl<V extends string>({
         const prevActive = index > 0 && options[index - 1].value === value;
         return (
           <Fragment key={option.value}>
-            {index > 0 && !active && !prevActive ? <View style={styles.divider} /> : null}
+            {index > 0 && !active && !prevActive ? (
+              <View style={styles.divider} />
+            ) : null}
             <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={option.accessibilityLabel ?? option.label}
-            accessibilityState={{ selected: active }}
-            // No-op on the already-active segment: a view switch control
-            // shouldn't re-announce a view you're already on (and callers
-            // shouldn't get a redundant onChange/refetch).
-            onPress={() => {
-              if (!active) onChange(option.value);
-            }}
-            style={({ pressed }) => [
-              styles.segment,
-              sizing === 'equal' ? styles.segmentEqual : styles.segmentContent,
-              active ? styles.segmentActive : null,
-              pressed ? styles.segmentPressed : null,
-            ]}>
-            <View style={styles.labelContainer}>
-              {option.icon}
-              <Text
-                numberOfLines={1}
-                style={[styles.label, active ? styles.labelActive : null]}>
-                {option.label}
-              </Text>
-              {option.badge !== undefined && (
-                <View style={styles.badge}>
-                  <Text style={styles.badgeText}>{option.badge}</Text>
-                </View>
-              )}
-            </View>
-          </Pressable>
+              accessibilityRole="button"
+              accessibilityLabel={option.accessibilityLabel ?? option.label}
+              accessibilityState={{ selected: active }}
+              // No-op on the already-active segment: a view switch control
+              // shouldn't re-announce a view you're already on (and callers
+              // shouldn't get a redundant onChange/refetch).
+              onPress={() => {
+                if (!active) onChange(option.value);
+              }}
+              style={({ pressed }) => [
+                styles.segment,
+                sizing === "equal"
+                  ? styles.segmentEqual
+                  : styles.segmentContent,
+                active ? styles.segmentActive : null,
+                pressed ? styles.segmentPressed : null,
+              ]}
+            >
+              <View style={styles.labelContainer}>
+                {option.icon}
+                <Text
+                  numberOfLines={1}
+                  style={[styles.label, active ? styles.labelActive : null]}
+                >
+                  {option.label}
+                </Text>
+                {option.badge !== undefined && (
+                  <View style={styles.badge}>
+                    <Text style={styles.badgeText}>{option.badge}</Text>
+                  </View>
+                )}
+              </View>
+            </Pressable>
           </Fragment>
         );
       })}
     </View>
   );
-  if (sizing === 'equal') return track;
+  if (sizing === "equal") return track;
   // Content mode: a horizontally scrollable track so an overflowing label
   // set degrades to a swipe, never to truncation. No scroll indicator — the
   // cut-off pill edge at the viewport border already signals scrollability.
@@ -117,7 +131,8 @@ export function SegmentedControl<V extends string>({
     <ScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
-      contentContainerStyle={styles.contentTrackScroll}>
+      contentContainerStyle={styles.contentTrackScroll}
+    >
       {track}
     </ScrollView>
   );
@@ -125,7 +140,7 @@ export function SegmentedControl<V extends string>({
 
 const styles = StyleSheet.create({
   track: {
-    flexDirection: 'row',
+    flexDirection: "row",
     backgroundColor: colors.surfaceSunken,
     borderRadius: radius.md,
     padding: spacing.s1,
@@ -136,8 +151,8 @@ const styles = StyleSheet.create({
     // floor for those is 44px (the track is therefore 44 + 2 × s1 = 52 tall).
     height: touch.min,
     borderRadius: radius.sm,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     // Reserved edge space: inactive segments have no pill of their own, so
     // when labels run long the centring slack can shrink to zero and
     // neighbouring words read as one sentence. The padding guarantees every
@@ -162,11 +177,11 @@ const styles = StyleSheet.create({
     // The ScrollView's content container grows with the track; the track
     // itself must not stretch to the viewport (or 'content' would behave
     // exactly like 'equal' on wide-enough screens).
-    alignSelf: 'flex-start',
+    alignSelf: "flex-start",
   },
   divider: {
     width: 1,
-    alignSelf: 'center',
+    alignSelf: "center",
     height: spacing.s5,
     backgroundColor: colors.borderDefault,
   },
@@ -178,8 +193,8 @@ const styles = StyleSheet.create({
     opacity: 0.8,
   },
   labelContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s1,
   },
   label: {
@@ -195,8 +210,8 @@ const styles = StyleSheet.create({
     height: spacing.s5,
     borderRadius: radius.pill,
     backgroundColor: colors.danger,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     paddingHorizontal: spacing.s1,
   },
   badgeText: {

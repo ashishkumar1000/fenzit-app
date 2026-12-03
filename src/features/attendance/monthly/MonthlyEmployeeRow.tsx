@@ -17,17 +17,17 @@
  * a11y label (commas, never "·" — TalkBack reads the dot) and the
  * children are hidden from the accessibility tree.
  */
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { ChevronRight } from 'lucide-react-native';
-import { Avatar } from '../../../components/ui';
-import { colors, radius, spacing, touch, typography } from '../../../theme';
-import type { EmployeeMonthlyRow } from '../../../services';
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { ChevronRight } from "lucide-react-native";
+import { Avatar } from "../../../components/ui";
+import { colors, radius, spacing, touch, typography } from "../../../theme";
+import type { EmployeeMonthlyRow } from "../../../services";
 import {
   monthlyCaption,
   monthlyRowA11yLabel,
   summaryChips,
   type MonthlyChipSpec,
-} from './monthlyModel';
+} from "./monthlyModel";
 
 /** The row's TYPICAL height (body name + one chips line + the caption +
  *  the s3 paddings) — the loading Skeleton stands in at this height so
@@ -41,7 +41,7 @@ export const ROW_HEIGHT = 84;
  *  the worked family); half + late share the scheduled amber (there is no
  *  `late` token — the Late tile is scheduled); absent is cancelled;
  *  missing checkout its own amber family. */
-const CHIP_COLORS: Record<MonthlyChipSpec['key'], string> = {
+const CHIP_COLORS: Record<MonthlyChipSpec["key"], string> = {
   daysWorked: colors.status.done.fg,
   halfDays: colors.status.scheduled.fg,
   lateCount: colors.status.scheduled.fg,
@@ -74,7 +74,8 @@ export function MonthlyEmployeeRow({
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
       onPress={onPress}
-      style={({ pressed }) => [styles.row, pressed && { opacity: 0.8 }]}>
+      style={({ pressed }) => [styles.row, pressed && { opacity: 0.8 }]}
+    >
       <Avatar name={row.employeeName} uri={row.avatarUrl ?? null} size="md" />
       <View style={styles.texts}>
         <Text style={styles.name} numberOfLines={1}>
@@ -96,7 +97,7 @@ export function MonthlyEmployeeRow({
             </View>
           ))}
         </View>
-        {caption !== '' ? (
+        {caption !== "" ? (
           <Text style={styles.caption} numberOfLines={1}>
             {caption}
           </Text>
@@ -109,8 +110,8 @@ export function MonthlyEmployeeRow({
 
 const styles = StyleSheet.create({
   row: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s3,
     minHeight: touch.large,
     borderWidth: 1,
@@ -130,13 +131,13 @@ const styles = StyleSheet.create({
     color: colors.textStrong,
   },
   chips: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+    flexDirection: "row",
+    flexWrap: "wrap",
     gap: spacing.s2,
   },
   chipRun: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
   },
   chip: {
     ...typography.captionStrong,

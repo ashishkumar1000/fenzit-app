@@ -7,21 +7,26 @@
  * The consent line's legal phrases must open the configured fenzit.com
  * pages (the Play User Data policy's in-app reachability requirement).
  */
-jest.mock('../../../utils/linking', () => ({
+jest.mock("../../../utils/linking", () => ({
   openWebPage: jest.fn(),
 }));
 
-import React from 'react';
-import { Text } from 'react-native';
-import { act, create, type ReactTestInstance, type ReactTestRenderer } from 'react-test-renderer';
+import React from "react";
+import { Text } from "react-native";
+import {
+  act,
+  create,
+  type ReactTestInstance,
+  type ReactTestRenderer,
+} from "react-test-renderer";
 
-import { PRIVACY_POLICY_URL, TERMS_URL } from '../../../config';
-import { openWebPage } from '../../../utils/linking';
-import { PhoneScreen } from './PhoneScreen';
-import { Button } from '../../../components/ui';
+import { PRIVACY_POLICY_URL, TERMS_URL } from "../../../config";
+import { openWebPage } from "../../../utils/linking";
+import { PhoneScreen } from "./PhoneScreen";
+import { Button } from "../../../components/ui";
 
 const baseProps = {
-  value: '9876543210',
+  value: "9876543210",
   onChangePhone: jest.fn(),
   onContinue: jest.fn(),
 };
@@ -37,53 +42,63 @@ async function render(props: Partial<typeof PhoneScreen> = {}) {
 function flatText(node: ReactTestInstance): string {
   const children = node.props.children;
   return Array.isArray(children)
-    ? children.map((c: unknown) => (c == null ? '' : String(c))).join('')
-    : String(children ?? '');
+    ? children.map((c: unknown) => (c == null ? "" : String(c))).join("")
+    : String(children ?? "");
 }
 
-function texts(root: ReactTestRenderer['root']): string[] {
-  return root.findAll(n => n.type === Text).map(flatText);
+function texts(root: ReactTestRenderer["root"]): string[] {
+  return root.findAll((n) => n.type === Text).map(flatText);
 }
 
 /** The submit CTA — one Button in the tree, labelled "Get OTP". */
-function getOtp(root: ReactTestRenderer['root']) {
-  const btn = root.findAllByType(Button).find(b => b.props.children === 'Get OTP');
-  if (!btn) throw new Error('Get OTP button not found');
+function getOtp(root: ReactTestRenderer["root"]) {
+  const btn = root
+    .findAllByType(Button)
+    .find((b) => b.props.children === "Get OTP");
+  if (!btn) throw new Error("Get OTP button not found");
   return btn;
 }
 
-it('shows the session-expired banner with the story copy', async () => {
-  const renderer = await render({ sessionExpired: true, onDismissSessionExpired: jest.fn() });
+it("shows the session-expired banner with the story copy", async () => {
+  const renderer = await render({
+    sessionExpired: true,
+    onDismissSessionExpired: jest.fn(),
+  });
 
-  const banner = renderer.root.findByProps({ accessibilityRole: 'alert' });
+  const banner = renderer.root.findByProps({ accessibilityRole: "alert" });
   expect(
-    banner.findByProps({ children: 'Session expired — please log in again.' }),
+    banner.findByProps({ children: "Session expired — please log in again." })
   ).toBeTruthy();
   // Dismissible: the affordance must exist alongside the message.
-  expect(banner.findByProps({ accessibilityLabel: 'Dismiss' })).toBeTruthy();
+  expect(banner.findByProps({ accessibilityLabel: "Dismiss" })).toBeTruthy();
 
   await act(async () => {
     renderer.unmount();
   });
 });
 
-it('renders no banner by default', async () => {
+it("renders no banner by default", async () => {
   const renderer = await render();
 
-  expect(renderer.root.findAllByProps({ accessibilityRole: 'alert' })).toHaveLength(0);
+  expect(
+    renderer.root.findAllByProps({ accessibilityRole: "alert" })
+  ).toHaveLength(0);
 
   await act(async () => {
     renderer.unmount();
   });
 });
 
-it('the banner dismiss calls back', async () => {
+it("the banner dismiss calls back", async () => {
   const onDismissSessionExpired = jest.fn();
-  const renderer = await render({ sessionExpired: true, onDismissSessionExpired });
+  const renderer = await render({
+    sessionExpired: true,
+    onDismissSessionExpired,
+  });
 
-  const banner = renderer.root.findByProps({ accessibilityRole: 'alert' });
+  const banner = renderer.root.findByProps({ accessibilityRole: "alert" });
   await act(async () => {
-    banner.findByProps({ accessibilityLabel: 'Dismiss' }).props.onPress();
+    banner.findByProps({ accessibilityLabel: "Dismiss" }).props.onPress();
   });
   expect(onDismissSessionExpired).toHaveBeenCalledTimes(1);
 
@@ -92,13 +107,17 @@ it('the banner dismiss calls back', async () => {
   });
 });
 
-describe('the login greeting (redesign)', () => {
-  it('a fresh device greets with the neutral heading', async () => {
+describe("the login greeting (redesign)", () => {
+  it("a fresh device greets with the neutral heading", async () => {
     const renderer = await render();
 
-    expect(renderer.root.findByProps({ children: 'Login/Signup' })).toBeTruthy();
     expect(
-      renderer.root.findByProps({ children: 'Enter your mobile number to get started.' }),
+      renderer.root.findByProps({ children: "Login/Signup" })
+    ).toBeTruthy();
+    expect(
+      renderer.root.findByProps({
+        children: "Enter your mobile number to get started.",
+      })
     ).toBeTruthy();
 
     await act(async () => {
@@ -106,14 +125,20 @@ describe('the login greeting (redesign)', () => {
     });
   });
 
-  it('a device that logged in before greets with Welcome back — never both', async () => {
+  it("a device that logged in before greets with Welcome back — never both", async () => {
     const renderer = await render({ returningUser: true });
 
-    expect(renderer.root.findByProps({ children: 'Welcome back' })).toBeTruthy();
     expect(
-      renderer.root.findByProps({ children: 'Enter your mobile number to login.' }),
+      renderer.root.findByProps({ children: "Welcome back" })
     ).toBeTruthy();
-    expect(renderer.root.findAllByProps({ children: 'Login/Signup' })).toHaveLength(0);
+    expect(
+      renderer.root.findByProps({
+        children: "Enter your mobile number to login.",
+      })
+    ).toBeTruthy();
+    expect(
+      renderer.root.findAllByProps({ children: "Login/Signup" })
+    ).toHaveLength(0);
 
     await act(async () => {
       renderer.unmount();
@@ -121,40 +146,44 @@ describe('the login greeting (redesign)', () => {
   });
 });
 
-describe('the number form', () => {
-  it('keeps digits only and caps at 10 as the person types', async () => {
+describe("the number form", () => {
+  it("keeps digits only and caps at 10 as the person types", async () => {
     const onChangePhone = jest.fn();
     const renderer = await render({ onChangePhone });
 
-    const input = renderer.root.findByProps({ accessibilityLabel: 'Mobile number' });
+    const input = renderer.root.findByProps({
+      accessibilityLabel: "Mobile number",
+    });
     await act(async () => {
-      input.props.onChangeText('98-765a43210999');
+      input.props.onChangeText("98-765a43210999");
     });
 
-    expect(onChangePhone).toHaveBeenCalledWith('9876543210');
+    expect(onChangePhone).toHaveBeenCalledWith("9876543210");
 
     await act(async () => {
       renderer.unmount();
     });
   });
 
-  it('a short number gets a plain-English error and never reaches the backend', async () => {
+  it("a short number gets a plain-English error and never reaches the backend", async () => {
     const onContinue = jest.fn();
-    const renderer = await render({ value: '98765', onContinue });
+    const renderer = await render({ value: "98765", onContinue });
 
     await act(async () => {
       getOtp(renderer.root).props.onPress();
     });
 
     expect(onContinue).not.toHaveBeenCalled();
-    expect(texts(renderer.root)).toContain('Enter your 10-digit mobile number.');
+    expect(texts(renderer.root)).toContain(
+      "Enter your 10-digit mobile number."
+    );
 
     await act(async () => {
       renderer.unmount();
     });
   });
 
-  it('a full number continues to the OTP step', async () => {
+  it("a full number continues to the OTP step", async () => {
     const onContinue = jest.fn();
     const renderer = await render({ onContinue });
 
@@ -169,8 +198,9 @@ describe('the number form', () => {
     });
   });
 
-  it('a server error (rate limit, SMS failure) shows as-is', async () => {
-    const message = 'Too many attempts. Please wait a few minutes and try again.';
+  it("a server error (rate limit, SMS failure) shows as-is", async () => {
+    const message =
+      "Too many attempts. Please wait a few minutes and try again.";
     const renderer = await render({ serverError: message });
 
     expect(texts(renderer.root)).toContain(message);
@@ -180,26 +210,30 @@ describe('the number form', () => {
     });
   });
 
-  it('the terms line stays on the page', async () => {
+  it("the terms line stays on the page", async () => {
     const renderer = await render();
 
-    expect(renderer.root.findByProps({ children: 'Terms of Service' })).toBeTruthy();
+    expect(
+      renderer.root.findByProps({ children: "Terms of Service" })
+    ).toBeTruthy();
 
     await act(async () => {
       renderer.unmount();
     });
   });
 
-  it('the consent phrases open the configured fenzit.com pages', async () => {
+  it("the consent phrases open the configured fenzit.com pages", async () => {
     const renderer = await render();
 
     act(() => {
-      renderer.root.findByProps({ children: 'Terms of Service' }).props.onPress();
+      renderer.root
+        .findByProps({ children: "Terms of Service" })
+        .props.onPress();
     });
     expect(openWebPage).toHaveBeenCalledWith(TERMS_URL);
 
     act(() => {
-      renderer.root.findByProps({ children: 'Privacy Policy' }).props.onPress();
+      renderer.root.findByProps({ children: "Privacy Policy" }).props.onPress();
     });
     expect(openWebPage).toHaveBeenCalledWith(PRIVACY_POLICY_URL);
     expect(openWebPage).toHaveBeenCalledTimes(2);

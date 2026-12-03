@@ -36,17 +36,17 @@
  * hook's `leaveId` input (a full cancel → null → everything clears; a
  * convert → the NEW request's id → the resolution walk re-fires).
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { attendanceLeaveService } from '../../../services';
-import type { ApiError } from '../../../services/api/apiError';
-import type { LeaveRequestRow } from '../../../services/resources/attendanceLeave';
-import { generateIdempotencyKey } from '../../../utils/idempotency';
+import { useCallback, useEffect, useRef, useState } from "react";
+import { attendanceLeaveService } from "../../../services";
+import type { ApiError } from "../../../services/api/apiError";
+import type { LeaveRequestRow } from "../../../services/resources/attendanceLeave";
+import { generateIdempotencyKey } from "../../../utils/idempotency";
 import {
   LEAVE_WRITE_GENERIC_MESSAGE,
   classifyLeaveWriteFailure,
   convertPartialFailureMessage,
   type LeaveSheetActionState,
-} from '../leave/ownerLeaveModel';
+} from "../leave/ownerLeaveModel";
 
 /** The resolution fetch shape: page size + the cursor-walk cap (AC 11). */
 const RESOLVE_PAGE_LIMIT = 50;
@@ -54,14 +54,16 @@ const RESOLVE_MAX_PAGES = 3;
 
 /** Fresh walk — a leave day's covering request, never a cached list. */
 async function resolveLeaveRequest(
-  id: string,
+  id: string
 ): Promise<LeaveRequestRow | null> {
   let cursor: string | undefined;
   for (let page = 0; page < RESOLVE_MAX_PAGES; page++) {
     const list = await attendanceLeaveService.listMyLeave(
-      cursor ? { limit: RESOLVE_PAGE_LIMIT, cursor } : { limit: RESOLVE_PAGE_LIMIT },
+      cursor
+        ? { limit: RESOLVE_PAGE_LIMIT, cursor }
+        : { limit: RESOLVE_PAGE_LIMIT }
     );
-    const hit = list.data.find(row => row.id === id);
+    const hit = list.data.find((row) => row.id === id);
     if (hit) return hit;
     if (!list.nextCursor) return null;
     cursor = list.nextCursor;
@@ -102,10 +104,12 @@ export function useMyMonthLeaveActions(input: {
 } {
   const { leaveId, workDate, onWriteSuccess, onWriteFailure } = input;
 
-  const [leaveRequest, setLeaveRequest] = useState<LeaveRequestRow | null>(null);
+  const [leaveRequest, setLeaveRequest] = useState<LeaveRequestRow | null>(
+    null
+  );
   const [resolving, setResolving] = useState(false);
   const [actionState, setActionState] = useState<LeaveSheetActionState>({
-    kind: 'idle',
+    kind: "idle",
   });
 
   const mounted = useRef(true);
@@ -136,15 +140,15 @@ export function useMyMonthLeaveActions(input: {
       seqRef.current += 1; // anything in flight is dead on landing
       setResolving(false);
       setLeaveRequest(null);
-      setActionState({ kind: 'idle' });
+      setActionState({ kind: "idle" });
       return;
     }
     const seq = ++seqRef.current;
     setResolving(true); // 20-1 (user ask): the sheet's shimmer cue
     setLeaveRequest(null); // resolving → the CTAs are absent, not disabled
-    setActionState({ kind: 'idle' });
+    setActionState({ kind: "idle" });
     void resolveLeaveRequest(leaveId)
-      .then(row => {
+      .then((row) => {
         if (!mounted.current || seq !== seqRef.current) return;
         setResolving(false);
         setLeaveRequest(row); // a capped miss stays null (recorded fallback)
@@ -160,7 +164,7 @@ export function useMyMonthLeaveActions(input: {
     const request = requestRef.current;
     if (request == null || latchRef.current) return;
     latchRef.current = true;
-    setActionState({ kind: 'submitting', action: 'cancel' });
+    setActionState({ kind: "submitting", action: "cancel" });
     attendanceLeaveService
       .cancelLeave(request.id)
       .then(() => {
@@ -168,17 +172,17 @@ export function useMyMonthLeaveActions(input: {
         // BE own-retry answers 200 here too — one success path. The state
         // drop to idle is the sheet's morph-back cue; the parent refreshes
         // the day map (the hook does NOT clear anything).
-        setActionState({ kind: 'idle' });
+        setActionState({ kind: "idle" });
         onWriteSuccessRef.current();
       })
       .catch((err: ApiError) => {
         if (!mounted.current) return;
-        const failure = classifyLeaveWriteFailure(err, 'cancel');
-        if (failure.kind === 'already-handled') {
-          setActionState({ kind: 'handled' }); // OK → dismissHandled
+        const failure = classifyLeaveWriteFailure(err, "cancel");
+        if (failure.kind === "already-handled") {
+          setActionState({ kind: "handled" }); // OK → dismissHandled
           return;
         }
-        setActionState({ kind: 'error', message: failure.message });
+        setActionState({ kind: "error", message: failure.message });
         onWriteFailureRef.current(); // ACs 9/10: re-truth behind the stage
       })
       .finally(() => {
@@ -191,7 +195,7 @@ export function useMyMonthLeaveActions(input: {
     const date = workDateRef.current;
     if (request == null || date == null || latchRef.current) return;
     latchRef.current = true;
-    setActionState({ kind: 'submitting', action: 'convert' });
+    setActionState({ kind: "submitting", action: "convert" });
     void (async () => {
       try {
         try {
@@ -201,11 +205,11 @@ export function useMyMonthLeaveActions(input: {
           await attendanceLeaveService.cancelLeave(request.id);
         } catch (err) {
           if (!mounted.current) return;
-          const failure = classifyLeaveWriteFailure(err as ApiError, 'cancel');
-          if (failure.kind === 'already-handled') {
-            setActionState({ kind: 'handled' });
+          const failure = classifyLeaveWriteFailure(err as ApiError, "cancel");
+          if (failure.kind === "already-handled") {
+            setActionState({ kind: "handled" });
           } else {
-            setActionState({ kind: 'error', message: failure.message });
+            setActionState({ kind: "error", message: failure.message });
             onWriteFailureRef.current(); // ACs 9/10: re-truth behind the stage
           }
           return; // the apply leg must not run on a failed cancel
@@ -214,24 +218,24 @@ export function useMyMonthLeaveActions(input: {
           // Leg 2 — re-file: fresh full-day request, reason verbatim, one
           // new UUID per press (the apply endpoint's X-Idempotency-Key).
           await attendanceLeaveService.applyLeave(
-            { startDate: date, part: 'full_day', reason: request.reason },
-            generateIdempotencyKey(),
+            { startDate: date, part: "full_day", reason: request.reason },
+            generateIdempotencyKey()
           );
           if (!mounted.current) return;
-          setActionState({ kind: 'idle' });
+          setActionState({ kind: "idle" });
           onWriteSuccessRef.current();
         } catch (err) {
           if (!mounted.current) return;
           const apiErr = err as ApiError;
           // The cancel leg landed, so the employee's half-day is gone —
           // compose AC 10's plain line under the server's message.
-          const failure = classifyLeaveWriteFailure(apiErr, 'apply');
+          const failure = classifyLeaveWriteFailure(apiErr, "apply");
           const base =
-            failure.kind === 'already-handled'
+            failure.kind === "already-handled"
               ? apiErr.message || LEAVE_WRITE_GENERIC_MESSAGE
               : failure.message;
           setActionState({
-            kind: 'error',
+            kind: "error",
             message: convertPartialFailureMessage(base),
           });
           onWriteFailureRef.current(); // ACs 9/10: re-truth behind the stage
@@ -243,7 +247,7 @@ export function useMyMonthLeaveActions(input: {
   }, []);
 
   const dismissHandled = useCallback(() => {
-    setActionState({ kind: 'idle' });
+    setActionState({ kind: "idle" });
     // AC 9's list-refetch leg: the day map re-runs while the sheet closes.
     onWriteSuccessRef.current();
   }, []);

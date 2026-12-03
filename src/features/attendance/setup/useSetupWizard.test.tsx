@@ -5,7 +5,7 @@
  * service is mocked at the `services` barrel — same convention as
  * `useOffices.test.tsx`.
  */
-jest.mock('../../../services', () => ({
+jest.mock("../../../services", () => ({
   attendanceSetupService: {
     getSetup: jest.fn(),
     startSetup: jest.fn(),
@@ -14,11 +14,11 @@ jest.mock('../../../services', () => ({
   },
 }));
 
-import type ReactTestRenderer from 'react-test-renderer';
-import { act, create } from 'react-test-renderer';
-import { attendanceSetupService } from '../../../services';
-import type { SetupState } from '../../../services';
-import { useSetupWizard } from './useSetupWizard';
+import type ReactTestRenderer from "react-test-renderer";
+import { act, create } from "react-test-renderer";
+import { attendanceSetupService } from "../../../services";
+import type { SetupState } from "../../../services";
+import { useSetupWizard } from "./useSetupWizard";
 
 const getSetup = attendanceSetupService.getSetup as jest.Mock;
 const startSetup = attendanceSetupService.startSetup as jest.Mock;
@@ -28,7 +28,7 @@ const completeSetup = attendanceSetupService.completeSetup as jest.Mock;
 function setupState(overrides: Partial<SetupState> = {}): SetupState {
   return {
     started: true,
-    currentStep: 'offices',
+    currentStep: "offices",
     setupCompletedAt: null,
     enabled: false,
     ...overrides,
@@ -37,21 +37,25 @@ function setupState(overrides: Partial<SetupState> = {}): SetupState {
 
 const notStarted = {
   status: 404,
-  code: 'ATTENDANCE_SETUP_NOT_STARTED',
-  message: 'setup not started',
+  code: "ATTENDANCE_SETUP_NOT_STARTED",
+  message: "setup not started",
   details: null,
 };
 const alreadyCompleted = {
   status: 409,
-  code: 'ATTENDANCE_SETUP_ALREADY_COMPLETED',
-  message: 'setup already completed',
+  code: "ATTENDANCE_SETUP_ALREADY_COMPLETED",
+  message: "setup already completed",
   details: null,
 };
 
 let probe: ReturnType<typeof useSetupWizard>;
 let renderer: ReactTestRenderer.ReactTestRenderer | null = null;
 
-function Probe({ options }: { options?: Parameters<typeof useSetupWizard>[0] }) {
+function Probe({
+  options,
+}: {
+  options?: Parameters<typeof useSetupWizard>[0];
+}) {
   probe = useSetupWizard(options ?? {});
   return null;
 }
@@ -71,8 +75,8 @@ async function flush(times = 5) {
 
 /** Renders and settles the mount-time bootstrap against a `started` tenant. */
 async function renderResumed(
-  step: SetupState['currentStep'] = 'offices',
-  options?: Parameters<typeof useSetupWizard>[0],
+  step: SetupState["currentStep"] = "offices",
+  options?: Parameters<typeof useSetupWizard>[0]
 ) {
   getSetup.mockResolvedValue(setupState({ currentStep: step }));
   renderHook(options);
@@ -88,13 +92,13 @@ beforeEach(() => {
   renderer = null;
 });
 
-describe('bootstrap — start or resume', () => {
-  it('a never-started tenant POSTs the start and lands on Offices', async () => {
+describe("bootstrap — start or resume", () => {
+  it("a never-started tenant POSTs the start and lands on Offices", async () => {
     getSetup.mockResolvedValue(
-      setupState({ started: false, currentStep: null }),
+      setupState({ started: false, currentStep: null })
     );
     startSetup.mockResolvedValue(
-      setupState({ started: true, currentStep: null }),
+      setupState({ started: true, currentStep: null })
     );
 
     renderHook();
@@ -104,13 +108,13 @@ describe('bootstrap — start or resume', () => {
 
     expect(getSetup).toHaveBeenCalledTimes(1);
     expect(startSetup).toHaveBeenCalledTimes(1);
-    expect(probe.currentStep).toBe('offices');
+    expect(probe.currentStep).toBe("offices");
     expect(probe.isLoading).toBe(false);
     expect(probe.bootstrapError).toBeNull();
     expect(probe.exitReason).toBeNull();
   });
 
-  it('a started tenant with a null marker resumes at Offices WITHOUT a start POST', async () => {
+  it("a started tenant with a null marker resumes at Offices WITHOUT a start POST", async () => {
     getSetup.mockResolvedValue(setupState({ currentStep: null }));
 
     renderHook();
@@ -119,11 +123,11 @@ describe('bootstrap — start or resume', () => {
     });
 
     expect(startSetup).not.toHaveBeenCalled();
-    expect(probe.currentStep).toBe('offices');
+    expect(probe.currentStep).toBe("offices");
   });
 
-  it('a started tenant resumes AT THE MARKER (no re-entry of earlier steps)', async () => {
-    getSetup.mockResolvedValue(setupState({ currentStep: 'weekly_off' }));
+  it("a started tenant resumes AT THE MARKER (no re-entry of earlier steps)", async () => {
+    getSetup.mockResolvedValue(setupState({ currentStep: "weekly_off" }));
 
     renderHook();
     await act(async () => {
@@ -131,25 +135,27 @@ describe('bootstrap — start or resume', () => {
     });
 
     expect(startSetup).not.toHaveBeenCalled();
-    expect(probe.currentStep).toBe('weekly_off');
+    expect(probe.currentStep).toBe("weekly_off");
   });
 
   it('the retired "timings" marker (saved before finding 12) resumes on the merged Offices step', async () => {
-    getSetup.mockResolvedValue(setupState({ currentStep: 'timings' }));
+    getSetup.mockResolvedValue(setupState({ currentStep: "timings" }));
 
     renderHook();
     await act(async () => {
       await flush();
     });
 
-    expect(probe.currentStep).toBe('offices');
+    expect(probe.currentStep).toBe("offices");
   });
 
-  it('a GARBAGE marker from the wire falls back to Offices (never enters the machine)', async () => {
+  it("a GARBAGE marker from the wire falls back to Offices (never enters the machine)", async () => {
     // Unreachable via the shipped DB CHECK, but the consume seam must not
     // trust the wire: an unknown value would be stepIndex −1 ("Step 0 of 4").
     getSetup.mockResolvedValue(
-      setupState({ currentStep: 'garbage' as unknown as SetupState['currentStep'] }),
+      setupState({
+        currentStep: "garbage" as unknown as SetupState["currentStep"],
+      })
     );
 
     renderHook();
@@ -157,15 +163,15 @@ describe('bootstrap — start or resume', () => {
       await flush();
     });
 
-    expect(probe.currentStep).toBe('offices');
+    expect(probe.currentStep).toBe("offices");
     expect(probe.bootstrapError).toBeNull();
     // No marker PATCH may ever carry the garbage value.
     expect(saveSetupStep).not.toHaveBeenCalled();
   });
 
-  it('a COMPLETED setup never renders: exit signal, no start POST', async () => {
+  it("a COMPLETED setup never renders: exit signal, no start POST", async () => {
     getSetup.mockResolvedValue(
-      setupState({ setupCompletedAt: '2026-09-28T10:00:00Z', enabled: true }),
+      setupState({ setupCompletedAt: "2026-09-28T10:00:00Z", enabled: true })
     );
 
     renderHook();
@@ -175,11 +181,11 @@ describe('bootstrap — start or resume', () => {
 
     expect(startSetup).not.toHaveBeenCalled();
     expect(probe.currentStep).toBeNull();
-    expect(probe.exitReason).toBe('completed-elsewhere');
+    expect(probe.exitReason).toBe("completed-elsewhere");
   });
 
-  it('a rejected bootstrap (403 technician) surfaces bootstrapError for the retry banner', async () => {
-    getSetup.mockRejectedValue({ status: 403, code: 'FORBIDDEN' });
+  it("a rejected bootstrap (403 technician) surfaces bootstrapError for the retry banner", async () => {
+    getSetup.mockRejectedValue({ status: 403, code: "FORBIDDEN" });
 
     renderHook();
     await act(async () => {
@@ -191,9 +197,9 @@ describe('bootstrap — start or resume', () => {
     expect(probe.isLoading).toBe(false);
   });
 
-  it('retryBootstrap re-runs the bootstrap and recovers', async () => {
-    getSetup.mockRejectedValueOnce({ status: 0, code: 'NETWORK_ERROR' });
-    getSetup.mockResolvedValueOnce(setupState({ currentStep: 'holidays' }));
+  it("retryBootstrap re-runs the bootstrap and recovers", async () => {
+    getSetup.mockRejectedValueOnce({ status: 0, code: "NETWORK_ERROR" });
+    getSetup.mockResolvedValueOnce(setupState({ currentStep: "holidays" }));
 
     renderHook();
     await act(async () => {
@@ -208,60 +214,60 @@ describe('bootstrap — start or resume', () => {
 
     expect(getSetup).toHaveBeenCalledTimes(2);
     expect(probe.bootstrapError).toBeNull();
-    expect(probe.currentStep).toBe('holidays');
+    expect(probe.currentStep).toBe("holidays");
   });
 });
 
-describe('advance — the step marker', () => {
-  it('PATCHes the NEXT step and moves there on success', async () => {
-    saveSetupStep.mockResolvedValue(setupState({ currentStep: 'weekly_off' }));
-    await renderResumed('offices');
+describe("advance — the step marker", () => {
+  it("PATCHes the NEXT step and moves there on success", async () => {
+    saveSetupStep.mockResolvedValue(setupState({ currentStep: "weekly_off" }));
+    await renderResumed("offices");
 
     await act(async () => {
       await probe.advance();
     });
 
     expect(saveSetupStep).toHaveBeenCalledTimes(1);
-    expect(saveSetupStep).toHaveBeenCalledWith('weekly_off');
-    expect(probe.currentStep).toBe('weekly_off');
+    expect(saveSetupStep).toHaveBeenCalledWith("weekly_off");
+    expect(probe.currentStep).toBe("weekly_off");
     expect(probe.advanceError).toBeNull();
   });
 
-  it('latches: two rapid calls PATCH exactly once (no double-advance)', async () => {
+  it("latches: two rapid calls PATCH exactly once (no double-advance)", async () => {
     let release!: (v: SetupState) => void;
     saveSetupStep.mockImplementation(
-      () => new Promise<SetupState>((resolve) => (release = resolve)),
+      () => new Promise<SetupState>((resolve) => (release = resolve))
     );
-    await renderResumed('offices');
+    await renderResumed("offices");
 
     await act(async () => {
       const first = probe.advance();
       const second = probe.advance(); // the race window
-      release(setupState({ currentStep: 'weekly_off' }));
+      release(setupState({ currentStep: "weekly_off" }));
       await Promise.all([first, second]);
     });
 
     expect(saveSetupStep).toHaveBeenCalledTimes(1);
-    expect(probe.currentStep).toBe('weekly_off');
+    expect(probe.currentStep).toBe("weekly_off");
   });
 
-  it('a failed PATCH sets the retry banner, does NOT advance, keeps the step', async () => {
-    saveSetupStep.mockRejectedValue({ status: 0, code: 'NETWORK_ERROR' });
-    await renderResumed('offices');
+  it("a failed PATCH sets the retry banner, does NOT advance, keeps the step", async () => {
+    saveSetupStep.mockRejectedValue({ status: 0, code: "NETWORK_ERROR" });
+    await renderResumed("offices");
 
     await act(async () => {
       await probe.advance();
     });
 
     expect(probe.advanceError?.status).toBe(0);
-    expect(probe.currentStep).toBe('offices');
+    expect(probe.currentStep).toBe("offices");
     expect(probe.isAdvancing).toBe(false);
   });
 
-  it('404 NOT_STARTED restarts via POST start and holds the banner for a Retry re-PATCH', async () => {
+  it("404 NOT_STARTED restarts via POST start and holds the banner for a Retry re-PATCH", async () => {
     saveSetupStep.mockRejectedValueOnce(notStarted);
-    startSetup.mockResolvedValue(setupState({ currentStep: 'offices' }));
-    await renderResumed('offices');
+    startSetup.mockResolvedValue(setupState({ currentStep: "offices" }));
+    await renderResumed("offices");
 
     await act(async () => {
       await probe.advance();
@@ -269,131 +275,133 @@ describe('advance — the step marker', () => {
 
     // The restart happened, the wizard did NOT advance, the banner is up.
     expect(startSetup).toHaveBeenCalledTimes(1);
-    expect(probe.advanceError?.code).toBe('ATTENDANCE_SETUP_NOT_STARTED');
-    expect(probe.currentStep).toBe('offices');
+    expect(probe.advanceError?.code).toBe("ATTENDANCE_SETUP_NOT_STARTED");
+    expect(probe.currentStep).toBe("offices");
 
     // Retry semantics: the next advance re-PATCHes the SAME marker.
-    saveSetupStep.mockResolvedValueOnce(setupState({ currentStep: 'weekly_off' }));
+    saveSetupStep.mockResolvedValueOnce(
+      setupState({ currentStep: "weekly_off" })
+    );
     await act(async () => {
       await probe.advance();
     });
     expect(saveSetupStep).toHaveBeenCalledTimes(2);
-    expect(saveSetupStep).toHaveBeenLastCalledWith('weekly_off');
-    expect(probe.currentStep).toBe('weekly_off');
+    expect(saveSetupStep).toHaveBeenLastCalledWith("weekly_off");
+    expect(probe.currentStep).toBe("weekly_off");
     expect(probe.advanceError).toBeNull();
   });
 
-  it('a 404 whose restart fails with 409 exits (other device finished)', async () => {
+  it("a 404 whose restart fails with 409 exits (other device finished)", async () => {
     saveSetupStep.mockRejectedValueOnce(notStarted);
     startSetup.mockRejectedValueOnce(alreadyCompleted);
-    await renderResumed('offices');
+    await renderResumed("offices");
 
     await act(async () => {
       await probe.advance();
     });
 
-    expect(probe.exitReason).toBe('completed-elsewhere');
-    expect(probe.currentStep).toBe('offices');
+    expect(probe.exitReason).toBe("completed-elsewhere");
+    expect(probe.currentStep).toBe("offices");
   });
 
-  it('a 409 mid-wizard (other device finished) exits without advancing', async () => {
+  it("a 409 mid-wizard (other device finished) exits without advancing", async () => {
     saveSetupStep.mockRejectedValue(alreadyCompleted);
-    await renderResumed('weekly_off');
+    await renderResumed("weekly_off");
 
     await act(async () => {
       await probe.advance();
     });
 
-    expect(probe.exitReason).toBe('completed-elsewhere');
-    expect(probe.currentStep).toBe('weekly_off');
+    expect(probe.exitReason).toBe("completed-elsewhere");
+    expect(probe.currentStep).toBe("weekly_off");
   });
 
-  it('does nothing on the final step (Employees has no Continue)', async () => {
-    await renderResumed('employees');
+  it("does nothing on the final step (Employees has no Continue)", async () => {
+    await renderResumed("employees");
 
     await act(async () => {
       await probe.advance();
     });
 
     expect(saveSetupStep).not.toHaveBeenCalled();
-    expect(probe.currentStep).toBe('employees');
+    expect(probe.currentStep).toBe("employees");
   });
 });
 
-describe('back — in-session backward walk', () => {
-  it('steps backward WITHOUT any PATCH (the marker never moves backward)', async () => {
-    await renderResumed('weekly_off');
+describe("back — in-session backward walk", () => {
+  it("steps backward WITHOUT any PATCH (the marker never moves backward)", async () => {
+    await renderResumed("weekly_off");
 
     act(() => {
       probe.back();
     });
 
-    expect(probe.currentStep).toBe('offices');
+    expect(probe.currentStep).toBe("offices");
     expect(saveSetupStep).not.toHaveBeenCalled();
   });
 
-  it('Back on Offices stays on Offices (nothing before the first step)', async () => {
-    await renderResumed('offices');
+  it("Back on Offices stays on Offices (nothing before the first step)", async () => {
+    await renderResumed("offices");
 
     act(() => {
       probe.back();
     });
 
-    expect(probe.currentStep).toBe('offices');
+    expect(probe.currentStep).toBe("offices");
   });
 });
 
-describe('complete — Enable attendance', () => {
-  it('success sets the completed exit (the screen replaces to AttendanceHome)', async () => {
+describe("complete — Enable attendance", () => {
+  it("success sets the completed exit (the screen replaces to AttendanceHome)", async () => {
     completeSetup.mockResolvedValue(
-      setupState({ setupCompletedAt: '2026-09-28T10:00:00Z', enabled: true }),
+      setupState({ setupCompletedAt: "2026-09-28T10:00:00Z", enabled: true })
     );
-    await renderResumed('employees');
+    await renderResumed("employees");
 
     await act(async () => {
       await probe.complete();
     });
 
     expect(completeSetup).toHaveBeenCalledTimes(1);
-    expect(probe.exitReason).toBe('completed');
+    expect(probe.exitReason).toBe("completed");
     expect(probe.completionError).toBeNull();
   });
 
-  it('a 409 (other device finished) exits as completed-elsewhere', async () => {
+  it("a 409 (other device finished) exits as completed-elsewhere", async () => {
     completeSetup.mockRejectedValue(alreadyCompleted);
-    await renderResumed('employees');
+    await renderResumed("employees");
 
     await act(async () => {
       await probe.complete();
     });
 
-    expect(probe.exitReason).toBe('completed-elsewhere');
+    expect(probe.exitReason).toBe("completed-elsewhere");
     expect(probe.completionError).toBeNull();
   });
 
-  it('a 422 INCOMPLETE sets completionError and fires the gate-data refetch exactly once', async () => {
+  it("a 422 INCOMPLETE sets completionError and fires the gate-data refetch exactly once", async () => {
     const onSetupIncomplete = jest.fn();
     completeSetup.mockRejectedValue({
       status: 422,
-      code: 'ATTENDANCE_SETUP_INCOMPLETE',
-      message: 'gates unmet',
+      code: "ATTENDANCE_SETUP_INCOMPLETE",
+      message: "gates unmet",
       details: null,
     });
-    await renderResumed('employees', { onSetupIncomplete });
+    await renderResumed("employees", { onSetupIncomplete });
 
     await act(async () => {
       await probe.complete();
     });
 
-    expect(probe.completionError?.code).toBe('ATTENDANCE_SETUP_INCOMPLETE');
+    expect(probe.completionError?.code).toBe("ATTENDANCE_SETUP_INCOMPLETE");
     expect(probe.exitReason).toBeNull();
     expect(onSetupIncomplete).toHaveBeenCalledTimes(1);
   });
 
-  it('any other completion failure surfaces the banner WITHOUT the refetch', async () => {
+  it("any other completion failure surfaces the banner WITHOUT the refetch", async () => {
     const onSetupIncomplete = jest.fn();
-    completeSetup.mockRejectedValue({ status: 500, code: 'SERVER_ERROR' });
-    await renderResumed('employees', { onSetupIncomplete });
+    completeSetup.mockRejectedValue({ status: 500, code: "SERVER_ERROR" });
+    await renderResumed("employees", { onSetupIncomplete });
 
     await act(async () => {
       await probe.complete();

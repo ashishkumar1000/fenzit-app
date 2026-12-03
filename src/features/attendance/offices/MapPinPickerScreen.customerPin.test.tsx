@@ -13,36 +13,39 @@
  * Full screen-level suites remain deferred (15-4 review, decision 3a);
  * this pins only the return-channel contract.
  */
-jest.mock('react-native-maps', () => ({
+jest.mock("react-native-maps", () => ({
   __esModule: true,
   default: () => null,
   Circle: () => null,
 }));
 
-jest.mock('../../../services', () => ({
+jest.mock("../../../services", () => ({
   placesService: {
     reverse: jest.fn(),
   },
 }));
 
-jest.mock('../../addressPicker/AddressPickerSheet', () => {
-  const ReactLib = require('react');
-  const { View } = require('react-native');
+jest.mock("../../addressPicker/AddressPickerSheet", () => {
+  const ReactLib = require("react");
+  const { View } = require("react-native");
   return {
     __esModule: true,
     default: (props: Record<string, unknown>) =>
-      ReactLib.createElement(View, { testID: 'address-picker-sheet', ...props }),
+      ReactLib.createElement(View, {
+        testID: "address-picker-sheet",
+        ...props,
+      }),
   };
 });
 
-import type ReactTestRenderer from 'react-test-renderer';
-import { act, create } from 'react-test-renderer';
-import { Text } from 'react-native';
-import { Button } from '../../../components/ui';
-import { placesService } from '../../../services';
-import type { ResolvedPlace } from '../../../services';
-import RadiusStepper from './RadiusStepper';
-import MapPinPickerScreen from './MapPinPickerScreen';
+import type ReactTestRenderer from "react-test-renderer";
+import { act, create } from "react-test-renderer";
+import { Text } from "react-native";
+import { Button } from "../../../components/ui";
+import { placesService } from "../../../services";
+import type { ResolvedPlace } from "../../../services";
+import RadiusStepper from "./RadiusStepper";
+import MapPinPickerScreen from "./MapPinPickerScreen";
 
 const reverseMock = placesService.reverse as jest.Mock;
 
@@ -58,7 +61,7 @@ function renderPicker(params: Record<string, unknown>) {
       <MapPinPickerScreen
         navigation={navigation as never}
         route={{ params } as never}
-      />,
+      />
     );
   });
   mountedRenderers.push(renderer);
@@ -66,14 +69,14 @@ function renderPicker(params: Record<string, unknown>) {
 }
 
 function sheetProps(root: ReactTestRenderer.ReactTestInstance) {
-  return root.findByProps({ testID: 'address-picker-sheet' }).props;
+  return root.findByProps({ testID: "address-picker-sheet" }).props;
 }
 
 function confirmLocation(root: ReactTestRenderer.ReactTestInstance) {
   const button = root
     .findAllByType(Button)
-    .find(b => b.props.children === 'Confirm location');
-  if (!button) throw new Error('Confirm button not found');
+    .find((b) => b.props.children === "Confirm location");
+  if (!button) throw new Error("Confirm button not found");
   act(() => {
     button.props.onPress?.();
   });
@@ -86,16 +89,16 @@ async function flush() {
 }
 
 const REVERSE_HIT = {
-  formattedAddress: 'Shop 4, Baner Road, Pune 411045',
-  city: 'Pune',
-  pincode: '411045',
+  formattedAddress: "Shop 4, Baner Road, Pune 411045",
+  city: "Pune",
+  pincode: "411045",
 };
 
 const RESOLVED: ResolvedPlace = {
-  placeId: 'place-1',
-  formattedAddress: '12 MG Road, Bengaluru, Karnataka 560001',
-  city: 'Bengaluru',
-  pincode: '560001',
+  placeId: "place-1",
+  formattedAddress: "12 MG Road, Bengaluru, Karnataka 560001",
+  city: "Bengaluru",
+  pincode: "560001",
   latitude: 12.9716,
   longitude: 77.5946,
 };
@@ -110,26 +113,26 @@ beforeEach(() => {
 
 afterEach(() => {
   act(() => {
-    mountedRenderers.forEach(renderer => renderer.unmount());
+    mountedRenderers.forEach((renderer) => renderer.unmount());
   });
   mountedRenderers.length = 0;
 });
 
-describe('MapPinPickerScreen customer mode', () => {
-  it('renders no radius stepper and confirms with a reverse-geocoded snapshot (placeId null)', async () => {
+describe("MapPinPickerScreen customer mode", () => {
+  it("renders no radius stepper and confirms with a reverse-geocoded snapshot (placeId null)", async () => {
     reverseMock.mockResolvedValue(REVERSE_HIT);
-    const { root, navigation } = renderPicker({ mode: 'customer' });
+    const { root, navigation } = renderPicker({ mode: "customer" });
     await flush();
 
     expect(root.findAllByType(RadiusStepper)).toHaveLength(0);
 
     confirmLocation(root);
     expect(navigation.popTo).toHaveBeenCalledWith(
-      'AddCustomer',
+      "AddCustomer",
       {
         pickedAddress: {
           addressLine: REVERSE_HIT.formattedAddress,
-          city: 'Pune',
+          city: "Pune",
           snapshot: {
             formattedAddress: REVERSE_HIT.formattedAddress,
             pincode: REVERSE_HIT.pincode,
@@ -139,13 +142,13 @@ describe('MapPinPickerScreen customer mode', () => {
           },
         },
       },
-      { merge: true },
+      { merge: true }
     );
   });
 
-  it('prefers a resolved search place (placeId present) while the pin stays on it', async () => {
+  it("prefers a resolved search place (placeId present) while the pin stays on it", async () => {
     reverseMock.mockResolvedValue(REVERSE_HIT);
-    const { root, navigation } = renderPicker({ mode: 'customer' });
+    const { root, navigation } = renderPicker({ mode: "customer" });
     await flush();
 
     // Search moves the pin onto the resolved place; the reverse geocode
@@ -158,53 +161,58 @@ describe('MapPinPickerScreen customer mode', () => {
     confirmLocation(root);
     const [, params] = navigation.popTo.mock.calls[0] as [
       string,
-      { pickedAddress: { city: string; snapshot: { placeId: string | null; formattedAddress: string } } },
+      {
+        pickedAddress: {
+          city: string;
+          snapshot: { placeId: string | null; formattedAddress: string };
+        };
+      },
     ];
     expect(params.pickedAddress.snapshot.placeId).toBe(RESOLVED.placeId);
     expect(params.pickedAddress.snapshot.formattedAddress).toBe(
-      RESOLVED.formattedAddress,
+      RESOLVED.formattedAddress
     );
     expect(params.pickedAddress.city).toBe(RESOLVED.city);
     // Customer mode enables the manual-entry fallback in the sheet.
-    expect(typeof sheetProps(root).onManualAddress).toBe('function');
+    expect(typeof sheetProps(root).onManualAddress).toBe("function");
   });
 
-  it('manual entry pops with a null snapshot (no coordinates)', () => {
+  it("manual entry pops with a null snapshot (no coordinates)", () => {
     reverseMock.mockResolvedValue(REVERSE_HIT);
-    const { root, navigation } = renderPicker({ mode: 'customer' });
+    const { root, navigation } = renderPicker({ mode: "customer" });
 
     act(() => {
       sheetProps(root).onManualAddress({
-        addressLine: 'Flat 302, Sunrise Apartments',
+        addressLine: "Flat 302, Sunrise Apartments",
         city: null,
       });
     });
 
     expect(navigation.popTo).toHaveBeenCalledWith(
-      'AddCustomer',
+      "AddCustomer",
       {
         pickedAddress: {
-          addressLine: 'Flat 302, Sunrise Apartments',
-          city: '',
+          addressLine: "Flat 302, Sunrise Apartments",
+          city: "",
           snapshot: null,
         },
       },
-      { merge: true },
+      { merge: true }
     );
   });
 
-  it('an in-flight reverse never blocks Confirm — coordinates return either way', () => {
+  it("an in-flight reverse never blocks Confirm — coordinates return either way", () => {
     reverseMock.mockReturnValue(new Promise(() => {}));
-    const { root, navigation } = renderPicker({ mode: 'customer' });
+    const { root, navigation } = renderPicker({ mode: "customer" });
 
     confirmLocation(root);
     expect(navigation.popTo).toHaveBeenCalledWith(
-      'AddCustomer',
+      "AddCustomer",
       {
         pickedAddress: {
           // Raw-coordinate fallback: no address text arrived in time.
-          addressLine: '12.97160, 77.59460',
-          city: '',
+          addressLine: "12.97160, 77.59460",
+          city: "",
           snapshot: {
             formattedAddress: null,
             pincode: null,
@@ -214,18 +222,18 @@ describe('MapPinPickerScreen customer mode', () => {
           },
         },
       },
-      { merge: true },
+      { merge: true }
     );
   });
 });
 
-describe('MapPinPickerScreen office mode (unchanged)', () => {
+describe("MapPinPickerScreen office mode (unchanged)", () => {
   // Finding 8: an untouched default centre must never be saved as the office.
   // A saved office's own pin (edit mode) is already a placed pin.
-  it('renders the radius stepper, hides the manual fallback, and returns pickedLocation', async () => {
+  it("renders the radius stepper, hides the manual fallback, and returns pickedLocation", async () => {
     reverseMock.mockResolvedValue(REVERSE_HIT);
     const { root, navigation } = renderPicker({
-      mode: 'office',
+      mode: "office",
       radiusM: 250,
       initialLatitude: CENTRE.latitude,
       initialLongitude: CENTRE.longitude,
@@ -237,7 +245,7 @@ describe('MapPinPickerScreen office mode (unchanged)', () => {
 
     confirmLocation(root);
     expect(navigation.popTo).toHaveBeenCalledWith(
-      'OfficeForm',
+      "OfficeForm",
       {
         pickedLocation: {
           latitude: CENTRE.latitude,
@@ -248,39 +256,39 @@ describe('MapPinPickerScreen office mode (unchanged)', () => {
           address: REVERSE_HIT.formattedAddress,
         },
       },
-      { merge: true },
+      { merge: true }
     );
   });
 
-  it('Confirm on the untouched default pin does not leave the picker and asks the owner to place it', async () => {
+  it("Confirm on the untouched default pin does not leave the picker and asks the owner to place it", async () => {
     reverseMock.mockResolvedValue(REVERSE_HIT);
-    const { root, navigation } = renderPicker({ mode: 'office', radiusM: 250 });
+    const { root, navigation } = renderPicker({ mode: "office", radiusM: 250 });
     await flush();
 
     confirmLocation(root);
 
     expect(navigation.popTo).not.toHaveBeenCalled();
     expect(
-      root.findAllByType(Text).some(t =>
-        String(t.props.children).includes('place the pin'),
-      ),
+      root
+        .findAllByType(Text)
+        .some((t) => String(t.props.children).includes("place the pin"))
     ).toBe(true);
   });
 
-  it('the stepper renders BETWEEN the address area and Confirm (frozen sheet order, ux-map-pin-picker-2026-10-18)', async () => {
+  it("the stepper renders BETWEEN the address area and Confirm (frozen sheet order, ux-map-pin-picker-2026-10-18)", async () => {
     reverseMock.mockResolvedValue(REVERSE_HIT);
-    const { root } = renderPicker({ mode: 'office', radiusM: 250 });
+    const { root } = renderPicker({ mode: "office", radiusM: 250 });
     await flush();
 
     // One document-order traversal; the stepper must sit after the pinned
     // address area and before the Confirm button.
     const order = root.findAll(() => true);
     const pinnedIdx = order.findIndex(
-      n => n.props?.testID === 'picker-address-card',
+      (n) => n.props?.testID === "picker-address-card"
     );
-    const stepperIdx = order.findIndex(n => n.type === RadiusStepper);
+    const stepperIdx = order.findIndex((n) => n.type === RadiusStepper);
     const confirmIdx = order.findIndex(
-      n => n.type === Button && n.props.children === 'Confirm location',
+      (n) => n.type === Button && n.props.children === "Confirm location"
     );
     expect(pinnedIdx).toBeGreaterThan(-1);
     expect(stepperIdx).toBeGreaterThan(pinnedIdx);

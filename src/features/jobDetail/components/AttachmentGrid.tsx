@@ -9,17 +9,17 @@
  * fails to load (e.g. an expired presigned URL) renders a placeholder with a
  * retry hint; a refetch is the ONLY retry, never a persisted URL.
  */
-import { useCallback, useState } from 'react';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
-import { ImageOff } from 'lucide-react-native';
+import { useCallback, useState } from "react";
+import { Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { ImageOff } from "lucide-react-native";
 import {
   AttachmentViewer,
   type ViewerItem,
-} from '../../../components/AttachmentViewer';
-import { ReportPhotoSheet } from '../../../components/ReportPhotoSheet';
-import { Button } from '../../../components/ui';
-import { colors, radius, spacing, typography } from '../../../theme';
-import type { JobAttachment } from '../../../services';
+} from "../../../components/AttachmentViewer";
+import { ReportPhotoSheet } from "../../../components/ReportPhotoSheet";
+import { Button } from "../../../components/ui";
+import { colors, radius, spacing, typography } from "../../../theme";
+import type { JobAttachment } from "../../../services";
 
 type Props = {
   attachments: JobAttachment[];
@@ -36,16 +36,16 @@ type Props = {
  */
 function viewerListOf(attachments: JobAttachment[]): ViewerItem[] {
   const items: ViewerItem[] = attachments
-    .filter(a => a.type === 'photo' && a.url)
-    .map(a => ({ id: a.id, kind: 'photo', url: a.url as string }));
+    .filter((a) => a.type === "photo" && a.url)
+    .map((a) => ({ id: a.id, kind: "photo", url: a.url as string }));
   // Server is last-write-wins on signatures (a re-capture appends) — display
   // the LAST captured one, matching TechJobDetailContent (code review
   // 2026-09-14: `.find` surfaced the stale first capture).
   const signature = attachments
-    .filter(a => a.type === 'signature' && a.url)
+    .filter((a) => a.type === "signature" && a.url)
     .slice(-1)[0];
   if (signature?.url) {
-    items.push({ id: signature.id, kind: 'signature', url: signature.url });
+    items.push({ id: signature.id, kind: "signature", url: signature.url });
   }
   return items;
 }
@@ -98,7 +98,7 @@ function PhotoTile({
   }
   return (
     <Pressable
-      accessibilityRole={onOpen ? 'imagebutton' : undefined}
+      accessibilityRole={onOpen ? "imagebutton" : undefined}
       accessibilityLabel={
         onOpen ? `View photo ${viewIndex + 1} of ${total}` : undefined
       }
@@ -165,10 +165,10 @@ export function AttachmentGrid({ attachments, onRecapture, jobId }: Props) {
       closeViewer();
       setReportId(item.id);
     },
-    [closeViewer],
+    [closeViewer]
   );
-  const photos = attachments.filter(a => a.type === 'photo');
-  const signature = attachments.find(a => a.type === 'signature');
+  const photos = attachments.filter((a) => a.type === "photo");
+  const signature = attachments.find((a) => a.type === "signature");
   // 9-1 — the viewer list and its total (photos + signature), computed from
   // the same snapshot the tiles are numbered against.
   const viewerItems = viewerListOf(attachments);
@@ -178,20 +178,20 @@ export function AttachmentGrid({ attachments, onRecapture, jobId }: Props) {
       {inRowsOfThree(photos).map((row, rowIndex) => (
         // Row-per-three keeps every tile exactly one-third wide without
         // measuring the container (a wrap+percent mix would leave a ragged edge).
-        <View style={styles.gridRow} key={row.map(a => a.id).join('-')}>
-          {row.map(attachment => (
+        <View style={styles.gridRow} key={row.map((a) => a.id).join("-")}>
+          {row.map((attachment) => (
             // Keyed by id + url: a refetch that regenerates the presigned URL
             // remounts the tile, clearing any `failed` state from the old URL.
             <PhotoTile
-              key={`${attachment.id}:${attachment.url ?? 'none'}`}
+              key={`${attachment.id}:${attachment.url ?? "none"}`}
               attachment={attachment}
               viewIndex={
                 attachment.url
-                  ? viewerItems.findIndex(i => i.id === attachment.id)
+                  ? viewerItems.findIndex((i) => i.id === attachment.id)
                   : -1
               }
               total={viewerItems.length}
-              onOpen={index =>
+              onOpen={(index) =>
                 setViewer({ items: viewerItems, initialIndex: index })
               }
             />
@@ -216,7 +216,7 @@ export function AttachmentGrid({ attachments, onRecapture, jobId }: Props) {
           <Text style={styles.signatureLabel}>Customer signature</Text>
           <View style={styles.signatureTile}>
             <SignatureTile
-              key={signature.url ?? 'none'}
+              key={signature.url ?? "none"}
               url={signature.url}
               onView={() =>
                 setViewer({
@@ -261,7 +261,7 @@ export function AttachmentGrid({ attachments, onRecapture, jobId }: Props) {
 
 const styles = StyleSheet.create({
   gridRow: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: spacing.s2,
     marginBottom: spacing.s2,
   },
@@ -269,23 +269,23 @@ const styles = StyleSheet.create({
     flex: 1,
     aspectRatio: 1,
     borderRadius: radius.md,
-    overflow: 'hidden',
+    overflow: "hidden",
     backgroundColor: colors.surfaceSunken,
   },
   // Row filler for a trailing short row: same footprint, fully invisible.
   filler: {
-    backgroundColor: 'transparent',
+    backgroundColor: "transparent",
   },
   image: {
-    width: '100%',
-    height: '100%',
+    width: "100%",
+    height: "100%",
   },
   // A null/failed URL — sunken tile, an image-off glyph and the hint that
   // the pull-to-refresh above is the way to fix it.
   placeholder: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     gap: spacing.s1,
     backgroundColor: colors.surfaceSunken,
   },
@@ -307,7 +307,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.borderSubtle,
     backgroundColor: colors.surfaceCard,
-    overflow: 'hidden',
+    overflow: "hidden",
     padding: spacing.s2,
   },
   // 9-1 — the tappable signature image fills its card.
@@ -319,11 +319,11 @@ const styles = StyleSheet.create({
     opacity: 0.85,
   },
   signatureImage: {
-    width: '100%',
-    height: '100%',
+    width: "100%",
+    height: "100%",
   },
   recapture: {
-    alignSelf: 'flex-end',
+    alignSelf: "flex-end",
     marginTop: spacing.s2,
   },
 });

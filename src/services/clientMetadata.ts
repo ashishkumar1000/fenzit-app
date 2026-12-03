@@ -18,13 +18,9 @@
  * live 2026-10-04: a stale autolinking manifest shipped a bundle whose
  * RNDeviceInfo was null; the unhardened version crashed at boot.
  */
-import { Platform } from 'react-native';
-import {
-  getBuildNumber,
-  getModel,
-  getVersion,
-} from 'react-native-device-info';
-import pkg from '../../package.json';
+import { Platform } from "react-native";
+import { getBuildNumber, getModel, getVersion } from "react-native-device-info";
+import pkg from "../../package.json";
 
 const OS_VERSION = String(Platform.Version);
 
@@ -32,7 +28,7 @@ const OS_VERSION = String(Platform.Version);
  * keeps the native files in sync FROM it), so it is the fallback when the
  * native side cannot answer. */
 const PKG_VERSION: string = pkg.version;
-const PKG_BUILD = '0';
+const PKG_BUILD = "0";
 
 function safely(read: () => string, fallback: string): string {
   try {
@@ -55,7 +51,7 @@ export function installedAppBuild(): string {
 
 /** The device model, or 'unknown' when unavailable. */
 export function deviceModel(): string {
-  return safely(getModel, 'unknown');
+  return safely(getModel, "unknown");
 }
 
 /**
@@ -66,16 +62,16 @@ export function deviceModel(): string {
  * means production to the server.
  */
 const CLIENT_CHANNEL_HEADERS: Record<string, string> = __DEV__
-  ? { 'X-Client-Channel': 'dev' }
+  ? { "X-Client-Channel": "dev" }
   : {};
 
 export function clientMetadataHeaders(): Record<string, string> {
   return {
-    'X-App-Version': installedAppVersion(),
-    'X-App-Build': installedAppBuild(),
-    'X-Platform': Platform.OS,
-    'X-OS-Version': OS_VERSION,
-    'X-Device-Model': deviceModel(),
+    "X-App-Version": installedAppVersion(),
+    "X-App-Build": installedAppBuild(),
+    "X-Platform": Platform.OS,
+    "X-OS-Version": OS_VERSION,
+    "X-Device-Model": deviceModel(),
     ...CLIENT_CHANNEL_HEADERS,
   };
 }

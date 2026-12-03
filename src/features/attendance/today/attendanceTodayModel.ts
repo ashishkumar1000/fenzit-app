@@ -24,17 +24,14 @@
  * limit's disabled-ness is time-bound; dialogPending/resolving are the
  * latches that make double-taps no-ops.
  */
-import { haversineMetres } from '../../../utils/distanceUtils';
+import { haversineMetres } from "../../../utils/distanceUtils";
 import type {
   AttendanceTodayFacts,
   AttendanceTodayRecord,
-} from '../../../services/resources/attendanceMe';
+} from "../../../services/resources/attendanceMe";
 
 export type AttendanceLocationPermission =
-  | 'granted'
-  | 'denied'
-  | 'preciseOff'
-  | 'serviceOff';
+  "granted" | "denied" | "preciseOff" | "serviceOff";
 
 /** A location fix kept by the screen's prescreen capture (the punch
  *  geofence's client-side input). `capturedAt` is epoch ms — freshness is
@@ -63,22 +60,22 @@ export interface PunchOffice {
  *  a "Check in" (the rule rateLimited already carried, generalized
  *  2026-11-10 when the service-off popup surfaced a mid-shift button
  *  labelled "Check in"). */
-export type PunchAction = 'in' | 'out';
+export type PunchAction = "in" | "out";
 
 export type TodayButtonState =
-  | { kind: 'offline'; action: PunchAction }
-  | { kind: 'permissionDenied'; action: PunchAction }
-  | { kind: 'preciseOff'; action: PunchAction }
-  | { kind: 'serviceOff'; action: PunchAction }
-  | { kind: 'rateLimited'; remainingS: number; action: PunchAction }
-  | { kind: 'dialogPending'; action: PunchAction }
-  | { kind: 'resolving'; action: PunchAction }
-  | { kind: 'done' }
+  | { kind: "offline"; action: PunchAction }
+  | { kind: "permissionDenied"; action: PunchAction }
+  | { kind: "preciseOff"; action: PunchAction }
+  | { kind: "serviceOff"; action: PunchAction }
+  | { kind: "rateLimited"; remainingS: number; action: PunchAction }
+  | { kind: "dialogPending"; action: PunchAction }
+  | { kind: "resolving"; action: PunchAction }
+  | { kind: "done" }
   /** The ready rungs are UNCONDITIONAL once the day facts are known: the
    *  prescreen's fence verdict never blocks the tap — the card speaks and
    *  the server decides the press. */
-  | { kind: 'readyOut' }
-  | { kind: 'readyIn' };
+  | { kind: "readyOut" }
+  | { kind: "readyIn" };
 
 export interface TodayModelInput {
   permission: AttendanceLocationPermission;
@@ -100,7 +97,7 @@ export interface TodayModelInput {
  *  the card carries the fix's age in its caption instead. */
 export function snapshotDistanceM(
   fix: PunchFixSample | null | undefined,
-  office: PunchOffice | null | undefined,
+  office: PunchOffice | null | undefined
 ): number | null {
   if (!fix || !office || office.radiusM == null) return null;
   return haversineMetres(fix, office);
@@ -108,7 +105,10 @@ export function snapshotDistanceM(
 
 /** "Checked 4 min ago" for the card caption — null while the fix is
  *  fresh enough (< 1 min) that the caption would just be noise. */
-export function formatFixAge(fix: PunchFixSample | null | undefined, now: number): string | null {
+export function formatFixAge(
+  fix: PunchFixSample | null | undefined,
+  now: number
+): string | null {
   if (!fix) return null;
   const ageS = Math.max(0, Math.round((now - fix.capturedAt) / 1000));
   if (ageS < 60) return null;
@@ -120,35 +120,38 @@ export function formatFixAge(fix: PunchFixSample | null | undefined, now: number
   return `Checked ${h} h ago`;
 }
 
-export function deriveTodayButtonState(input: TodayModelInput): TodayButtonState {
-  if (input.record?.checkoutAt) return { kind: 'done' };
-  const action: PunchAction = input.record ? 'out' : 'in';
-  if (!input.online) return { kind: 'offline', action };
-  if (input.permission === 'denied') return { kind: 'permissionDenied', action };
-  if (input.permission === 'preciseOff') return { kind: 'preciseOff', action };
-  if (input.permission === 'serviceOff') return { kind: 'serviceOff', action };
+export function deriveTodayButtonState(
+  input: TodayModelInput
+): TodayButtonState {
+  if (input.record?.checkoutAt) return { kind: "done" };
+  const action: PunchAction = input.record ? "out" : "in";
+  if (!input.online) return { kind: "offline", action };
+  if (input.permission === "denied")
+    return { kind: "permissionDenied", action };
+  if (input.permission === "preciseOff") return { kind: "preciseOff", action };
+  if (input.permission === "serviceOff") return { kind: "serviceOff", action };
   if (input.rateLimitedUntil !== null && input.rateLimitedUntil > input.now) {
     return {
-      kind: 'rateLimited',
+      kind: "rateLimited",
       // Clamped to the awarded window: a backward clock change can push the
       // raw delta past it, and a time-bound disabled state must never turn
       // indefinite.
       remainingS: Math.min(
         Math.ceil((input.rateLimitedUntil - input.now) / 1000),
-        MAX_RATE_WINDOW_S,
+        MAX_RATE_WINDOW_S
       ),
       action,
     };
   }
-  if (input.dialogPending) return { kind: 'dialogPending', action };
-  if (input.resolving) return { kind: 'resolving', action };
+  if (input.dialogPending) return { kind: "dialogPending", action };
+  if (input.resolving) return { kind: "resolving", action };
   if (!input.factsKnown) {
     // Facts unknown (first load in flight or failed) — the button is not
     // interactive until the holiday gate COULD fire. Rendered as readyIn
     // but disabled via factsKnown by the caller.
-    return { kind: 'readyIn' };
+    return { kind: "readyIn" };
   }
-  return input.record ? { kind: 'readyOut' } : { kind: 'readyIn' };
+  return input.record ? { kind: "readyOut" } : { kind: "readyIn" };
 }
 
 /** The PRD's rate window (16-1 D6) — the fallback when the Retry-After
@@ -161,21 +164,20 @@ export function formatCountdown(totalSeconds: number): string {
   const clamped = Math.max(0, Math.trunc(totalSeconds));
   const m = Math.floor(clamped / 60);
   const s = clamped % 60;
-  return `${m}:${String(s).padStart(2, '0')}`;
+  return `${m}:${String(s).padStart(2, "0")}`;
 }
 
 /** The countdown in words for the screen-reader announcement ("Try again
  *  in 9 minutes") — an M:SS chip is unreadable through a11y. */
 export function formatCountdownWords(totalSeconds: number): string {
   const minutes = Math.max(1, Math.ceil(Math.max(0, totalSeconds) / 60));
-  return `Try again in ${minutes} minute${minutes === 1 ? '' : 's'}`;
+  return `Try again in ${minutes} minute${minutes === 1 ? "" : "s"}`;
 }
 
 /** Below-button message per settled outcome (server copy is verbatim —
  *  the AC's "exact PRD-specified message" travels in ApiError.message). */
 export type TodayOutcomeMessage =
-  | { tone: 'error'; text: string }
-  | { tone: 'info'; text: string };
+  { tone: "error"; text: string } | { tone: "info"; text: string };
 
 export function messageForApiError(err: {
   code: string;
@@ -183,10 +185,10 @@ export function messageForApiError(err: {
   retryAfterSeconds?: number;
 }): TodayOutcomeMessage {
   switch (err.code) {
-    case 'ATTENDANCE_RATE_LIMITED':
+    case "ATTENDANCE_RATE_LIMITED":
       return {
-        tone: 'error',
-        text: err.message || 'Too many attempts. Try again in 10 minutes.',
+        tone: "error",
+        text: err.message || "Too many attempts. Try again in 10 minutes.",
       };
     default:
       // Every catalogued code carries its own PRD copy server-side
@@ -202,8 +204,8 @@ export function messageForApiError(err: {
       // still reaches this table is the terminal posture (a flag-carrying
       // retry cannot 409) and renders the generic server-message error.
       return {
-        tone: 'error',
-        text: err.message || 'Something went wrong with that request.',
+        tone: "error",
+        text: err.message || "Something went wrong with that request.",
       };
   }
 }
@@ -233,10 +235,10 @@ export interface WorkedTileChip extends TodayTileChip {
  *  Derived from the BE's own day flags, so it holds on legacy summaries
  *  with no schedule on the wire too. */
 export type TodayTileVerdict =
-  | { kind: 'onTime' }
-  | { kind: 'pending' }
-  | { kind: 'late'; minutes: number }
-  | { kind: 'early'; minutes: number; major?: boolean };
+  | { kind: "onTime" }
+  | { kind: "pending" }
+  | { kind: "late"; minutes: number }
+  | { kind: "early"; minutes: number; major?: boolean };
 
 /** The verdict's copy ("On time" / "Late by 52 min" / "Early by 14 min").
  *  `pending` renders as the grey Pending pill instead of text — null here.
@@ -248,13 +250,13 @@ export type TodayTileVerdict =
  *  always renders the minor amber. */
 export function tileVerdictText(verdict: TodayTileVerdict): string | null {
   switch (verdict.kind) {
-    case 'onTime':
-      return 'On time';
-    case 'late':
+    case "onTime":
+      return "On time";
+    case "late":
       return `Late by ${formatMinutesCompact(verdict.minutes)}`;
-    case 'early':
+    case "early":
       return `Early by ${formatMinutesCompact(verdict.minutes)}`;
-    case 'pending':
+    case "pending":
       return null;
   }
 }
@@ -289,7 +291,7 @@ export function formatMinutesCompact(totalMinutes: number): string {
   if (m < 60) return `${m} min`;
   const h = Math.floor(m / 60);
   const rest = m % 60;
-  return `${h}h ${String(rest).padStart(2, '0')}m`;
+  return `${h}h ${String(rest).padStart(2, "0")}m`;
 }
 
 /** "09:30" (+ offset minutes) → "9:45 AM" — the shift clock the chips
@@ -302,15 +304,18 @@ export function formatShiftClock(hhmm: string, addMinutes = 0): string | null {
   const wrapped = ((total % 1440) + 1440) % 1440;
   const h24 = Math.floor(wrapped / 60);
   const mm = wrapped % 60;
-  const meridiem = h24 < 12 ? 'AM' : 'PM';
+  const meridiem = h24 < 12 ? "AM" : "PM";
   const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
-  return `${h12}:${String(mm).padStart(2, '0')} ${meridiem}`;
+  return `${h12}:${String(mm).padStart(2, "0")} ${meridiem}`;
 }
 
 /** The shift span in minutes ("09:00" → "17:00" = 480) — the full-shift
  *  threshold the WORKED chip's `full` verdict compares against. null when
  *  either bound is malformed or the span is not positive. */
-export function shiftSpanMinutes(startHhmm: string, endHhmm: string): number | null {
+export function shiftSpanMinutes(
+  startHhmm: string,
+  endHhmm: string
+): number | null {
   const parse = (hhmm: string): number | null => {
     const match = /^(\d{1,2}):(\d{2})$/.exec(hhmm.trim());
     if (!match) return null;
@@ -339,13 +344,14 @@ export interface TodayTilesSchedule {
 export function buildTodayTiles(
   record: AttendanceTodayRecord,
   formatTime: (iso: string) => string | null,
-  schedule?: TodayTilesSchedule | null,
+  schedule?: TodayTilesSchedule | null
 ): TodayTilesModel {
   const spanMinutes = schedule?.spanMinutes ?? null;
   const worked =
     record.workedMinutes !== null && Number.isFinite(record.workedMinutes)
       ? (() => {
-          const full = spanMinutes !== null && record.workedMinutes >= spanMinutes;
+          const full =
+            spanMinutes !== null && record.workedMinutes >= spanMinutes;
           const shortfallMinutes =
             spanMinutes !== null && !full
               ? Math.max(0, spanMinutes - record.workedMinutes)
@@ -357,7 +363,7 @@ export function buildTodayTiles(
                 ? `Full shift completed • Sched ${schedule.rangeText}`
                 : shortfallMinutes !== null
                   ? `Short by ${formatMinutesCompact(shortfallMinutes)}`
-                  : 'Shift duration',
+                  : "Shift duration",
             full,
             shortfallMinutes,
           };
@@ -365,24 +371,24 @@ export function buildTodayTiles(
       : null;
   const checkinVerdict: TodayTileVerdict =
     record.isLate && record.lateMinutes !== null && record.lateMinutes > 0
-      ? { kind: 'late', minutes: record.lateMinutes }
-      : { kind: 'onTime' };
+      ? { kind: "late", minutes: record.lateMinutes }
+      : { kind: "onTime" };
   const halfSpanMinutes = spanMinutes !== null ? spanMinutes / 2 : null;
   const checkoutVerdict: TodayTileVerdict = !record.checkoutAt
-    ? { kind: 'pending' }
+    ? { kind: "pending" }
     : record.earlyCheckout &&
         record.earlyCheckoutMinutes !== null &&
         record.earlyCheckoutMinutes > 0
       ? {
-          kind: 'early',
+          kind: "early",
           minutes: record.earlyCheckoutMinutes,
           major:
             halfSpanMinutes !== null &&
             record.earlyCheckoutMinutes >= halfSpanMinutes,
         }
-      : { kind: 'onTime' };
+      : { kind: "onTime" };
   const endText = schedule?.endText ?? null;
-  const endSpace = endText ? endText.lastIndexOf(' ') : -1;
+  const endSpace = endText ? endText.lastIndexOf(" ") : -1;
   return {
     checkinText: formatTime(record.checkinAt),
     checkoutText: record.checkoutAt ? formatTime(record.checkoutAt) : null,
@@ -395,21 +401,22 @@ export function buildTodayTiles(
 }
 
 /** The offline block message (one string, three call sites in the hook). */
-export const offlineMessage = "You're offline. Check-in needs a working connection.";
+export const offlineMessage =
+  "You're offline. Check-in needs a working connection.";
 
 /** The capture-failure copy per union member (UX table verbatim). */
 export function captureFailureMessage(failure: unknown): string {
   switch (failure) {
-    case 'timeout':
+    case "timeout":
       return "Couldn't get your location. Move to an open area and try again.";
-    case 'permission':
-      return 'Attendance needs your location to check in and out. You can still view your records and apply for leave without it.';
-    case 'unavailable':
-      return 'Location services are unavailable. Turn on location and try again.';
-    case 'stale':
-      return 'Your location seems outdated. Please try again';
+    case "permission":
+      return "Attendance needs your location to check in and out. You can still view your records and apply for leave without it.";
+    case "unavailable":
+      return "Location services are unavailable. Turn on location and try again.";
+    case "stale":
+      return "Your location seems outdated. Please try again";
     default:
-      return 'Could not determine your location. Try again.';
+      return "Could not determine your location. Try again.";
   }
 }
 
@@ -421,7 +428,7 @@ export function captureFailureMessage(failure: unknown): string {
  *  to pin (leave + holiday can only ever surface the holiday dialog,
  *  exactly as the BE gate behaves). */
 export function needsHolidayConfirm(
-  today: AttendanceTodayFacts | null | undefined,
+  today: AttendanceTodayFacts | null | undefined
 ): boolean {
   if (!today) return false;
   return today.isWeeklyOff || today.isHoliday;
@@ -435,18 +442,13 @@ export function needsHolidayConfirm(
  *  The card inks its text red and carries the lost-pin motif; `cancelled`
  *  stays the too-far verdict's tint with dark text and red accents. */
 export type PunchCardTone =
-  | 'done'
-  | 'progress'
-  | 'cancelled'
-  | 'scheduled'
-  | 'neutral'
-  | 'blocker';
+  "done" | "progress" | "cancelled" | "scheduled" | "neutral" | "blocker";
 
 /** One body span. `strong` = bold in the card's own ink (names, times);
  *  `danger` = bold red (distances and radii — the mockup's accent). */
 export interface PunchBodySegment {
   text: string;
-  emphasis?: 'strong' | 'danger';
+  emphasis?: "strong" | "danger";
 }
 
 export interface PunchStatusCardModel {
@@ -462,7 +464,7 @@ export interface PunchStatusCardModel {
  *  config is one more environment axis than a display string earns. */
 export function formatMetresGrouped(metres: number): string {
   const rounded = Math.max(0, Math.round(metres));
-  const grouped = rounded.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  const grouped = rounded.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
   return `${grouped} meters`;
 }
 
@@ -475,18 +477,20 @@ function formatGeofenceDistance(metres: number): string {
   return `${(metres / 1000).toFixed(1)} km`;
 }
 
-const seg = (text: string, emphasis?: PunchBodySegment['emphasis']): PunchBodySegment =>
-  emphasis ? { text, emphasis } : { text };
+const seg = (
+  text: string,
+  emphasis?: PunchBodySegment["emphasis"]
+): PunchBodySegment => (emphasis ? { text, emphasis } : { text });
 
 function card(
   tone: PunchCardTone,
   title: string | null,
-  segments: PunchBodySegment[],
+  segments: PunchBodySegment[]
 ): PunchStatusCardModel {
   // The segments carry their own spacing (they render as contiguous Text
   // spans) — the announce must read them verbatim, never re-join with
   // extra separators.
-  const body = segments.map(s => s.text).join('');
+  const body = segments.map((s) => s.text).join("");
   return {
     tone,
     title,
@@ -515,69 +519,69 @@ export function punchStatusCard(input: {
 }): PunchStatusCardModel | null {
   const { state, fix, office, now } = input;
   const distance = snapshotDistanceM(fix, office);
-  const officeName = office?.name ?? 'your office';
+  const officeName = office?.name ?? "your office";
   const age = formatFixAge(fix, now);
   const ageSeg = age ? [seg(` ${age}.`)] : [];
 
   switch (state.kind) {
-    case 'readyIn': {
+    case "readyIn": {
       if (distance == null) {
         // No fix yet (or no fence to judge against): the punch stays
         // available, the card explains what's missing — once, not always.
-        return card('neutral', 'Getting your location…', []);
+        return card("neutral", "Getting your location…", []);
       }
       if (distance > (office?.radiusM ?? 0)) {
-        return card('cancelled', `Too far from ${officeName}`, [
-          seg('You are '),
-          seg(formatGeofenceDistance(distance), 'danger'),
-          seg(' from '),
-          seg(officeName, 'strong'),
-          seg('. Go closer, then check in.'),
+        return card("cancelled", `Too far from ${officeName}`, [
+          seg("You are "),
+          seg(formatGeofenceDistance(distance), "danger"),
+          seg(" from "),
+          seg(officeName, "strong"),
+          seg(". Go closer, then check in."),
           ...ageSeg,
         ]);
       }
       // Owner's verbatim copy (2026-11-10, replacing "At your office /
       // You are at … (2 m away). Location checked."): one plain sentence,
       // and the freshness caption does not appear on this posture.
-      return card('done', "You're at the office", [
+      return card("done", "You're at the office", [
         seg("You're at "),
-        seg(officeName, 'strong'),
-        seg(', just '),
-        seg(formatMetresGrouped(distance), 'danger'),
-        seg(' away. Your location is verified.'),
+        seg(officeName, "strong"),
+        seg(", just "),
+        seg(formatMetresGrouped(distance), "danger"),
+        seg(" away. Your location is verified."),
       ]);
     }
-    case 'readyOut':
+    case "readyOut":
       // The tiles own the checked-in truth; the button owns the action.
       return null;
-    case 'offline':
-      return card('neutral', null, [seg(offlineMessage)]);
-    case 'permissionDenied':
-      return card('neutral', null, [seg(captureFailureMessage('permission'))]);
-    case 'preciseOff':
-      return card('neutral', null, [
+    case "offline":
+      return card("neutral", null, [seg(offlineMessage)]);
+    case "permissionDenied":
+      return card("neutral", null, [seg(captureFailureMessage("permission"))]);
+    case "preciseOff":
+      return card("neutral", null, [
         seg(
-          `Turn on precise location to check ${state.action === 'out' ? 'out' : 'in'}`,
+          `Turn on precise location to check ${state.action === "out" ? "out" : "in"}`
         ),
       ]);
-    case 'serviceOff':
+    case "serviceOff":
       // RED, not a grey line (owner decision 2026-11-10: location off is
       // a BLOCKER — attendance cannot be verified at all): the card says
       // so plainly and hands over the fix, in the owner's own words (the
       // same line the tap-time popup carries). No card is shown once the
       // day is done.
-      return card('blocker', 'Location is off', [
+      return card("blocker", "Location is off", [
         seg(
-          'Turn on your location to verify your office presence and mark attendance.',
+          "Turn on your location to verify your office presence and mark attendance."
         ),
       ]);
-    case 'rateLimited':
-      return card('neutral', null, [
-        seg('Too many attempts. '),
-        seg(`Try again in ${formatCountdown(state.remainingS)}`, 'strong'),
+    case "rateLimited":
+      return card("neutral", null, [
+        seg("Too many attempts. "),
+        seg(`Try again in ${formatCountdown(state.remainingS)}`, "strong"),
       ]);
-    case 'resolving':
-      return card('neutral', 'Getting your location…', []);
+    case "resolving":
+      return card("neutral", "Getting your location…", []);
     default:
       // dialogPending: a confirm dialog owns the moment — no card behind
       // it. done: the tiles are the done render.
@@ -603,13 +607,13 @@ export function punchStatusCard(input: {
  */
 export function needsLeaveConfirm(
   today: AttendanceTodayFacts | null | undefined,
-  kind: 'check_in' | 'check_out',
+  kind: "check_in" | "check_out"
 ): boolean {
   return (
-    kind === 'check_in' &&
+    kind === "check_in" &&
     today != null &&
     today.isWorkingDay === true &&
     today.leaveState != null &&
-    today.leavePart === 'full_day'
+    today.leavePart === "full_day"
   );
 }

@@ -9,10 +9,17 @@
  *
  * Purely presentational: pass the message and the dismissed handler.
  */
-import { StyleSheet, Text, View } from 'react-native';
-import { AlertTriangle, X } from 'lucide-react-native';
-import { IconButton } from './IconButton';
-import { colors, palette, radius, spacing, touch, typography } from '../../theme';
+import { StyleSheet, Text, View } from "react-native";
+import { AlertTriangle, X } from "lucide-react-native";
+import { IconButton } from "./IconButton";
+import {
+  colors,
+  palette,
+  radius,
+  spacing,
+  touch,
+  typography,
+} from "../../theme";
 
 export type InlineErrorProps = {
   /** Message to show — `ApiError.message` is safe to pass straight in. */
@@ -43,8 +50,8 @@ export function InlineError({ message, onDismiss }: InlineErrorProps) {
 
 const styles = StyleSheet.create({
   root: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     // Floor at the touch minimum — REQUIRED inside native-sheet content:
     // on device, a text row in a TrueSheet without a definite height
     // mis-measures and drops its text entirely (the address picker's

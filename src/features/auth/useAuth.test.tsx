@@ -11,8 +11,8 @@
  * persists across tests in this file, so `beforeEach` resets the store to a
  * clean slate (no session, no expiry flag) to keep the tests order-free.
  */
-import React from 'react';
-import { act, create } from 'react-test-renderer';
+import React from "react";
+import { act, create } from "react-test-renderer";
 import {
   useAuth,
   useSessionExpired,
@@ -21,8 +21,8 @@ import {
   parseSession,
   markReturningUser,
   isReturningUser,
-} from './useAuth';
-import { storage } from '../../services/storage';
+} from "./useAuth";
+import { storage } from "../../services/storage";
 
 // One probe reading both halves of the store — the same shapes App.tsx's
 // gate and PhoneScreen's banner consume.
@@ -46,38 +46,46 @@ beforeEach(() => {
   });
 });
 
-describe('session expiry (story 5.3)', () => {
-  it('expireSession clears the gate and raises the expiry flag', () => {
+describe("session expiry (story 5.3)", () => {
+  it("expireSession clears the gate and raises the expiry flag", () => {
     act(() => {
-      probe.complete({ role: 'company_admin', tenantId: 't1', platformAdmin: false });
+      probe.complete({
+        role: "company_admin",
+        tenantId: "t1",
+        platformAdmin: false,
+      });
     });
-    expect(probe.status).toBe('done');
+    expect(probe.status).toBe("done");
     expect(probe.expired).toBe(false);
 
     act(() => {
       expireSession();
     });
 
-    expect(probe.status).toBe('pending');
+    expect(probe.status).toBe("pending");
     expect(probe.session).toBeNull();
     expect(probe.expired).toBe(true);
   });
 
-  it('a fresh login clears the expiry flag', () => {
+  it("a fresh login clears the expiry flag", () => {
     act(() => {
       expireSession();
     });
     expect(probe.expired).toBe(true);
 
     act(() => {
-      probe.complete({ role: 'employee', tenantId: 't2', platformAdmin: false });
+      probe.complete({
+        role: "employee",
+        tenantId: "t2",
+        platformAdmin: false,
+      });
     });
 
-    expect(probe.status).toBe('done');
+    expect(probe.status).toBe("done");
     expect(probe.expired).toBe(false);
   });
 
-  it('clearSessionExpired dismisses the flag without signing anyone in', () => {
+  it("clearSessionExpired dismisses the flag without signing anyone in", () => {
     act(() => {
       expireSession();
     });
@@ -88,10 +96,10 @@ describe('session expiry (story 5.3)', () => {
     });
 
     expect(probe.expired).toBe(false);
-    expect(probe.status).toBe('pending'); // still at the login gate
+    expect(probe.status).toBe("pending"); // still at the login gate
   });
 
-  it('clearSessionExpired is a no-op when nothing expired', () => {
+  it("clearSessionExpired is a no-op when nothing expired", () => {
     expect(probe.expired).toBe(false);
 
     act(() => {
@@ -101,69 +109,97 @@ describe('session expiry (story 5.3)', () => {
     expect(probe.expired).toBe(false);
   });
 
-  it('expireSession is idempotent — a second call does not lose the flag', () => {
+  it("expireSession is idempotent — a second call does not lose the flag", () => {
     act(() => {
       expireSession();
       expireSession();
     });
     expect(probe.expired).toBe(true);
-    expect(probe.status).toBe('pending');
+    expect(probe.status).toBe("pending");
   });
 });
 
-describe('the returning-device flag (login greeting)', () => {
+describe("the returning-device flag (login greeting)", () => {
   // The flag is persisted and the mock store outlives a single test — drop
   // it first so the tests stay order-free whatever a previous test did.
   beforeEach(() => {
-    storage.remove('fenzit.auth.returning');
+    storage.remove("fenzit.auth.returning");
   });
 
-  it('a fresh device is not returning', () => {
+  it("a fresh device is not returning", () => {
     expect(isReturningUser()).toBe(false);
   });
 
-  it('a completed login marks the device returning', () => {
+  it("a completed login marks the device returning", () => {
     act(() => {
-      probe.complete({ role: 'company_admin', tenantId: 't1', platformAdmin: false });
+      probe.complete({
+        role: "company_admin",
+        tenantId: "t1",
+        platformAdmin: false,
+      });
     });
 
     expect(isReturningUser()).toBe(true);
   });
 
-  it('the flag survives a session expiry — a logged-out person is still returning', () => {
+  it("the flag survives a session expiry — a logged-out person is still returning", () => {
     markReturningUser();
 
     act(() => {
       expireSession();
     });
 
-    expect(probe.status).toBe('pending'); // logged out
+    expect(probe.status).toBe("pending"); // logged out
     expect(isReturningUser()).toBe(true); // …but the device remembers them
   });
 });
 
-describe('stored session validation (roles rename)', () => {
+describe("stored session validation (roles rename)", () => {
   it.each([
-    ['company admin', { role: 'company_admin', tenantId: 't1', platformAdmin: false }],
-    ['employee', { role: 'employee', tenantId: 't1', platformAdmin: false }],
-    ['viewer', { role: 'viewer', tenantId: 't1', platformAdmin: false }],
-    ['a person with no company', { role: null, tenantId: null, platformAdmin: false }],
-    ['Fenzit staff', { role: null, tenantId: null, platformAdmin: true }],
-  ])('keeps a valid %s session as it is', (_name, stored) => {
+    [
+      "company admin",
+      { role: "company_admin", tenantId: "t1", platformAdmin: false },
+    ],
+    ["employee", { role: "employee", tenantId: "t1", platformAdmin: false }],
+    ["viewer", { role: "viewer", tenantId: "t1", platformAdmin: false }],
+    [
+      "a person with no company",
+      { role: null, tenantId: null, platformAdmin: false },
+    ],
+    ["Fenzit staff", { role: null, tenantId: null, platformAdmin: true }],
+  ])("keeps a valid %s session as it is", (_name, stored) => {
     expect(parseSession(stored)).toEqual(stored);
   });
 
   it.each([
-    ['a session saved by an older build (owner)', { role: 'owner', tenantId: 't1' }],
-    ['a session saved by an older build (technician)', { role: 'technician', tenantId: 't1' }],
-    ['a stale shape without the staff flag', { role: 'company_admin', tenantId: 't1' }],
-    ['an unknown role', { role: 'superuser', tenantId: 't1', platformAdmin: false }],
-    ['a numeric tenant', { role: 'employee', tenantId: 5, platformAdmin: false }],
-    ['a string staff flag', { role: 'employee', tenantId: 't1', platformAdmin: 'true' }],
-    ['null', null],
-    ['a bare string', 'company_admin'],
-    ['an array', []],
-  ])('drops %s so the person simply logs in again', (_name, stored) => {
+    [
+      "a session saved by an older build (owner)",
+      { role: "owner", tenantId: "t1" },
+    ],
+    [
+      "a session saved by an older build (technician)",
+      { role: "technician", tenantId: "t1" },
+    ],
+    [
+      "a stale shape without the staff flag",
+      { role: "company_admin", tenantId: "t1" },
+    ],
+    [
+      "an unknown role",
+      { role: "superuser", tenantId: "t1", platformAdmin: false },
+    ],
+    [
+      "a numeric tenant",
+      { role: "employee", tenantId: 5, platformAdmin: false },
+    ],
+    [
+      "a string staff flag",
+      { role: "employee", tenantId: "t1", platformAdmin: "true" },
+    ],
+    ["null", null],
+    ["a bare string", "company_admin"],
+    ["an array", []],
+  ])("drops %s so the person simply logs in again", (_name, stored) => {
     expect(parseSession(stored)).toBeNull();
   });
 });

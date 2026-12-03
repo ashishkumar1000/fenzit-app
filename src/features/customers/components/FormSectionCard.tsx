@@ -4,10 +4,10 @@
  * and (optionally) a red "Required *" badge on the trailing edge, with a
  * hairline divider before the fields.
  */
-import { type ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import { Card } from '../../../components/ui';
-import { colors, spacing, typography } from '../../../theme';
+import { type ReactNode } from "react";
+import { StyleSheet, Text, View } from "react-native";
+import { Card } from "../../../components/ui";
+import { colors, spacing, typography } from "../../../theme";
 
 type Props = {
   /** Small glyph rendered inside the tinted circle chip. */
@@ -48,16 +48,16 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surfaceCard,
   },
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s3,
   },
   chip: {
     width: 36,
     height: 36,
     borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     backgroundColor: `${colors.primary}14`,
   },
   heading: {

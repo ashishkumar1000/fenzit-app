@@ -20,25 +20,25 @@
  * Exit codes: 0 = ok (or nothing to compare against), 1 = downgrade detected
  * (or package.json unreadable/invalid).
  */
-const { execFileSync } = require('child_process');
-const fs = require('fs');
-const path = require('path');
-const { SEMVER_RE, expectedCodeFor } = require('./verify-version-sync');
+const { execFileSync } = require("child_process");
+const fs = require("fs");
+const path = require("path");
+const { SEMVER_RE, expectedCodeFor } = require("./verify-version-sync");
 
 /** Highest build number tagged store-v*, or null if there are none. */
 function maxStoreBuild(root) {
   let tags;
   try {
-    tags = execFileSync('git', ['tag', '--list', 'store-v*'], {
+    tags = execFileSync("git", ["tag", "--list", "store-v*"], {
       cwd: root,
-      encoding: 'utf8',
+      encoding: "utf8",
       // Pin git's message language so the not-a-repo detection below is
       // deterministic on localized machines.
-      env: { ...process.env, LC_ALL: 'C' },
+      env: { ...process.env, LC_ALL: "C" },
     });
   } catch (e) {
     const stderr =
-      typeof e.stderr === 'string' ? e.stderr : e.stderr?.toString();
+      typeof e.stderr === "string" ? e.stderr : e.stderr?.toString();
     if (
       e.status === 128 &&
       stderr &&
@@ -52,8 +52,11 @@ function maxStoreBuild(root) {
     throw e;
   }
   const builds = [];
-  for (const tag of tags.split('\n')) {
-    const semver = tag.trim().replace(/^store-v/, '').match(SEMVER_RE);
+  for (const tag of tags.split("\n")) {
+    const semver = tag
+      .trim()
+      .replace(/^store-v/, "")
+      .match(SEMVER_RE);
     if (semver) {
       builds.push(expectedCodeFor(...semver.slice(1).map(Number)));
     }
@@ -64,7 +67,7 @@ function maxStoreBuild(root) {
 function checkStoreDowngrade(root) {
   let pkg;
   try {
-    pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
+    pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
   } catch (e) {
     return {
       ok: false,
@@ -72,7 +75,7 @@ function checkStoreDowngrade(root) {
     };
   }
   const version = pkg && pkg.version;
-  const semver = typeof version === 'string' ? version.match(SEMVER_RE) : null;
+  const semver = typeof version === "string" ? version.match(SEMVER_RE) : null;
   if (!semver) {
     return {
       ok: false,
@@ -98,7 +101,7 @@ function checkStoreDowngrade(root) {
 }
 
 function main() {
-  const root = path.join(__dirname, '..');
+  const root = path.join(__dirname, "..");
   let result;
   try {
     result = checkStoreDowngrade(root);
@@ -118,7 +121,7 @@ function main() {
       ? `check-store-downgrade: ${version} (build ${expectedCode}) — ` +
           `no store-v* tags yet, nothing to regress against`
       : `check-store-downgrade: ${version} (build ${expectedCode}) is ` +
-          `above uploaded build ${max} — ok`,
+          `above uploaded build ${max} — ok`
   );
 }
 

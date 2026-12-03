@@ -2,10 +2,10 @@
  * Role hooks — thin readers over the shared session. The decisions
  * themselves live in `roles.ts`.
  */
-import { useAuth } from './useAuth';
-import type { Session } from './useAuth';
-import { canWrite, isUserRole } from './roles';
-import type { UserRole } from '../../services';
+import { useAuth } from "./useAuth";
+import type { Session } from "./useAuth";
+import { canWrite, isUserRole } from "./roles";
+import type { UserRole } from "../../services";
 
 /**
  * Whether this session belongs inside a company at all. False for a person
@@ -15,9 +15,9 @@ import type { UserRole } from '../../services';
 export function hasCompanyAccess(session: Session | null): boolean {
   return Boolean(
     session &&
-      !session.platformAdmin &&
-      session.tenantId !== null &&
-      isUserRole(session.role),
+    !session.platformAdmin &&
+    session.tenantId !== null &&
+    isUserRole(session.role)
   );
 }
 

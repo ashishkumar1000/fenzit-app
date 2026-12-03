@@ -9,29 +9,42 @@
  * TabBar's icon lookup use it); only its label reads "Account", matching the
  * screen it opens.
  */
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import HomeScreen from '../screens/HomeScreen';
-import { JobsScreen } from '../features/jobs';
-import { AttendanceTabHomeScreen } from '../features/attendance/home';
-import { MoreScreen } from '../features/more';
-import { TabBar } from './TabBar';
-import type { MainTabParamList } from './types';
+import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
+import HomeScreen from "../screens/HomeScreen";
+import { JobsScreen } from "../features/jobs";
+import { AttendanceTabHomeScreen } from "../features/attendance/home";
+import { MoreScreen } from "../features/more";
+import { TabBar } from "./TabBar";
+import type { MainTabParamList } from "./types";
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
 export default function MainTabs() {
   return (
     <Tab.Navigator
-      tabBar={props => <TabBar {...props} />}
-      screenOptions={{ headerShown: false }}>
-      <Tab.Screen name="Home" component={HomeScreen} options={{ tabBarLabel: 'Home' }} />
-      <Tab.Screen name="Jobs" component={JobsScreen} options={{ tabBarLabel: 'Jobs' }} />
+      tabBar={(props) => <TabBar {...props} />}
+      screenOptions={{ headerShown: false }}
+    >
+      <Tab.Screen
+        name="Home"
+        component={HomeScreen}
+        options={{ tabBarLabel: "Home" }}
+      />
+      <Tab.Screen
+        name="Jobs"
+        component={JobsScreen}
+        options={{ tabBarLabel: "Jobs" }}
+      />
       <Tab.Screen
         name="Attendance"
         component={AttendanceTabHomeScreen}
-        options={{ tabBarLabel: 'Attendance' }}
+        options={{ tabBarLabel: "Attendance" }}
       />
-      <Tab.Screen name="More" component={MoreScreen} options={{ tabBarLabel: 'Account' }} />
+      <Tab.Screen
+        name="More"
+        component={MoreScreen}
+        options={{ tabBarLabel: "Account" }}
+      />
     </Tab.Navigator>
   );
 }

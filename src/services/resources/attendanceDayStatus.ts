@@ -26,31 +26,28 @@
  * `monthRange` spans one calendar month — structurally under the wire's
  * 62-day cap (over-cap answers `422 ATTENDANCE_INVALID_RANGE` regardless).
  */
-import { apiClient } from '../api/apiClient';
+import { apiClient } from "../api/apiClient";
 
 /** The closed BE enum (day-status-response.model.ts STATUS_KEYS). */
 export type DayStatusKey =
-  | 'not_tracked'
-  | 'not_checked_in_yet'
-  | 'in_progress'
-  | 'weekly_off'
-  | 'holiday'
-  | 'worked_on_holiday'
-  | 'leave'
-  | 'half_day_leave'
-  | 'present'
-  | 'half_day'
-  | 'absent'
-  | 'checkout_missing';
+  | "not_tracked"
+  | "not_checked_in_yet"
+  | "in_progress"
+  | "weekly_off"
+  | "holiday"
+  | "worked_on_holiday"
+  | "leave"
+  | "half_day_leave"
+  | "present"
+  | "half_day"
+  | "absent"
+  | "checkout_missing";
 
 /** The closed marker union (the flags the sheet renders). */
 export type DayMarker =
-  | 'corrected'
-  | 'leave_pending'
-  | 'checkout_missing'
-  | 'fake_location_attempt';
+  "corrected" | "leave_pending" | "checkout_missing" | "fake_location_attempt";
 
-export type AttendanceSource = 'gps' | 'manual' | null;
+export type AttendanceSource = "gps" | "manual" | null;
 
 /** The audit value shape inside `latestCorrection` (any of the 12 keys —
  *  a seeded old_value carries the day's FR-10 grade). */
@@ -125,25 +122,25 @@ export interface MeDayStatusesResponse {
 }
 
 const STATUS_KEYS: readonly DayStatusKey[] = [
-  'not_tracked',
-  'not_checked_in_yet',
-  'in_progress',
-  'weekly_off',
-  'holiday',
-  'worked_on_holiday',
-  'leave',
-  'half_day_leave',
-  'present',
-  'half_day',
-  'absent',
-  'checkout_missing',
+  "not_tracked",
+  "not_checked_in_yet",
+  "in_progress",
+  "weekly_off",
+  "holiday",
+  "worked_on_holiday",
+  "leave",
+  "half_day_leave",
+  "present",
+  "half_day",
+  "absent",
+  "checkout_missing",
 ];
 
 const MARKER_KEYS: readonly DayMarker[] = [
-  'corrected',
-  'leave_pending',
-  'checkout_missing',
-  'fake_location_attempt',
+  "corrected",
+  "leave_pending",
+  "checkout_missing",
+  "fake_location_attempt",
 ];
 
 /**
@@ -153,22 +150,22 @@ const MARKER_KEYS: readonly DayMarker[] = [
  * change can never drift between the calendar, the sheet and the history.
  */
 export const DAY_STATUS_LABELS: Record<DayStatusKey, string> = {
-  not_tracked: 'Not tracked',
-  not_checked_in_yet: 'Not checked in yet',
-  in_progress: 'In progress',
-  weekly_off: 'Weekly off',
-  holiday: 'Holiday',
-  worked_on_holiday: 'Worked on holiday',
-  leave: 'Leave',
-  half_day_leave: 'Half-day leave',
-  present: 'Present',
-  half_day: 'Half day',
-  absent: 'Absent',
-  checkout_missing: 'Check-out missing',
+  not_tracked: "Not tracked",
+  not_checked_in_yet: "Not checked in yet",
+  in_progress: "In progress",
+  weekly_off: "Weekly off",
+  holiday: "Holiday",
+  worked_on_holiday: "Worked on holiday",
+  leave: "Leave",
+  half_day_leave: "Half-day leave",
+  present: "Present",
+  half_day: "Half day",
+  absent: "Absent",
+  checkout_missing: "Check-out missing",
 };
 
 const isStatusKey = (value: unknown): value is DayStatusKey =>
-  typeof value === 'string' && STATUS_KEYS.includes(value as DayStatusKey);
+  typeof value === "string" && STATUS_KEYS.includes(value as DayStatusKey);
 
 /**
  * Whitelist-normalizes one row. The status word is the contract: an unknown
@@ -177,18 +174,18 @@ const isStatusKey = (value: unknown): value is DayStatusKey =>
  */
 function normalizeRow(raw: unknown): DayStatusRow {
   const record =
-    typeof raw === 'object' && raw !== null
+    typeof raw === "object" && raw !== null
       ? (raw as Record<string, unknown>)
       : null;
   if (record == null || !isStatusKey(record.status)) {
     throw new Error(
       `day-statuses: unknown or missing status word ${JSON.stringify(
-        record?.status ?? raw,
-      )}`,
+        record?.status ?? raw
+      )}`
     );
   }
   if (
-    typeof record.workDate !== 'string' ||
+    typeof record.workDate !== "string" ||
     !/^\d{4}-\d{2}-\d{2}$/.test(record.workDate)
   ) {
     // Same fail-closed rule as the status: a bogus-keyed row would silently
@@ -196,8 +193,8 @@ function normalizeRow(raw: unknown): DayStatusRow {
     // normalizer exists to prevent.
     throw new Error(
       `day-statuses: missing or malformed workDate ${JSON.stringify(
-        record.workDate ?? null,
-      )}`,
+        record.workDate ?? null
+      )}`
     );
   }
   const row = raw as DayStatusRow;
@@ -207,11 +204,10 @@ function normalizeRow(raw: unknown): DayStatusRow {
     // 20-1: a drifted wire that drops the id fails CLOSED to null — the
     // sheet's leave CTAs read `!= null`, never a maybe-undefined.
     leaveRequestId:
-      typeof row.leaveRequestId === 'string' ? row.leaveRequestId : null,
+      typeof row.leaveRequestId === "string" ? row.leaveRequestId : null,
     markers: Array.isArray(row.markers)
-      ? row.markers.filter(
-          (marker): marker is DayMarker =>
-            MARKER_KEYS.includes(marker as DayMarker),
+      ? row.markers.filter((marker): marker is DayMarker =>
+          MARKER_KEYS.includes(marker as DayMarker)
         )
       : [],
   };
@@ -219,7 +215,7 @@ function normalizeRow(raw: unknown): DayStatusRow {
 
 function normalizeDays(raw: unknown): DayStatusRow[] {
   if (!Array.isArray(raw)) {
-    throw new Error('day-statuses: `days` is not a list');
+    throw new Error("day-statuses: `days` is not a list");
   }
   // Map (not a lenient filter): one bad row fails the WHOLE fetch.
   return raw.map(normalizeRow);
@@ -229,11 +225,11 @@ function normalizeDays(raw: unknown): DayStatusRow[] {
 export async function fetchDayStatuses(
   employeeId: string,
   from: string,
-  to: string,
+  to: string
 ): Promise<DayStatusesResponse> {
   const res = await apiClient.get<DayStatusesResponse>(
-    '/attendance/day-statuses',
-    { params: { employeeId, from, to } },
+    "/attendance/day-statuses",
+    { params: { employeeId, from, to } }
   );
   return { ...res.data, days: normalizeDays(res.data.days) };
 }
@@ -241,11 +237,11 @@ export async function fetchDayStatuses(
 /** `GET /attendance/me/day-statuses` — the JWT identity's own range. */
 export async function fetchMyDayStatuses(
   from: string,
-  to: string,
+  to: string
 ): Promise<MeDayStatusesResponse> {
   const res = await apiClient.get<MeDayStatusesResponse>(
-    '/attendance/me/day-statuses',
-    { params: { from, to } },
+    "/attendance/me/day-statuses",
+    { params: { from, to } }
   );
   return { ...res.data, days: normalizeDays(res.data.days) };
 }

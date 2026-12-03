@@ -5,21 +5,21 @@
  * Always pressable: BE 2-4 guarantees the row's `id`, and that id is what a
  * tap navigates to `JobDetail` with. Dumb by design: props in, UI out.
  */
-import { StyleSheet, Text, View } from 'react-native';
-import { Calendar } from 'lucide-react-native';
-import { Badge, Card } from '../../../components/ui';
-import { colors, spacing, typography } from '../../../theme';
-import { statusToBadge } from '../../jobs/format';
-import type { JobHistoryItem } from '../../../services';
+import { StyleSheet, Text, View } from "react-native";
+import { Calendar } from "lucide-react-native";
+import { Badge, Card } from "../../../components/ui";
+import { colors, spacing, typography } from "../../../theme";
+import { statusToBadge } from "../../jobs/format";
+import type { JobHistoryItem } from "../../../services";
 
 /** Badge labels — the one title-case exception in the design system. */
 const STATUS_LABEL = {
-  done: 'Done',
-  progress: 'In Progress',
-  scheduled: 'Scheduled',
-  pendingApproval: 'Pending approval',
-  rejected: 'Rejected',
-  cancelled: 'Cancelled',
+  done: "Done",
+  progress: "In Progress",
+  scheduled: "Scheduled",
+  pendingApproval: "Pending approval",
+  rejected: "Rejected",
+  cancelled: "Cancelled",
 } as const;
 
 type Props = {
@@ -31,7 +31,12 @@ export function HistoryRow({ item, onPress }: Props) {
   const badgeStatus = statusToBadge(item.status);
 
   return (
-    <Card padding="md" interactive onPress={() => onPress(item)} style={styles.card}>
+    <Card
+      padding="md"
+      interactive
+      onPress={() => onPress(item)}
+      style={styles.card}
+    >
       <View style={styles.topRow}>
         <Text style={styles.jobNumber} numberOfLines={1}>
           {item.jobNumber}
@@ -54,10 +59,10 @@ export function HistoryRow({ item, onPress }: Props) {
 function dateLine(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
-  return date.toLocaleDateString('en-IN', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
+  return date.toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
   });
 }
 
@@ -66,9 +71,9 @@ const styles = StyleSheet.create({
     gap: spacing.s2,
   },
   topRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
   },
   jobNumber: {
     ...typography.bodyStrong,
@@ -77,8 +82,8 @@ const styles = StyleSheet.create({
     marginRight: spacing.s2,
   },
   metaRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
   },
   metaText: {

@@ -32,7 +32,9 @@ let reachable = false;
  * registrant at a time (the technician tree is a singleton); a later
  * registration replaces the earlier one, mirroring resetRegistry.
  */
-export function registerAttendanceAccessRefresh(fn: AttendanceAccessRefresh): () => void {
+export function registerAttendanceAccessRefresh(
+  fn: AttendanceAccessRefresh
+): () => void {
   refreshListener = fn;
   return () => {
     if (refreshListener === fn) {
@@ -58,7 +60,7 @@ export function isAttendanceReachable(): boolean {
 
 /** True for every `attendance.*` event type (matched in the notifications layer). */
 export function isAttendanceEventType(eventType: string): boolean {
-  return typeof eventType === 'string' && eventType.startsWith('attendance.');
+  return typeof eventType === "string" && eventType.startsWith("attendance.");
 }
 
 /** 401/epoch reset: drop the registrant and slam the tab shut. */

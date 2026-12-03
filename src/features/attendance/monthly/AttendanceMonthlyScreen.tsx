@@ -37,7 +37,7 @@
  * pushed-screen chrome the pane host already provides — the back header
  * and the top SafeArea inset (pull-to-refresh already exists).
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   AccessibilityInfo,
   AppState,
@@ -46,29 +46,32 @@ import {
   StyleSheet,
   Text,
   View,
-} from 'react-native';
-import { Users } from 'lucide-react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { useFocusEffect } from '@react-navigation/native';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { EmptyState, Skeleton } from '../../../components/ui';
-import { MonthlyEmptyArt } from './MonthlyEmptyArt';
-import { MonthChipStrip } from './MonthChipStrip';
-import { colors, spacing } from '../../../theme';
-import type { RootStackParamList } from '../../../navigation/types';
-import ScreenHeader from '../offices/ScreenHeader';
-import { WorkspaceSelector } from '../dashboard/WorkspaceSelector';
-import { OfficeFilterSheet } from '../dashboard/OfficeFilterSheet';
-import { LoadErrorRetry } from '../dashboard/LoadErrorRetry';
-import { MonthlyEmployeeRow, ROW_HEIGHT } from './MonthlyEmployeeRow';
-import { MONTHLY_ERROR_COPY, useMonthlyData } from './useMonthlyData';
+} from "react-native";
+import { Users } from "lucide-react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useFocusEffect } from "@react-navigation/native";
+import type { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { EmptyState, Skeleton } from "../../../components/ui";
+import { MonthlyEmptyArt } from "./MonthlyEmptyArt";
+import { MonthChipStrip } from "./MonthChipStrip";
+import { colors, spacing } from "../../../theme";
+import type { RootStackParamList } from "../../../navigation/types";
+import ScreenHeader from "../offices/ScreenHeader";
+import { WorkspaceSelector } from "../dashboard/WorkspaceSelector";
+import { OfficeFilterSheet } from "../dashboard/OfficeFilterSheet";
+import { LoadErrorRetry } from "../dashboard/LoadErrorRetry";
+import { MonthlyEmployeeRow, ROW_HEIGHT } from "./MonthlyEmployeeRow";
+import { MONTHLY_ERROR_COPY, useMonthlyData } from "./useMonthlyData";
 
-type StackProps = NativeStackScreenProps<RootStackParamList, 'AttendanceMonthly'>;
+type StackProps = NativeStackScreenProps<
+  RootStackParamList,
+  "AttendanceMonthly"
+>;
 
-type Props = Omit<StackProps, 'route'> & {
+type Props = Omit<StackProps, "route"> & {
   /** The navigator's route — absent when hosted as a tab pane (the page
    *  owns the route; embedded panes never read its params). */
-  route?: StackProps['route'];
+  route?: StackProps["route"];
   /** Tab-pane hosting: no pushed-screen header, no top SafeArea inset. */
   embedded?: boolean;
 };
@@ -77,13 +80,16 @@ type Props = Omit<StackProps, 'route'> & {
  *  swap doesn't jump (the container gap matches the rows' gap). */
 const SKELETON_ROWS = 6;
 
-export default function AttendanceMonthlyScreen({ navigation, embedded }: Props) {
+export default function AttendanceMonthlyScreen({
+  navigation,
+  embedded,
+}: Props) {
   // Back that works from anywhere (the AttendanceHome goBackSafely idiom).
   const goBackSafely = useCallback(() => {
     if (navigation.canGoBack()) {
       navigation.goBack();
     } else {
-      navigation.navigate('MainTabs');
+      navigation.navigate("MainTabs");
     }
   }, [navigation]);
 
@@ -111,7 +117,7 @@ export default function AttendanceMonthlyScreen({ navigation, embedded }: Props)
     if (refreshingRef.current) return;
     refreshingRef.current = true;
     setIsRefreshing(true);
-    AccessibilityInfo.announceForAccessibility('Refreshing attendance');
+    AccessibilityInfo.announceForAccessibility("Refreshing attendance");
     try {
       await load();
     } finally {
@@ -133,15 +139,15 @@ export default function AttendanceMonthlyScreen({ navigation, embedded }: Props)
   useFocusEffect(
     useCallback(() => {
       void load();
-    }, [load]),
+    }, [load])
   );
 
   // AppState-active refetch (the useCheckInOut idiom), gated to focus —
   // a foregrounding while this screen is deep in the stack is not an
   // appearance.
   useEffect(() => {
-    const sub = AppState.addEventListener('change', appState => {
-      if (appState === 'active' && navigation.isFocused()) void load();
+    const sub = AppState.addEventListener("change", (appState) => {
+      if (appState === "active" && navigation.isFocused()) void load();
     });
     return () => {
       // Some environments (jest's RN preset) return no subscription.
@@ -164,7 +170,7 @@ export default function AttendanceMonthlyScreen({ navigation, embedded }: Props)
   const employees = paramLoading ? null : (data?.employees ?? null);
 
   return (
-    <SafeAreaView style={styles.root} edges={embedded ? [] : ['top']}>
+    <SafeAreaView style={styles.root} edges={embedded ? [] : ["top"]}>
       {embedded ? null : <ScreenHeader title="Monthly" onBack={goBackSafely} />}
 
       <ScrollView
@@ -172,15 +178,16 @@ export default function AttendanceMonthlyScreen({ navigation, embedded }: Props)
           styles.content,
           ((employees !== null && employees.length === 0) ||
             (data === null && firstLoadError !== null)) &&
-          styles.contentCentered,
+            styles.contentCentered,
         ]}
         showsVerticalScrollIndicator={false}
-        refreshControl={refreshControl}>
+        refreshControl={refreshControl}
+      >
         {/* The office filter — static chrome, renders in every posture.
             officesCount null: NO Sites pill (Q2 — the pill costs a standing
             second fetch and adds nothing to a month-end review). */}
         <WorkspaceSelector
-          label={pickedOffice ? pickedOffice.name : 'All offices'}
+          label={pickedOffice ? pickedOffice.name : "All offices"}
           officesCount={null}
           onPress={() => setFilterSheetVisible(true)}
         />
@@ -196,10 +203,7 @@ export default function AttendanceMonthlyScreen({ navigation, embedded }: Props)
               Number(yearMonth.slice(0, 4)),
               Number(yearMonth.slice(5, 7)),
             ];
-            const [ty, tm] = [
-              Number(ym.slice(0, 4)),
-              Number(ym.slice(5, 7)),
-            ];
+            const [ty, tm] = [Number(ym.slice(0, 4)), Number(ym.slice(5, 7))];
             shiftMonth((ty - cy) * 12 + (tm - cm));
           }}
         />
@@ -223,7 +227,11 @@ export default function AttendanceMonthlyScreen({ navigation, embedded }: Props)
               </View>
             }
             icon={
-              <Users size={26} color={colors.status.neutral.fg} strokeWidth={1.5} />
+              <Users
+                size={26}
+                color={colors.status.neutral.fg}
+                strokeWidth={1.5}
+              />
             }
             title="Couldn't load the monthly view"
             description="Check your connection and try again."
@@ -242,19 +250,23 @@ export default function AttendanceMonthlyScreen({ navigation, embedded }: Props)
                 </View>
               }
               icon={
-                <Users size={26} color={colors.status.neutral.fg} strokeWidth={1.5} />
+                <Users
+                  size={26}
+                  color={colors.status.neutral.fg}
+                  strokeWidth={1.5}
+                />
               }
               title="No attendance to review"
               description="No one has tracked days in this month. Try another month or office."
             />
           ) : (
             <View style={styles.rows}>
-              {employees.map(row => (
+              {employees.map((row) => (
                 <MonthlyEmployeeRow
                   key={row.employeeId}
                   row={row}
                   onPress={() =>
-                    navigation.navigate('AttendanceEmployeeMonth', {
+                    navigation.navigate("AttendanceEmployeeMonth", {
                       employeeId: row.employeeId,
                       employeeName: row.employeeName,
                       yearMonth,
@@ -285,7 +297,7 @@ export default function AttendanceMonthlyScreen({ navigation, embedded }: Props)
         visible={filterSheetVisible}
         selected={pickedOffice ? pickedOffice.id : null}
         stats={null}
-        onPick={office => {
+        onPick={(office) => {
           onPickOffice(office);
           setFilterSheetVisible(false);
         }}

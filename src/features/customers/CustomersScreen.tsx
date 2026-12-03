@@ -18,7 +18,7 @@
  * the match semantics mirror the backend `q` (name OR phone) to keep a later
  * server-side switch invisible.
  */
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
@@ -27,25 +27,30 @@ import {
   Text,
   TextInput as RNTextInput,
   View,
-} from 'react-native';
-import { ChevronLeft, Search, Users, UserPlus } from 'lucide-react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { useFocusEffect, useNavigation } from '@react-navigation/native';
-import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { Button, EmptyState, IconButton, InlineError } from '../../components/ui';
-import { useCanWrite } from '../auth';
-import { colors, radius, spacing, touch, typography } from '../../theme';
-import type { RootStackParamList } from '../../navigation/types';
-import { CustomerRow } from './components/CustomerRow';
-import { filterCustomers } from './format';
-import { loadCustomers, useCustomers } from './useCustomers';
-import type { Customer } from './types';
+} from "react-native";
+import { ChevronLeft, Search, Users, UserPlus } from "lucide-react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useFocusEffect, useNavigation } from "@react-navigation/native";
+import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import {
+  Button,
+  EmptyState,
+  IconButton,
+  InlineError,
+} from "../../components/ui";
+import { useCanWrite } from "../auth";
+import { colors, radius, spacing, touch, typography } from "../../theme";
+import type { RootStackParamList } from "../../navigation/types";
+import { CustomerRow } from "./components/CustomerRow";
+import { filterCustomers } from "./format";
+import { loadCustomers, useCustomers } from "./useCustomers";
+import type { Customer } from "./types";
 
-type Navigation = NativeStackNavigationProp<RootStackParamList, 'MainTabs'>;
+type Navigation = NativeStackNavigationProp<RootStackParamList, "MainTabs">;
 
 export default function CustomersScreen() {
   const navigation = useNavigation<Navigation>();
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState("");
 
   const { customers, isLoading, error, hasCustomers, refresh } = useCustomers();
 
@@ -59,7 +64,7 @@ export default function CustomersScreen() {
   useFocusEffect(
     useCallback(() => {
       void loadCustomers();
-    }, []),
+    }, [])
   );
 
   // Pull-to-refresh runs over rows already on screen, where the store's
@@ -79,7 +84,7 @@ export default function CustomersScreen() {
 
   const filtered = useMemo(
     () => filterCustomers(customers, query),
-    [customers, query],
+    [customers, query]
   );
 
   // `AddCustomerScreen` pushes the created row into the shared store
@@ -95,15 +100,15 @@ export default function CustomersScreen() {
     if (navigation.canGoBack()) {
       navigation.goBack();
     } else {
-      navigation.navigate('MainTabs');
+      navigation.navigate("MainTabs");
     }
   }, [navigation]);
 
   const handleAdd = () =>
-    navigation.navigate('AddCustomer', { returnRouteName: 'Customers' });
+    navigation.navigate("AddCustomer", { returnRouteName: "Customers" });
 
   const handleOpenCustomer = (customer: Customer) => {
-    navigation.navigate('CustomerDetail', { customerId: customer.id });
+    navigation.navigate("CustomerDetail", { customerId: customer.id });
   };
 
   const refreshControl = (
@@ -116,11 +121,16 @@ export default function CustomersScreen() {
   );
 
   return (
-    <SafeAreaView style={styles.root} edges={['top']}>
+    <SafeAreaView style={styles.root} edges={["top"]}>
       <View style={styles.header}>
         {/* Back affordance — this screen stacks on the root stack now (it was
             a tab root until 2026-10). Same ghost ChevronLeft as ScreenHeader. */}
-        <IconButton variant="ghost" size="md" label="Go back" onPress={goBackSafely}>
+        <IconButton
+          variant="ghost"
+          size="md"
+          label="Go back"
+          onPress={goBackSafely}
+        >
           <ChevronLeft size={22} color={colors.textStrong} strokeWidth={2} />
         </IconButton>
         <Text style={styles.title}>Customers</Text>
@@ -131,7 +141,10 @@ export default function CustomersScreen() {
             size="md"
             shape="pill"
             onPress={handleAdd}
-            leadingIcon={<UserPlus size={18} color={colors.onPrimary} strokeWidth={2.5} />}>
+            leadingIcon={
+              <UserPlus size={18} color={colors.onPrimary} strokeWidth={2.5} />
+            }
+          >
             Add
           </Button>
         ) : null}
@@ -172,7 +185,7 @@ export default function CustomersScreen() {
 
           <FlatList
             data={filtered}
-            keyExtractor={item => item.id}
+            keyExtractor={(item) => item.id}
             renderItem={({ item }) => (
               <CustomerRow customer={item} onPress={handleOpenCustomer} />
             )}
@@ -185,13 +198,21 @@ export default function CustomersScreen() {
             ListEmptyComponent={
               query.trim() ? (
                 <EmptyState
-                  icon={<Search size={36} color={colors.primary} strokeWidth={1.5} />}
+                  icon={
+                    <Search
+                      size={36}
+                      color={colors.primary}
+                      strokeWidth={1.5}
+                    />
+                  }
                   title="No matches"
                   description={`No customer matches "${query.trim()}".`}
                 />
               ) : error ? (
                 <EmptyState
-                  icon={<Users size={36} color={colors.danger} strokeWidth={1.5} />}
+                  icon={
+                    <Users size={36} color={colors.danger} strokeWidth={1.5} />
+                  }
                   title="Couldn't load customers"
                   description={error}
                 />
@@ -199,12 +220,14 @@ export default function CustomersScreen() {
                 // No CTA in the centre — the "Add" button in the header is the
                 // single entry point, so this stays informational.
                 <EmptyState
-                  icon={<Users size={36} color={colors.primary} strokeWidth={1.5} />}
+                  icon={
+                    <Users size={36} color={colors.primary} strokeWidth={1.5} />
+                  }
                   title="No customers yet"
                   description={
                     canWrite
-                      ? 'Customers are added automatically when you create a job, or you can add them manually.'
-                      : 'Customers your team adds will show up here.'
+                      ? "Customers are added automatically when you create a job, or you can add them manually."
+                      : "Customers your team adds will show up here."
                   }
                 />
               )
@@ -223,10 +246,10 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surfacePage,
   },
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
-    justifyContent: 'space-between',
+    justifyContent: "space-between",
     paddingHorizontal: spacing.s4,
     paddingTop: spacing.s4,
     paddingBottom: spacing.s3,
@@ -245,8 +268,8 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.borderSubtle,
   },
   searchField: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
     height: touch.comfort,
     paddingHorizontal: spacing.s4,
@@ -263,8 +286,8 @@ const styles = StyleSheet.create({
   },
   centered: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   bannerWrap: {
     paddingHorizontal: spacing.s4,

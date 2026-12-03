@@ -27,54 +27,67 @@
  * Attendance tab's pattern. (The basename collision rule: the technician
  * tab screen owns `AttendanceTabScreen.tsx` in features/attendance/me/.)
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
-import { BackHandler, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import type { CompositeScreenProps } from '@react-navigation/native';
-import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import {
-  CalendarDays,
-  CalendarOff,
-  CalendarRange,
-} from 'lucide-react-native';
-import { colors, spacing } from '../../../theme';
-import { useCanWrite } from '../../auth';
-import { attendanceSetupService } from '../../../services';
-import type { SetupState } from '../../../services';
-import { loadMyProfile, useMyProfile } from '../../profile';
-import { SegmentedControl } from '../../../components/ui';
-import type { SegmentOption } from '../../../components/ui';
-import type { MainTabParamList } from '../../../navigation/types';
-import type { RootStackParamList } from '../../../navigation/types';
-import AttendanceDashboardScreen from '../dashboard/AttendanceDashboardScreen';
-import AttendanceMonthlyScreen from '../monthly/AttendanceMonthlyScreen';
-import OwnerLeaveScreen from '../leave/OwnerLeaveScreen';
-import ScreenHeader from '../offices/ScreenHeader';
-import { SetupPending } from './SetupPending';
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
+import { BackHandler, StyleSheet, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import type { CompositeScreenProps } from "@react-navigation/native";
+import type { BottomTabScreenProps } from "@react-navigation/bottom-tabs";
+import type { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { CalendarDays, CalendarOff, CalendarRange } from "lucide-react-native";
+import { colors, spacing } from "../../../theme";
+import { useCanWrite } from "../../auth";
+import { attendanceSetupService } from "../../../services";
+import type { SetupState } from "../../../services";
+import { loadMyProfile, useMyProfile } from "../../profile";
+import { SegmentedControl } from "../../../components/ui";
+import type { SegmentOption } from "../../../components/ui";
+import type { MainTabParamList } from "../../../navigation/types";
+import type { RootStackParamList } from "../../../navigation/types";
+import AttendanceDashboardScreen from "../dashboard/AttendanceDashboardScreen";
+import AttendanceMonthlyScreen from "../monthly/AttendanceMonthlyScreen";
+import OwnerLeaveScreen from "../leave/OwnerLeaveScreen";
+import ScreenHeader from "../offices/ScreenHeader";
+import { SetupPending } from "./SetupPending";
 
-
-type TabsProps = BottomTabScreenProps<MainTabParamList, 'Attendance'>;
+type TabsProps = BottomTabScreenProps<MainTabParamList, "Attendance">;
 type Props = CompositeScreenProps<
   TabsProps,
   NativeStackScreenProps<RootStackParamList>
 >;
 
-type AttendanceTabKey = 'today' | 'monthly' | 'leave';
+type AttendanceTabKey = "today" | "monthly" | "leave";
 
 /** A pane's stack navigation as the leaf's props see it — only the phantom
  *  screen-name brand differs from this page's composite navigation, which
  *  is what the casts at the pane sites name for tsc. */
 type PaneNavigation<S extends keyof RootStackParamList> =
-  NativeStackScreenProps<RootStackParamList, S>['navigation'];
+  NativeStackScreenProps<RootStackParamList, S>["navigation"];
 
 // The segments' glyphs (the mockup's calendar family) — the attendance
 // tiles' progress blue, one vocabulary.
 const SEGMENT_ICONS: Record<AttendanceTabKey, ReactNode> = {
-  today: <CalendarDays size={16} color={colors.status.progress.solid} strokeWidth={1.5} />,
-  monthly: <CalendarRange size={16} color={colors.status.progress.solid} strokeWidth={1.5} />,
-  leave: <CalendarOff size={16} color={colors.status.progress.solid} strokeWidth={1.5} />,
+  today: (
+    <CalendarDays
+      size={16}
+      color={colors.status.progress.solid}
+      strokeWidth={1.5}
+    />
+  ),
+  monthly: (
+    <CalendarRange
+      size={16}
+      color={colors.status.progress.solid}
+      strokeWidth={1.5}
+    />
+  ),
+  leave: (
+    <CalendarOff
+      size={16}
+      color={colors.status.progress.solid}
+      strokeWidth={1.5}
+    />
+  ),
 };
 
 export default function AttendanceTabHomeScreen({ navigation, route }: Props) {
@@ -117,7 +130,7 @@ export default function AttendanceTabHomeScreen({ navigation, route }: Props) {
   // keeps rendering outside a navigator (the optional calls are real
   // no-ops there; the navigator always provides both methods).
   useEffect(() => {
-    const unsubscribe = navigation.addListener?.('focus', () => {
+    const unsubscribe = navigation.addListener?.("focus", () => {
       runGate();
       void loadMyProfile();
     });
@@ -128,7 +141,7 @@ export default function AttendanceTabHomeScreen({ navigation, route }: Props) {
   // landing) seeds it — no Today flash before the switch.
   const [activeTab, setActiveTab] = useState<AttendanceTabKey>(() => {
     const tab = route.params?.tab;
-    return tab === 'monthly' || tab === 'leave' ? tab : 'today';
+    return tab === "monthly" || tab === "leave" ? tab : "today";
   });
 
   // Tab params persist across navigations: consume and clear (the Jobs
@@ -137,7 +150,11 @@ export default function AttendanceTabHomeScreen({ navigation, route }: Props) {
   // could never re-fire. Invalid/absent params are ignored.
   const paramTab = route.params?.tab;
   useEffect(() => {
-    if (paramTab !== 'today' && paramTab !== 'monthly' && paramTab !== 'leave') {
+    if (
+      paramTab !== "today" &&
+      paramTab !== "monthly" &&
+      paramTab !== "leave"
+    ) {
       return;
     }
     setActiveTab(paramTab);
@@ -158,7 +175,7 @@ export default function AttendanceTabHomeScreen({ navigation, route }: Props) {
   // tab set with Today selected — a Leave choice dies with the write role,
   // exactly like the Leave segment itself.
   const visibleTab: AttendanceTabKey =
-    canWrite || activeTab !== 'leave' ? activeTab : 'today';
+    canWrite || activeTab !== "leave" ? activeTab : "today";
 
   // Back that works from anywhere (the AttendanceHome goBackSafely idiom)
   // and unwinds the SEGMENTS first (owner, 2026-12-01): Monthly and Leave
@@ -167,14 +184,14 @@ export default function AttendanceTabHomeScreen({ navigation, route }: Props) {
   // Home with the segment lost. From Today it pops what sits on the stack,
   // or lands on the tab group for a deep-link arrival.
   const goBackSafely = useCallback(() => {
-    if (activeTab !== 'today') {
-      setActiveTab('today');
+    if (activeTab !== "today") {
+      setActiveTab("today");
       return;
     }
     if (navigation.canGoBack()) {
       navigation.goBack();
     } else {
-      navigation.navigate('MainTabs');
+      navigation.navigate("MainTabs");
     }
   }, [activeTab, navigation]);
 
@@ -185,14 +202,17 @@ export default function AttendanceTabHomeScreen({ navigation, route }: Props) {
   // covers this tab, back belongs to that screen and this listener must
   // stay out of its way.
   useEffect(() => {
-    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (navigation.isFocused?.() === false) return false;
-      if (activeTab !== 'today') {
-        setActiveTab('today');
-        return true;
+    const subscription = BackHandler.addEventListener(
+      "hardwareBackPress",
+      () => {
+        if (navigation.isFocused?.() === false) return false;
+        if (activeTab !== "today") {
+          setActiveTab("today");
+          return true;
+        }
+        return false;
       }
-      return false;
-    });
+    );
     return () => subscription.remove();
   }, [activeTab, navigation]);
 
@@ -206,25 +226,25 @@ export default function AttendanceTabHomeScreen({ navigation, route }: Props) {
 
   if (showSetupPending) {
     return (
-      <SafeAreaView style={styles.root} edges={['top']}>
+      <SafeAreaView style={styles.root} edges={["top"]}>
         <ScreenHeader title="Attendance" onBack={goBackSafely} />
         <SetupPending
           currentStep={setupState.currentStep}
-          onContinue={() => navigation.navigate('AttendanceSetupWizard')}
+          onContinue={() => navigation.navigate("AttendanceSetupWizard")}
         />
       </SafeAreaView>
     );
   }
 
   const segments: Array<SegmentOption<AttendanceTabKey>> = [
-    { value: 'today', label: 'Today', icon: SEGMENT_ICONS.today },
-    { value: 'monthly', label: 'Monthly', icon: SEGMENT_ICONS.monthly },
+    { value: "today", label: "Today", icon: SEGMENT_ICONS.today },
+    { value: "monthly", label: "Monthly", icon: SEGMENT_ICONS.monthly },
     // Leave exists only for a writer — a viewer cannot read leave requests.
     ...(canWrite
       ? [
           {
-            value: 'leave' as const,
-            label: 'Leave',
+            value: "leave" as const,
+            label: "Leave",
             icon: SEGMENT_ICONS.leave,
             badge: pendingLeave > 0 ? pendingLeave : undefined,
           },
@@ -233,7 +253,7 @@ export default function AttendanceTabHomeScreen({ navigation, route }: Props) {
   ];
 
   return (
-    <SafeAreaView style={styles.root} edges={['top']}>
+    <SafeAreaView style={styles.root} edges={["top"]}>
       <ScreenHeader title="Attendance" onBack={goBackSafely} />
 
       <View style={styles.controls}>
@@ -251,21 +271,25 @@ export default function AttendanceTabHomeScreen({ navigation, route }: Props) {
           every stack method the leaf uses, the cast only names the
           screen-name brand tsc can't see through (leaf screens stay
           cast-free). */}
-      {visibleTab === 'today' ? (
+      {visibleTab === "today" ? (
         <AttendanceDashboardScreen
-          navigation={navigation as unknown as PaneNavigation<'AttendanceDashboard'>}
+          navigation={
+            navigation as unknown as PaneNavigation<"AttendanceDashboard">
+          }
           embedded
         />
       ) : null}
-      {visibleTab === 'monthly' ? (
+      {visibleTab === "monthly" ? (
         <AttendanceMonthlyScreen
-          navigation={navigation as unknown as PaneNavigation<'AttendanceMonthly'>}
+          navigation={
+            navigation as unknown as PaneNavigation<"AttendanceMonthly">
+          }
           embedded
         />
       ) : null}
-      {visibleTab === 'leave' ? (
+      {visibleTab === "leave" ? (
         <OwnerLeaveScreen
-          navigation={navigation as unknown as PaneNavigation<'OwnerLeave'>}
+          navigation={navigation as unknown as PaneNavigation<"OwnerLeave">}
           embedded
         />
       ) : null}

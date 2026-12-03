@@ -8,20 +8,20 @@
  *
  * Navigation is owned by the screen, not the hook.
  */
-import { useCallback, useRef, useState } from 'react';
-import { useFocusEffect } from '@react-navigation/native';
-import { weeklyOffsService } from '../../../services';
+import { useCallback, useRef, useState } from "react";
+import { useFocusEffect } from "@react-navigation/native";
+import { weeklyOffsService } from "../../../services";
 import type {
   ApiError,
   SetWeeklyOffRequest,
   WeeklyOffDefaultResponse,
-} from '../../../services';
+} from "../../../services";
 
 export interface UseWeeklyOffsResult {
-  defaultView: WeeklyOffDefaultResponse['default'];
-  nextView: WeeklyOffDefaultResponse['next'];
-  history: WeeklyOffDefaultResponse['history'];
-  configured: WeeklyOffDefaultResponse['configured'];
+  defaultView: WeeklyOffDefaultResponse["default"];
+  nextView: WeeklyOffDefaultResponse["next"];
+  history: WeeklyOffDefaultResponse["history"];
+  configured: WeeklyOffDefaultResponse["configured"];
   /**
    * Skeleton contract (15-6 review docblock pass): `isLoading && !hasLoaded`
    * is the FIRST load only — the screen renders its full-screen spinner for
@@ -39,7 +39,9 @@ export interface UseWeeklyOffsResult {
    * re-fetch fails (a refresh-only failure must not mask a successful save
    * — see `fetchDefault`'s fallback path).
    */
-  saveDefault: (input: SetWeeklyOffRequest) => Promise<WeeklyOffDefaultResponse>;
+  saveDefault: (
+    input: SetWeeklyOffRequest
+  ) => Promise<WeeklyOffDefaultResponse>;
   saveError: ApiError | null;
   isSaving: boolean;
 }
@@ -84,7 +86,7 @@ export function useWeeklyOffs(): UseWeeklyOffsResult {
   // failure keeps the previous rows and lands in `error` as before.
   const fetchDefault = useCallback(
     async (
-      fallback?: WeeklyOffDefaultResponse,
+      fallback?: WeeklyOffDefaultResponse
     ): Promise<WeeklyOffDefaultResponse | null> => {
       const seq = ++fetchSeqRef.current;
       if (
@@ -122,23 +124,20 @@ export function useWeeklyOffs(): UseWeeklyOffsResult {
         if (seq === fetchSeqRef.current) setIsLoading(false);
       }
     },
-    [],
+    []
   );
 
   // Resolves when the refetch settles, so pull-to-refresh can clear its
   // spinner on completion (15-6 review iteration 1). Fire-and-forget
   // callers (`void refresh()`) are unaffected.
-  const refresh = useCallback(
-    async () => {
-      await fetchDefault();
-    },
-    [fetchDefault],
-  );
+  const refresh = useCallback(async () => {
+    await fetchDefault();
+  }, [fetchDefault]);
 
   useFocusEffect(
     useCallback(() => {
       void fetchDefault();
-    }, [fetchDefault]),
+    }, [fetchDefault])
   );
 
   const saveDefault = useCallback(
@@ -163,7 +162,7 @@ export function useWeeklyOffs(): UseWeeklyOffsResult {
         setIsSaving(false);
       }
     },
-    [fetchDefault],
+    [fetchDefault]
   );
 
   return {
