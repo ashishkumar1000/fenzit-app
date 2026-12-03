@@ -27,7 +27,6 @@
 import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import type { ReactNode } from 'react';
-// eslint-disable-next-line prettier/prettier -- file budget: one import line
 import { Avatar, Button, InlineError, InlineNotice, Sheet } from '../../../components/ui';
 import { colors, radius, spacing, typography } from '../../../theme';
 import type { LeaveRequestRow } from '../../../services/resources/attendanceLeave';
