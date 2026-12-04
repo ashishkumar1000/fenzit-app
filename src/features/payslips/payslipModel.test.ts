@@ -7,12 +7,14 @@
  * negatives, "Overdrawn by" below zero), and the poll budget constants
  * (5s ticks, ~60s hard stop).
  */
+import type { PayslipExtrasNote } from "../../services";
 import {
   PAYSLIP_POLL_MAX_TICKS,
   PAYSLIP_POLL_MS,
   balanceCaption,
   balanceRemainingCopy,
   deductionLabel,
+  extrasNoteCopy,
   formatDayMonthLong,
   formatDays,
   formatMonthLong,
@@ -182,5 +184,90 @@ describe("poll budget constants", () => {
   it("5s ticks, 12 ticks ≈ the 60s hard stop", () => {
     expect(PAYSLIP_POLL_MS).toBe(5_000);
     expect(PAYSLIP_POLL_MAX_TICKS).toBe(12);
+  });
+});
+
+describe("deductionLabel — extra-payment recoveries (28-17)", () => {
+  const id = "3f2a9c1e-5b7d-4e8a-9c3b-1a2b3c4d5e6f";
+
+  it("offcycle-recovery:<id>:<label> → Recovery: <label>, never the id", () => {
+    expect(deductionLabel(`offcycle-recovery:${id}:Canteen 10 Nov`)).toBe(
+      "Recovery: Canteen 10 Nov"
+    );
+  });
+
+  it("a label holding colons keeps them", () => {
+    expect(deductionLabel(`offcycle-recovery:${id}:Advance: Diwali`)).toBe(
+      "Recovery: Advance: Diwali"
+    );
+  });
+
+  it("an older token without the id still strips the prefix", () => {
+    expect(deductionLabel("offcycle-recovery:Advance clawback")).toBe(
+      "Recovery: Advance clawback"
+    );
+  });
+
+  it("an empty label falls back to plain Recovery", () => {
+    expect(deductionLabel(`offcycle-recovery:${id}:`)).toBe("Recovery");
+    expect(deductionLabel("offcycle-recovery:")).toBe("Recovery");
+  });
+
+  it("an uppercase uuid is stripped too", () => {
+    expect(
+      deductionLabel(`offcycle-recovery:${id.toUpperCase()}:Canteen`)
+    ).toBe("Recovery: Canteen");
+  });
+
+  it("an older bare label shaped like hex-and-dashes is kept whole", () => {
+    expect(
+      deductionLabel("offcycle-recovery:abcdefabcdefabcdefabcdefabcdefabcdef:x")
+    ).toBe("Recovery: abcdefabcdefabcdefabcdefabcdefabcdef:x");
+  });
+
+  it("two same-reason recoveries differ by id yet read the same label", () => {
+    const other = "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee";
+    expect(deductionLabel(`offcycle-recovery:${id}:Canteen`)).toBe(
+      deductionLabel(`offcycle-recovery:${other}:Canteen`)
+    );
+  });
+});
+
+describe("extrasNoteCopy (28-17)", () => {
+  it("recovered only", () => {
+    expect(
+      extrasNoteCopy({ recoveredThisMonth: "15000.00", carriedToNextRun: null })
+    ).toBe("Recovered ₹15,000.00 this month from extra payments.");
+  });
+
+  it("recovered and carried, two decimals, Indian grouping", () => {
+    expect(
+      extrasNoteCopy({
+        recoveredThisMonth: "14200.00",
+        carriedToNextRun: "5800.00",
+      })
+    ).toBe(
+      "Recovered ₹14,200.00 this month from extra payments. ₹5,800.00 will be recovered from the next salary."
+    );
+  });
+
+  it("carried only (no recovered clause)", () => {
+    expect(
+      extrasNoteCopy({ recoveredThisMonth: "0.00", carriedToNextRun: "0.01" })
+    ).toBe("₹0.01 will be recovered from the next salary.");
+  });
+
+  it.each([
+    [undefined],
+    [null],
+    [{}],
+    [{ recoveredThisMonth: null, carriedToNextRun: null }],
+    [{ recoveredThisMonth: "0.00", carriedToNextRun: "0.00" }],
+    [{ recoveredThisMonth: "abc", carriedToNextRun: "" }],
+    [{ recoveredThisMonth: "-5.00", carriedToNextRun: "NaN" }],
+    [{ recoveredThisMonth: "1e3", carriedToNextRun: "0x10" }],
+    [{ recoveredThisMonth: " 5 ", carriedToNextRun: "0.004" }],
+  ])("nothing to say for %j → null", (note) => {
+    expect(extrasNoteCopy(note as unknown as PayslipExtrasNote)).toBeNull();
   });
 });

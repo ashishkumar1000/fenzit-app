@@ -89,6 +89,7 @@ export { payslipsService } from "./payrollPayslips";
 export type {
   PayslipDeductionLine,
   PayslipEarningLine,
+  PayslipExtrasNote,
   PayslipLeaveBalance,
   PayslipPdf,
   PayslipPdfRequestView,

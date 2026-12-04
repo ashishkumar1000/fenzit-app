@@ -36,6 +36,7 @@ import {
   deductionLabel,
   formatDayMonthLong,
   formatDays,
+  extrasNoteCopy,
   formatMonthLong,
 } from "./payslipModel";
 
@@ -83,6 +84,7 @@ export default function PayslipDetailScreen({ navigation, route }: Props) {
   );
 
   const payslip = detail.payslip;
+  const extrasNote = payslip ? extrasNoteCopy(payslip.extrasNote) : null;
 
   // The button's posture follows the live pdf status (the hook's
   // three-state tap owns what a tap does).
@@ -158,9 +160,9 @@ export default function PayslipDetailScreen({ navigation, route }: Props) {
 
             <Card style={styles.section}>
               <Text style={styles.sectionTitle}>Earnings</Text>
-              {payslip.earningLines.map((line) => (
+              {payslip.earningLines.map((line, index) => (
                 <MoneyRow
-                  key={line.name}
+                  key={`${line.name}:${index}`}
                   label={line.name}
                   amount={line.amount}
                 />
@@ -175,16 +177,19 @@ export default function PayslipDetailScreen({ navigation, route }: Props) {
             <Card style={styles.section}>
               <Text style={styles.sectionTitle}>Deductions</Text>
               {payslip.deductionLines.length > 0 ? (
-                payslip.deductionLines.map((line) => (
+                payslip.deductionLines.map((line, index) => (
                   <MoneyRow
-                    key={`${line.source}:${line.amount}`}
+                    key={`${line.source}:${index}`}
                     label={deductionLabel(line.source)}
                     amount={line.amount}
                   />
                 ))
-              ) : (
+              ) : extrasNote === null ? (
                 <Text style={styles.emptyLines}>No deductions this month.</Text>
-              )}
+              ) : null}
+              {extrasNote !== null ? (
+                <Text style={styles.extrasNote}>{extrasNote}</Text>
+              ) : null}
               <MoneyRow
                 label="Total deductions"
                 amount={payslip.totalDeductions}
@@ -309,6 +314,11 @@ const styles = StyleSheet.create({
   moneyStrong: {
     ...typography.bodyStrong,
     color: colors.textStrong,
+  },
+  extrasNote: {
+    ...typography.bodySm,
+    color: colors.textMuted,
+    marginVertical: spacing.s1,
   },
   emptyLines: {
     ...typography.bodySm,

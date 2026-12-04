@@ -10,7 +10,8 @@
  *   - the POST response's `status` (`queued|generating|ready|failed`) —
  *     never rendered, only used to decide "poll now".
  */
-import type { PayslipDeductionLine, PayslipPdfStatus } from "../../services";
+import type { PayslipExtrasNote, PayslipPdfStatus } from "../../services";
+import { formatRupee } from "../../utils/formatRupee";
 
 /** How often the PDF poll refetches the detail while it is in flight. */
 export const PAYSLIP_POLL_MS = 5_000;
@@ -68,15 +69,26 @@ export function payslipPdfBadge(status: PayslipPdfStatus): {
   }
 }
 
+const OFFCYCLE_PREFIX = "offcycle-recovery:";
+// `<lineId (uuid)>:<label>`; an older backend sent the bare label.
+const OFFCYCLE_ID =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}:([\s\S]*)$/i;
+
 /**
  * Deduction rows' human labels — the wire's `source` is a machine token
- * (`pf_employee | tds | head:<name> | recovery:<YYYY-MM>`). Earnings'
+ * (`pf_employee | tds | head:<name> | recovery:<YYYY-MM> |
+ * offcycle-recovery:<lineId>:<label>`). Earnings'
  * `name` is already human and renders verbatim.
  */
 export function deductionLabel(source: string): string {
   if (source === "pf_employee") return "PF — employee share";
   if (source === "tds") return "TDS";
   if (source.startsWith("head:")) return source.slice("head:".length);
+  if (source.startsWith(OFFCYCLE_PREFIX)) {
+    const rest = source.slice(OFFCYCLE_PREFIX.length);
+    const label = (OFFCYCLE_ID.exec(rest)?.[1] ?? rest).trim();
+    return label === "" ? "Recovery" : `Recovery: ${label}`;
+  }
   if (source.startsWith("recovery:")) {
     return `Recovery (${formatMonthLong(source.slice("recovery:".length))})`;
   }
@@ -122,4 +134,35 @@ export function balanceCaption(
 export function payslipDaysCopy(paidDays: number, lopDays: number): string {
   const paid = `${formatDays(paidDays)} ${paidDays === 1 ? "paid day" : "paid days"}`;
   return lopDays > 0 ? `${paid} · ${formatDays(lopDays)} LOP` : paid;
+}
+
+/**
+ * The extra-payment sentence under Deductions (28-17) — same words as the
+ * PDF: what was recovered this month and what the next salary will collect.
+ * `null` when neither figure is above zero (absent, null, garbage, "0.00").
+ */
+export function extrasNoteCopy(
+  note: PayslipExtrasNote | null | undefined
+): string | null {
+  // Plain decimal strings only ("1e3", "0x10" are not money); under half a
+  // paisa rounds to zero so the sentence never reads "₹0.00".
+  const money = (value: string | null | undefined) => {
+    if (typeof value !== "string" || !/^\d+(\.\d+)?$/.test(value)) return 0;
+    const cents = Math.round(Number(value) * 100);
+    return cents > 0 ? cents / 100 : 0;
+  };
+  const recovered = money(note?.recoveredThisMonth);
+  const carried = money(note?.carriedToNextRun);
+  const parts: string[] = [];
+  if (recovered > 0) {
+    parts.push(
+      `Recovered ${formatRupee(recovered, { alwaysDecimals: true })} this month from extra payments.`
+    );
+  }
+  if (carried > 0) {
+    parts.push(
+      `${formatRupee(carried, { alwaysDecimals: true })} will be recovered from the next salary.`
+    );
+  }
+  return parts.length > 0 ? parts.join(" ") : null;
 }

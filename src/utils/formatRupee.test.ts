@@ -61,3 +61,18 @@ describe("non-finite renders ₹0 — never NaN", () => {
     expect(formatRupee(Infinity)).toBe("₹0");
   });
 });
+
+describe("formatRupee alwaysDecimals (28-17)", () => {
+  it("keeps .00 when asked", () => {
+    expect(formatRupee(14200, { alwaysDecimals: true })).toBe("₹14,200.00");
+  });
+  it("non-finite stays safe", () => {
+    expect(formatRupee(NaN, { alwaysDecimals: true })).toBe("₹0.00");
+  });
+  it("default still drops .00", () => {
+    expect(formatRupee(14200)).toBe("₹14,200");
+  });
+  it("a paisa figure is unchanged either way", () => {
+    expect(formatRupee(1234.56, { alwaysDecimals: true })).toBe("₹1,234.56");
+  });
+});

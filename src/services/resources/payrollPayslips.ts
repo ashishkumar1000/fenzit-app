@@ -69,10 +69,17 @@ export interface PayslipEarningLine {
 }
 
 /** One deduction line — `source` is a MACHINE token the FE labels:
- *  `pf_employee` | `tds` | `head:<name>` | `recovery:<YYYY-MM>`. */
+ *  `pf_employee` | `tds` | `head:<name>` | `recovery:<YYYY-MM>` |
+ *  `offcycle-recovery:<lineId>:<label>` (an extra-payment recovery). */
 export interface PayslipDeductionLine {
   source: string;
   amount: number;
+}
+
+/** The payslip's extra-payment note (story 28-12): decimal strings. */
+export interface PayslipExtrasNote {
+  recoveredThisMonth?: string | null;
+  carriedToNextRun?: string | null;
 }
 
 /** The payslip view (fenzit-be `PayslipView`). Fields the app renders
@@ -120,6 +127,9 @@ export interface PayslipView {
   deductionLines: PayslipDeductionLine[];
   leaveBalances: PayslipLeaveBalance[];
   warnings: string[];
+  /** What extra payments recovered this month / carried to the next run
+   *  (decimal strings). Absent on a backend older than story 28-12. */
+  extrasNote?: PayslipExtrasNote | null;
   createdAt: string;
   pdf: PayslipPdf;
 }

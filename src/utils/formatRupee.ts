@@ -30,14 +30,18 @@ function groupIndian(digits: string): string {
  * `1500` → `₹1,500`; `123456.5` → `₹1,23,456.50`; `-500` → `−₹500`.
  * Non-finite input renders as `₹0` — the wire's money fields are
  * numbers, but a `null`/undefined slip of an older backend must never
- * print `NaN` on a payslip.
+ * print `NaN` on a payslip. `alwaysDecimals` keeps `.00` (`₹14,200.00`) for
+ * sentences that quote an exact amount.
  */
-export function formatRupee(amount: number): string {
+export function formatRupee(
+  amount: number,
+  options?: { alwaysDecimals?: boolean }
+): string {
   const safe = Number.isFinite(amount) ? amount : 0;
   const sign = safe < 0 ? "−" : "";
   const abs = Math.abs(safe);
   const fixed = abs.toFixed(2);
   const [whole, frac] = fixed.split(".");
-  const fracPart = frac === "00" ? "" : `.${frac}`;
+  const fracPart = frac === "00" && !options?.alwaysDecimals ? "" : `.${frac}`;
   return `${sign}${RUPEE_SIGN}${groupIndian(whole)}${fracPart}`;
 }

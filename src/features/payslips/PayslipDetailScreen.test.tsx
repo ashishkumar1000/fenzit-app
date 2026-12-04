@@ -235,6 +235,100 @@ describe("PayslipDetailScreen", () => {
     expect(view).not.toContain("head:");
   });
 
+  it("shows extra-payment recoveries by label and the recovered/carried sentence", () => {
+    usePayslipDetailMock.mockReturnValue(
+      hookState({
+        payslip: makePayslip({
+          deductionLines: [
+            { source: "pf_employee", amount: 1800 },
+            {
+              source:
+                "offcycle-recovery:3f2a9c1e-5b7d-4e8a-9c3b-1a2b3c4d5e6f:Canteen",
+              amount: 500,
+            },
+            {
+              source:
+                "offcycle-recovery:aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee:Canteen",
+              amount: 500,
+            },
+          ],
+          totalDeductions: 2800,
+          extrasNote: {
+            recoveredThisMonth: "1000.00",
+            carriedToNextRun: "250.50",
+          },
+        }),
+      })
+    );
+    const errorSpy = jest.spyOn(console, "error").mockImplementation(() => {});
+    const view = texts(renderScreen(makeNavigation()).root);
+    expect(
+      errorSpy.mock.calls.some((c) => String(c[0]).includes("same key"))
+    ).toBe(false);
+    errorSpy.mockRestore();
+    expect(view.filter((t) => t === "Recovery: Canteen")).toHaveLength(2);
+    expect(view.some((t) => t.includes("offcycle-recovery"))).toBe(false);
+    expect(view).toContain(
+      "Recovered ₹1,000.00 this month from extra payments. ₹250.50 will be recovered from the next salary."
+    );
+  });
+
+  it("two extra earnings with one label both render", () => {
+    usePayslipDetailMock.mockReturnValue(
+      hookState({
+        payslip: makePayslip({
+          earningLines: [
+            { name: "Bonus", amount: 1000 },
+            { name: "Bonus", amount: 1000 },
+          ],
+        }),
+      })
+    );
+    const errorSpy = jest.spyOn(console, "error").mockImplementation(() => {});
+    const view = texts(renderScreen(makeNavigation()).root);
+    expect(
+      errorSpy.mock.calls.some((c) => String(c[0]).includes("same key"))
+    ).toBe(false);
+    errorSpy.mockRestore();
+    expect(view.filter((t) => t === "Bonus")).toHaveLength(2);
+  });
+
+  it("no sentence when the backend sends no extrasNote (older backend)", () => {
+    usePayslipDetailMock.mockReturnValue(hookState({ payslip: makePayslip() }));
+    const view = texts(renderScreen(makeNavigation()).root);
+    expect(view.some((t) => /recovered/i.test(t))).toBe(false);
+  });
+
+  it("no sentence when both figures are zero", () => {
+    usePayslipDetailMock.mockReturnValue(
+      hookState({
+        payslip: makePayslip({
+          extrasNote: { recoveredThisMonth: "0.00", carriedToNextRun: "0.00" },
+        }),
+      })
+    );
+    const view = texts(renderScreen(makeNavigation()).root);
+    expect(view.some((t) => /recovered/i.test(t))).toBe(false);
+  });
+
+  it("a carry with no deduction rows shows the sentence, not 'No deductions'", () => {
+    usePayslipDetailMock.mockReturnValue(
+      hookState({
+        payslip: makePayslip({
+          deductionLines: [],
+          totalDeductions: 0,
+          extrasNote: {
+            recoveredThisMonth: "0.00",
+            carriedToNextRun: "5800.00",
+          },
+        }),
+      })
+    );
+    const view = texts(renderScreen(makeNavigation()).root);
+    expect(view).toContain("₹5,800.00 will be recovered from the next salary.");
+    expect(view).not.toContain("No deductions this month.");
+  });
+
   it("a month with no deduction lines says so honestly", () => {
     usePayslipDetailMock.mockReturnValue(
       hookState({
