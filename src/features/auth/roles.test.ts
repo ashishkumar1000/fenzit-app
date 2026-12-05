@@ -111,6 +111,7 @@ describe("hasCompanyAccess", () => {
     role: "company_admin",
     tenantId: "t1",
     platformAdmin: false,
+    isOwner: null,
   } as const;
 
   it.each(["company_admin", "employee", "viewer"] as const)(

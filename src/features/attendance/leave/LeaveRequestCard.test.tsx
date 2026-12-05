@@ -199,4 +199,30 @@ describe("LeaveRequestCard — the manager queue read-only note (24-5)", () => {
       root.findAll((n) => n.type === Button && n.props.onPress === onApprove)
     ).toHaveLength(1);
   });
+
+  it("an approved row with a read-only note hides Revoke and shows the note", () => {
+    const onRevoke = jest.fn();
+    let renderer!: ReactTestRenderer.ReactTestRenderer;
+    act(() => {
+      renderer = create(
+        <LeaveRequestCard
+          request={row({ status: "approved" })}
+          onRevoke={onRevoke}
+          readOnlyNote="Someone closer to Arya decides this."
+        />
+      );
+    });
+    expect(textsInOrder(renderer.root)).not.toContain("Revoke");
+    expect(textsInOrder(renderer.root)).toContain(
+      "Someone closer to Arya decides this."
+    );
+  });
+
+  it("an approved row without a note still offers Revoke", () => {
+    const onRevoke = jest.fn();
+    const root = renderCard(row({ status: "approved" }), { onRevoke });
+    expect(
+      root.findAll((n) => n.type === Button && n.props.onPress === onRevoke)
+    ).toHaveLength(1);
+  });
 });

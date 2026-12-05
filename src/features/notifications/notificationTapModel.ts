@@ -34,7 +34,10 @@ import {
 } from "../../services/attendanceAccessEvents";
 import { logEvent } from "../../services/telemetry";
 import type { UserRole } from "../../services";
-import { ATTENDANCE_NOTIFICATION_EVENT } from "../attendance/notifications/notificationEvents";
+import {
+  ATTENDANCE_NOTIFICATION_EVENT,
+  isOwnAttendanceEvent,
+} from "../attendance/notifications/notificationEvents";
 import {
   REPORT_FAILED_EVENT,
   REPORT_READY_EVENT,
@@ -61,6 +64,8 @@ export type NotificationTapTarget =
   | { readonly route: "Reports" }
   | { readonly route: "AttendanceDashboard" }
   | { readonly route: "TechnicianTabsAttendance" }
+  /** Plan 28-20: a tracked admin's/viewer's own attendance (Account tab push). */
+  | { readonly route: "MyAttendance" }
   | {
       readonly route: "YourTeam";
       readonly params: { readonly segment: "leave" };
@@ -128,11 +133,14 @@ export function tapTargetForReportCard(
  */
 export function tapTargetForAttendance(
   tap: "attendance-guarded" | "dashboard",
-  attendanceReachable: () => boolean
+  attendanceReachable: () => boolean,
+  tracked = false
 ): NotificationTapTarget | null {
   if (tap === "dashboard") return { route: "AttendanceDashboard" };
   if (!attendanceReachable()) return null;
-  return { route: "TechnicianTabsAttendance" };
+  return tracked
+    ? { route: "MyAttendance" }
+    : { route: "TechnicianTabsAttendance" };
 }
 
 /**
@@ -150,7 +158,8 @@ export function tapTargetForAttendance(
 export function tapTargetForLeave(
   tap: "owner-pending" | "owner-all" | "attendance-guarded" | "team-pending",
   role: UserRole | null,
-  attendanceReachable: () => boolean
+  attendanceReachable: () => boolean,
+  tracked = false
 ): NotificationTapTarget | null {
   if (tap === "team-pending") {
     // An admin has no team surface (the gate is non-admin + headcount);
@@ -161,7 +170,9 @@ export function tapTargetForLeave(
   }
   if (tap === "attendance-guarded") {
     if (!attendanceReachable()) return null;
-    return { route: "TechnicianTabsAttendance" };
+    return tracked
+      ? { route: "MyAttendance" }
+      : { route: "TechnicianTabsAttendance" };
   }
   if (!isAdminRole(role)) {
     // A viewer or employee manager receiving an owner-style event decides it
@@ -218,7 +229,9 @@ function isNonJobEventType(eventType: string): boolean {
 export function pushTapTargetForEvent(
   eventType: string | null,
   id: string | null,
-  role: UserRole | null
+  role: UserRole | null,
+  /** Plan 28-20: a tracked admin/viewer's OWN attendance/leave event opens their own screen. */
+  tracked = false
 ): NotificationTapTarget | null {
   if (eventType === null) return null;
 
@@ -234,12 +247,20 @@ export function pushTapTargetForEvent(
       eventType === ATTENDANCE_NOTIFICATION_EVENT.REMINDER_NOT_CHECKED_IN
         ? "dashboard"
         : "attendance-guarded",
-      isAttendanceReachable
+      isAttendanceReachable,
+      tracked
     );
   }
   // attendance.* rows — a technician surface (15-10): the guarded tab.
-  if (isEmployeeRole(role) && isAttendanceEventType(eventType)) {
-    return tapTargetForAttendance("attendance-guarded", isAttendanceReachable);
+  if (
+    (isEmployeeRole(role) && isAttendanceEventType(eventType)) ||
+    (tracked && isOwnAttendanceEvent(eventType))
+  ) {
+    return tapTargetForAttendance(
+      "attendance-guarded",
+      isAttendanceReachable,
+      tracked
+    );
   }
   // Leave — Epic 24 widens the recipients to any manager (admin, employee or
   // viewer). The two review events land on the owner's queue for an admin
@@ -265,10 +286,14 @@ export function pushTapTargetForEvent(
     return tapTargetForLeave("owner-all", role, isAttendanceReachable);
   }
   if (
-    isEmployeeRole(role) &&
+    (isEmployeeRole(role) || tracked) &&
     (LEAVE_EMPLOYEE_EVENTS as readonly string[]).includes(eventType)
   ) {
-    return tapTargetForAttendance("attendance-guarded", isAttendanceReachable);
+    return tapTargetForAttendance(
+      "attendance-guarded",
+      isAttendanceReachable,
+      tracked
+    );
   }
   // Job events — the registry's fallback: a row with a job id is a job
   // card (any workflow step key), routed to the role's viewer. A null id
@@ -304,6 +329,7 @@ function kindOfTarget(target: NotificationTapTarget): NotificationTapKind {
       return "report";
     case "AttendanceDashboard":
     case "TechnicianTabsAttendance":
+    case "MyAttendance":
       return "attendance";
     case "OwnerLeave":
       return "leave";
@@ -343,6 +369,9 @@ export function openTapTarget(
       return;
     case "TechnicianTabsAttendance":
       navigate("TechnicianTabs", { screen: "Attendance" });
+      return;
+    case "MyAttendance":
+      navigate("MyAttendance");
       return;
     case "OwnerLeave":
       navigate("OwnerLeave", {

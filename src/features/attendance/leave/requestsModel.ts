@@ -14,6 +14,7 @@
  * stale, so the next entry refetches its first page.
  */
 import type { LeaveRequestRow } from "../../../services/resources/attendanceLeave";
+import { decisionNote } from "../../team/teamModel";
 
 /** The six filters: All + the five derived statuses (web LEAVE_STATUSES
  *  order). Each non-all filter maps 1:1 onto the wire `status=` value. */
@@ -308,5 +309,28 @@ export function countsTotal(counts: LeaveCounts): number {
     counts.revoked +
     counts.cancelled +
     counts.rejected
+  );
+}
+
+/**
+ * Read-only note for a row the API says the caller may not decide
+ * (`decision.canDecide === false`, e.g. an admin outside the resolved
+ * approvers). PENDING rows always get one. APPROVED rows (Revoke is gated by
+ * the same approver walk) get one only for a routing reason: the wire answers
+ * `not_pending` for every decided row, which says nothing about Revoke.
+ * Null = actionable, or no `decision` on the wire.
+ */
+export function pendingReadOnlyNote(request: LeaveRequestRow): string | null {
+  const decision = request.decision;
+  if (decision?.canDecide !== false) return null;
+  const routed =
+    decision.reason === "higher_manager" || decision.reason === "unresolved";
+  if (request.status === "approved" && !routed) return null;
+  if (request.status !== "pending" && request.status !== "approved") {
+    return null;
+  }
+  return (
+    decisionNote(decision, request.employeeName) ??
+    "You can't decide this request."
   );
 }

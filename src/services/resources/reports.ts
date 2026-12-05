@@ -58,7 +58,8 @@ export interface CreateReportResponse {
 export interface ReportListItem {
   id: string;
   reportType: string;
-  range: { startDate: string; endDate: string };
+  /** Null dates for a payslip row (no date range). */
+  range: { startDate: string | null; endDate: string | null };
   /** Selected technician count; null = all technicians of the company. */
   technicianCount: number | null;
   /** Selected office count (office-scoped reports); null otherwise. */

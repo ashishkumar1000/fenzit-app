@@ -31,6 +31,7 @@ import {
   hasCompanyAccess,
   isAdminRole,
   isEmployeeRole,
+  isTrackedMember,
   useAuth,
   expireSession,
   revokeCompanyAccess,
@@ -242,6 +243,7 @@ function App() {
             role: result.role,
             tenantId: result.tenantId,
             platformAdmin: result.platformAdmin,
+            isOwner: result.isOwner,
           });
         }}
       />
@@ -263,6 +265,7 @@ function App() {
       <FirstRunFlow
         role={session?.role ?? null}
         notice={mismatchNotice(intent, session?.role ?? null)}
+        tracked={isTrackedMember(session)}
         onDone={completeFirstRun}
       />
     );

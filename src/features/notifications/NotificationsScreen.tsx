@@ -72,6 +72,7 @@ import type {
   TechnicianTabParamList,
 } from "../../navigation/types";
 import { useAuth } from "../auth/useAuth";
+import { isTrackedMember } from "../auth/roles";
 import {
   loadMoreNotifications,
   loadNotifications,
@@ -166,6 +167,9 @@ export default function NotificationsScreen({ navigation }: Props) {
   // The screen is only reachable with a company session; `company_admin` is
   // also the bootstrap fallback so the original behaviour is the default.
   const role: SessionRole = session?.role ?? "company_admin";
+  // Plan 28-20: a tracked admin/viewer's own attendance/leave rows open their
+  // own screens; the owner keeps today's behaviour.
+  const tracked = isTrackedMember(session);
   const {
     items,
     isLoading,
@@ -273,14 +277,14 @@ export default function NotificationsScreen({ navigation }: Props) {
   // row, under "All" only. Owner job/report rows are classified exactly as
   // before, so this is additive.
   const genericCards = useMemo(
-    () => buildGenericCards(items, role),
-    [items, role]
+    () => buildGenericCards(items, role, tracked),
+    [items, role, tracked]
   );
   // Story 15-10: attendance.* rows (technician) — composed-copy cards whose
   // tap is guarded by the access seam (no Attendance tab for `none`).
   const attendanceCards = useMemo(
-    () => buildAttendanceCards(items, role),
-    [items, role]
+    () => buildAttendanceCards(items, role, tracked),
+    [items, role, tracked]
   );
   // Story 17-6: the leave cards — role-keyed, composed copy per the D5
   // table, each with its own glyph and tap target.
@@ -367,12 +371,16 @@ export default function NotificationsScreen({ navigation }: Props) {
   // no-op and the nested-delegate form) live in the shared tap model.
   const handleAttendanceCardPress = useCallback(
     (card: AttendanceNotificationCardData) => {
-      const target = tapTargetForAttendance(card.tap, isAttendanceReachable);
+      const target = tapTargetForAttendance(
+        card.tap,
+        isAttendanceReachable,
+        tracked
+      );
       if (target === null) return;
       for (const id of card.unreadIds) void markNotificationRead(id);
       openTapTarget(navigate, target, "inbox");
     },
-    [markNotificationRead, navigate]
+    [markNotificationRead, navigate, tracked]
   );
 
   // 17-6: leave-card taps. Owner cards land on the Leave surface's right
@@ -383,12 +391,17 @@ export default function NotificationsScreen({ navigation }: Props) {
   // no-ops — the tab no longer exists for them.
   const handleLeaveCardPress = useCallback(
     (card: LeaveNotificationCardData) => {
-      const target = tapTargetForLeave(card.tap, role, isAttendanceReachable);
+      const target = tapTargetForLeave(
+        card.tap,
+        role,
+        isAttendanceReachable,
+        tracked
+      );
       if (target === null) return;
       for (const id of card.unreadIds) void markNotificationRead(id);
       openTapTarget(navigate, target, "inbox");
     },
-    [markNotificationRead, navigate, role]
+    [markNotificationRead, navigate, role, tracked]
   );
 
   // Firebase plan (user decision 2026-11-07): an assignment card's tap is

@@ -47,6 +47,7 @@ const SIGNED_IN = {
   role: "employee",
   tenantId: "tenant-1",
   platformAdmin: false,
+  isOwner: null,
 };
 
 beforeEach(() => {
@@ -72,6 +73,7 @@ it("hands the store the server answer and resets nothing when the company is unc
     role: "employee",
     tenantId: "tenant-1",
     platformAdmin: false,
+    isOwner: null,
   });
   expect(resetMock).not.toHaveBeenCalled();
 });
@@ -83,6 +85,7 @@ it("clears role and tenant when the company membership is gone", async () => {
     role: null,
     tenantId: null,
     platformAdmin: false,
+    isOwner: null,
   });
 });
 
@@ -102,6 +105,7 @@ it("resets the old company data before writing a session for a different company
     role: "viewer",
     tenantId: "tenant-2",
     platformAdmin: false,
+    isOwner: null,
   });
 });
 
@@ -118,6 +122,7 @@ it("treats a role the app does not know as no access, never as a real role", asy
     role: null,
     tenantId: "tenant-1",
     platformAdmin: false,
+    isOwner: null,
   });
 });
 
@@ -146,6 +151,7 @@ it("retries on the next trigger after a failed call", async () => {
     role: null,
     tenantId: null,
     platformAdmin: false,
+    isOwner: null,
   });
 });
 
@@ -181,6 +187,7 @@ it("resets company data when the role changes inside the same company", async ()
     role: "viewer",
     tenantId: "tenant-1",
     platformAdmin: false,
+    isOwner: null,
   });
 });
 
@@ -206,6 +213,7 @@ it("never writes user A's access onto user B when B signs in during A's call", a
     role: "employee",
     tenantId: "tenant-9",
     platformAdmin: false,
+    isOwner: null,
   } as const;
   let finish!: (value: unknown) => void;
   getAccess
@@ -233,6 +241,7 @@ it("still syncs a newly signed-in person while the previous person's call is run
     role: "employee",
     tenantId: "tenant-9",
     platformAdmin: false,
+    isOwner: null,
   } as const;
   let finishA!: (value: unknown) => void;
   getAccess
@@ -259,7 +268,12 @@ it("still syncs a newly signed-in person while the previous person's call is run
 });
 
 it("checks again for the current session when the answer was dropped because access changed", async () => {
-  const revoked = { role: null, tenantId: null, platformAdmin: false } as const;
+  const revoked = {
+    role: null,
+    tenantId: null,
+    platformAdmin: false,
+    isOwner: null,
+  } as const;
   let finishFirst!: (value: unknown) => void;
   getAccess
     .mockImplementationOnce(
@@ -284,5 +298,6 @@ it("checks again for the current session when the answer was dropped because acc
     role: "employee",
     tenantId: "tenant-1",
     platformAdmin: false,
+    isOwner: null,
   });
 });

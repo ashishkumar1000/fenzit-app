@@ -66,6 +66,22 @@ export function isCompanyWideRole(role: RoleLike): boolean {
   return role === "company_admin" || role === "viewer";
 }
 
+/**
+ * Tracked member: an admin or viewer who is not the owner. They mark
+ * attendance, apply for leave and get payslips like an employee (plan 28-20).
+ * `isOwner` null (not known yet) is not tracked, so self screens stay hidden
+ * until the next access sync.
+ */
+export function isTrackedMember(
+  session: { role: RoleLike; isOwner: boolean | null } | null | undefined
+): boolean {
+  return (
+    !!session &&
+    (session.role === "company_admin" || session.role === "viewer") &&
+    session.isOwner === false
+  );
+}
+
 /** May create, edit, delete or approve anything. Today only the company admin. */
 export function canWrite(role: RoleLike): boolean {
   return role === "company_admin";

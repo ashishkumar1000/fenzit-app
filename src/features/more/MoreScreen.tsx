@@ -75,6 +75,7 @@ import { bellBadgeLabel } from "../notifications/bellBadge";
 import { loadUnreadCount, useNotifications } from "../notifications";
 import { loadCustomers, useCustomers } from "../customers";
 import { DeleteAccountConfirm } from "./components/DeleteAccountConfirm";
+import { MyWorkSection } from "./components/MyWorkSection";
 import { hasTeam } from "../team/teamModel";
 import { useModuleVisible } from "../appModules";
 import type {
@@ -265,6 +266,9 @@ export default function MoreScreen({ navigation }: Props) {
             <ChevronRight size={18} color={colors.textMuted} strokeWidth={2} />
           </View>
         </Card>
+
+        {/* Plan 28-20: a tracked admin/viewer's own attendance and payslips. */}
+        <MyWorkSection onOpen={(route) => navigation.navigate(route)} />
 
         <View style={styles.section}>
           <SettingsGroup>

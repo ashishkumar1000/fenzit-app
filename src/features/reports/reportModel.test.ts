@@ -313,3 +313,22 @@ describe("scopeLabel (21-4) — the per-type row subtitle", () => {
     ).toBe("1 office · 1 employee");
   });
 });
+
+describe("formatRangeLabel - payslip rows (null range)", () => {
+  it.each([
+    ["both null", null, null],
+    ["both undefined", undefined, undefined],
+    ["empty strings", "", ""],
+    ["start only", "2026-09-01", null],
+    ["end only", null, "2026-09-07"],
+    ["start empty, end set", "", "2026-09-07"],
+  ])("%s reads 'Payslip', never throws or 'Invalid Date'", (_n, s, e) => {
+    expect(formatRangeLabel(s, e)).toBe("Payslip");
+  });
+
+  it("a normal range is unchanged", () => {
+    expect(formatRangeLabel("2026-09-01", "2026-09-07")).toBe(
+      "1 Sep – 7 Sep 2026"
+    );
+  });
+});

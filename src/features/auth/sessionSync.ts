@@ -58,6 +58,8 @@ async function runSync(started: Session): Promise<void> {
       role: tenant && isUserRole(access.role) ? access.role : null,
       tenantId: tenant ? tenant.id : null,
       platformAdmin: access.platformAdmin ?? false,
+      isOwner:
+        tenant && typeof access.isOwner === "boolean" ? access.isOwner : null,
     };
     // A different company, or a different role inside the same company: drop
     // the cached company data before the new screens mount. The same company

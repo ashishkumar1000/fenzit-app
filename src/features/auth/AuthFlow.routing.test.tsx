@@ -373,7 +373,12 @@ describe("routeAfterVerify", () => {
         platformAdmin: false,
         formerMember: false,
       })
-    ).toEqual({ role: null, tenantId: null, platformAdmin: false });
+    ).toEqual({
+      role: null,
+      tenantId: null,
+      platformAdmin: false,
+      isOwner: null,
+    });
   });
 
   it("the staff flag wins over everything else", () => {
@@ -386,7 +391,12 @@ describe("routeAfterVerify", () => {
         platformAdmin: true,
         formerMember: false,
       })
-    ).toEqual({ role: null, tenantId: null, platformAdmin: true });
+    ).toEqual({
+      role: null,
+      tenantId: null,
+      platformAdmin: true,
+      isOwner: null,
+    });
   });
 
   it("staff intent + a fresh number → notOnTeam", () => {
@@ -436,7 +446,12 @@ describe("routeAfterVerify", () => {
         },
         "staff"
       )
-    ).toEqual({ role: null, tenantId: null, platformAdmin: false });
+    ).toEqual({
+      role: null,
+      tenantId: null,
+      platformAdmin: false,
+      isOwner: null,
+    });
   });
 });
 

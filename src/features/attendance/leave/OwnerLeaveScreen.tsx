@@ -70,7 +70,11 @@ import {
 import { LeaveTypesPane } from "./LeaveTypesPane";
 import { useDetailBalances } from "./useDetailBalances";
 import { useLeaveRequests } from "./useLeaveRequests";
-import { keepRowEnrichments, type LeaveFilter } from "./requestsModel";
+import {
+  keepRowEnrichments,
+  pendingReadOnlyNote,
+  type LeaveFilter,
+} from "./requestsModel";
 
 type StackProps = NativeStackScreenProps<RootStackParamList, "OwnerLeave">;
 
@@ -446,6 +450,7 @@ function OwnerLeaveContent({
         visible={detail != null}
         request={detail}
         actionState={actionState}
+        readOnlyNote={detail ? pendingReadOnlyNote(detail) : null}
         balancesSlot={
           detail ? (
             <LeaveBalancesCard

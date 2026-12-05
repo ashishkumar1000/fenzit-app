@@ -182,7 +182,12 @@ export function formatIstDay(dateString: string): string {
 }
 
 /** The range label under a row's title: `1 Sep – 15 Sep 2026`. */
-export function formatRangeLabel(startDate: string, endDate: string): string {
+export function formatRangeLabel(
+  startDate: string | null | undefined,
+  endDate: string | null | undefined
+): string {
+  // Payslip rows carry no date range (the BE sends null dates).
+  if (!startDate || !endDate) return "Payslip";
   const year = endDate.slice(0, 4);
   return `${formatIstDay(startDate)} – ${formatIstDay(endDate)} ${year}`;
 }

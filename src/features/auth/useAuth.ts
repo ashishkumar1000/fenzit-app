@@ -55,6 +55,12 @@ export interface Session {
   tenantId: string | null;
   /** Fenzit staff — they use the web admin, never the company screens. */
   platformAdmin: boolean;
+  /**
+   * The company owner is out of attendance, leave and payroll; every other
+   * member is tracked. `null` = not known yet (login does not carry it, or an
+   * older stored session) — treated as "not tracked" until the next access sync.
+   */
+  isOwner: boolean | null;
 }
 
 /**
@@ -72,6 +78,7 @@ export function parseSession(value: unknown): Session | null {
     role: v.role as UserRole | null,
     tenantId: v.tenantId as string | null,
     platformAdmin: v.platformAdmin,
+    isOwner: typeof v.isOwner === "boolean" ? v.isOwner : null,
   };
 }
 
@@ -145,6 +152,7 @@ export function revokeCompanyAccess(): void {
     role: null,
     tenantId: null,
     platformAdmin: current.platformAdmin,
+    isOwner: null,
   });
 }
 
@@ -164,7 +172,8 @@ export function updateSessionIfChanged(next: Session): boolean {
   if (
     current.role === next.role &&
     current.tenantId === next.tenantId &&
-    current.platformAdmin === next.platformAdmin
+    current.platformAdmin === next.platformAdmin &&
+    current.isOwner === next.isOwner
   ) {
     return false;
   }

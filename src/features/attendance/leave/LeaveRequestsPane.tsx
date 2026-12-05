@@ -38,7 +38,12 @@ import { ScrollFade } from "./ScrollFade";
 import { colors, radius, spacing, typography } from "../../../theme";
 import type { LeaveRequestRow } from "../../../services/resources/attendanceLeave";
 import { LeaveRequestCard } from "./LeaveRequestCard";
-import { countsTotal, PILL_LABELS, type LeaveFilter } from "./requestsModel";
+import {
+  countsTotal,
+  pendingReadOnlyNote,
+  PILL_LABELS,
+  type LeaveFilter,
+} from "./requestsModel";
 import type { useLeaveRequests } from "./useLeaveRequests";
 
 /** The screen's write notice — rendered above the list, one at a time. */
@@ -105,6 +110,7 @@ export function LeaveRequestsPane(input: {
         renderItem={({ item }) => (
           <LeaveRequestCard
             request={item}
+            readOnlyNote={pendingReadOnlyNote(item)}
             approving={approvingId === item.id}
             onPress={() => onOpenRequest(item)}
             onApprove={() => onApprove(item)}

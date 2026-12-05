@@ -92,6 +92,22 @@ it("without a note a decidable pending row still offers Reject and Approve", () 
   expect(buttonLabels(renderer)).toContain("Reject");
 });
 
+it("an approved row with a read-only note hides Revoke; without one it offers it", () => {
+  const blocked = renderSheet({
+    request: makeRow({ status: "approved" }),
+    onRevoke: jest.fn(),
+    readOnlyNote: "Someone closer to Riya decides this.",
+  });
+  expect(buttonLabels(blocked)).not.toContain("Revoke leave");
+  expect(texts(blocked.root)).toContain("Someone closer to Riya decides this.");
+
+  const open = renderSheet({
+    request: makeRow({ status: "approved" }),
+    onRevoke: jest.fn(),
+  });
+  expect(buttonLabels(open)).toContain("Revoke leave");
+});
+
 it('openStage="reject" opens straight at the reason input', () => {
   const renderer = renderSheet({
     request: makeRow({ decision: { canDecide: true, reason: null } }),

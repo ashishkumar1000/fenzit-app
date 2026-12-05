@@ -41,7 +41,10 @@
 import type { ApiNotification, UserRole } from "../../services";
 import { isCompanyWideRole, isEmployeeRole } from "../auth/roles";
 import { isAttendanceEventType } from "../../services/attendanceAccessEvents";
-import { ATTENDANCE_NOTIFICATION_EVENT } from "../attendance/notifications/notificationEvents";
+import {
+  ATTENDANCE_NOTIFICATION_EVENT,
+  isOwnAttendanceEvent,
+} from "../attendance/notifications/notificationEvents";
 import { formatLongDate } from "../../utils/formatLongDate";
 import { isReportNotification } from "./reportNotificationModel";
 import {
@@ -72,7 +75,9 @@ export type SessionRole = UserRole;
  */
 export function notificationEventAction(
   n: ApiNotification,
-  role: SessionRole
+  role: SessionRole,
+  /** Plan 28-20: a tracked admin/viewer has their own attendance rows, like an employee. */
+  tracked = false
 ): NotificationEventAction {
   // Firebase plan (user decision 2026-11-07): a `job.assigned` row is the
   // technician's assignment notice — its own readable card, NOT a
@@ -100,7 +105,10 @@ export function notificationEventAction(
   // composed copy (the payload is display DATA, not display text) and a
   // tap-guarded deep link to the Attendance tab (the seam decides whether
   // that tab currently exists).
-  if (isEmployeeRole(role) && isAttendanceEventType(n.eventType))
+  if (
+    (isEmployeeRole(role) && isAttendanceEventType(n.eventType)) ||
+    (tracked && isOwnAttendanceEvent(n.eventType))
+  )
     return "attendance";
   // Story 17-6: the leave cards — ENUMERATED classifications of exactly the
   // shipped events. Epic 24 (24-5): the recipient set is tree-derived, not
@@ -226,10 +234,11 @@ function notCheckedInMessage(payload: Record<string, unknown>): string | null {
  *  payload degrades to an honest minimal card, never a crash. */
 export function buildAttendanceCards(
   items: ApiNotification[],
-  role: SessionRole
+  role: SessionRole,
+  tracked = false
 ): AttendanceNotificationCardData[] {
   return items
-    .filter((n) => notificationEventAction(n, role) === "attendance")
+    .filter((n) => notificationEventAction(n, role, tracked) === "attendance")
     .map((n) => {
       const payload = (n.payload ?? {}) as Record<string, unknown>;
       const isReminder = isAttendanceReminderEvent(n.eventType);
@@ -278,9 +287,13 @@ export function buildAttendanceCards(
 }
 
 /** Builds one card per generic row, preserving the list's newest-first order. */
-export function buildGenericCards(items: ApiNotification[], role: SessionRole) {
+export function buildGenericCards(
+  items: ApiNotification[],
+  role: SessionRole,
+  tracked = false
+) {
   return items
-    .filter((n) => notificationEventAction(n, role) === "generic")
+    .filter((n) => notificationEventAction(n, role, tracked) === "generic")
     .map<GenericNotificationCardData>((n) => {
       const payload = (n.payload ?? {}) as Record<string, unknown>;
       return {

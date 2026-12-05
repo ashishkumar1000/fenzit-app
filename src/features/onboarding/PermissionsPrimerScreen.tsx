@@ -62,6 +62,8 @@ type Props = {
    *  real role — employees land here (never the owner tour), so this is
    *  where their correction has to show. */
   notice?: string | null;
+  /** Plan 28-20: a tracked admin/viewer checks in too, so they read the staff copy. */
+  tracked?: boolean;
   onContinue: () => void;
 };
 
@@ -84,9 +86,10 @@ type PermKey = "location" | "camera" | "notifications";
 export default function PermissionsPrimerScreen({
   role,
   notice,
+  tracked = false,
   onContinue,
 }: Props) {
-  const isStaff = role === "employee";
+  const isStaff = role === "employee" || tracked;
 
   // Live OS state per row, probed on mount and refreshed after every Allow.
   const [perms, setPerms] = useState<Record<PermKey, PermState>>(() => ({

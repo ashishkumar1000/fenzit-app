@@ -53,6 +53,7 @@ describe("session expiry (story 5.3)", () => {
         role: "company_admin",
         tenantId: "t1",
         platformAdmin: false,
+        isOwner: null,
       });
     });
     expect(probe.status).toBe("done");
@@ -78,6 +79,7 @@ describe("session expiry (story 5.3)", () => {
         role: "employee",
         tenantId: "t2",
         platformAdmin: false,
+        isOwner: null,
       });
     });
 
@@ -136,6 +138,7 @@ describe("the returning-device flag (login greeting)", () => {
         role: "company_admin",
         tenantId: "t1",
         platformAdmin: false,
+        isOwner: null,
       });
     });
 
@@ -158,15 +161,29 @@ describe("stored session validation (roles rename)", () => {
   it.each([
     [
       "company admin",
-      { role: "company_admin", tenantId: "t1", platformAdmin: false },
+      {
+        role: "company_admin",
+        tenantId: "t1",
+        platformAdmin: false,
+        isOwner: null,
+      },
     ],
-    ["employee", { role: "employee", tenantId: "t1", platformAdmin: false }],
-    ["viewer", { role: "viewer", tenantId: "t1", platformAdmin: false }],
+    [
+      "employee",
+      { role: "employee", tenantId: "t1", platformAdmin: false, isOwner: null },
+    ],
+    [
+      "viewer",
+      { role: "viewer", tenantId: "t1", platformAdmin: false, isOwner: null },
+    ],
     [
       "a person with no company",
-      { role: null, tenantId: null, platformAdmin: false },
+      { role: null, tenantId: null, platformAdmin: false, isOwner: null },
     ],
-    ["Fenzit staff", { role: null, tenantId: null, platformAdmin: true }],
+    [
+      "Fenzit staff",
+      { role: null, tenantId: null, platformAdmin: true, isOwner: null },
+    ],
   ])("keeps a valid %s session as it is", (_name, stored) => {
     expect(parseSession(stored)).toEqual(stored);
   });

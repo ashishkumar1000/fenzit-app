@@ -81,6 +81,22 @@ export type TechnicianTabParamList = {
 export type RootStackParamList = {
   MainTabs: undefined;
   /**
+   * Plan 28-20 — the tracked admin's/viewer's own attendance (check-in/out,
+   * leave entry, My month), pushed from the Account tab. The owner never
+   * sees the row; the BE answers the owner 403 ATTENDANCE_NOT_TRACKED.
+   */
+  MyAttendance: undefined;
+  /** Plan 28-20 — the first-entry intro, pushed by `MyAttendance`'s gate. */
+  AttendanceIntro: undefined;
+  /** Plan 28-20 — own leave form (same params as the employee stack). */
+  LeaveApply: LeaveApplyParams;
+  /** Plan 28-20 — own "My month" (same params as the employee stack). */
+  AttendanceMyMonth: AttendanceMyMonthParams;
+  /** Plan 28-20 — own payslip history. */
+  MyPayslips: undefined;
+  /** Plan 28-20 — one own payslip, month-keyed. */
+  MyPayslipDetail: { month: string };
+  /**
    * `autoOpenAdd` — Home's "Add employee" quick action pushes this route
    * with the Add sheet already open, mirroring the one-tap intent (a plain
    * push would land on the list and force a second tap on "Add"). Params are

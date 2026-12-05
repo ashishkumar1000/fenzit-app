@@ -33,6 +33,7 @@ import {
   registerDeviceForRemoteMessages,
 } from "@react-native-firebase/messaging";
 import { useAuth } from "../auth/useAuth";
+import { isTrackedMember } from "../auth/roles";
 import { hasCompanyAccess } from "../auth/useRole";
 import { useMyProfile } from "../profile/useMyProfile";
 import { refreshStoresForEvent } from "../notifications/useRealtimeNotifications";
@@ -54,6 +55,10 @@ export function FirebaseBridge() {
   // never leave a stale role in a still-registered callback.
   const roleRef = useRef<UserRole | null>(session?.role ?? null);
   roleRef.current = session?.role ?? null;
+  // Plan 28-20: a tracked admin/viewer's own attendance/leave push opens
+  // their own screen (read live through a ref, like the role).
+  const trackedRef = useRef(isTrackedMember(session));
+  trackedRef.current = isTrackedMember(session);
 
   useEffect(() => {
     if (!enabled) return undefined;
@@ -92,7 +97,7 @@ export function FirebaseBridge() {
     // Taps. Background/quit: the container is ready (the app was alive in
     // the background) — navigate now. Cold start: hold, `onReady` flushes.
     const unsubscribeOpened = onNotificationOpenedApp(messaging, (message) => {
-      handlePushTap(message, roleRef.current);
+      handlePushTap(message, roleRef.current, trackedRef.current);
     });
     // Launch tap: handled once per process. The claim is taken only when the
     // tap is actually handled, so a read cut short by teardown or a failed
@@ -102,7 +107,7 @@ export function FirebaseBridge() {
       try {
         const initial = await getInitialNotification(messaging);
         if (!disposed && initial && claimLaunchTap()) {
-          handlePushTap(initial, roleRef.current);
+          handlePushTap(initial, roleRef.current, trackedRef.current);
         }
       } catch (err) {
         console.warn("[push] initial notification read failed:", err);

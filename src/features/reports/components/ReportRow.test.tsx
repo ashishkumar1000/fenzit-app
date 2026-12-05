@@ -234,3 +234,25 @@ describe("attendance rows (21-4) — per-type title and scope", () => {
     expect(meta).toBeDefined();
   });
 });
+
+describe("ReportRow - a payslip row with no date range", () => {
+  const payslip = makeRow({
+    reportType: "payslip",
+    range: { startDate: null, endDate: null },
+  });
+
+  it("renders without crashing and shows 'Payslip' as the range", () => {
+    const { root } = renderRow(payslip);
+    const texts = root
+      .findAllByType(Text)
+      .map((t) => flatten(t.props.children));
+    expect(texts.some((t) => t.includes("Payslip"))).toBe(true);
+    expect(texts.join(" ")).not.toMatch(/Invalid|undefined|NaN/);
+  });
+
+  it("a ready payslip row is still tappable and opens that row", () => {
+    const { root, onPressItem } = renderRow(payslip);
+    act(() => tappableCard(root)!.props.onPress());
+    expect(onPressItem()).toEqual(payslip);
+  });
+});

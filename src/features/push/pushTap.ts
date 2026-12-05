@@ -64,10 +64,11 @@ function navigateViaRef(): TapNavigate {
  */
 export function handlePushTap(
   message: RemoteMessage,
-  role: UserRole | null
+  role: UserRole | null,
+  tracked = false
 ): void {
   const { type, id } = messageData(message);
-  const target = pushTapTargetForEvent(type, id, role);
+  const target = pushTapTargetForEvent(type, id, role, tracked);
   if (target === null) return; // unknown type — the app opens, no navigation
   if (navigationRef.isReady()) {
     openTapTarget(navigateViaRef(), target, "push");

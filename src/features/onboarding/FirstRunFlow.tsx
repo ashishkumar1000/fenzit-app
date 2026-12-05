@@ -25,6 +25,8 @@ import { RewardCheck } from "./components/RewardCheck";
 type Props = {
   role: UserRole | null;
   notice?: string | null;
+  /** Plan 28-20: a tracked admin/viewer (not the owner) — see the primer. */
+  tracked?: boolean;
   onDone: () => void;
 };
 
@@ -32,7 +34,7 @@ type Step = "how" | "primer" | "reward";
 
 const REWARD_MS = 1600;
 
-export default function FirstRunFlow({ role, notice, onDone }: Props) {
+export default function FirstRunFlow({ role, notice, tracked, onDone }: Props) {
   // The "How a job runs" tour is exclusive to business owners — an employee
   // (or a viewer, who is neither) starts straight at the permissions primer.
   const [step, setStep] = useState<Step>(
@@ -58,6 +60,7 @@ export default function FirstRunFlow({ role, notice, onDone }: Props) {
       <PermissionsPrimerScreen
         role={role}
         notice={notice}
+        tracked={tracked}
         onContinue={() => setStep("reward")}
       />
     );

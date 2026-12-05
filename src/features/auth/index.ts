@@ -20,6 +20,7 @@ export {
   isAdminRole,
   isCompanyWideRole,
   isEmployeeRole,
+  isTrackedMember,
   isUserRole,
   isViewerRole,
 } from "./roles";

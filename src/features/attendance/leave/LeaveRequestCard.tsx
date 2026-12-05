@@ -210,22 +210,24 @@ export function LeaveRequestCard(input: {
         </Text>
       ) : null}
 
-      {approved ? (
+      {approved && (!readOnlyNote || isPlannedAbsence(request)) ? (
         <View style={styles.actionRow}>
           {isPlannedAbsence(request) ? (
             <View style={styles.plannedTag}>
               <Text style={styles.plannedTagText}>Planned absence</Text>
             </View>
           ) : null}
-          <Button
-            variant="secondary"
-            size="sm"
-            disabled={busy}
-            onPress={onRevoke}
-            style={styles.actionBtn}
-          >
-            Revoke
-          </Button>
+          {readOnlyNote ? null : (
+            <Button
+              variant="secondary"
+              size="sm"
+              disabled={busy}
+              onPress={onRevoke}
+              style={styles.actionBtn}
+            >
+              Revoke
+            </Button>
+          )}
         </View>
       ) : null}
 

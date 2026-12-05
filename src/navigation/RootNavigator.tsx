@@ -34,6 +34,16 @@ import { SetupWizardScreen } from "../features/attendance/setup";
 import { useAppModulesLifecycle } from "../features/appModules";
 import RosterScreen from "../features/attendance/enrolments/RosterScreen";
 import DatePickerScreen from "../features/attendance/enrolments/DatePickerScreen";
+import { useAuth, isTrackedMember } from "../features/auth";
+import { useAttendanceAccessLifecycle } from "../features/attendance/me";
+import {
+  AttendanceIntroRoute,
+  LeaveApplyRoute,
+  MyAttendanceRoute,
+  MyMonthRoute,
+  MyPayslipDetailRoute,
+  MyPayslipsRoute,
+} from "./trackedSelfRoutes";
 import type { RootStackParamList } from "./types";
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -44,6 +54,27 @@ const Stack = createNativeStackNavigator<RootStackParamList>();
  * Full-screen routes that should cover the tab bar (e.g. Technicians)
  * go here, as siblings of MainTabs.
  */
+/**
+ * Boots the own-attendance access store for a tracked admin/viewer (the
+ * employee tree mounts the same hook in `TechnicianTabs`). Rendered only for
+ * them, so the owner never fires the own-self read.
+ */
+function TrackedSelfLifecycle() {
+  useAttendanceAccessLifecycle();
+  return null;
+}
+
+/** MainTabs, plus the tracked-only lifecycle (always mounted: the initial route). */
+function MainTabsHost() {
+  const { session } = useAuth();
+  return (
+    <>
+      {isTrackedMember(session) ? <TrackedSelfLifecycle /> : null}
+      <MainTabs />
+    </>
+  );
+}
+
 export default function RootNavigator() {
   // Viewers are employees too (SPEC-employee-app-visibility): the owner shell
   // hides the Your-team row the same way the technician tree does, and this is
@@ -53,7 +84,7 @@ export default function RootNavigator() {
     <Stack.Navigator initialRouteName="MainTabs">
       <Stack.Screen
         name="MainTabs"
-        component={MainTabs}
+        component={MainTabsHost}
         options={{ headerShown: false }}
       />
       <Stack.Screen
@@ -208,6 +239,39 @@ export default function RootNavigator() {
       <Stack.Screen
         name="YourTeam"
         component={YourTeamScreen}
+        options={{ headerShown: false }}
+      />
+      {/* Plan 28-20 — a tracked admin's/viewer's own screens (Account tab
+        rows). Registered for everyone; only the rows are gated, and the BE
+        refuses the owner (403 ATTENDANCE_NOT_TRACKED). */}
+      <Stack.Screen
+        name="MyAttendance"
+        component={MyAttendanceRoute}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="AttendanceIntro"
+        component={AttendanceIntroRoute}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="LeaveApply"
+        component={LeaveApplyRoute}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="AttendanceMyMonth"
+        component={MyMonthRoute}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="MyPayslips"
+        component={MyPayslipsRoute}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="MyPayslipDetail"
+        component={MyPayslipDetailRoute}
         options={{ headerShown: false }}
       />
     </Stack.Navigator>

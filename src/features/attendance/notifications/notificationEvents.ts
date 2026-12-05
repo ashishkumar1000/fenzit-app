@@ -42,6 +42,18 @@ export const ATTENDANCE_NOTIFICATION_EVENT = Object.freeze({
   REMINDER_NOT_CHECKED_IN: "attendance.reminder_not_checked_in",
 } as const);
 
+/** Plan 28-20: events addressed to the recipient about THEIR OWN attendance
+ *  (reminders are routed before this check). `attendance.fake_location` is
+ *  about a subordinate, so it is deliberately absent. */
+export function isOwnAttendanceEvent(eventType: string): boolean {
+  return (
+    eventType === ATTENDANCE_NOTIFICATION_EVENT.HOLIDAY_ADDED ||
+    eventType === ATTENDANCE_NOTIFICATION_EVENT.HOLIDAY_REMOVED ||
+    eventType === ATTENDANCE_NOTIFICATION_EVENT.REMINDER_CHECKIN ||
+    eventType === ATTENDANCE_NOTIFICATION_EVENT.REMINDER_CHECKOUT
+  );
+}
+
 export type AttendanceNotificationEvent =
   (typeof ATTENDANCE_NOTIFICATION_EVENT)[keyof typeof ATTENDANCE_NOTIFICATION_EVENT];
 

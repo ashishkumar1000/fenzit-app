@@ -74,21 +74,31 @@ export function routeAfterVerify(
 ):
   | "setup"
   | "notOnTeam"
-  | Pick<AuthResult, "role" | "tenantId" | "platformAdmin"> {
+  | Pick<AuthResult, "role" | "tenantId" | "platformAdmin" | "isOwner"> {
   if (user.platformAdmin || user.role === "platform_admin") {
-    return { role: null, tenantId: null, platformAdmin: true };
+    return { role: null, tenantId: null, platformAdmin: true, isOwner: null };
   }
   if (user.tenantId === null && user.role === null) {
     // A removed person is not new: they get the plain message, not setup.
     if (user.formerMember) {
-      return { role: null, tenantId: null, platformAdmin: false };
+      return {
+        role: null,
+        tenantId: null,
+        platformAdmin: false,
+        isOwner: null,
+      };
     }
     return intent === "staff" ? "notOnTeam" : "setup";
   }
   if (user.tenantId !== null && isUserRole(user.role)) {
-    return { role: user.role, tenantId: user.tenantId, platformAdmin: false };
+    return {
+      role: user.role,
+      tenantId: user.tenantId,
+      platformAdmin: false,
+      isOwner: null,
+    };
   }
-  return { role: null, tenantId: null, platformAdmin: false };
+  return { role: null, tenantId: null, platformAdmin: false, isOwner: null };
 }
 
 /** Turns a failed `setupCompany` call into a copy the profile screen can show directly. */
@@ -288,6 +298,7 @@ export default function AuthFlow({ onComplete, intent = null }: Props) {
         profile,
         role: "company_admin",
         platformAdmin: false,
+        isOwner: true,
         // The name the admin just entered — the backend saved it on their
         // users row, and GET /users/me returns it from now on.
         name: profile.ownerName.trim(),

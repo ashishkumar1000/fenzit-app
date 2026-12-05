@@ -68,6 +68,13 @@ import {
 import { useAttendanceSummary } from "./useAttendanceSummary";
 import { AttendanceSummaryView } from "./AttendanceSummaryView";
 import { AttendanceLeaveSection } from "./AttendanceLeaveSection";
+import {
+  AttendanceAccessUnavailable,
+  AttendanceNotSetUp,
+  useAccessStuck,
+} from "./AttendanceAccessStates";
+import { PunchSection } from "../today/PunchSection";
+import ScreenHeader from "../offices/ScreenHeader";
 import { useModuleVisible } from "../../appModules";
 import type { TechnicianTabParamList } from "../../../navigation/types";
 import type { TechnicianRootStackParamList } from "../../../navigation/types";
@@ -76,11 +83,29 @@ type TabsProps = BottomTabScreenProps<TechnicianTabParamList, "Attendance">;
 type Props = CompositeScreenProps<
   TabsProps,
   NativeStackScreenProps<TechnicianRootStackParamList>
->;
+> & {
+  /**
+   * Plan 28-20: an admin/viewer reaches their own attendance from the Account
+   * tab as a pushed screen (`MyAttendance`), not as a tab. Hosted that way it
+   * gets a Back header and the check-in/out block (an employee's lives on the
+   * Today tab), and it leaves via goBack instead of the technician Today tab.
+   */
+  stackHosted?: boolean;
+};
 
-export default function AttendanceTabScreen({ navigation }: Props) {
+export default function AttendanceTabScreen({
+  navigation,
+  stackHosted = false,
+}: Props) {
   const { status, access } = useAttendanceAccess();
   const accessState = access?.attendanceAccess ?? null;
+  const [accessStuck, restartStuckTimer] = useAccessStuck(
+    stackHosted && (status === "unknown" || accessState === null)
+  );
+  const retryAccess = () => {
+    restartStuckTimer();
+    refreshAttendanceAccessNow();
+  };
   const summaryEnabled = accessState === "active" || accessState === "upcoming";
   const {
     state: summaryState,
@@ -107,13 +132,17 @@ export default function AttendanceTabScreen({ navigation }: Props) {
   // (BMAD-review HIGH, probe-verified against v7; device-found class).
   const introLatch = useRef(false);
   useEffect(() => {
+    // A pushed host's own stack changes when the intro opens — resetting the
+    // latch there would re-open the intro on return. The latch dies with the
+    // screen instead.
+    if (stackHosted) return undefined;
     return navigation.addListener("state", (e) => {
       const current = e.data.state.routes[e.data.state.index].name;
       if (current !== "Attendance") {
         introLatch.current = false;
       }
     });
-  }, [navigation]);
+  }, [navigation, stackHosted]);
 
   const accessRef = useRef(access);
   accessRef.current = access;
@@ -173,9 +202,10 @@ export default function AttendanceTabScreen({ navigation }: Props) {
       navigation.isFocused()
     ) {
       wasNonNone.current = false;
-      navigation.navigate("Today");
+      if (stackHosted) navigation.goBack();
+      else navigation.navigate("Today");
     }
-  }, [accessState, navigation]);
+  }, [accessState, navigation, stackHosted]);
 
   // 20-1 pull-to-refresh (AC 15): the tab's two truths — the access gate
   // and the summary card — revalidate together on a pull (the same pair
@@ -184,6 +214,8 @@ export default function AttendanceTabScreen({ navigation }: Props) {
   // spinner state — a same-tick double pull would pass a state guard twice
   // before React re-renders (the same race the write latches guard).
   const [tabRefreshing, setTabRefreshing] = useState(false);
+  // Bumped by a pull: the check-in block's own location re-probe.
+  const [punchRefreshTick, setPunchRefreshTick] = useState(0);
   const tabRefreshingRef = useRef(false);
   const onTabRefresh = useCallback(() => {
     if (tabRefreshingRef.current) return;
@@ -191,6 +223,7 @@ export default function AttendanceTabScreen({ navigation }: Props) {
     setTabRefreshing(true);
     AccessibilityInfo.announceForAccessibility("Refreshing attendance");
     refreshAttendanceAccessNow();
+    setPunchRefreshTick((tick) => tick + 1);
     refreshSummaryNow()
       .catch(() => undefined)
       .finally(() => {
@@ -214,10 +247,15 @@ export default function AttendanceTabScreen({ navigation }: Props) {
 
   return (
     <SafeAreaView style={styles.safe} edges={["top"]}>
+      {stackHosted ? (
+        <ScreenHeader title="My attendance" onBack={navigation.goBack} />
+      ) : null}
       <View style={styles.header}>
-        <Text style={styles.headerTitle} accessibilityRole="header">
-          Attendance
-        </Text>
+        {stackHosted ? null : (
+          <Text style={styles.headerTitle} accessibilityRole="header">
+            Attendance
+          </Text>
+        )}
         {headerTodayLine !== null ? (
           <Text style={styles.headerSubtitle} maxFontSizeMultiplier={1.4}>
             {headerTodayLine}
@@ -225,12 +263,20 @@ export default function AttendanceTabScreen({ navigation }: Props) {
         ) : null}
       </View>
       {status === "unknown" || accessState === null ? (
-        // The access-unknown shimmer, labelled (the 19-5 idiom).
-        <View style={styles.skeleton} accessibilityLabel="Loading attendance">
-          <Skeleton rows={5} height={56} />
-        </View>
+        accessStuck ? (
+          <AttendanceAccessUnavailable onRetry={retryAccess} />
+        ) : (
+          // The access-unknown shimmer, labelled (the 19-5 idiom).
+          <View style={styles.skeleton} accessibilityLabel="Loading attendance">
+            <Skeleton rows={5} height={56} />
+          </View>
+        )
       ) : accessState === "none" ? (
-        <View style={styles.center} />
+        stackHosted ? (
+          <AttendanceNotSetUp />
+        ) : (
+          <View style={styles.center} />
+        )
       ) : (
         <ScrollView
           contentContainerStyle={styles.content}
@@ -297,6 +343,16 @@ export default function AttendanceTabScreen({ navigation }: Props) {
                   </Text>
                 </View>
               )}
+              {/* An admin/viewer has no Today tab for it, so the pushed host
+                  carries the check-in/out block (plan 28-20). */}
+              {stackHosted && accessState === "active" ? (
+                <PunchSection
+                  summary={{ state: summaryState, refresh: refreshSummary }}
+                  refreshSummaryNow={refreshSummaryNow}
+                  refreshAccessNow={refreshAttendanceAccessNow}
+                  refreshTick={punchRefreshTick}
+                />
+              ) : null}
               {/* The punch section moved to the Today tab (20-3) — this
                   tab keeps the record's read surfaces: summary card, My
                   month, Leave. No check-in control renders here any more. */}

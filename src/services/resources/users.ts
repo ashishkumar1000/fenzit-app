@@ -366,6 +366,8 @@ export interface UserAccess {
   role: string | null;
   tenant: { id: string } | null;
   platformAdmin: boolean;
+  /** True for the company owner. Optional so an older backend reads as unknown. */
+  isOwner?: boolean;
 }
 
 async function getAccess(signal?: AbortSignal): Promise<UserAccess> {

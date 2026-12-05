@@ -36,4 +36,6 @@ export type AuthResult = {
   tenantId: string | null;
   /** Fenzit staff — they use the web admin, not this app. */
   platformAdmin: boolean;
+  /** `null` until `GET /users/me/access` answers (login does not carry it). */
+  isOwner: boolean | null;
 };

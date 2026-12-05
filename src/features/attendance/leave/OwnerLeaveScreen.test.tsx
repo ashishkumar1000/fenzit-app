@@ -1580,3 +1580,105 @@ describe("post-write bookkeeping (found on device, 2026-11-26)", () => {
     }
   });
 });
+
+describe("read-only pending rows (plan 28-20: decision.canDecide false)", () => {
+  const blocked = leaveRow({
+    id: "rb",
+    employeeName: "Rekha Pillai",
+    decision: { canDecide: false, reason: "higher_manager" },
+  });
+
+  it("the card carries the note and no Approve/Decline", async () => {
+    listOwnerLeave.mockResolvedValueOnce(
+      page([blocked, leaveRow({ id: "ra" })], null)
+    );
+    const { root } = await renderScreen();
+    const cards = root.findAllByType(LeaveRequestCard);
+    expect(cards[0].props.readOnlyNote).toBe(
+      "Someone closer to Rekha decides this."
+    );
+    expect(cards[1].props.readOnlyNote).toBeNull();
+    expect(textsInOrder(cards[0])).toContain(
+      "Someone closer to Rekha decides this."
+    );
+    expect(findButtonByText(cards[0], "Approve")).toBeUndefined();
+    expect(findButtonByText(cards[0], "Decline")).toBeUndefined();
+    // The actionable sibling keeps its buttons.
+    expect(findButtonByText(cards[1], "Approve")).toBeDefined();
+  });
+
+  it("an unknown reason still hides the buttons with the generic note", async () => {
+    listOwnerLeave.mockResolvedValueOnce(
+      page(
+        [
+          leaveRow({
+            decision: { canDecide: false, reason: "mystery" as never },
+          }),
+        ],
+        null
+      )
+    );
+    const { root } = await renderScreen();
+    const card = root.findAllByType(LeaveRequestCard)[0];
+    expect(card.props.readOnlyNote).toBe("You can't decide this request.");
+    expect(findButtonByText(card, "Approve")).toBeUndefined();
+  });
+
+  it("the detail sheet gets the same note, and null for an actionable row", async () => {
+    listOwnerLeave.mockResolvedValueOnce(
+      page([blocked, leaveRow({ id: "ra" })], null)
+    );
+    const { root } = await renderScreen();
+    const cards = root.findAllByType(LeaveRequestCard);
+    await act(async () => cards[0].props.onPress());
+    expect(root.findAllByType(LeaveDetailSheet)[0].props.readOnlyNote).toBe(
+      "Someone closer to Rekha decides this."
+    );
+  });
+
+  it("an approved row the caller cannot decide hides Revoke in the card and the sheet", async () => {
+    const approvedBlocked = leaveRow({
+      id: "ab",
+      status: "approved",
+      employeeName: "Rekha Pillai",
+      decision: { canDecide: false, reason: "higher_manager" },
+    });
+    listOwnerLeave.mockResolvedValueOnce(page([approvedBlocked], null));
+    const { root } = await renderScreen();
+    const card = root.findAllByType(LeaveRequestCard)[0];
+    expect(card.props.readOnlyNote).toBe(
+      "Someone closer to Rekha decides this."
+    );
+    expect(findButtonByText(card, "Revoke")).toBeUndefined();
+    await act(async () => card.props.onPress());
+    const sheet = root.findAllByType(LeaveDetailSheet)[0];
+    expect(sheet.props.readOnlyNote).toBe(
+      "Someone closer to Rekha decides this."
+    );
+    expect(findButtonByText(sheet, "Revoke leave")).toBeUndefined();
+  });
+
+  it("an approved row with canDecide true (or the API's not_pending) still shows Revoke", async () => {
+    listOwnerLeave.mockResolvedValueOnce(
+      page(
+        [
+          leaveRow({
+            id: "a1",
+            status: "approved",
+            decision: { canDecide: true, reason: null },
+          }),
+          leaveRow({
+            id: "a2",
+            status: "approved",
+            decision: { canDecide: false, reason: "not_pending" },
+          }),
+        ],
+        null
+      )
+    );
+    const { root } = await renderScreen();
+    const cards = root.findAllByType(LeaveRequestCard);
+    expect(findButtonByText(cards[0], "Revoke")).toBeDefined();
+    expect(findButtonByText(cards[1], "Revoke")).toBeDefined();
+  });
+});
