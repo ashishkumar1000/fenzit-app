@@ -34,6 +34,7 @@ import {
   balanceCaption,
   balanceRemainingCopy,
   deductionLabel,
+  deductionRows,
   formatDayMonthLong,
   formatDays,
   extrasNoteCopy,
@@ -85,6 +86,9 @@ export default function PayslipDetailScreen({ navigation, route }: Props) {
 
   const payslip = detail.payslip;
   const extrasNote = payslip ? extrasNoteCopy(payslip.extrasNote) : null;
+  const deductionRowsList = payslip
+    ? deductionRows(payslip.deductionLines)
+    : [];
 
   // The button's posture follows the live pdf status (the hook's
   // three-state tap owns what a tap does).
@@ -176,8 +180,8 @@ export default function PayslipDetailScreen({ navigation, route }: Props) {
 
             <Card style={styles.section}>
               <Text style={styles.sectionTitle}>Deductions</Text>
-              {payslip.deductionLines.length > 0 ? (
-                payslip.deductionLines.map((line, index) => (
+              {deductionRowsList.length > 0 ? (
+                deductionRowsList.map((line, index) => (
                   <MoneyRow
                     key={`${line.source}:${index}`}
                     label={deductionLabel(line.source)}

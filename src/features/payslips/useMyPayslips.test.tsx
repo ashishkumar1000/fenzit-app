@@ -58,6 +58,8 @@ function makePayslip(overrides: Partial<PayslipView> = {}): PayslipView {
     grossEarnings: 50000,
     pfEmployee: 1800,
     pfEmployer: 1800,
+    esiEmployee: 0,
+    esiEmployer: 0,
     tds: 0,
     otherDeductions: 0,
     totalDeductions: 1900,

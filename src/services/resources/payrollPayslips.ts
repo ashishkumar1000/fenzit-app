@@ -69,8 +69,11 @@ export interface PayslipEarningLine {
 }
 
 /** One deduction line — `source` is a MACHINE token the FE labels:
- *  `pf_employee` | `tds` | `head:<name>` | `recovery:<YYYY-MM>` |
- *  `offcycle-recovery:<lineId>:<label>` (an extra-payment recovery). */
+ *  `pf_employee` | `esi_employee` | `tds` | `head:<name>` |
+ *  `recovery:<YYYY-MM>` | `offcycle-recovery:<lineId>:<label>` (an
+ *  extra-payment recovery). `pf_employee`, `esi_employee` and `tds` are
+ *  emitted on every slip, so a 0 amount means "nothing deducted", not
+ *  "no line". */
 export interface PayslipDeductionLine {
   source: string;
   amount: number;
@@ -119,6 +122,14 @@ export interface PayslipView {
   grossEarnings: number;
   pfEmployee: number;
   pfEmployer: number;
+  /** Employee ESI share. A backend older than ESI-4 omits this pair; the
+   *  service pins a missing value to 0, and the payslip rows themselves
+   *  come from `deductionLines`, never from this figure — a figure with no
+   *  line is a wire inconsistency the app shows as-is, never repairs. */
+  esiEmployee: number;
+  /** Employer ESI share — typed, never shown to the employee (same as
+   *  `pfEmployer`). */
+  esiEmployer: number;
   tds: number;
   otherDeductions: number;
   totalDeductions: number;
@@ -141,16 +152,27 @@ export interface PayslipPdfRequestView {
   createdAt: string;
 }
 
+/** A payslip from a backend older than ESI-4 omits `esiEmployee` and
+ *  `esiEmployer`; pin the pair to 0 here so no reader ever meets
+ *  `undefined` (the app shows BE numbers and never recomputes them). */
+function withEsiShares(row: PayslipView): PayslipView {
+  return {
+    ...row,
+    esiEmployee: row.esiEmployee ?? 0,
+    esiEmployer: row.esiEmployer ?? 0,
+  };
+}
+
 async function listMyPayslips(): Promise<PayslipView[]> {
   const res = await apiClient.get<PayslipView[]>("/payroll/payslips/me");
-  return res.data;
+  return res.data.map(withEsiShares);
 }
 
 async function getMyPayslip(month: string): Promise<PayslipView> {
   const res = await apiClient.get<PayslipView>(
     `/payroll/payslips/me/${encodeURIComponent(month)}`
   );
-  return res.data;
+  return withEsiShares(res.data);
 }
 
 async function requestMyPayslipPdf(

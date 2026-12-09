@@ -10,7 +10,11 @@
  *   - the POST response's `status` (`queued|generating|ready|failed`) —
  *     never rendered, only used to decide "poll now".
  */
-import type { PayslipExtrasNote, PayslipPdfStatus } from "../../services";
+import type {
+  PayslipDeductionLine,
+  PayslipExtrasNote,
+  PayslipPdfStatus,
+} from "../../services";
 import { formatRupee } from "../../utils/formatRupee";
 
 /** How often the PDF poll refetches the detail while it is in flight. */
@@ -76,12 +80,13 @@ const OFFCYCLE_ID =
 
 /**
  * Deduction rows' human labels — the wire's `source` is a machine token
- * (`pf_employee | tds | head:<name> | recovery:<YYYY-MM> |
+ * (`pf_employee | esi_employee | tds | head:<name> | recovery:<YYYY-MM> |
  * offcycle-recovery:<lineId>:<label>`). Earnings'
  * `name` is already human and renders verbatim.
  */
 export function deductionLabel(source: string): string {
   if (source === "pf_employee") return "PF — employee share";
+  if (source === "esi_employee") return "ESI — employee share";
   if (source === "tds") return "TDS";
   if (source.startsWith("head:")) return source.slice("head:".length);
   if (source.startsWith(OFFCYCLE_PREFIX)) {
@@ -93,6 +98,21 @@ export function deductionLabel(source: string): string {
     return `Recovery (${formatMonthLong(source.slice("recovery:".length))})`;
   }
   return source;
+}
+
+/**
+ * The deduction rows as the payslip renders them. The BE emits an
+ * `esi_employee` line on every stored slip (amount 0 when the employee is
+ * not covered or is exempt), so that one row is dropped unless ESI was
+ * actually deducted — the payslip never shows a ₹0 ESI row. Other lines
+ * keep their existing pass-through behaviour.
+ */
+export function deductionRows(
+  lines: PayslipDeductionLine[]
+): PayslipDeductionLine[] {
+  return lines.filter(
+    (line) => line.source !== "esi_employee" || line.amount > 0
+  );
 }
 
 /** Days figure for copy: `3` → "3", `3.5` → "3.5", `−0.5` → "−0.5". */

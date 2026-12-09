@@ -4,8 +4,8 @@
  * in usePayslipDetail.test). Pins: the month-keyed header ("October
  * 2026"); the hero card (slip number, net pay, paid/LOP, wage period);
  * the branched 404 copy VERBATIM with Retry + Go back; earnings verbatim
- * vs the deductions' machine-source labels (pf_employee / tds /
- * head:<name> / recovery:<YYYY-MM>); the empty-deductions line; the
+ * vs the deductions' machine-source labels (pf_employee / esi_employee /
+ * tds / head:<name> / recovery:<YYYY-MM>); the empty-deductions line; the
  * as-of-lock leave-balances section (present when rows, omitted when
  * empty); warnings as notices; and the bottom PDF button's label
  * following the live pdf status (Download PDF / Open PDF / Try again /
@@ -80,6 +80,8 @@ function makePayslip(overrides: Partial<PayslipView> = {}): PayslipView {
     grossEarnings: 50000,
     pfEmployee: 1800,
     pfEmployer: 1800,
+    esiEmployee: 0,
+    esiEmployer: 0,
     tds: 0,
     otherDeductions: 0,
     totalDeductions: 1900,
@@ -90,6 +92,8 @@ function makePayslip(overrides: Partial<PayslipView> = {}): PayslipView {
     ],
     deductionLines: [
       { source: "pf_employee", amount: 1800 },
+      { source: "esi_employee", amount: 0 },
+      { source: "tds", amount: 0 },
       { source: "head:Insurance", amount: 100 },
     ],
     leaveBalances: [
@@ -233,6 +237,88 @@ describe("PayslipDetailScreen", () => {
     expect(view).toContain("Total deductions");
     expect(view).not.toContain("pf_employee");
     expect(view).not.toContain("head:");
+  });
+
+  it("an ESI deduction renders its labelled row and amount; the employer share never shows (ESI-4)", () => {
+    // The BE's total is 2,100 while the rows sum to 2,050 on purpose: the
+    // screen must print the BE figure as-is, never recompute it.
+    usePayslipDetailMock.mockReturnValue(
+      hookState({
+        payslip: makePayslip({
+          esiEmployee: 150,
+          esiEmployer: 650,
+          deductionLines: [
+            { source: "pf_employee", amount: 1800 },
+            { source: "esi_employee", amount: 150 },
+            { source: "head:Insurance", amount: 100 },
+          ],
+          totalDeductions: 2100,
+          netWages: 47900,
+        }),
+      })
+    );
+    const view = texts(renderScreen(makeNavigation()).root);
+    expect(view).toContain("ESI — employee share");
+    expect(view).toContain("₹150");
+    expect(view.filter((t) => t === "ESI — employee share")).toHaveLength(1);
+    // The hero and the total carry the BE's numbers, not a client sum.
+    expect(view).toContain("₹2,100");
+    expect(view).toContain("₹47,900");
+    expect(view).not.toContain("esi_employee");
+    // Employer share (650 in the fixture) stays off the employee's payslip.
+    expect(view).not.toContain("₹650");
+  });
+
+  it("a zero-amount esi_employee line (not covered / exempt — the BE always emits it) shows no ESI row (ESI-4)", () => {
+    usePayslipDetailMock.mockReturnValue(
+      hookState({
+        payslip: makePayslip({
+          deductionLines: [
+            { source: "pf_employee", amount: 1800 },
+            { source: "esi_employee", amount: 0 },
+          ],
+          totalDeductions: 1800,
+        }),
+      })
+    );
+    const view = texts(renderScreen(makeNavigation()).root);
+    expect(view.some((t) => /ESI/i.test(t))).toBe(false);
+    expect(view).not.toContain("ESI — employee share");
+    // The other rows and the BE total are untouched by the drop.
+    expect(view).toContain("PF — employee share");
+    expect(view).toContain("₹1,800");
+  });
+
+  it("an ESI figure with no line never invents a row — rows come from deductionLines (ESI-4)", () => {
+    usePayslipDetailMock.mockReturnValue(
+      hookState({
+        payslip: makePayslip({
+          esiEmployee: 150,
+          esiEmployer: 650,
+          deductionLines: [{ source: "pf_employee", amount: 1800 }],
+          totalDeductions: 1800,
+        }),
+      })
+    );
+    const view = texts(renderScreen(makeNavigation()).root);
+    expect(view.some((t) => /ESI/i.test(t))).toBe(false);
+    expect(view).not.toContain("ESI — employee share");
+  });
+
+  it("a payslip from a backend without the ESI fields still renders (ESI-4)", () => {
+    // An older BE omits esiEmployee/esiEmployer entirely — the screen must
+    // not choke on the absent fields (the service pins them to 0 too).
+    const { esiEmployee, esiEmployer, ...older } = makePayslip();
+    expect(esiEmployee).toBe(0); // the fixture itself carries them…
+    expect(esiEmployer).toBe(0);
+    usePayslipDetailMock.mockReturnValue(
+      hookState({ payslip: older as PayslipView })
+    );
+    const view = texts(renderScreen(makeNavigation()).root);
+    expect(view).toContain("Net pay");
+    expect(view).toContain("₹48,100");
+    expect(view).toContain("PF — employee share");
+    expect(view.some((t) => /ESI/i.test(t))).toBe(false);
   });
 
   it("shows extra-payment recoveries by label and the recovered/carried sentence", () => {

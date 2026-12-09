@@ -14,6 +14,7 @@ import {
   balanceCaption,
   balanceRemainingCopy,
   deductionLabel,
+  deductionRows,
   extrasNoteCopy,
   formatDayMonthLong,
   formatDays,
@@ -94,6 +95,10 @@ describe("deductionLabel — machine source → human label", () => {
     expect(deductionLabel("pf_employee")).toBe("PF — employee share");
   });
 
+  it("esi_employee → ESI — employee share", () => {
+    expect(deductionLabel("esi_employee")).toBe("ESI — employee share");
+  });
+
   it("tds → TDS", () => {
     expect(deductionLabel("tds")).toBe("TDS");
   });
@@ -109,7 +114,51 @@ describe("deductionLabel — machine source → human label", () => {
   });
 
   it("unknown token renders verbatim (the BE owns the vocabulary)", () => {
-    expect(deductionLabel("esi_employee")).toBe("esi_employee");
+    expect(deductionLabel("loan_repayment")).toBe("loan_repayment");
+    expect(deductionLabel("advance_salary")).toBe("advance_salary");
+  });
+});
+
+describe("deductionRows — the rows the payslip renders (ESI-4)", () => {
+  const rows = (lines: { source: string; amount: number }[]) =>
+    deductionRows(lines).map((l) => `${l.source}:${l.amount}`);
+
+  it("drops a zero esi_employee line (not covered / exempt — the BE always sends it)", () => {
+    expect(
+      rows([
+        { source: "pf_employee", amount: 1800 },
+        { source: "esi_employee", amount: 0 },
+      ])
+    ).toEqual(["pf_employee:1800"]);
+  });
+
+  it("keeps an esi_employee line that actually deducted money", () => {
+    expect(rows([{ source: "esi_employee", amount: 150 }])).toEqual([
+      "esi_employee:150",
+    ]);
+  });
+
+  it("leaves every other line untouched, zeros included (existing behaviour)", () => {
+    expect(
+      rows([
+        { source: "pf_employee", amount: 0 },
+        { source: "tds", amount: 0 },
+        { source: "head:Canteen", amount: 0 },
+        { source: "esi_employee", amount: 0 },
+      ])
+    ).toEqual(["pf_employee:0", "tds:0", "head:Canteen:0"]);
+  });
+
+  it("keeps order and never mutates the input", () => {
+    const input = [
+      { source: "esi_employee", amount: 75 },
+      { source: "pf_employee", amount: 900 },
+    ];
+    expect(deductionRows(input).map((l) => l.source)).toEqual([
+      "esi_employee",
+      "pf_employee",
+    ]);
+    expect(input).toHaveLength(2);
   });
 });
 

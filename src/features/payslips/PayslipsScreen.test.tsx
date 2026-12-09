@@ -20,7 +20,6 @@ import { Text } from "react-native";
 import { Button, Card, InlineError } from "../../components/ui";
 import { useMyPayslips } from "./useMyPayslips";
 import type { PayslipView } from "../../services";
-import type { TechnicianRootStackParamList } from "../../navigation/types";
 import PayslipsScreen from "./PayslipsScreen";
 
 const useMyPayslipsMock = useMyPayslips as jest.Mock;
@@ -73,6 +72,8 @@ function makePayslip(overrides: Partial<PayslipView> = {}): PayslipView {
     grossEarnings: 50000,
     pfEmployee: 1800,
     pfEmployer: 1800,
+    esiEmployee: 0,
+    esiEmployer: 0,
     tds: 0,
     otherDeductions: 0,
     totalDeductions: 1900,
