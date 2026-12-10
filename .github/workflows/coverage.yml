@@ -147,7 +147,7 @@ jobs:
       # artificially low report and poison the trend baseline. The HTML
       # artifact above still uploads on failure, where it is useful evidence.
       - name: Upload to Codecov
-        uses: codecov/codecov-action@v5
+        uses: codecov/codecov-action@v7
         with:
           files: coverage/lcov.info
           token: ${{ secrets.CODECOV_TOKEN }}
