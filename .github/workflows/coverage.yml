@@ -67,6 +67,13 @@ jobs:
       - name: Tests with coverage
         run: bun run test:cov
 
+      # A green suite with no report is the failure this catches: a reporter
+      # config change would otherwise leave every later step silently empty.
+      - name: Verify coverage report
+        run: |
+          test -s coverage/coverage-summary.json
+          test -s coverage/lcov.info
+
       # The run page carries the totals, so nobody has to download the
       # artifact to read the number.
       - name: Coverage summary
@@ -96,6 +103,19 @@ jobs:
           path: coverage/lcov-report
           if-no-files-found: warn
 
+      # The same report is also published at the Pages URL the README links,
+      # so it is readable without downloading an artifact.
+      - name: Stage the report for Pages
+        if: success()
+        run: |
+          mkdir -p _site
+          cp -R coverage/lcov-report/. _site/
+
+      - uses: actions/upload-pages-artifact@v5
+        if: success()
+        with:
+          path: _site
+
       # Only on success: a suite that died halfway would upload a partial,
       # artificially low report and poison the trend baseline. The HTML
       # artifact above still uploads on failure, where it is useful evidence.
@@ -105,3 +125,17 @@ jobs:
           files: coverage/lcov.info
           token: ${{ secrets.CODECOV_TOKEN }}
           fail_ci_if_error: false
+
+  pages:
+    name: Publish coverage report
+    needs: coverage
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

@@ -118,6 +118,6 @@ To learn more about React Native, take a look at the following resources:
 
 To measure one file, append it: `bun run test:cov -- src/hooks/useJobs.test.ts`.
 
-Coverage runs on every push to `main` in the [coverage workflow](https://github.com/ashishkumar1000/fenzit-app/actions/workflows/coverage.yml). Each run shows the totals on its own page and attaches the full HTML report as the **coverage-html** artifact; `gh run download <run-id> -n coverage-html` pulls it. The [Codecov dashboard](https://app.codecov.io/gh/ashishkumar1000/fenzit-app) tracks the trend once the repo is activated on Codecov (public repos need no upload token).
+Coverage runs on every push to `main` in the [coverage workflow](https://github.com/ashishkumar1000/fenzit-app/actions/workflows/coverage.yml). Each run shows the totals on its own page and attaches the full HTML report as the **coverage-html** artifact; `gh run download <run-id> -n coverage-html` pulls it. The full report is also published at **https://ashishkumar1000.github.io/fenzit-app/**. The [Codecov dashboard](https://app.codecov.io/gh/ashishkumar1000/fenzit-app) tracks the trend once `CODECOV_TOKEN` is added as a repository secret (Codecov requires a token even for public repos).
 
 The percentage counts `src/` only — specs, assets and type declarations are excluded — and it is advisory: no threshold fails a run. Some suites read the skills catalog from `../backend/fenzit-be`, so keep that repo next to this one when running tests locally (CI checks it out at the commit pinned in `.fenzit-be-ref`).
