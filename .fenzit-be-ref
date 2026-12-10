@@ -2,4 +2,4 @@
 # (CI clones exactly this commit — see .github/workflows/android-release.yml).
 # Bump it deliberately after intentional backend changes:
 #   git ls-remote https://github.com/ashishkumar1000/fenzit-be main | cut -f1 > .fenzit-be-ref
-c05f326d9f681d405d9661a3c1ab64452a76af06
+a51b5b35cfe120db2b0635bb58ae8aa23b634102
