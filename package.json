@@ -18,6 +18,7 @@
     "format:check": "bun fmt --check",
     "start": "react-native start",
     "test": "jest",
+    "test:cov": "jest --coverage --testTimeout=15000",
     "verify:version": "bun scripts/verify-version-sync.js",
     "sync:version": "bun scripts/sync-version.js",
     "verify:store": "bun scripts/check-store-downgrade.js"

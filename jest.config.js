@@ -3,14 +3,28 @@ module.exports = {
   // re-exports this package — the dependency is the real requirement).
   preset: "@react-native/jest-preset",
   setupFiles: ["./jest.setup.js"],
+  // Coverage (see `test:cov`). Kept out of the release workflows on purpose:
+  // instrumenting 387 suites roughly doubles their runtime, and the reports
+  // only need to follow main.
+  collectCoverageFrom: [
+    "src/**/*.{ts,tsx}",
+    "!src/**/*.d.ts",
+    "!src/**/*.test.{ts,tsx}",
+    "!src/**/*.spec.{ts,tsx}",
+    "!src/assets/**",
+    "!src/types/**",
+  ],
+  coverageDirectory: "coverage",
+  coverageReporters: ["text-summary", "lcov", "json-summary"],
   // Watchman can't be relied on in sandboxed environments (its state dir sits
   // outside the repo and mkdirs fail) — use jest's own crawler instead.
   watchman: false,
   // GitHub's macOS runners are 3-core and run ~2.5x slower than a dev machine
-  // for this suite (245s vs 96s for 4932 tests), which pushed the double-render
-  // test in LeaveBalancesCard past Jest's 5s default (run 46900160544). Keep
-  // local runs strict and give CI headroom rather than encoding a slow render
-  // into every test.
+  // for this suite (245s vs 96s), which pushed the double-render test in
+  // LeaveBalancesCard past Jest's 5s default (run 46900160544). Keep local
+  // runs strict and give CI headroom rather than encoding a slow render into
+  // every test. `test:cov` passes --testTimeout=15000 itself: instrumentation
+  // is roughly 2x slower, so its runs need the same headroom locally.
   testTimeout: process.env.CI ? 15000 : 5000,
   // Some deps (notably @react-navigation, react-native-reanimated) publish
   // only ESM builds under lib/module — jest must transform them, not skip
