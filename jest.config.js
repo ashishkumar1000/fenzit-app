@@ -16,6 +16,14 @@ module.exports = {
   ],
   coverageDirectory: "coverage",
   coverageReporters: ["text-summary", "lcov", "json-summary"],
+  // Fixed floor, not the moving ratchet: these are the first measured numbers
+  // (lines 90.29, statements 88.34, branches 83.49, functions 84.21) truncated
+  // to one decimal, so a local run cannot regress past them. The moving ratchet
+  // is Codecov's `target: auto` (see .codecov.yml), which compares each commit
+  // with its parent and advances by itself.
+  coverageThreshold: {
+    global: { lines: 90.2, statements: 88.3, branches: 83.4, functions: 84.2 },
+  },
   // Watchman can't be relied on in sandboxed environments (its state dir sits
   // outside the repo and mkdirs fail) — use jest's own crawler instead.
   watchman: false,

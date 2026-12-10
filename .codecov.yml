@@ -1,5 +1,8 @@
 # Codecov dashboard + trend. This repo works main-only (no PR flow), so PR
-# comments stay off and neither status blocks anything.
+# comments stay off. The project status is the moving ratchet: target auto
+# compares each commit with its parent, so an improvement becomes the new
+# benchmark automatically and a drop fails the check. Nothing is branch
+# protected, so it informs rather than blocks.
 comment: false
 
 coverage:
@@ -7,8 +10,8 @@ coverage:
     project:
       default:
         target: auto
-        threshold: 1%
-        informational: true
+        threshold: 0%
+        informational: false
     patch:
       default:
         informational: true
