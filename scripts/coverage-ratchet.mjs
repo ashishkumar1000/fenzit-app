@@ -48,6 +48,16 @@ function ordered(totals) {
 }
 
 function main() {
+  // A missing report is a setup problem, not a coverage drop: say so instead of
+  // throwing ENOENT out of readFileSync.
+  if (!existsSync(SUMMARY) && !existsSync(LCOV)) {
+    console.error(
+      "No coverage report found. Run the suite with coverage first: bun run test:cov"
+    );
+    process.exitCode = 1;
+    return;
+  }
+
   const current = existsSync(SUMMARY) ? readSummary() : readLcov();
   const baseline = existsSync(BASELINE)
     ? JSON.parse(readFileSync(BASELINE, "utf8"))
@@ -97,7 +107,8 @@ function main() {
       print("Coverage dropped below the committed baseline.");
       console.error(
         `\n${dropped.join(", ")} fell. Cover the new code — do not lower ${BASELINE} to make a run pass. ` +
-          "If the drop is deliberate (covered code was deleted), lower it in the same change and say why."
+          "If the drop is deliberate (covered code was deleted), lower it in the same change and say why. " +
+          "If you did not just run the suite, the report may be stale: regenerate it with bun run test:cov."
       );
       process.exitCode = 1;
       return;
