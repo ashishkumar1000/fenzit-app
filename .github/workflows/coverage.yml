@@ -28,6 +28,10 @@ jobs:
     name: Jest coverage
     runs-on: ubuntu-24.04
     timeout-minutes: 60
+    # The ratchet raises coverage-baseline.json with a bot commit, so this job
+    # writes to the repo; everything else here stays read-only.
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v7
 
@@ -73,6 +77,29 @@ jobs:
         run: |
           test -s coverage/coverage-summary.json
           test -s coverage/lcov.info
+
+      # The ratchet. Codecov posts only its patch status on main, so the
+      # committed baseline is what actually holds the line: a run below it
+      # fails here, and a run above it raises the file in the next step.
+      - name: Coverage ratchet
+        run: node scripts/coverage-ratchet.mjs
+
+      # Raising the baseline is a bot commit on main. `[skip ci]` keeps it from
+      # starting another coverage run; losing a race with a newer push only
+      # warns, because the next green run raises it again.
+      - name: Raise the coverage baseline
+        run: |
+          node scripts/coverage-ratchet.mjs --update
+          if [ -z "$(git status --porcelain -- coverage-baseline.json)" ]; then
+            echo "baseline already at the high-water mark"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add coverage-baseline.json
+          git commit -q --no-verify -m "chore(ci): raise the coverage baseline [skip ci]"
+          git push origin "HEAD:${GITHUB_REF_NAME}" \
+            || echo "::warning::baseline push rejected — the next green run raises it again"
 
       # The run page carries the totals, so nobody has to download the
       # artifact to read the number.

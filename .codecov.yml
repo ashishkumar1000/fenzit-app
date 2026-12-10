@@ -1,8 +1,8 @@
-# Codecov dashboard + trend. This repo works main-only (no PR flow), so PR
-# comments stay off. The project status is the moving ratchet: target auto
-# compares each commit with its parent, so an improvement becomes the new
-# benchmark automatically and a drop fails the check. Nothing is branch
-# protected, so it informs rather than blocks.
+# Codecov dashboard, badges and trend. This repo works main-only (no PR flow),
+# so PR comments stay off. The ratchet that fails a run lives in the repo
+# (scripts/coverage-ratchet.mjs with coverage-baseline.json): Codecov posts its
+# patch status on main but not the project status, so it cannot hold the line
+# here. Nothing is branch protected, so these statuses inform rather than block.
 comment: false
 
 coverage:
