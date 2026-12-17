@@ -37,6 +37,7 @@ export const fontSize = {
 
 // Line heights as multipliers (kept for reference / manual math)
 export const leading = {
+  display: 1.1,
   tight: 1.2,
   snug: 1.35,
   normal: 1.5,
