@@ -1,0 +1,3 @@
+Payslips now show the ESI employee deduction, extra-payment recoveries and the amount to be recovered from the next salary.
+Tracked admins and viewers now get their own Attendance, Leave and Payslips, with approval actions shown only to people who can decide.
+Stability fixes across the app: the date picker, leave requests, attendance pull-to-refresh, job settings, customer saving, report loading, sign-in verification and push notification cards now recover cleanly from failures.
