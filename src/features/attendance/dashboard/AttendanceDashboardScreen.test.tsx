@@ -38,7 +38,13 @@ jest.mock("../../../services", () => ({
 import type ReactTestRenderer from "react-test-renderer";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { act, create } from "react-test-renderer";
-import { ActivityIndicator, AppState, Text } from "react-native";
+import {
+  AccessibilityInfo,
+  ActivityIndicator,
+  AppState,
+  ScrollView,
+  Text,
+} from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
 import { fetchDashboard, officesService } from "../../../services";
 import type { AttendanceDashboardData } from "../../../services";
@@ -968,5 +974,111 @@ describe("AttendanceDashboardScreen — embedded pane chrome (the tab host)", ()
     const safeAreas = renderer.root.findAllByType(SafeAreaView as never);
     expect(safeAreas).toHaveLength(1);
     expect(safeAreas[0].props.edges).toEqual([]);
+  });
+});
+
+describe("AttendanceDashboardScreen — back, pull-to-refresh, cleanup", () => {
+  let announce: jest.SpyInstance;
+
+  beforeEach(() => {
+    jest.resetAllMocks();
+    consumedFocusCalls = 0;
+    officesListMock.mockResolvedValue([]);
+    announce = jest
+      .spyOn(AccessibilityInfo, "announceForAccessibility")
+      .mockImplementation(() => undefined);
+  });
+
+  afterEach(() => {
+    announce.mockRestore();
+    jest.restoreAllMocks();
+  });
+
+  it("header back pops when history exists and falls back to MainTabs otherwise", async () => {
+    fetchMock.mockResolvedValue(envelope());
+    const { renderer, navigation } = renderScreen();
+    await fireFocus();
+    const header = renderer.root.findAllByType(DashboardHeader as never)[0];
+    act(() => {
+      header.props.onBack();
+    });
+    expect(navigation.goBack).toHaveBeenCalledTimes(1);
+    expect(navigation.navigate).not.toHaveBeenCalled();
+
+    (navigation.canGoBack as jest.Mock).mockReturnValue(false);
+    act(() => {
+      header.props.onBack();
+    });
+    expect(navigation.navigate).toHaveBeenCalledWith("MainTabs");
+    expect(navigation.goBack).toHaveBeenCalledTimes(1);
+  });
+
+  it("pull-to-refresh reloads, announces, keeps the tiles up and is inert while in flight", async () => {
+    fetchMock.mockResolvedValueOnce(envelope());
+    const { renderer } = renderScreen();
+    await fireFocus();
+
+    let resolveRefresh!: (v: AttendanceDashboardData) => void;
+    fetchMock.mockReturnValueOnce(
+      new Promise<AttendanceDashboardData>((r) => {
+        resolveRefresh = r;
+      })
+    );
+    let refreshPromise!: Promise<void>;
+    await act(async () => {
+      const scroll = renderer.root.findAllByType(ScrollView as never)[0];
+      refreshPromise = scroll.props.refreshControl.props.onRefresh();
+      await Promise.resolve();
+    });
+    expect(announce).toHaveBeenCalledWith("Refreshing attendance");
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    // The last-good tiles stay up during the pull (no shimmer flash).
+    hasA11yLabel(renderer, "On attendance: 5", true);
+    await act(async () => {
+      const scroll = renderer.root.findAllByType(ScrollView as never)[0];
+      await scroll.props.refreshControl.props.onRefresh();
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+
+    await act(async () => {
+      resolveRefresh(envelope());
+      await refreshPromise;
+      await flush();
+    });
+    expect(
+      renderer.root.findAllByType(ScrollView as never)[0].props.refreshControl
+        .props.refreshing
+    ).toBe(false);
+    hasA11yLabel(renderer, "On attendance: 5", true);
+  });
+
+  it("a refresh failure keeps the tiles and surfaces the refetch error banner", async () => {
+    fetchMock.mockResolvedValueOnce(envelope());
+    const { renderer } = renderScreen();
+    await fireFocus();
+    fetchMock.mockRejectedValueOnce(new Error("down"));
+    await act(async () => {
+      const scroll = renderer.root.findAllByType(ScrollView as never)[0];
+      await scroll.props.refreshControl.props.onRefresh();
+      await flush();
+    });
+    hasA11yLabel(renderer, "On attendance: 5", true);
+    expect(texts(renderer)).toContain(LOAD_ERROR_COPY);
+    expect(
+      renderer.root.findAllByType(ScrollView as never)[0].props.refreshControl
+        .props.refreshing
+    ).toBe(false);
+  });
+
+  it("an AppState subscription without remove() unmounts safely", async () => {
+    jest.spyOn(AppState, "addEventListener").mockImplementation((() => {
+      return undefined;
+    }) as never);
+    fetchMock.mockResolvedValue(envelope());
+    const { renderer } = renderScreen();
+    await fireFocus();
+    expect(() => {
+      act(() => renderer.unmount());
+    }).not.toThrow();
   });
 });

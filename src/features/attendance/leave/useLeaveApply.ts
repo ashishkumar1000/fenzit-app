@@ -166,7 +166,9 @@ export function useLeaveApply(input: {
         // neutral notice and the form behaves exactly as pre-23-14.
       })
       .finally(() => {
-        if (requestSeq === typesSeq.current) setTypesLoading(false);
+        if (mounted.current && requestSeq === typesSeq.current) {
+          setTypesLoading(false);
+        }
       });
   }, []);
 
@@ -185,7 +187,9 @@ export function useLeaveApply(input: {
         setBalancesError(BALANCES_ERROR_MESSAGE);
       })
       .finally(() => {
-        if (requestSeq === balancesSeq.current) setBalancesLoading(false);
+        if (mounted.current && requestSeq === balancesSeq.current) {
+          setBalancesLoading(false);
+        }
       });
   }, []);
 

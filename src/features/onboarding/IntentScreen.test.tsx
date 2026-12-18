@@ -158,3 +158,20 @@ describe("the exits", () => {
     expect(baseProps.onBack).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("card press feedback handlers", () => {
+  it("pressing in and out never throws and does not change the selection", () => {
+    const r = render();
+    const card = radios(r)[0];
+    expect(typeof card.props.onPressIn).toBe("function");
+    expect(typeof card.props.onPressOut).toBe("function");
+    expect(() => {
+      act(() => {
+        card.props.onPressIn();
+        card.props.onPressOut();
+      });
+    }).not.toThrow();
+    expect(radios(r)[0].props.accessibilityState.checked).toBe(false);
+    expect(continueBtn(r).props.disabled).toBe(true);
+  });
+});

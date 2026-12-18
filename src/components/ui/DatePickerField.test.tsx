@@ -10,6 +10,7 @@ import { Text } from "react-native";
 import RNCDateTimePicker from "react-native-ui-datepicker";
 import { DatePickerField } from "./DatePickerField";
 import { FloatingLabel } from "./FloatingLabel";
+import { colors } from "../../theme";
 
 const TODAY = "2026-09-27";
 
@@ -285,5 +286,37 @@ describe("field label (2026-11 notched pattern)", () => {
         (n) => n.type === Text && n.props.children === "From"
       )
     ).toHaveLength(1);
+  });
+});
+
+describe("DatePickerField — disabled floating label mask", () => {
+  it("masks the notched label with the disabled sunken surface", () => {
+    const renderer = renderField({
+      label: "Effective from",
+      value: "2026-09-30",
+      today: TODAY,
+      onChange: jest.fn(),
+      disabled: true,
+    });
+    const floating = renderer.root.findByType(FloatingLabel);
+    expect(floating.props.maskColor).toBe(colors.surfaceSunken);
+  });
+
+  it("pressed feedback is wired to the field row", () => {
+    const renderer = renderField({
+      value: "",
+      today: TODAY,
+      onChange: jest.fn(),
+    });
+    const btn = findFieldButton(renderer);
+    expect(typeof btn.props.style).toBe("function");
+    const style = (btn.props.style as (s: { pressed: boolean }) => unknown)({
+      pressed: true,
+    });
+    const flat = Object.assign(
+      {},
+      ...(Array.isArray(style) ? style.filter(Boolean) : [style])
+    ) as { opacity?: number };
+    expect(flat.opacity).toBe(0.85);
   });
 });

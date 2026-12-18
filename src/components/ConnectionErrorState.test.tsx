@@ -104,3 +104,65 @@ it('an unknown connectivity answer stays a failed load, never "No internet conne
   expect(texts(root)).toContain("We could not load today's details.");
   expect(texts(root)).not.toContain("No internet connection");
 });
+
+describe("ConnectionErrorState — fetch/listener race", () => {
+  const NetInfo = require("@react-native-community/netinfo").default as {
+    fetch: () => Promise<unknown>;
+  };
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it("a fetch that resolves offline shows the offline state", async () => {
+    jest.spyOn(NetInfo, "fetch").mockResolvedValueOnce(offlineState);
+    const root = await renderState(jest.fn());
+    expect(texts(root)).toContain("No internet connection");
+  });
+
+  it("a fetch that answers unknown stays a failed load", async () => {
+    jest.spyOn(NetInfo, "fetch").mockResolvedValueOnce({
+      type: "unknown",
+      isConnected: null,
+      isInternetReachable: null,
+      details: null,
+    });
+    const root = await renderState(jest.fn());
+    expect(texts(root)).toContain("We could not load today's details.");
+    expect(texts(root)).not.toContain("No internet connection");
+  });
+
+  it("a listener update before the fetch settles wins over the stale fetch answer", async () => {
+    let resolveFetch!: (v: unknown) => void;
+    jest.spyOn(NetInfo, "fetch").mockReturnValueOnce(
+      new Promise((r) => {
+        resolveFetch = r;
+      })
+    );
+    let renderer!: ReactTestRenderer.ReactTestRenderer;
+    act(() => {
+      renderer = create(
+        <ConnectionErrorState title="Could not load" onRetry={jest.fn()} />
+      );
+    });
+    mounted.push(renderer);
+
+    act(() => {
+      __setNetInfoState(offlineState as never);
+    });
+    expect(texts(renderer.root)).toContain("No internet connection");
+
+    await act(async () => {
+      resolveFetch({
+        type: "wifi",
+        isConnected: true,
+        isInternetReachable: true,
+        details: null,
+      });
+      await Promise.resolve();
+    });
+    // The stale online fetch must not flip the card back to the failed-load title.
+    expect(texts(renderer.root)).toContain("No internet connection");
+    expect(texts(renderer.root)).not.toContain("Could not load");
+  });
+});

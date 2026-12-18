@@ -44,12 +44,14 @@ jest.mock("./useAvatarUpload", () => ({
   }),
 }));
 
+let mockBusinessOptions: {
+  status: "loading" | "ready" | "error";
+  options: { code: string; label: string }[];
+  retry: jest.Mock;
+} = { status: "ready", options: [], retry: jest.fn() };
+
 jest.mock("./useBusinessTypeOptions", () => ({
-  useBusinessTypeOptions: () => ({
-    status: "ready",
-    options: [],
-    retry: jest.fn(),
-  }),
+  useBusinessTypeOptions: () => mockBusinessOptions,
 }));
 
 jest.mock("../../services", () => ({
@@ -57,8 +59,9 @@ jest.mock("../../services", () => ({
   companyApi: { updateCompany: jest.fn() },
 }));
 
+let mockEpoch = 0;
 jest.mock("../../services/resetRegistry", () => ({
-  currentResetEpoch: () => 0,
+  currentResetEpoch: () => mockEpoch,
 }));
 
 jest.mock("@lodev09/react-native-true-sheet", () => {
@@ -73,7 +76,13 @@ jest.mock("@lodev09/react-native-true-sheet", () => {
 import type ReactTestRenderer from "react-test-renderer";
 import { act, create } from "react-test-renderer";
 import { ActivityIndicator, Text } from "react-native";
-import { Button, IconButton, InlineError, Input } from "../../components/ui";
+import {
+  Button,
+  IconButton,
+  InlineError,
+  Input,
+  MultiSelect,
+} from "../../components/ui";
 import { companyApi, usersApi } from "../../services";
 import { EditProfileScreen } from "./EditProfileScreen";
 
@@ -115,6 +124,8 @@ afterEach(() => {
   mockProfile = null;
   mockProfileError = null;
   mockCanWrite = true;
+  mockEpoch = 0;
+  mockBusinessOptions = { status: "ready", options: [], retry: jest.fn() };
 });
 
 /** Every string a Text node renders, flattened. */
@@ -134,6 +145,12 @@ function saveButton(root: ReactTestRenderer.ReactTestRenderer["root"]) {
 
 function nameField(root: ReactTestRenderer.ReactTestRenderer["root"]) {
   return root.findAllByType(Input).find((i) => i.props.label === "Your name");
+}
+
+function gstField(root: ReactTestRenderer.ReactTestRenderer["root"]) {
+  return root
+    .findAllByType(Input)
+    .find((i) => i.props.label === "GST number (optional)");
 }
 
 beforeEach(() => {
@@ -279,5 +296,275 @@ describe("loading and failure", () => {
       retry!.props.onPress();
     });
     expect(mockLoadMyProfile).toHaveBeenCalledWith({ force: true });
+  });
+});
+
+describe("company details saving (owner)", () => {
+  beforeEach(() => {
+    mockBusinessOptions = {
+      status: "ready",
+      options: [
+        { code: "ac", label: "AC service" },
+        { code: "plumbing", label: "Plumbing" },
+      ],
+      retry: jest.fn(),
+    };
+  });
+
+  it("sends only the changed GSTIN, normalized, and refreshes the profile", async () => {
+    const root = renderScreen();
+    act(() => {
+      gstField(root)!.props.onChangeText("  29abcde1234f1z5  ");
+    });
+    expect(saveButton(root)!.props.disabled).toBe(false);
+
+    updateCompanyMock.mockResolvedValueOnce({});
+    await act(async () => {
+      await saveButton(root)!.props.onPress();
+    });
+
+    expect(updateMeMock).not.toHaveBeenCalled();
+    expect(updateCompanyMock).toHaveBeenCalledWith({
+      gstin: "29ABCDE1234F1Z5",
+    });
+    expect(mockLoadMyProfile).toHaveBeenCalledWith({ force: true });
+    expect(mockGoBack).toHaveBeenCalledTimes(1);
+  });
+
+  it("sends only the changed business types", async () => {
+    mockProfile = makeProfile({
+      tenant: {
+        gstin: null,
+        businessTypes: [{ code: "ac", label: "AC service" }],
+      },
+    });
+    const root = renderScreen();
+    const multi = root.findByType(MultiSelect);
+    expect(multi.props.value).toEqual(["ac"]);
+
+    act(() => {
+      multi.props.onChange(["ac", "plumbing"]);
+    });
+    expect(saveButton(root)!.props.disabled).toBe(false);
+
+    updateCompanyMock.mockResolvedValueOnce({});
+    await act(async () => {
+      await saveButton(root)!.props.onPress();
+    });
+
+    expect(updateCompanyMock).toHaveBeenCalledWith({
+      businessTypeCodes: ["ac", "plumbing"],
+    });
+    expect(updateMeMock).not.toHaveBeenCalled();
+    expect(mockGoBack).toHaveBeenCalledTimes(1);
+  });
+
+  it("blocks save on an invalid GSTIN with the inline error", async () => {
+    const root = renderScreen();
+    act(() => {
+      gstField(root)!.props.onChangeText("123");
+    });
+
+    expect(gstField(root)!.props.error).toBe(
+      "Enter a 15-character GST number, like 29ABCDE1234F1Z5."
+    );
+    expect(saveButton(root)!.props.disabled).toBe(true);
+    await act(async () => {
+      await saveButton(root)!.props.onPress();
+    });
+    expect(updateCompanyMock).not.toHaveBeenCalled();
+  });
+
+  it("blocks save when the owner deselects every business type", async () => {
+    mockProfile = makeProfile({
+      tenant: {
+        gstin: null,
+        businessTypes: [{ code: "ac", label: "AC service" }],
+      },
+    });
+    const root = renderScreen();
+    act(() => {
+      root.findByType(MultiSelect).props.onChange([]);
+    });
+
+    expect(saveButton(root)!.props.disabled).toBe(true);
+    expect(texts(root)).toContain("Pick at least one business type.");
+    await act(async () => {
+      await saveButton(root)!.props.onPress();
+    });
+    expect(updateCompanyMock).not.toHaveBeenCalled();
+  });
+
+  it("a 403 from the company save shows the owner-only copy and keeps the screen", async () => {
+    mockProfile = makeProfile({
+      tenant: {
+        gstin: "29ABCDE1234F1Z5",
+        businessTypes: [],
+      },
+    });
+    const root = renderScreen();
+    act(() => {
+      gstField(root)!.props.onChangeText("");
+    });
+    updateCompanyMock.mockRejectedValueOnce({
+      status: 403,
+      message: "raw forbidden",
+    });
+
+    await act(async () => {
+      await saveButton(root)!.props.onPress();
+    });
+
+    expect(mockGoBack).not.toHaveBeenCalled();
+    const error = root.findAllByType(InlineError).find((e) => e.props.message);
+    expect(error!.props.message).toBe(
+      "Only the company owner can change these details."
+    );
+  });
+
+  it("an unexpected error gets the generic connection copy", async () => {
+    const root = renderScreen();
+    act(() => {
+      nameField(root)!.props.onChangeText("Ravi K");
+    });
+    updateMeMock.mockRejectedValueOnce(new Error("boom"));
+
+    await act(async () => {
+      await saveButton(root)!.props.onPress();
+    });
+
+    expect(mockGoBack).not.toHaveBeenCalled();
+    const error = root.findAllByType(InlineError).find((e) => e.props.message);
+    expect(error!.props.message).toBe(
+      "Could not save. Check your connection and try again."
+    );
+  });
+
+  it("when the name saves but the company save fails, the message says so", async () => {
+    mockProfile = makeProfile({
+      tenant: { gstin: null },
+    });
+    const root = renderScreen();
+    act(() => {
+      nameField(root)!.props.onChangeText("Ravi K");
+      gstField(root)!.props.onChangeText("29ABCDE1234F1Z5");
+    });
+    updateMeMock.mockResolvedValueOnce(makeProfile({ name: "Ravi K" }));
+    updateCompanyMock.mockRejectedValueOnce({
+      status: 422,
+      message: "Bad GST number.",
+    });
+
+    await act(async () => {
+      await saveButton(root)!.props.onPress();
+    });
+
+    expect(mockSetProfileFromServer).toHaveBeenCalledTimes(1);
+    expect(mockGoBack).not.toHaveBeenCalled();
+    const error = root.findAllByType(InlineError).find((e) => e.props.message);
+    expect(error!.props.message).toBe(
+      "Your name was saved, but the company details were not. Bad GST number."
+    );
+  });
+
+  it("a failed refresh after a successful company save is ignored and the screen still closes", async () => {
+    const root = renderScreen();
+    act(() => {
+      gstField(root)!.props.onChangeText("29ABCDE1234F1Z5");
+    });
+    updateCompanyMock.mockResolvedValueOnce({});
+    mockLoadMyProfile.mockRejectedValueOnce(new Error("refresh failed"));
+
+    await act(async () => {
+      await saveButton(root)!.props.onPress();
+    });
+
+    expect(mockGoBack).toHaveBeenCalledTimes(1);
+    expect(
+      root.findAllByType(InlineError).find((e) => e.props.message)
+    ).toBeUndefined();
+  });
+
+  it("a reset mid-save after the name PATCH discards the response and does nothing else", async () => {
+    let resolveName!: (profile: unknown) => void;
+    updateMeMock.mockReturnValueOnce(
+      new Promise((resolve) => {
+        resolveName = resolve;
+      })
+    );
+    const root = renderScreen();
+    act(() => {
+      nameField(root)!.props.onChangeText("Ravi K");
+    });
+
+    let pending!: Promise<void>;
+    await act(async () => {
+      pending = saveButton(root)!.props.onPress();
+    });
+    mockEpoch = 1;
+    await act(async () => {
+      resolveName(makeProfile({ name: "Ravi K" }));
+      await pending;
+    });
+
+    expect(mockSetProfileFromServer).not.toHaveBeenCalled();
+    expect(mockGoBack).not.toHaveBeenCalled();
+    expect(updateCompanyMock).not.toHaveBeenCalled();
+  });
+
+  it("a reset mid-save after the company PATCH skips the refresh and close", async () => {
+    let resolveCompany!: (value: unknown) => void;
+    updateCompanyMock.mockReturnValueOnce(
+      new Promise((resolve) => {
+        resolveCompany = resolve;
+      })
+    );
+    const root = renderScreen();
+    act(() => {
+      gstField(root)!.props.onChangeText("29ABCDE1234F1Z5");
+    });
+
+    let pending!: Promise<void>;
+    await act(async () => {
+      pending = saveButton(root)!.props.onPress();
+    });
+    mockEpoch = 1;
+    await act(async () => {
+      resolveCompany({});
+      await pending;
+    });
+
+    expect(mockLoadMyProfile).not.toHaveBeenCalled();
+    expect(mockGoBack).not.toHaveBeenCalled();
+  });
+
+  it("renders a null name and a tenant without businessTypes safely", () => {
+    mockProfile = makeProfile({
+      name: null,
+      tenant: { gstin: null },
+    });
+    const root = renderScreen();
+
+    expect(nameField(root)!.props.value).toBe("");
+    expect(saveButton(root)!.props.disabled).toBe(true);
+  });
+});
+
+describe("a viewer with saved business types", () => {
+  it("sees the saved labels read-only, joined", () => {
+    mockCanWrite = false;
+    mockProfile = makeProfile({
+      tenant: {
+        gstin: "29ABCDE1234F1Z5",
+        businessTypes: [
+          { code: "ac", label: "AC service" },
+          { code: "plumbing", label: "Plumbing" },
+        ],
+      },
+    });
+    const root = renderScreen();
+
+    expect(texts(root)).toContain("AC service, Plumbing");
+    expect(texts(root)).toContain("Only the company owner can change this.");
   });
 });

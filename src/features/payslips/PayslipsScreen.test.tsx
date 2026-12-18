@@ -18,6 +18,7 @@ import type ReactTestRenderer from "react-test-renderer";
 import { act, create } from "react-test-renderer";
 import { Text } from "react-native";
 import { Button, Card, InlineError } from "../../components/ui";
+import { useFocusEffect } from "@react-navigation/native";
 import { useMyPayslips } from "./useMyPayslips";
 import type { PayslipView } from "../../services";
 import PayslipsScreen from "./PayslipsScreen";
@@ -233,5 +234,33 @@ describe("PayslipsScreen", () => {
     expect(navigation.navigate).toHaveBeenCalledWith("MyPayslipDetail", {
       month: "2026-10",
     });
+  });
+});
+
+describe("PayslipsScreen — focus and back", () => {
+  const useFocusEffectMock = useFocusEffect as jest.Mock;
+
+  it("the focus effect reloads the list on every visit", () => {
+    const load = jest.fn();
+    useMyPayslipsMock.mockReturnValue(hookState({ load }));
+    renderScreen(makeNavigation());
+    const callback = useFocusEffectMock.mock.calls.at(-1)?.[0] as () => void;
+    expect(typeof callback).toBe("function");
+    callback();
+    expect(load).toHaveBeenCalledTimes(1);
+  });
+
+  it("the header back affordance pops the screen", () => {
+    useMyPayslipsMock.mockReturnValue(hookState());
+    const navigation = makeNavigation();
+    const root = renderScreen(navigation);
+    const back = root.root.findAll(
+      (n) =>
+        n.props.accessibilityLabel === "Go back" &&
+        typeof n.props.onPress === "function"
+    )[0];
+    expect(back).toBeDefined();
+    act(() => back.props.onPress());
+    expect(navigation.goBack).toHaveBeenCalledTimes(1);
   });
 });

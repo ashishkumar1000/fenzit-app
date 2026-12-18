@@ -120,7 +120,14 @@ describe("enrolmentsService.list", () => {
 
 describe("enrolmentsService.enable", () => {
   it("PUTs { officeId } (no startDate — server default is today) and returns the post-write ACCESS STATE (identity stripped)", async () => {
-    put.mockResolvedValueOnce({ data: ENABLED_WRITE_STATE });
+    put.mockResolvedValueOnce({
+      data: {
+        ...ENABLED_WRITE_STATE,
+        employeeId: "e1",
+        employeeName: "Priya",
+        phone: "+919000000000",
+      },
+    });
 
     const returned = await enrolmentsService.enable("e1", "o1");
 
@@ -130,6 +137,7 @@ describe("enrolmentsService.enable", () => {
     expect(returned).toEqual(ENABLED_WRITE_STATE);
     expect(returned).not.toHaveProperty("employeeId");
     expect(returned).not.toHaveProperty("employeeName");
+    expect(returned).not.toHaveProperty("phone");
   });
 
   it("degrades a write response missing fields to the inert write state", async () => {
@@ -210,5 +218,88 @@ describe("enrolmentsService.disable", () => {
     remove.mockRejectedValueOnce(err);
 
     await expect(enrolmentsService.disable("e1")).rejects.toBe(err);
+  });
+});
+
+describe("enrolmentsService.enable with an explicit start date", () => {
+  it("includes startDate in the PUT body when supplied (future new joiners)", async () => {
+    put.mockResolvedValueOnce({ data: ENABLED_WRITE_STATE });
+
+    await enrolmentsService.enable("e1", "o1", "2026-11-01");
+
+    expect(put).toHaveBeenCalledWith("/attendance/enrolments/e1", {
+      officeId: "o1",
+      startDate: "2026-11-01",
+    });
+  });
+});
+
+describe("enrolmentsService.reassign (FR-6)", () => {
+  it("PUTs { officeId, effectiveFrom } to /attendance/enrolments/:id/office and returns the access state", async () => {
+    const state = {
+      ...ENABLED_WRITE_STATE,
+      officeId: "o2",
+      officeName: "Branch",
+    };
+    put.mockResolvedValueOnce({
+      data: {
+        ...state,
+        employeeId: "e1",
+        employeeName: "Priya",
+        phone: "+919000000000",
+      },
+    });
+
+    const returned = await enrolmentsService.reassign("e1", "o2", "2026-10-05");
+
+    expect(put).toHaveBeenCalledWith("/attendance/enrolments/e1/office", {
+      officeId: "o2",
+      effectiveFrom: "2026-10-05",
+    });
+    expect(returned).toEqual(state);
+    expect(returned).not.toHaveProperty("employeeId");
+    expect(returned).not.toHaveProperty("employeeName");
+    expect(returned).not.toHaveProperty("phone");
+  });
+
+  it("percent-encodes the employeeId in the reassign route", async () => {
+    put.mockResolvedValueOnce({ data: ENABLED_WRITE_STATE });
+
+    await enrolmentsService.reassign("e/1?x", "o2", "2026-10-05");
+
+    expect(put).toHaveBeenCalledWith(
+      "/attendance/enrolments/e%2F1%3Fx/office",
+      { officeId: "o2", effectiveFrom: "2026-10-05" }
+    );
+  });
+
+  it("degrades a malformed write response to the inert write state", async () => {
+    put.mockResolvedValueOnce({ data: { attendanceEnabled: "true" } });
+
+    await expect(
+      enrolmentsService.reassign("e1", "o2", "2026-10-05")
+    ).resolves.toEqual({
+      attendanceEnabled: false,
+      attendanceAccess: "none",
+      attendanceStartDate: null,
+      enabledAt: null,
+      onboardedAt: null,
+      officeId: null,
+      officeName: null,
+    });
+  });
+
+  it("propagates 422 ATTENDANCE_ASSIGNMENT_NOT_ENROLLED unchanged", async () => {
+    const err = {
+      status: 422,
+      code: "ATTENDANCE_ASSIGNMENT_NOT_ENROLLED",
+      message: "No enrolment covers effectiveFrom",
+      details: null,
+    };
+    put.mockRejectedValueOnce(err);
+
+    await expect(
+      enrolmentsService.reassign("e1", "o2", "2025-01-01")
+    ).rejects.toBe(err);
   });
 });

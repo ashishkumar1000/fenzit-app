@@ -128,17 +128,22 @@ export default function RosterScreen({ navigation, route }: Props) {
   }, [route.params, navigation, roster, today, enrolments]);
 
   // Pull-to-refresh (the 15-6 idiom) — announced to screen readers.
+  // The latch is a REF, not the spinner state: a same-tick double pull would
+  // pass a state guard twice before React re-renders.
   const [refreshing, setRefreshing] = useState(false);
+  const refreshingRef = useRef(false);
   const onRefresh = useCallback(async () => {
-    if (refreshing) return;
+    if (refreshingRef.current) return;
+    refreshingRef.current = true;
     setRefreshing(true);
     try {
       await Promise.all([refreshRoster(), offices.refresh()]);
       AccessibilityInfo.announceForAccessibility("Team roster updated");
     } finally {
+      refreshingRef.current = false;
       setRefreshing(false);
     }
-  }, [offices, refreshRoster, refreshing]);
+  }, [offices, refreshRoster]);
 
   // Back that works from anywhere (deep links): the Settings screen pattern.
   const goBackSafely = useCallback(() => {

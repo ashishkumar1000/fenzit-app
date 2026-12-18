@@ -66,6 +66,7 @@ import {
 } from "./attendanceAccessStore";
 import { BannerCard } from "./BannerCard";
 import { useAttendanceSummary } from "./useAttendanceSummary";
+import { ACCESS_STUCK_MS } from "./AttendanceAccessStates";
 import { AttendanceSummaryView } from "./AttendanceSummaryView";
 import type { AttendanceSummaryState } from "./useAttendanceSummary";
 import type { AttendanceAccessStateSnapshot } from "./attendanceAccessStore";
@@ -780,5 +781,83 @@ describe("the 20-1 pull-to-refresh (AC 15)", () => {
       await Promise.resolve();
     });
     expect(refreshControl.props.refreshing).toBe(false);
+  });
+});
+
+describe("AttendanceTabScreen — intro CTA and stuck-access retry", () => {
+  it("the upcoming early-onboarding CTA pushes the intro and latches so focus cannot double-push", () => {
+    const screen = renderScreen(
+      ready("upcoming", { attendanceStartDate: "2026-11-01" })
+    );
+    const finish = screen.root
+      .findAllByType(Button)
+      .find((b) => b.props.children === "Finish the intro now");
+    expect(finish).toBeDefined();
+    act(() => finish!.props.onPress());
+
+    expect(screen.navigation.navigate).toHaveBeenCalledWith("AttendanceIntro");
+    // Latch armed — a subsequent focus must not push a second intro.
+    const before = screen.navigation.navigate.mock.calls.filter(
+      (c) => c[0] === "AttendanceIntro"
+    ).length;
+    fireFocus(screen);
+    const after = screen.navigation.navigate.mock.calls.filter(
+      (c) => c[0] === "AttendanceIntro"
+    ).length;
+    expect(after).toBe(before);
+  });
+
+  it("the unknown state shows Retry after the stuck timeout, and Retry restarts + forces a refresh", () => {
+    jest.useFakeTimers();
+    const nowMock = refreshAttendanceAccessNow as jest.Mock;
+    const navigation = {
+      navigate: jest.fn(),
+      goBack: jest.fn(),
+      isFocused: jest.fn(() => true),
+      addListener: jest.fn(() => () => {}),
+      getParent: jest.fn(() => null),
+    };
+    useAttendanceAccessMock.mockReturnValue(UNKNOWN);
+    useAttendanceSummaryMock.mockReturnValue({
+      state: summaryState({
+        summary: null,
+        isLoading: true,
+        error: null,
+        isStale: false,
+      }),
+      refresh: summaryRefresh,
+      refreshNow: jest.fn(() => Promise.resolve()),
+    });
+    let renderer!: ReactTestRenderer.ReactTestRenderer;
+    act(() => {
+      renderer = create(
+        <AttendanceTabScreen
+          navigation={navigation as never}
+          route={{} as never}
+          stackHosted
+        />
+      );
+    });
+    mountedRenderers.push(renderer);
+
+    expect(
+      renderer.root.findAllByProps({ accessibilityLabel: "Loading attendance" })
+        .length
+    ).toBeGreaterThan(0);
+    act(() => {
+      jest.advanceTimersByTime(ACCESS_STUCK_MS);
+    });
+    const retry = renderer.root
+      .findAllByType(Button)
+      .find((b) => b.props.children === "Retry");
+    expect(retry).toBeDefined();
+    act(() => retry!.props.onPress());
+
+    expect(nowMock).toHaveBeenCalledTimes(1);
+    expect(
+      renderer.root.findAllByProps({ accessibilityLabel: "Loading attendance" })
+        .length
+    ).toBeGreaterThan(0);
+    jest.useRealTimers();
   });
 });

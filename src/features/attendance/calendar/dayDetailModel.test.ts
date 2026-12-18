@@ -13,7 +13,9 @@ import {
   canCancelLeaveDay,
   canConvertHalfDay,
   canCorrectDay,
+  dayMonthLabel,
   dayTimesLine,
+  instantValue,
   isLeaveDay,
   tenantOffsetFromCarried,
 } from "./dayDetailModel";
@@ -218,5 +220,63 @@ describe("isLeaveDay — the fail-closed leave truth table (20-1 review)", () =>
     const drifted = row({ status: "leave" });
     expect(canCancelLeaveDay(drifted, "2026-09-14")).toBe(false);
     expect(canConvertHalfDay(drifted, "2026-09-14")).toBe(false);
+  });
+});
+
+describe("calendar label + value boundaries", () => {
+  it("dayMonthLabel omits an out-of-range month instead of printing undefined", () => {
+    expect(dayMonthLabel("2026-09-14")).toBe("14 September");
+    expect(dayMonthLabel("2026-99-14")).toBe("14");
+  });
+
+  it("instantValue returns null for no instant and marks a next-day carried date", () => {
+    expect(instantValue(null, null, null, "2026-09-14")).toBeNull();
+    expect(
+      instantValue("2026-09-15T00:30:00+05:30", null, null, "2026-09-14")
+    ).toBe("12:30 AM (next day)");
+    expect(
+      instantValue("2026-09-14T10:22:00+05:30", 50, "HQ", "2026-09-14")
+    ).toContain("10:22 AM");
+  });
+});
+
+describe("leave CTA gates — null and boundary inputs", () => {
+  it("canCancelLeaveDay rejects null day/today or a missing leave request id", () => {
+    expect(canCancelLeaveDay(null, "2026-09-14")).toBe(false);
+    expect(canCancelLeaveDay(row({ leaveRequestId: "lr1" }), null)).toBe(false);
+    expect(canCancelLeaveDay(row({ leaveRequestId: null }), "2026-09-14")).toBe(
+      false
+    );
+  });
+
+  it("canCancelLeaveDay allows today and future leave days, never the past", () => {
+    const leave = row({
+      workDate: "2026-09-14",
+      status: "leave",
+      leaveRequestId: "lr1",
+    });
+    expect(canCancelLeaveDay(leave, "2026-09-14")).toBe(true);
+    expect(canCancelLeaveDay(leave, "2026-09-13")).toBe(true);
+    expect(canCancelLeaveDay(leave, "2026-09-15")).toBe(false);
+  });
+
+  it("canConvertHalfDay rejects null inputs and non-half-day statuses", () => {
+    expect(canConvertHalfDay(null, "2026-09-14")).toBe(false);
+    expect(canConvertHalfDay(row({ status: "half_day_leave" }), null)).toBe(
+      false
+    );
+    expect(
+      canConvertHalfDay(
+        row({ workDate: "2026-09-15", status: "present" }),
+        "2026-09-14"
+      )
+    ).toBe(false);
+  });
+
+  it("canConvertHalfDay allows only strictly future approved half-days", () => {
+    const half = row({ workDate: "2026-09-15", status: "half_day_leave" });
+    expect(canConvertHalfDay(half, "2026-09-14")).toBe(true);
+    expect(canConvertHalfDay(half, "2026-09-15")).toBe(false);
+    expect(canConvertHalfDay(half, "2026-09-16")).toBe(false);
   });
 });

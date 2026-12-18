@@ -12,6 +12,34 @@
  * (announce → goBack); the access flip pop-back; unmount mid-flight safe;
  * read-once-then-clear param consumption.
  */
+// React 19 no longer warns about state updates after unmount, so the
+// unmount-safety tests track the setters directly: any wrapped setter called
+// while `trackAfterUnmount` is on is recorded as a post-unmount update.
+const mockStateUpdates = {
+  trackAfterUnmount: false,
+  afterUnmount: [] as unknown[],
+};
+
+jest.mock("react", () => {
+  const actual = jest.requireActual("react");
+  const wrapped = new WeakMap();
+  const trackedUseState = (init?: unknown) => {
+    const [value, setValue] = actual.useState(init);
+    let set = wrapped.get(setValue);
+    if (!set) {
+      set = (arg: unknown) => {
+        if (mockStateUpdates.trackAfterUnmount) {
+          mockStateUpdates.afterUnmount.push(arg);
+        }
+        setValue(arg);
+      };
+      wrapped.set(setValue, set);
+    }
+    return [value, set];
+  };
+  return { ...actual, useState: trackedUseState };
+});
+
 jest.mock("../../../services", () => ({
   attendanceLeaveService: {
     previewLeave: jest.fn(),
@@ -32,8 +60,10 @@ import { act, create } from "react-test-renderer";
 import { AccessibilityInfo } from "react-native";
 import { attendanceLeaveService } from "../../../services";
 import type {
+  LeaveBalanceView,
   LeavePreview,
   LeaveRequestView,
+  LeaveTypeView,
 } from "../../../services/resources/attendanceLeave";
 import type { ApiError } from "../../../services/api/apiError";
 import {
@@ -43,13 +73,19 @@ import {
 import type { AttendanceAccessStateSnapshot } from "../me/attendanceAccessStore";
 import type { LeaveApplyParams } from "../../../navigation/types";
 import {
+  BALANCES_ERROR_MESSAGE,
+  GENERIC_ERROR_MESSAGE,
   PREVIEW_TRANSPORT_MESSAGE,
   SUBMITTED_ANNOUNCEMENT,
+  SUBMIT_OFFLINE_MESSAGE,
   useLeaveApply,
 } from "./useLeaveApply";
 
 const previewLeave = attendanceLeaveService.previewLeave as jest.Mock;
 const applyLeave = attendanceLeaveService.applyLeave as jest.Mock;
+const listMyLeaveTypes = attendanceLeaveService.listMyLeaveTypes as jest.Mock;
+const getMyLeaveBalances =
+  attendanceLeaveService.getMyLeaveBalances as jest.Mock;
 const refreshAccessNow = refreshAttendanceAccessNow as jest.Mock;
 const useAttendanceAccessMock = useAttendanceAccess as jest.Mock;
 
@@ -743,5 +779,401 @@ describe("the day-sheet prefill seed (20-1: the form opens on the tapped day)", 
     // No form change → the preview effect never re-fires either.
     expect(previewLeave).toHaveBeenCalledTimes(1);
     await settle();
+  });
+});
+
+describe("the type picker + balances (23-14)", () => {
+  function typeRow(
+    id: string,
+    name: string,
+    overrides: Partial<LeaveTypeView> = {}
+  ): LeaveTypeView {
+    return {
+      id,
+      code: null,
+      name,
+      accrualMode: "monthly",
+      accrualDays: 1,
+      carryForward: false,
+      allowOverBalance: false,
+      paid: true,
+      enabled: true,
+      configurable: true,
+      createdAt: "2026-09-01T00:00:00Z",
+      updatedAt: "2026-09-01T00:00:00Z",
+      ...overrides,
+    };
+  }
+
+  function balanceRow(typeId: string, remaining: number): LeaveBalanceView {
+    return {
+      typeId,
+      code: "x",
+      name: "x",
+      accrualMode: "monthly",
+      accrualDays: 1,
+      paid: true,
+      enabled: true,
+      credits: 0,
+      accrued: 0,
+      carryForward: 0,
+      consumed: 0,
+      remaining,
+    };
+  }
+
+  it("builds picker options from the catalog + balances: sorted, capped by the employee balance and the first pickable is the default", async () => {
+    (
+      attendanceLeaveService.listMyLeaveTypes as jest.Mock
+    ).mockResolvedValueOnce([
+      typeRow("t-sick", "Sick", { accrualMode: "annual", accrualDays: 6 }),
+      typeRow("t-earned", "Earned", { accrualMode: "monthly" }),
+      typeRow("t-comp", "Comp-Off", { accrualMode: "none" }),
+      typeRow("t-over", "Advance", {
+        accrualMode: "annual",
+        allowOverBalance: true,
+      }),
+    ]);
+    (
+      attendanceLeaveService.getMyLeaveBalances as jest.Mock
+    ).mockResolvedValueOnce([
+      balanceRow("t-earned", 5),
+      balanceRow("t-sick", 0),
+      balanceRow("t-over", -2),
+    ]);
+    render({ params: { today: "2026-10-01" } });
+    await settle();
+    expect(latest.leaveTypePickerOptions).toEqual([
+      {
+        id: "t-earned",
+        name: "Earned",
+        caption: "5 days left",
+        disabled: false,
+      },
+      {
+        id: "t-comp",
+        name: "Comp-Off",
+        caption: "Owner approves each request",
+        disabled: false,
+      },
+      {
+        id: "t-sick",
+        name: "Sick",
+        caption: "0 days left",
+        disabled: true,
+      },
+      {
+        id: "t-over",
+        name: "Advance",
+        caption: "Overdrawn by 2",
+        disabled: false,
+      },
+    ]);
+    expect(latest.selectedTypeId).toBe("t-earned");
+    expect(latest.leaveTypeUnavailable).toBe(false);
+    expect(latest.typesLoading).toBe(false);
+    expect(latest.balancesLoading).toBe(false);
+  });
+
+  it("a picked type is sent to the preview and submit; picking a non-offered/disabled id falls back", async () => {
+    (
+      attendanceLeaveService.listMyLeaveTypes as jest.Mock
+    ).mockResolvedValueOnce([
+      typeRow("t-earned", "Earned", { accrualMode: "monthly" }),
+      typeRow("t-comp", "Comp-Off", { accrualMode: "none" }),
+      typeRow("t-sick", "Sick", { accrualMode: "annual" }),
+    ]);
+    (
+      attendanceLeaveService.getMyLeaveBalances as jest.Mock
+    ).mockResolvedValueOnce([
+      balanceRow("t-earned", 5),
+      balanceRow("t-sick", 0),
+    ]);
+    const ctx = render({ params: { today: "2026-10-01" } });
+    await settle();
+    ctx.pick("2026-10-05", "from");
+    await settle();
+    expect(previewLeave).toHaveBeenLastCalledWith({
+      startDate: "2026-10-05",
+      leaveTypeId: "t-earned",
+    });
+
+    act(() => {
+      latest.pickLeaveType("t-comp");
+    });
+    expect(latest.selectedTypeId).toBe("t-comp");
+    await settle();
+    expect(previewLeave).toHaveBeenLastCalledWith({
+      startDate: "2026-10-05",
+      leaveTypeId: "t-comp",
+    });
+
+    act(() => {
+      latest.setReason("Family event");
+    });
+    act(() => {
+      latest.submit();
+    });
+    await settle();
+    expect(applyLeave.mock.calls[0][0]).toEqual({
+      startDate: "2026-10-05",
+      leaveTypeId: "t-comp",
+      reason: "Family event",
+    });
+
+    // A disabled or no-longer-offered raw id falls back to the first pickable.
+    act(() => {
+      latest.pickLeaveType("t-sick");
+    });
+    expect(latest.selectedTypeId).toBe("t-earned");
+    act(() => {
+      latest.pickLeaveType("missing");
+    });
+    expect(latest.selectedTypeId).toBe("t-earned");
+  });
+
+  it("when every offered type is disabled the selection stays null, leaveTypeUnavailable is set and the wire request is untyped", async () => {
+    (
+      attendanceLeaveService.listMyLeaveTypes as jest.Mock
+    ).mockResolvedValueOnce([
+      typeRow("t-sick", "Sick", { accrualMode: "annual" }),
+    ]);
+    (
+      attendanceLeaveService.getMyLeaveBalances as jest.Mock
+    ).mockResolvedValueOnce([balanceRow("t-sick", 0)]);
+    render({ params: { today: "2026-10-01", prefillDate: "2026-10-05" } });
+    await settle();
+    expect(latest.leaveTypePickerOptions[0].disabled).toBe(true);
+    expect(latest.selectedTypeId).toBeNull();
+    expect(latest.leaveTypeUnavailable).toBe(true);
+    expect(previewLeave).toHaveBeenLastCalledWith({
+      startDate: "2026-10-05",
+    });
+  });
+
+  it("an empty/failed catalog is non-blocking and leaves the form untyped", async () => {
+    (
+      attendanceLeaveService.listMyLeaveTypes as jest.Mock
+    ).mockRejectedValueOnce(new Error("catalog down"));
+    (
+      attendanceLeaveService.getMyLeaveBalances as jest.Mock
+    ).mockResolvedValueOnce([]);
+    render({ params: { today: "2026-10-01" } });
+    await settle();
+    expect(latest.leaveTypePickerOptions).toEqual([]);
+    expect(latest.selectedTypeId).toBeNull();
+    expect(latest.leaveTypeUnavailable).toBe(false);
+    expect(latest.typesLoading).toBe(false);
+  });
+
+  it("balances failure is a quiet notice, and focus refetches (clearing it) with latest-wins", async () => {
+    (
+      attendanceLeaveService.getMyLeaveBalances as jest.Mock
+    ).mockRejectedValueOnce(new Error("down"));
+    const ctx = render({ params: { today: "2026-10-01" } });
+    await settle();
+    expect(latest.balancesError).toBe(BALANCES_ERROR_MESSAGE);
+    expect(latest.balancesLoading).toBe(false);
+
+    // The focus listener re-fetches the balances after the owner's decisions.
+    const focusCalls = ctx.navigation.addListener.mock.calls.filter(
+      ([event]) => event === "focus"
+    );
+    expect(focusCalls.length).toBeGreaterThan(0);
+    (
+      attendanceLeaveService.getMyLeaveBalances as jest.Mock
+    ).mockResolvedValueOnce([balanceRow("t-earned", 7)]);
+    await act(async () => {
+      focusCalls.forEach(([, cb]) => (cb as () => void)());
+      await Promise.resolve();
+    });
+    await settle();
+    expect(latest.balancesError).toBeNull();
+    expect(latest.balances).toEqual([balanceRow("t-earned", 7)]);
+  });
+
+  it("a stale balances response after a newer focus reload is dropped", async () => {
+    const first = deferred<LeaveBalanceView[]>();
+    (
+      attendanceLeaveService.getMyLeaveBalances as jest.Mock
+    ).mockReturnValueOnce(first.promise);
+    const ctx = render({ params: { today: "2026-10-01" } });
+    expect(latest.balancesLoading).toBe(true);
+    const second = deferred<LeaveBalanceView[]>();
+    (
+      attendanceLeaveService.getMyLeaveBalances as jest.Mock
+    ).mockReturnValueOnce(second.promise);
+    const focusCalls = ctx.navigation.addListener.mock.calls.filter(
+      ([event]) => event === "focus"
+    );
+    await act(async () => {
+      focusCalls.forEach(([, cb]) => (cb as () => void)());
+    });
+    await act(async () => {
+      second.resolve([balanceRow("t-earned", 9)]);
+      await Promise.resolve();
+    });
+    await settle();
+    expect(latest.balances).toEqual([balanceRow("t-earned", 9)]);
+    expect(latest.balancesLoading).toBe(false);
+    await act(async () => {
+      first.resolve([balanceRow("t-earned", 1)]);
+      await Promise.resolve();
+    });
+    await settle();
+    expect(latest.balances).toEqual([balanceRow("t-earned", 9)]);
+  });
+
+  it("type picker visibility toggles, and a type change clears the footer error", async () => {
+    render({ params: { today: "2026-10-01", prefillDate: "2026-10-05" } });
+    await settle();
+    expect(latest.typePickerVisible).toBe(false);
+    act(() => latest.openTypePicker());
+    expect(latest.typePickerVisible).toBe(true);
+    act(() => latest.closeTypePicker());
+    expect(latest.typePickerVisible).toBe(false);
+
+    act(() => latest.setReason("Family event"));
+    applyLeave.mockRejectedValueOnce(
+      apiError("LEAVE_ALREADY_OFF", "These days are already off")
+    );
+    act(() => latest.submit());
+    await settle();
+    expect(latest.footerError).toBe("These days are already off");
+    act(() => latest.pickLeaveType("lt_any"));
+    expect(latest.footerError).toBeNull();
+  });
+
+  it.each(["resolve", "reject"] as const)(
+    "a mount-time types fetch settling (%s) after unmount does not update state",
+    async (outcome) => {
+      const errorSpy = jest
+        .spyOn(console, "error")
+        .mockImplementation(() => {});
+      try {
+        const pending = deferred<LeaveTypeView[]>();
+        listMyLeaveTypes.mockReturnValueOnce(pending.promise);
+        const ctx = render({ params: { today: "2026-10-01" } });
+        expect(listMyLeaveTypes).toHaveBeenCalledTimes(1);
+        act(() => {
+          ctx.renderer.unmount();
+        });
+        mockStateUpdates.trackAfterUnmount = true;
+        if (outcome === "resolve") pending.resolve([]);
+        else pending.reject(new Error("late"));
+        await settle();
+        expect(mockStateUpdates.afterUnmount).toEqual([]);
+        expect(errorSpy).not.toHaveBeenCalled();
+      } finally {
+        mockStateUpdates.trackAfterUnmount = false;
+        mockStateUpdates.afterUnmount.length = 0;
+        errorSpy.mockRestore();
+      }
+    }
+  );
+
+  it.each(["resolve", "reject"] as const)(
+    "a mount-time balances fetch settling (%s) after unmount does not update state",
+    async (outcome) => {
+      const errorSpy = jest
+        .spyOn(console, "error")
+        .mockImplementation(() => {});
+      try {
+        const pending = deferred<LeaveBalanceView[]>();
+        getMyLeaveBalances.mockReturnValueOnce(pending.promise);
+        const ctx = render({ params: { today: "2026-10-01" } });
+        expect(getMyLeaveBalances).toHaveBeenCalledTimes(1);
+        act(() => {
+          ctx.renderer.unmount();
+        });
+        mockStateUpdates.trackAfterUnmount = true;
+        if (outcome === "resolve") pending.resolve([]);
+        else pending.reject(new Error("late"));
+        await settle();
+        expect(mockStateUpdates.afterUnmount).toEqual([]);
+        expect(errorSpy).not.toHaveBeenCalled();
+      } finally {
+        mockStateUpdates.trackAfterUnmount = false;
+        mockStateUpdates.afterUnmount.length = 0;
+        errorSpy.mockRestore();
+      }
+    }
+  );
+});
+
+describe("remaining submit/error + navigation edge paths", () => {
+  it("TIMEOUT maps to the offline line and an empty server message uses the generic line", async () => {
+    const ctx = render({
+      params: { today: "2026-10-01", prefillDate: "2026-10-05" },
+    });
+    await settle();
+    act(() => latest.setReason("Family event"));
+    applyLeave.mockRejectedValueOnce(apiError("TIMEOUT", "slow", 0));
+    act(() => latest.submit());
+    await settle();
+    expect(latest.footerError).toBe(SUBMIT_OFFLINE_MESSAGE);
+
+    applyLeave.mockRejectedValueOnce(apiError("UNKNOWN", ""));
+    act(() => latest.submit());
+    await settle();
+    expect(latest.footerError).toBe(GENERIC_ERROR_MESSAGE);
+    expect(ctx.navigation.navigate).not.toHaveBeenCalled();
+  });
+
+  it("a failure resolving after unmount is dropped (no announce, no footer state)", async () => {
+    const ctx = render({
+      params: { today: "2026-10-01", prefillDate: "2026-10-05" },
+    });
+    await settle();
+    act(() => latest.setReason("Family event"));
+    const pending = deferred<LeaveRequestView>();
+    applyLeave.mockReturnValueOnce(pending.promise);
+    act(() => latest.submit());
+    act(() => ctx.renderer.unmount());
+    await act(async () => {
+      pending.reject(apiError("LEAVE_OVERLAP", "Overlap"));
+      await Promise.resolve();
+    });
+    await settle();
+    expect(AccessibilityInfo.announceForAccessibility).not.toHaveBeenCalled();
+    expect(latest.footerError).toBeNull();
+  });
+
+  it("form transitions clear the footer error and changePart updates the wire part", async () => {
+    render({
+      params: { today: "2026-10-01", prefillDate: "2026-10-05" },
+    });
+    await settle();
+    act(() => latest.setReason("Family event"));
+    applyLeave.mockRejectedValueOnce(apiError("LEAVE_OVERLAP", "Overlap"));
+    act(() => latest.submit());
+    await settle();
+    expect(latest.footerError).toBe("Overlap");
+    act(() => latest.changePart("first_half"));
+    expect(latest.footerError).toBeNull();
+    expect(latest.part).toBe("first_half");
+    act(() => latest.clearTo());
+    expect(latest.to).toBeNull();
+  });
+
+  it("To opens with no From and no minDate (defensive)", async () => {
+    const ctx = render({ params: { today: "2026-10-01" } });
+    latest.openToPicker();
+    expect(ctx.navigation.navigate).toHaveBeenCalledWith("DatePicker", {
+      title: "Choose end date",
+      value: null,
+      today: "2026-10-01",
+      minDate: undefined,
+      returnTo: "LeaveApply",
+      context: "to",
+    });
+  });
+
+  it("upcoming access sets eligibility so a later flip to none pops back", async () => {
+    const ctx = render({ params: { today: "2026-10-01" } }, ready("upcoming"));
+    expect(ctx.navigation.goBack).not.toHaveBeenCalled();
+    useAttendanceAccessMock.mockReturnValue(ready("none"));
+    ctx.rerender({ params: { today: "2026-10-01" } });
+    expect(ctx.navigation.goBack).toHaveBeenCalledTimes(1);
   });
 });

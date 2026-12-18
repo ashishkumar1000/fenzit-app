@@ -14,7 +14,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { addIstDays, istTodayDate } from "../../utils/istDate";
 import { jobReportService } from "../../services";
-import type { OwnerReportSummary } from "../../services";
+import type { ApiError, OwnerReportSummary } from "../../services";
 
 export interface OwnerJobSummaryState {
   summary: OwnerReportSummary | null;
@@ -55,9 +55,12 @@ export function useOwnerJobSummary(enabled: boolean): OwnerJobSummaryState {
       })
       .catch((err) => {
         if (seqRef.current === seq) {
+          // ApiError is a plain object; also coerce an empty/whitespace
+          // message to generic copy so the screen never renders a blank error.
+          const message = (err as ApiError | null | undefined)?.message;
           setError(
-            err instanceof Error
-              ? err.message
+            typeof message === "string" && message.trim().length > 0
+              ? message
               : "Failed to load your job summary."
           );
           setIsLoading(false);

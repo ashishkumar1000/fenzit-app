@@ -427,3 +427,107 @@ describe("hardware back on the leave stages (2026-12-01 sweep)", () => {
     expect(sheetOf(root).props.onBackStep).toBeUndefined();
   });
 });
+
+describe("leave confirm dialog row variants", () => {
+  it("Cancel dialog names a second-half pending request and its waiting status", () => {
+    const root = renderSheet({
+      day: day(),
+      leaveRequest: request({ part: "second_half", status: "pending" }),
+    });
+    const cta = buttonByLabel(root, "Cancel request")!;
+    act(() => {
+      cta.props.onPress();
+    });
+    const dialog = upDialog(root)!;
+    expect(texts(root)).toContain("Second half");
+    expect(texts(root)).toContain("Waiting for approval");
+    expect(dialog.props.rows).toHaveLength(3);
+  });
+
+  it("Cancel dialog calls a cancelled request 'No longer active'", () => {
+    const root = renderSheet({
+      day: day(),
+      leaveRequest: request({ status: "cancelled" as never }),
+    });
+    act(() => {
+      buttonByLabel(root, "Cancel request")!.props.onPress();
+    });
+    expect(upDialog(root)).not.toBeNull();
+    expect(texts(root)).toContain("No longer active");
+  });
+
+  it("Convert dialog renders a pending status as Waiting for approval", () => {
+    const root = renderSheet({
+      day: day({ status: "half_day_leave" }),
+      leaveRequest: request({ part: "first_half", status: "pending" }),
+    });
+    act(() => {
+      buttonByLabel(root, "Convert to full day")!.props.onPress();
+    });
+    expect(upDialog(root)!.props.title).toBe("Convert to full day?");
+    const joined = texts(root).join("|");
+    expect(joined).toContain("Half day · ");
+    expect(joined).toContain("Waiting for approval");
+  });
+
+  it("Convert dialog renders an inactive status as No longer active", () => {
+    const root = renderSheet({
+      day: day({ status: "half_day_leave" }),
+      leaveRequest: request({
+        part: "first_half",
+        status: "rejected" as never,
+      }),
+    });
+    act(() => {
+      buttonByLabel(root, "Convert to full day")!.props.onPress();
+    });
+    expect(upDialog(root)).not.toBeNull();
+    expect(
+      texts(root).some((t) => t.includes("Half day · No longer active"))
+    ).toBe(true);
+  });
+
+  it("a leave stage whose host callbacks disappear mid-stage does not crash or write", () => {
+    const onCancelLeave = jest.fn();
+    let renderer!: ReactTestRenderer.ReactTestRenderer;
+    const props = (overrides: Partial<Props>) =>
+      ({
+        visible: true,
+        workDate: "2026-10-14",
+        today: TODAY,
+        scope: { kind: "owner", employeeId: "e1" },
+        day: day(),
+        leaveRequest: request(),
+        onCancelLeave,
+        ...overrides,
+      }) as Props;
+    act(() => {
+      renderer = create(<DayDetailSheet {...props({})} />);
+    });
+    lastRenderer = renderer;
+    act(() => {
+      buttonByLabel(renderer.root, "Cancel request")!.props.onPress();
+    });
+    act(() => {
+      upDialog(renderer.root)!.props.onConfirm();
+    });
+    expect(onCancelLeave).toHaveBeenCalledTimes(1);
+
+    act(() => {
+      renderer.update(
+        <DayDetailSheet
+          {...props({ onCancelLeave: undefined, onConvertFullDay: undefined })}
+        />
+      );
+    });
+    expect(renderer.root.findAllByType(CancelSheet)).toHaveLength(1);
+
+    // Pressing the stage's confirm after its host callbacks vanished is a
+    // safe no-op — it neither throws nor re-fires the original callback.
+    const stage = renderer.root.findByType(CancelSheet);
+    expect(() => {
+      act(() => stage.props.onConfirm());
+    }).not.toThrow();
+    expect(onCancelLeave).toHaveBeenCalledTimes(1);
+  });
+});

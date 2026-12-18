@@ -584,4 +584,150 @@ describe("normalizeEmployees — the pulse feed is OPTIONAL but fail-closed when
       )
     ).toThrow("dashboard:");
   });
+
+  it("rejects an employees row that is not an object", () => {
+    expect(() =>
+      normalizeDashboard(envelope({ employees: [pulseRow(), "Rahul"] }))
+    ).toThrow("an `employees` row is not an object");
+  });
+
+  it.each<[string, Record<string, unknown>, string]>([
+    [
+      "missing employeeName",
+      pulseRow({ employeeName: undefined }),
+      "missing its employeeName",
+    ],
+    [
+      "empty employeeName",
+      pulseRow({ employeeName: "" }),
+      "missing its employeeName",
+    ],
+    ["missing phone", pulseRow({ phone: undefined }), "malformed phone"],
+    ["empty phone", pulseRow({ phone: "" }), "malformed phone"],
+    ["numeric phone", pulseRow({ phone: 42 }), "malformed phone"],
+    ["empty officeName", pulseRow({ officeName: "" }), "malformed officeName"],
+    [
+      "numeric officeName",
+      pulseRow({ officeName: 42 }),
+      "malformed officeName",
+    ],
+  ])(
+    "rejects %s with the field-specific error",
+    (_label, row, expectedMessage) => {
+      expect(() => normalizeDashboard(envelope({ employees: [row] }))).toThrow(
+        expectedMessage
+      );
+    }
+  );
+
+  it("rejects missing, non-string and unparseable timestamps and invalid minute counts", () => {
+    const statusMissing = pulseRow();
+    delete (statusMissing as Record<string, unknown>).status;
+    expect(() =>
+      normalizeDashboard(envelope({ employees: [statusMissing] }))
+    ).toThrow("unknown status null");
+
+    expect(() =>
+      normalizeDashboard(envelope({ employees: [pulseRow({ status: 42 })] }))
+    ).toThrow("unknown status 42");
+
+    const checkInMissing = pulseRow();
+    delete (checkInMissing as Record<string, unknown>).checkInAt;
+    expect(() =>
+      normalizeDashboard(envelope({ employees: [checkInMissing] }))
+    ).toThrow("malformed checkInAt");
+
+    for (const value of [undefined, 42, "yesterday"]) {
+      expect(() =>
+        normalizeDashboard(
+          envelope({ employees: [pulseRow({ checkInAt: value })] })
+        )
+      ).toThrow("malformed checkInAt");
+
+      expect(() =>
+        normalizeDashboard(
+          envelope({ employees: [pulseRow({ checkoutAt: value })] })
+        )
+      ).toThrow("malformed checkoutAt");
+    }
+
+    expect(() =>
+      normalizeDashboard(
+        envelope({ employees: [pulseRow({ lateMinutes: 1.5 })] })
+      )
+    ).toThrow("malformed lateMinutes");
+
+    expect(() =>
+      normalizeDashboard(
+        envelope({ employees: [pulseRow({ workedMinutes: "lots" })] })
+      )
+    ).toThrow("malformed workedMinutes");
+  });
+
+  it("accepts every allowed pulse status/leavePart and nullable employee scalars", () => {
+    const rows = [
+      pulseRow({
+        status: "checked_in",
+        phone: null,
+        officeName: null,
+        avatarUrl: "https://signed.example/p.jpg",
+        leavePart: "full_day",
+      }),
+      pulseRow({
+        employeeId: "e2",
+        status: "late",
+        leavePart: "first_half",
+        lateMinutes: 10,
+        workedMinutes: 0,
+      }),
+      pulseRow({
+        employeeId: "e3",
+        status: "on_leave",
+        leavePart: "second_half",
+        checkInAt: null,
+      }),
+      pulseRow({
+        employeeId: "e4",
+        status: "short_day",
+        leavePart: null,
+        checkoutAt: "2026-09-30T17:00:00+05:30",
+        avatarUrl: 42,
+      }),
+      pulseRow({
+        employeeId: "e5",
+        status: "not_checked_in",
+        checkInAt: null,
+        checkoutAt: null,
+      }),
+    ];
+
+    const res = normalizeDashboard(envelope({ employees: rows }));
+
+    expect(res.employees).toHaveLength(5);
+    expect(res.employees!.map((row) => row.status)).toEqual([
+      "checked_in",
+      "late",
+      "on_leave",
+      "short_day",
+      "not_checked_in",
+    ]);
+    expect(res.employees![0].phone).toBeNull();
+    expect(res.employees![0].officeName).toBeNull();
+    expect(res.employees![0].avatarUrl).toBe("https://signed.example/p.jpg");
+    expect(res.employees![3].avatarUrl).toBeNull();
+    expect(res.employees![1].lateMinutes).toBe(10);
+    expect(res.employees![1].workedMinutes).toBe(0);
+  });
+
+  it("renders a null fallback in the malformed workDate error when the field is missing", () => {
+    const row = flagRow();
+    delete (row as Record<string, unknown>).workDate;
+    expect(() =>
+      normalizeDashboard(
+        envelope({
+          flags: { checkoutMissing: [row], fakeLocationAttempt: [] },
+        })
+      )
+    ).toThrow("malformed workDate null");
+  });
 });

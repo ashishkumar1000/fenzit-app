@@ -125,3 +125,84 @@ describe("ReassignOfficeSheet dead end", () => {
     ).toBe(false);
   });
 });
+
+describe("ReassignOfficeSheet — optional inputs and submitting state", () => {
+  type Props = React.ComponentProps<typeof ReassignOfficeSheet>;
+
+  function renderProps(over: Partial<Props> = {}) {
+    let r!: ReturnType<typeof create>;
+    const props: Props = {
+      visible: true,
+      employeeName: null,
+      offices: OFFICES,
+      defaultEffectiveFrom: "2026-10-18",
+      minEffectiveFrom: "2026-10-18",
+      effectiveFrom: "2026-10-18",
+      onEffectiveFromChange: jest.fn(),
+      onPickDate: jest.fn(),
+      onClose: jest.fn(),
+      onConfirm: jest.fn(),
+      ...over,
+    };
+    act(() => {
+      r = create(<ReassignOfficeSheet {...props} />);
+    });
+    return { r, props };
+  }
+
+  it("omitting currentOfficeId leaves all offices pickable and uses the neutral employee wording", () => {
+    const { r } = renderProps();
+    const labels = r.root
+      .findAll((n) => typeof n.props?.accessibilityLabel === "string")
+      .map((n) => n.props.accessibilityLabel as string);
+    expect(labels).toContain("Move this employee to Andheri");
+    expect(labels).toContain("Move this employee to Thane");
+  });
+
+  it("the only-office hint falls back to 'them' when no employee name is given", () => {
+    const { r } = renderProps({
+      offices: [OFFICES[0]],
+      currentOfficeId: "o1",
+    });
+    const texts = r.root
+      .findAll((n) => typeof n.props?.children === "string")
+      .map((n) => n.props.children);
+    expect(texts).toContain(
+      "This is the only office. Add another office to move them."
+    );
+  });
+
+  it("a submitting sheet with an office selected keeps the footer busy, disables confirm and writes nothing", () => {
+    const { r, props } = renderProps({ employeeName: "Priya" });
+    const row = r.root.findAll(
+      (n) =>
+        n.props?.accessibilityLabel === "Move Priya to Thane" &&
+        typeof n.props.onPress === "function"
+    )[0];
+    act(() => row.props.onPress());
+
+    let button = r.root.findAll(
+      (n) => n.props?.children === "Move to Thane" && n.props.onPress
+    )[0];
+    expect(button.props.disabled).toBe(false);
+
+    act(() => {
+      r.update(<ReassignOfficeSheet {...props} isSubmitting />);
+    });
+
+    button = r.root.findAll(
+      (n) => n.props?.children === "Move to Thane" && n.props.onPress
+    )[0];
+    expect(button.props.disabled).toBe(true);
+    expect(button.props.loading).toBe(true);
+    expect(props.onConfirm).not.toHaveBeenCalled();
+  });
+
+  it("a current office without a rule still explains it is the current office", () => {
+    const { r } = renderProps({ currentOfficeId: "o1" });
+    const texts = r.root
+      .findAll((n) => typeof n.props?.children === "string")
+      .map((n) => n.props.children);
+    expect(texts).toContain("Current office");
+  });
+});

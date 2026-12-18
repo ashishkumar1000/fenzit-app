@@ -276,7 +276,7 @@ export const attendanceLeaveService = {
     startDate: string;
     endDate?: string;
     part?: LeavePart;
-    leaveTypeId?: string;
+    leaveTypeId?: string | null;
   }): Promise<LeavePreview> {
     return apiClient
       .get<LeavePreview>("/attendance/leave/on-behalf/preview", { params })

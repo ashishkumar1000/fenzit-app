@@ -138,4 +138,135 @@ describe("useTeammatesOff", () => {
     expect(listOwnerLeave).toHaveBeenCalledTimes(1);
     expect(line).toBe("Nobody else in your team is off on these days.");
   });
+
+  it("does not read until enabled with a complete request", async () => {
+    await act(async () => {
+      create(<Probe request={null} myId="me" enabled />);
+    });
+    expect(listOwnerLeave).not.toHaveBeenCalled();
+    expect(line).toBeNull();
+
+    const partial = {
+      employeeId: "vijay",
+      startDate: null,
+      endDate: "2026-12-16",
+    } as unknown as typeof REQUEST;
+    await act(async () => {
+      create(<Probe request={partial} myId="me" enabled />);
+    });
+    expect(listOwnerLeave).not.toHaveBeenCalled();
+    expect(line).toBeNull();
+  });
+
+  it("with no caller id, keeps the caller row and skips missing employee names", async () => {
+    listOwnerLeave.mockResolvedValue({
+      data: [
+        row({ id: "r1", employeeId: "vijay", employeeName: "Vijay Singh" }),
+        row({ id: "r2", employeeId: "me", employeeName: "Me" }),
+        row({
+          id: "r3",
+          employeeId: "nameless",
+          employeeName: null as unknown as string,
+        }),
+      ],
+      nextCursor: null,
+      hasMore: false,
+    });
+
+    await act(async () => {
+      create(<Probe request={REQUEST} myId={null} enabled />);
+    });
+
+    // The requester (vijay) is always skipped; the unknown caller id means
+    // the caller's own row is not filtered out, and the nameless row skips.
+    expect(line).toBe("Also off on these days: Me");
+  });
+
+  it("a stale success from an older span cannot overwrite a newer span", async () => {
+    let resolveOld!: (value: {
+      data: LeaveRequestRow[];
+      nextCursor: null;
+      hasMore: false;
+    }) => void;
+    listOwnerLeave.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolveOld = resolve;
+        })
+    );
+    let tree!: ReturnType<typeof create>;
+    await act(async () => {
+      tree = create(<Probe request={{ ...REQUEST }} myId="me" enabled />);
+    });
+
+    const newerRequest = {
+      employeeId: "vijay",
+      startDate: "2026-12-20",
+      endDate: "2026-12-21",
+    };
+    listOwnerLeave.mockResolvedValueOnce({
+      data: [
+        row({ id: "b", employeeId: "priya", employeeName: "Priya Reddy" }),
+      ],
+      nextCursor: null,
+      hasMore: false,
+    });
+    await act(async () => {
+      tree.update(<Probe request={newerRequest} myId="me" enabled />);
+    });
+    expect(listOwnerLeave).toHaveBeenCalledTimes(2);
+    expect(line).toBe("Also off on these days: Priya Reddy");
+
+    await act(async () => {
+      resolveOld({
+        data: [row({ id: "a", employeeId: "rekha", employeeName: "Rekha" })],
+        nextCursor: null,
+        hasMore: false,
+      });
+      await Promise.resolve();
+    });
+    expect(line).toBe("Also off on these days: Priya Reddy");
+  });
+
+  it("a stale failure from an older span cannot overwrite a newer answer", async () => {
+    let rejectOld!: (error: unknown) => void;
+    listOwnerLeave.mockImplementationOnce(
+      () =>
+        new Promise((_resolve, reject) => {
+          rejectOld = reject;
+        })
+    );
+    let tree!: ReturnType<typeof create>;
+    await act(async () => {
+      tree = create(<Probe request={{ ...REQUEST }} myId="me" enabled />);
+    });
+
+    listOwnerLeave.mockResolvedValueOnce({
+      data: [
+        row({ id: "b", employeeId: "priya", employeeName: "Priya Reddy" }),
+      ],
+      nextCursor: null,
+      hasMore: false,
+    });
+    await act(async () => {
+      tree.update(
+        <Probe
+          request={{
+            ...REQUEST,
+            startDate: "2026-12-20",
+            endDate: "2026-12-21",
+          }}
+          myId="me"
+          enabled
+        />
+      );
+    });
+    expect(line).toBe("Also off on these days: Priya Reddy");
+
+    await act(async () => {
+      rejectOld(new Error("offline"));
+      await Promise.resolve();
+    });
+    expect(line).toBe("Also off on these days: Priya Reddy");
+  });
 });

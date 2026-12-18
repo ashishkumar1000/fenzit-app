@@ -20,7 +20,7 @@
  *
  * Plain English per the product rule: no "override"/jargon on this surface.
  */
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Pressable,
@@ -110,6 +110,13 @@ export function JobSettingsSheet({ visible, technician, onClose }: Props) {
     setFetchTick((tick) => tick + 1);
   }, []);
 
+  // Tracks which member the sheet currently shows so a late save failure can
+  // be ignored once the sheet has moved on to someone else. Follow the prop,
+  // not `member`: `member` stays on the previous employee until the new
+  // person's listMembers fetch resolves, and a closed sheet shows nobody.
+  const displayedMemberIdRef = useRef<string | null>(null);
+  displayedMemberIdRef.current = visible ? (technician?.id ?? null) : null;
+
   const handleToggle = useCallback(
     (key: ToggleKey, next: boolean) => {
       if (!member || savingKey) return;
@@ -150,10 +157,12 @@ export function JobSettingsSheet({ visible, technician, onClose }: Props) {
               ? { ...prev, [key]: fallback[key] }
               : prev
           );
-          setSaveError({
-            key,
-            message: err?.message || "Couldn't save. Try again.",
-          });
+          if (displayedMemberIdRef.current === targetId) {
+            setSaveError({
+              key,
+              message: err?.message || "Couldn't save. Try again.",
+            });
+          }
         })
         .finally(() => setSavingKey(null));
     },

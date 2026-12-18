@@ -112,10 +112,13 @@ export function LocationCaptureScreen({ navigation, route }: Props) {
       if (isMountedRef.current) setPhase("blockedServices");
       return;
     }
+    if (!isMountedRef.current) return;
     if (await hasLocationPermission()) {
+      if (!isMountedRef.current) return;
       await runCapture();
       return;
     }
+    if (!isMountedRef.current) return;
     // Not granted. The ONE entry ask is today's behavior (screen opens →
     // the OS prompt); every later probe/re-probe is check-only — the
     // [Allow location] button is the only other path that may prompt.

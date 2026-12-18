@@ -230,3 +230,35 @@ describe("dayFlagVisuals — the DESIGN.md Flag table", () => {
     expect(both.map((f) => f.key)).toEqual(["late"]);
   });
 });
+
+describe("dayFlagVisuals — minute formatting boundaries", () => {
+  it("renders hours + minutes for flags of 60 minutes or more", () => {
+    const flags = dayFlagVisuals(
+      row({
+        isLate: true,
+        lateMinutes: 90,
+        earlyCheckout: true,
+        earlyCheckoutMinutes: 120,
+      })
+    );
+    expect(flags.map((f) => f.label)).toEqual([
+      "Late 1 hr 30 min",
+      "Early 2 hr 0 min",
+    ]);
+  });
+
+  it("renders the bare word for early checkout without minutes", () => {
+    const flags = dayFlagVisuals(
+      row({ earlyCheckout: true, earlyCheckoutMinutes: null })
+    );
+    expect(flags.map((f) => f.label)).toEqual(["Early"]);
+  });
+
+  it.each([
+    [59, "Late 59 min"],
+    [60, "Late 1 hr 0 min"],
+  ])("the %i-minute boundary renders %p", (minutes, label) => {
+    const flags = dayFlagVisuals(row({ isLate: true, lateMinutes: minutes }));
+    expect(flags.map((f) => f.label)).toEqual([label]);
+  });
+});

@@ -69,6 +69,9 @@ import type {
  *  pin and no silent current-location fix. */
 const DEFAULT_REGION: LatLng = { latitude: 12.9716, longitude: 77.5946 };
 
+/** How long a map may hang without firing onMapLoaded before the fallback. */
+export const MAP_LOAD_DEADLINE_MS = 10_000;
+
 /**
  * Dual-registered (Epic 22): the owner stack since 15-4 — and the
  * technician stack now, so the technician-stack AddCustomer's location box
@@ -137,17 +140,19 @@ export default function MapPinPickerScreen({ navigation, route }: Props) {
   // panel, while locate-me and address search keep working over it.
   const [mapLoaded, setMapLoaded] = useState(false);
   const [mapFailed, setMapFailed] = useState(false);
+  const [mapAttempt, setMapAttempt] = useState(0);
   useEffect(() => {
     if (mapLoaded) return;
-    const timer = setTimeout(() => setMapFailed(true), 10_000);
+    const timer = setTimeout(() => setMapFailed(true), MAP_LOAD_DEADLINE_MS);
     return () => clearTimeout(timer);
-  }, [mapLoaded]);
+  }, [mapLoaded, mapAttempt]);
 
   // Retry re-mounts the map and restarts the load deadline — a slow (not
   // failed) map gets a second chance instead of a terminal fallback panel.
   const retryMap = useCallback(() => {
     setMapLoaded(false);
     setMapFailed(false);
+    setMapAttempt((attempt) => attempt + 1);
   }, []);
 
   const [searchVisible, setSearchVisible] = useState(false);

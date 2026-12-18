@@ -1108,3 +1108,38 @@ describe("the combined pull-to-refresh handle (20-1 review)", () => {
     await expect(refObj.current!.refresh()).resolves.toBeUndefined();
   });
 });
+
+describe("the me-scope Apply leave handoff (20-1)", () => {
+  it("pressing Apply leave inside the opened day sheet forwards the day and canonical today", async () => {
+    const onApplyLeave = jest.fn();
+    const workDate = `${SEED}-05`;
+    fetchPane.mockResolvedValue(paneEnvelope([row(workDate)], TODAY_IN_SEED));
+    fetchMe.mockResolvedValue(meData());
+    let r2!: ReactTestRenderer.ReactTestRenderer;
+    act(() => {
+      r2 = create(
+        <AttendanceMyMonth
+          attendanceEndedOn={null}
+          historyOnly={false}
+          onApplyLeave={onApplyLeave}
+        />
+      );
+    });
+    renderers.push(r2);
+    await flush();
+
+    act(() => {
+      findCell(r2, workDate).props.onPress();
+    });
+    const apply = r2.root
+      .findAll(
+        (n) =>
+          n.props?.children === "Apply leave" &&
+          typeof n.props.onPress === "function"
+      )
+      .at(-1)!;
+    act(() => apply.props.onPress());
+
+    expect(onApplyLeave).toHaveBeenCalledWith(workDate, TODAY_IN_SEED);
+  });
+});

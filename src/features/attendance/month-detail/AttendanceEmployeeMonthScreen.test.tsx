@@ -512,3 +512,76 @@ describe("AttendanceEmployeeMonthScreen — a viewer (read-only)", () => {
     expect(typeof sheetNode(renderer).props.onCorrect).toBe("function");
   });
 });
+
+describe("AttendanceEmployeeMonthScreen — back fallback and missing-day sheet", () => {
+  function renderWithHistory(canGoBack: boolean) {
+    const navigation = {
+      navigate: jest.fn(),
+      goBack: jest.fn(),
+      canGoBack: jest.fn(() => canGoBack),
+      isFocused: jest.fn(() => true),
+    };
+    let renderer!: ReactTestRenderer.ReactTestRenderer;
+    act(() => {
+      renderer = create(
+        <AttendanceEmployeeMonthScreen
+          navigation={navigation as never}
+          route={
+            {
+              key: "host",
+              params: {
+                employeeId: "e1",
+                employeeName: "Asha",
+                yearMonth: "2026-09",
+              },
+            } as never
+          }
+        />
+      );
+    });
+    return { renderer, navigation };
+  }
+
+  it("back pops when history exists and falls back to MainTabs when it does not", async () => {
+    fetchOwner.mockResolvedValue(envelope("e1", [row("2026-09-14")]));
+    const popped = renderWithHistory(true);
+    await flush();
+    const backOne = popped.renderer.root
+      .findAll(
+        (n) =>
+          n.props?.label === "Go back" && typeof n.props.onPress === "function"
+      )
+      .at(-1)!;
+    act(() => backOne.props.onPress());
+    expect(popped.navigation.goBack).toHaveBeenCalledTimes(1);
+    expect(popped.navigation.navigate).not.toHaveBeenCalled();
+
+    const rooted = renderWithHistory(false);
+    await flush();
+    const backTwo = rooted.renderer.root
+      .findAll(
+        (n) =>
+          n.props?.label === "Go back" && typeof n.props.onPress === "function"
+      )
+      .at(-1)!;
+    act(() => backTwo.props.onPress());
+    expect(rooted.navigation.goBack).not.toHaveBeenCalled();
+    expect(rooted.navigation.navigate).toHaveBeenCalledWith("MainTabs");
+  });
+
+  it("tapping a calendar day with no row opens the sheet with a null day", async () => {
+    fetchOwner.mockResolvedValue(envelope("e1", [row("2026-09-14")]));
+    const { renderer } = renderHost({
+      employeeId: "e1",
+      employeeName: "Asha",
+      yearMonth: "2026-09",
+    });
+    await flush();
+    act(() => {
+      findCell(renderer, "2026-09-15").props.onPress();
+    });
+    const sheet = sheetNode(renderer);
+    expect(sheet.props.visible).toBe(true);
+    expect(sheet.props.day).toBeNull();
+  });
+});

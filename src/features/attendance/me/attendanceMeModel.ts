@@ -260,16 +260,15 @@ export function formatTodaySubtitle(yyyyMmDd: string | null): string | null {
   }
   const [y, m, d] = yyyyMmDd.split("-").map(Number);
   const dt = new Date(y, m - 1, d, 12, 0, 0, 0);
+  // Calendar round-trip: rejects impossible dates like "2026-02-31" that
+  // match the ISO shape but roll over into the next month in Date.
+  if (dt.getFullYear() !== y || dt.getMonth() !== m - 1 || dt.getDate() !== d) {
+    return null;
+  }
   const weekday = dt.toLocaleDateString("en-IN", { weekday: "long" });
   const day = Number(yyyyMmDd.slice(8, 10));
   const month = MONTH_SHORT[m - 1];
-  if (
-    !weekday ||
-    month === undefined ||
-    !Number.isInteger(day) ||
-    day < 1 ||
-    day > 31
-  ) {
+  if (!weekday || month === undefined || !Number.isInteger(day)) {
     return null;
   }
   return `Today, ${weekday} · ${day} ${month}`;

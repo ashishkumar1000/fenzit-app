@@ -11,7 +11,7 @@
  * archived offices never unarchive — the sample's Restore button has no
  * backend), and first-run owners land on the empty state.
  */
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import {
   AccessibilityInfo,
   FlatList,
@@ -87,17 +87,22 @@ export default function OfficesScreen({ navigation }: Props) {
     navigation.navigate("OfficeForm", { officeId });
 
   // Pull-to-refresh (the 15-6 idiom) — announced to screen readers.
+  // The latch is a REF, not the spinner state: a same-tick double pull would
+  // pass a state guard twice before React re-renders.
   const [refreshing, setRefreshing] = useState(false);
+  const refreshingRef = useRef(false);
   const onRefresh = useCallback(async () => {
-    if (refreshing) return;
+    if (refreshingRef.current) return;
+    refreshingRef.current = true;
     setRefreshing(true);
     try {
       await refresh();
       AccessibilityInfo.announceForAccessibility("Offices updated");
     } finally {
+      refreshingRef.current = false;
       setRefreshing(false);
     }
-  }, [refresh, refreshing]);
+  }, [refresh]);
 
   return (
     <SafeAreaView style={styles.root} edges={["top", "bottom"]}>

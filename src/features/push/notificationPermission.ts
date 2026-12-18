@@ -14,10 +14,10 @@
  *   - Older Android, "don't ask again", or switched off in Settings: there
  *     is no prompt left to show — 'never_ask' tells the caller to route
  *     straight to the app's Settings.
- *   - iOS: RNFB's requestPermission (the APNs-backed prompt). A never-asked
- *     user sees the OS dialog; an already-denied user gets no dialog and
- *     reports 'denied' (the cards then open Settings — iOS has no
- *     never-ask signal).
+ *   - iOS: `hasPermission` is checked first. An already-denied status gets
+ *     no dialog and reports 'never_ask' so the caller routes to Settings
+ *     (iOS has no OS never-ask signal). Otherwise `requestPermission` fires
+ *     the APNs prompt and a non-authorized result reports 'denied'.
  *   - Anything else: granted (web/other platforms never run here).
  *
  * Denial keeps today's in-app-only behaviour — nothing in the app gates on

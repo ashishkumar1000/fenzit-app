@@ -389,6 +389,7 @@ export default function AddCustomerScreen({ navigation, route }: Props) {
   const canSubmit =
     name.trim().length > 0 &&
     phoneOk &&
+    (!isEdit || baseline !== null) &&
     (isEdit ? !baselineHadLocation || hasLocation : hasLocation) &&
     !submitting;
 
@@ -396,6 +397,10 @@ export default function AddCustomerScreen({ navigation, route }: Props) {
   // the button so a disabled Save never leaves the person guessing.
   const missingHint = (() => {
     if (submitting || canSubmit) return null;
+    if (isEdit && baseline === null)
+      return (
+        loadError ?? "Could not load this customer. Go back and try again."
+      );
     if (name.trim().length === 0)
       return "Enter the customer's name to continue";
     if (!phoneOk) return "Enter a 10-digit phone number to continue";

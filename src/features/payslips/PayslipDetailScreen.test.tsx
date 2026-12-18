@@ -23,6 +23,7 @@ import type ReactTestRenderer from "react-test-renderer";
 import { act, create } from "react-test-renderer";
 import { Text } from "react-native";
 import { Button, InlineError, InlineNotice } from "../../components/ui";
+import { useFocusEffect } from "@react-navigation/native";
 import { usePayslipDetail } from "./usePayslipDetail";
 import type { PayslipView } from "../../services";
 import PayslipDetailScreen from "./PayslipDetailScreen";
@@ -516,5 +517,77 @@ describe("PayslipDetailScreen", () => {
     expect(root.root.findAllByType(InlineNotice)[0].props.message).toBe(
       "Still generating — try again in a bit."
     );
+  });
+});
+
+describe("PayslipDetailScreen — focus, back and status edges", () => {
+  const useFocusEffectMock = useFocusEffect as jest.Mock;
+
+  it("the focus effect reloads the detail on every visit", () => {
+    const loadDetail = jest.fn();
+    usePayslipDetailMock.mockReturnValue(
+      hookState({ payslip: makePayslip(), loadDetail })
+    );
+    renderScreen(makeNavigation());
+    const callback = useFocusEffectMock.mock.calls.at(-1)?.[0] as () => void;
+    expect(typeof callback).toBe("function");
+    callback();
+    expect(loadDetail).toHaveBeenCalledTimes(1);
+  });
+
+  it("the header back affordance pops the screen", () => {
+    usePayslipDetailMock.mockReturnValue(hookState({ payslip: makePayslip() }));
+    const navigation = makeNavigation();
+    const root = renderScreen(navigation);
+    const back = root.root.findAll(
+      (n) =>
+        n.props.accessibilityLabel === "Go back" &&
+        typeof n.props.onPress === "function"
+    )[0];
+    expect(back).toBeDefined();
+    act(() => back.props.onPress());
+    expect(navigation.goBack).toHaveBeenCalledTimes(1);
+  });
+
+  it("a running poll also reads Preparing PDF…; busy with no request stays Download PDF", () => {
+    usePayslipDetailMock.mockReturnValue(
+      hookState({
+        payslip: makePayslip({ pdf: { status: "running" } }),
+        pdfBusy: true,
+      })
+    );
+    const running = renderScreen(makeNavigation());
+    expect(footerButton(running.root).props.children).toBe("Preparing PDF…");
+
+    usePayslipDetailMock.mockReturnValue(
+      hookState({
+        payslip: makePayslip({ pdf: { status: "none" } }),
+        pdfBusy: true,
+      })
+    );
+    const none = renderScreen(makeNavigation());
+    expect(footerButton(none.root).props.children).toBe("Download PDF");
+  });
+
+  it("a half-missing wage period omits the range suffix rather than printing a dangling dash", () => {
+    usePayslipDetailMock.mockReturnValue(
+      hookState({
+        payslip: makePayslip({
+          wagePeriodStart: "2026-09-26",
+          wagePeriodEnd: null,
+        }),
+      })
+    );
+    const view = texts(renderScreen(makeNavigation()).root);
+    expect(view).toContain("26 paid days");
+    expect(view.some((t) => t.includes("–"))).toBe(false);
+  });
+
+  it("no payslip, no loading and no error renders just the header", () => {
+    usePayslipDetailMock.mockReturnValue(hookState());
+    const view = texts(renderScreen(makeNavigation()).root);
+    expect(view).toContain("October 2026");
+    expect(view).not.toContain("Net pay");
+    expect(view).not.toContain("Retry");
   });
 });

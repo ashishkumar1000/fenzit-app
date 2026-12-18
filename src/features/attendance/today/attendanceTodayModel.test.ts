@@ -1,5 +1,6 @@
 import {
   buildTodayTiles,
+  captureFailureMessage,
   deriveTodayButtonState,
   formatCountdown,
   formatCountdownWords,
@@ -885,6 +886,38 @@ describe("punchStatusCard — the snapshot-verdict table, copy verbatim", () => 
     });
     expect(card!.announce).toBe(
       "Too far from Hero wala You are 1.4 km from Hero wala. Go closer, then check in."
+    );
+  });
+});
+
+describe("captureFailureMessage — the UX-table copy per failure posture", () => {
+  it.each([
+    [
+      "timeout",
+      "Couldn't get your location. Move to an open area and try again.",
+    ],
+    [
+      "permission",
+      "Attendance needs your location to check in and out. You can still view your records and apply for leave without it.",
+    ],
+    [
+      "unavailable",
+      "Location services are unavailable. Turn on location and try again.",
+    ],
+    ["stale", "Your location seems outdated. Please try again"],
+  ])("maps %s to its verbatim copy", (failure, copy) => {
+    expect(captureFailureMessage(failure)).toBe(copy);
+  });
+
+  it("maps unknown / malformed failures (including a thrown Error) to the default line", () => {
+    expect(captureFailureMessage(undefined)).toBe(
+      "Could not determine your location. Try again."
+    );
+    expect(captureFailureMessage("something-else")).toBe(
+      "Could not determine your location. Try again."
+    );
+    expect(captureFailureMessage(new Error("boom"))).toBe(
+      "Could not determine your location. Try again."
     );
   });
 });

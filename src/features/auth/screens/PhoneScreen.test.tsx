@@ -12,7 +12,7 @@ jest.mock("../../../utils/linking", () => ({
 }));
 
 import React from "react";
-import { Text } from "react-native";
+import { StyleSheet, Text } from "react-native";
 import {
   act,
   create,
@@ -21,6 +21,7 @@ import {
 } from "react-test-renderer";
 
 import { PRIVACY_POLICY_URL, TERMS_URL } from "../../../config";
+import { colors } from "../../../theme";
 import { openWebPage } from "../../../utils/linking";
 import { PhoneScreen } from "./PhoneScreen";
 import { Button } from "../../../components/ui";
@@ -241,5 +242,73 @@ describe("the number form", () => {
     await act(async () => {
       renderer.unmount();
     });
+  });
+});
+
+describe("the number field's focus and error styling", () => {
+  function numberFieldBorder(root: ReactTestRenderer["root"]): string {
+    const input = root.findByProps({ accessibilityLabel: "Mobile number" });
+    let node: ReactTestInstance | null = input.parent;
+    while (node) {
+      const style = StyleSheet.flatten(node.props.style as never) as
+        Record<string, unknown> | undefined;
+      if (style && "borderColor" in style) return String(style.borderColor);
+      node = node.parent;
+    }
+    throw new Error("number field not found");
+  }
+
+  it("highlights the field while focused and returns to the default border on blur", async () => {
+    const renderer = await render();
+    const input = renderer.root.findByProps({
+      accessibilityLabel: "Mobile number",
+    });
+    expect(numberFieldBorder(renderer.root)).toBe(colors.borderDefault);
+
+    await act(async () => {
+      input.props.onFocus();
+    });
+    expect(numberFieldBorder(renderer.root)).toBe(colors.borderFocus);
+
+    await act(async () => {
+      input.props.onBlur();
+    });
+    expect(numberFieldBorder(renderer.root)).toBe(colors.borderDefault);
+
+    await act(async () => renderer.unmount());
+  });
+
+  it("shows the danger border when a server error is present", async () => {
+    const renderer = await render({ serverError: "Too many attempts." });
+    expect(numberFieldBorder(renderer.root)).toBe(colors.danger);
+    await act(async () => renderer.unmount());
+  });
+
+  it("shows the danger border for a local short-number error too", async () => {
+    const onContinue = jest.fn();
+    const renderer = await render({ value: "98765", onContinue });
+    expect(numberFieldBorder(renderer.root)).toBe(colors.borderDefault);
+
+    await act(async () => {
+      getOtp(renderer.root).props.onPress();
+    });
+
+    expect(onContinue).not.toHaveBeenCalled();
+    expect(numberFieldBorder(renderer.root)).toBe(colors.danger);
+    expect(texts(renderer.root)).toContain(
+      "Enter your 10-digit mobile number."
+    );
+    await act(async () => renderer.unmount());
+  });
+
+  it("shows the Sending… posture with the CTA disabled and no arrow", async () => {
+    const renderer = await render({ sending: true });
+    const cta = renderer.root
+      .findAllByType(Button)
+      .find((b) => b.props.children === "Sending…");
+    expect(cta).toBeDefined();
+    expect(cta!.props.disabled).toBe(true);
+    expect(cta!.props.trailingIcon).toBeUndefined();
+    await act(async () => renderer.unmount());
   });
 });

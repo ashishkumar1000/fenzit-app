@@ -29,6 +29,7 @@ jest.mock("react-native-signature-canvas", () => {
 jest.mock("@react-navigation/native", () => ({
   useNavigation: () => mockNav,
   useRoute: () => {
+    if (mockRouteOverride !== null) return mockRouteOverride;
     // Ensure stepKey actually exists in steps array to validate template consistency
     const steps = [
       {
@@ -105,12 +106,19 @@ const mockUploadOne = jest.fn();
 
 // Hoisted-mock seams (assigned by the factories above).
 let mockPadProps: any = null;
-const mockNav = { goBack: jest.fn() };
+const mockNav = {
+  goBack: jest.fn(),
+  navigate: jest.fn(),
+  canGoBack: jest.fn(() => true),
+};
 let mockRouteJobId = "job-1";
+let mockRouteOverride: any = null;
 
 beforeEach(() => {
   jest.resetAllMocks();
   mockRouteJobId = "job-1";
+  mockRouteOverride = null;
+  mockNav.canGoBack.mockReturnValue(true);
   keyMock.mockReturnValue("key-1");
   // resetAllMocks clears the module factory's value — re-seed the fix.
   positionMock.mockResolvedValue({
@@ -432,5 +440,68 @@ describe("SignatureScreen", () => {
       releaseUpload({ id: "att-1" });
     });
     expect(mockNav.goBack).not.toHaveBeenCalled();
+  });
+
+  it("header back uses goBack when the stack can go back", () => {
+    const root = renderScreen();
+    const back = root
+      .findAllByProps({ label: "Go back" })
+      .find((n) => typeof n.props.onPress === "function");
+    expect(back).toBeDefined();
+    act(() => {
+      back!.props.onPress();
+    });
+    expect(mockNav.goBack).toHaveBeenCalledTimes(1);
+    expect(mockNav.navigate).not.toHaveBeenCalled();
+  });
+
+  it("header back resets to TechnicianTabs when there is no route beneath (deep link)", () => {
+    mockNav.canGoBack.mockReturnValue(false);
+    const root = renderScreen();
+    const back = root
+      .findAllByProps({ label: "Go back" })
+      .find((n) => typeof n.props.onPress === "function");
+    act(() => {
+      back!.props.onPress();
+    });
+    expect(mockNav.navigate).toHaveBeenCalledWith("TechnicianTabs");
+    expect(mockNav.goBack).not.toHaveBeenCalled();
+  });
+
+  it("missing jobId renders nothing and leaves safely (cannot go back → tabs)", async () => {
+    mockRouteOverride = {};
+    mockNav.canGoBack.mockReturnValue(false);
+    let renderer!: ReactTestRenderer;
+    await act(async () => {
+      renderer = create(<SignatureScreen />);
+    });
+    expect(renderer.toJSON()).toBeNull();
+    expect(mockNav.navigate).toHaveBeenCalledWith("TechnicianTabs");
+    expect(mockNav.goBack).not.toHaveBeenCalled();
+  });
+
+  it("missing jobId with a back stack pops normally", async () => {
+    mockRouteJobId = undefined as unknown as string;
+    let renderer!: ReactTestRenderer;
+    await act(async () => {
+      renderer = create(<SignatureScreen />);
+    });
+    expect(renderer.toJSON()).toBeNull();
+    expect(mockNav.goBack).toHaveBeenCalledTimes(1);
+  });
+
+  it("pad onEmpty clears the stroke so Save disables again", () => {
+    const root = renderScreen();
+    act(() => {
+      mockPadProps.onBegin();
+    });
+    expect(savePressable(root).props.disabled).toBe(false);
+    act(() => {
+      mockPadProps.onEmpty();
+    });
+    expect(savePressable(root).props.disabled).toBe(true);
+    expect(
+      root.findAllByProps({ children: "Sign here" }).length
+    ).toBeGreaterThan(0);
   });
 });

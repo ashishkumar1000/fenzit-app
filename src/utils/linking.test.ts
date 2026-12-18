@@ -21,7 +21,7 @@ jest.mock("react-native", () => ({
 }));
 
 import { Linking } from "react-native";
-import { openMaps, openTel, openWebPage } from "./linking";
+import { openMaps, openTel, openUrl, openWebPage } from "./linking";
 
 const openURL = Linking.openURL as jest.Mock;
 const canOpenURL = Linking.canOpenURL as jest.Mock;
@@ -228,5 +228,52 @@ describe("openWebPage — the fenzit.com legal pages", () => {
     ).resolves.toBeUndefined();
     expect(warn).toHaveBeenCalled();
     warn.mockRestore();
+  });
+});
+
+describe("openUrl — report PDF opens (errors surface to the caller)", () => {
+  it("opens the given URL", async () => {
+    await openUrl("https://files.example/report.pdf?token=abc");
+    expect(openURL).toHaveBeenCalledWith(
+      "https://files.example/report.pdf?token=abc"
+    );
+  });
+
+  it("a blank URL opens nothing", async () => {
+    await openUrl("   ");
+    expect(openURL).not.toHaveBeenCalled();
+  });
+
+  it("a rejected Error is logged and rethrown unchanged", async () => {
+    const warn = jest.spyOn(console, "warn").mockImplementation(() => {});
+    const failure = new Error("no viewer");
+    openURL.mockRejectedValueOnce(failure);
+    await expect(openUrl("https://files.example/a.pdf")).rejects.toBe(failure);
+    expect(warn).toHaveBeenCalled();
+    warn.mockRestore();
+  });
+
+  it("a non-Error rejection is normalized to an Error", async () => {
+    const warn = jest.spyOn(console, "warn").mockImplementation(() => {});
+    openURL.mockRejectedValueOnce("boom");
+    await expect(openUrl("https://files.example/a.pdf")).rejects.toThrow(
+      "boom"
+    );
+    expect(warn).toHaveBeenCalled();
+    warn.mockRestore();
+  });
+});
+
+describe("openMaps — blank address with a real city", () => {
+  it("still opens a search for the city when only the city is present", async () => {
+    await withOS("android", async () => {
+      await openMaps("", "Bengaluru");
+      expect(openURL).toHaveBeenCalledTimes(1);
+      const url = openURL.mock.calls[0][0] as string;
+      expect(url.startsWith("geo:0,0?q=")).toBe(true);
+      const encodedQuery = url.slice("geo:0,0?q=".length);
+      expect(encodedQuery).toContain(encodeURIComponent("Bengaluru"));
+      expect(decodeURIComponent(encodedQuery)).toContain("Bengaluru");
+    });
   });
 });

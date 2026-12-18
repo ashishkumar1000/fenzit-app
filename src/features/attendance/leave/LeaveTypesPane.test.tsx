@@ -22,6 +22,8 @@ import { Text } from "react-native";
 import { Button } from "../../../components/ui";
 import { colors } from "../../../theme";
 import { attendanceLeaveService } from "../../../services";
+import { FALLBACK_ERROR_MESSAGE } from "../../../services/api/apiError";
+import { LeaveTypeEditorCard } from "./LeaveTypeEditorCard";
 import type { LeaveTypeView } from "../../../services/resources/attendanceLeave";
 import { LeaveTypesPane } from "./LeaveTypesPane";
 
@@ -435,5 +437,215 @@ describe("LeaveTypesPane — the save orchestration", () => {
       release(CATALOG);
     });
     expect(textsInOrder(root)).toContain("2 configured");
+  });
+});
+
+describe("LeaveTypesPane — no-op save, failure classifications and unmount safety", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    listCompanyLeaveTypes.mockResolvedValue(CATALOG);
+  });
+
+  it("a save with no changes posts NOTHING (the empty patch body guard)", async () => {
+    const root = await renderPane();
+    const card = root.findByType(LeaveTypeEditorCard);
+    await act(async () => {
+      card.props.onSave();
+    });
+    await settle(root);
+    expect(patchLeaveType).not.toHaveBeenCalled();
+  });
+
+  it("a CANCELLED save failure is silently ignored (no error text, draft remains saveable)", async () => {
+    const root = await renderPane();
+    await act(async () => {
+      findByLabel(root, "Increase days")[0].props.onPress();
+    });
+    patchLeaveType.mockRejectedValueOnce({ code: "CANCELLED" });
+    await act(async () => {
+      saveButton(root)[0].props.onPress();
+    });
+    await settle(root);
+    expect(patchLeaveType).toHaveBeenCalledTimes(1);
+    // No error copy rendered, no false saved mark, the draft is still there
+    // and Save is re-enabled for a retry.
+    expect(textsInOrder(root)).not.toContain("Something went wrong");
+    expect(textsInOrder(root)).not.toContain("Saved.");
+    expect(saveButton(root)[0].props.disabled).toBe(false);
+    expect(
+      root.findAll(
+        (n) =>
+          typeof n.props.accessibilityLabel === "string" &&
+          n.props.accessibilityLabel.includes("unsaved changes")
+      ).length
+    ).toBeGreaterThan(0);
+  });
+
+  it("a 404/403 save failure surfaces its message AND refetches the catalog to re-seat", async () => {
+    const root = await renderPane();
+    await act(async () => {
+      findByLabel(root, "Increase days")[0].props.onPress();
+    });
+    patchLeaveType.mockRejectedValueOnce({
+      status: 404,
+      code: "RESOURCE_NOT_FOUND",
+      message: "Leave type no longer exists",
+    });
+    await act(async () => {
+      saveButton(root)[0].props.onPress();
+    });
+    await settle(root);
+    expect(textsInOrder(root)).toContain("Leave type no longer exists");
+    expect(listCompanyLeaveTypes).toHaveBeenCalledTimes(2);
+  });
+
+  it("a catalog load rejection with NO message falls back to the shared error line", async () => {
+    listCompanyLeaveTypes.mockRejectedValueOnce({});
+    const root = await renderPane();
+    expect(textsInOrder(root)).toContain(FALLBACK_ERROR_MESSAGE);
+    const retry = root
+      .findAllByType(Button)
+      .find((b) => b.props.children === "Try again");
+    expect(retry).toBeDefined();
+  });
+
+  it("a CANCELLED catalog load leaves the loading posture (no error view)", async () => {
+    listCompanyLeaveTypes.mockRejectedValueOnce({ code: "CANCELLED" });
+    const root = await renderPane();
+    expect(root.findAllByType(Button)).toHaveLength(0);
+    expect(textsInOrder(root)).not.toContain(FALLBACK_ERROR_MESSAGE);
+  });
+
+  it("a legacy/unknown type code falls back to the umbrella glyph without crashing", async () => {
+    listCompanyLeaveTypes.mockResolvedValue([
+      typeRow({ id: "t9", code: "custom", name: "Custom Leave" }),
+      typeRow({ id: "t10", code: null, name: "Uncoded Leave" }),
+    ]);
+    const root = await renderPane();
+    const texts = textsInOrder(root);
+    expect(texts).toContain("Custom Leave");
+    expect(texts).toContain("Uncoded Leave");
+    expect(texts).toContain("2 configured");
+    // Selecting the second (code null) renders its editor card too.
+    await act(async () => {
+      findByLabel(root, "Uncoded Leave, 12 d / yr · Active")[0].props.onPress();
+    });
+    expect(textsInOrder(root)).toContain("Save Changes");
+  });
+
+  it("a failed save for type A survives a successful save for type B until A itself saves", async () => {
+    const root = await renderPane();
+    // Draft + failed save on Earned (t1).
+    await act(async () => {
+      findByLabel(root, "Increase days")[0].props.onPress();
+    });
+    patchLeaveType.mockRejectedValueOnce({
+      status: 422,
+      code: "LEAVE_TYPE_NOT_CONFIGURABLE",
+      message: "Bad Earned rule",
+    });
+    await act(async () => {
+      saveButton(root)[0].props.onPress();
+    });
+    await settle(root);
+    expect(textsInOrder(root)).toContain("Bad Earned rule");
+
+    // Switch to Sick (t2), draft a change and save successfully.
+    await act(async () => {
+      findByLabel(root, "Sick Leave, 6 d / yr · Active")[0].props.onPress();
+    });
+    await act(async () => {
+      findByLabel(root, "Paid: on. Double-tap to turn off.")[0].props.onPress();
+    });
+    patchLeaveType.mockResolvedValueOnce(
+      typeRow({
+        id: "t2",
+        code: "sick",
+        name: "Sick Leave",
+        accrualMode: "annual",
+        accrualDays: 6,
+        paid: false,
+      })
+    );
+    await act(async () => {
+      saveButton(root)[0].props.onPress();
+    });
+    await settle(root);
+    expect(patchLeaveType).toHaveBeenLastCalledWith("t2", { paid: false });
+
+    // Back on Earned (now dirty, so its a11y label carries the marker),
+    // its error line is still the last known state.
+    await act(async () => {
+      root
+        .findAll(
+          (n) =>
+            typeof n.props.accessibilityLabel === "string" &&
+            n.props.accessibilityLabel.startsWith("Earned Leave, 12 d / yr") &&
+            typeof n.props.onPress === "function"
+        )[0]
+        .props.onPress();
+    });
+    expect(textsInOrder(root)).toContain("Bad Earned rule");
+  });
+
+  it("unmount mid-save drops a late success and a late 404 (no catalog refetch)", async () => {
+    const errorSpy = jest.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      // Scenario 1: a save resolving after unmount is dropped quietly.
+      let resolveSave!: (row: LeaveTypeView) => void;
+      patchLeaveType.mockReturnValueOnce(
+        new Promise<LeaveTypeView>((resolve) => {
+          resolveSave = resolve;
+        })
+      );
+      let first!: ReactTestRenderer.ReactTestRenderer;
+      act(() => {
+        first = create(<LeaveTypesPane />);
+      });
+      await act(async () => {
+        for (let i = 0; i < 6; i++) await Promise.resolve();
+      });
+      await act(async () => {
+        findByLabel(first.root, "Increase days")[0].props.onPress();
+      });
+      await act(async () => {
+        saveButton(first.root)[0].props.onPress();
+      });
+      act(() => first.unmount());
+      resolveSave(typeRow());
+      await Promise.resolve();
+      await Promise.resolve();
+      expect(errorSpy).not.toHaveBeenCalled();
+
+      // Scenario 2: a late 404 must not trigger the gone-handler's catalog
+      // refetch once the pane is unmounted.
+      let rejectSave!: (e: unknown) => void;
+      patchLeaveType.mockReturnValueOnce(
+        new Promise<LeaveTypeView>((_res, reject) => {
+          rejectSave = reject;
+        })
+      );
+      let second!: ReactTestRenderer.ReactTestRenderer;
+      act(() => {
+        second = create(<LeaveTypesPane />);
+      });
+      await act(async () => {
+        for (let i = 0; i < 6; i++) await Promise.resolve();
+      });
+      await act(async () => {
+        findByLabel(second.root, "Increase days")[0].props.onPress();
+      });
+      await act(async () => {
+        saveButton(second.root)[0].props.onPress();
+      });
+      const catalogCalls = listCompanyLeaveTypes.mock.calls.length;
+      act(() => second.unmount());
+      rejectSave({ status: 404, code: "RESOURCE_NOT_FOUND", message: "gone" });
+      for (let i = 0; i < 4; i++) await Promise.resolve();
+      expect(listCompanyLeaveTypes).toHaveBeenCalledTimes(catalogCalls);
+      expect(errorSpy).not.toHaveBeenCalled();
+    } finally {
+      errorSpy.mockRestore();
+    }
   });
 });

@@ -97,25 +97,29 @@ export function TeamJobApprovalCard(input: {
 
       {showActions ? (
         <View style={styles.actionRow}>
-          <Button
-            variant="secondary"
-            size="sm"
-            disabled={busy}
-            onPress={onDecline}
-            style={styles.actionBtn}
-          >
-            Decline
-          </Button>
-          <Button
-            variant="primary"
-            size="sm"
-            loading={approving}
-            disabled={busy}
-            onPress={onApprove}
-            style={styles.actionBtn}
-          >
-            Approve
-          </Button>
+          {onDecline != null ? (
+            <Button
+              variant="secondary"
+              size="sm"
+              disabled={busy}
+              onPress={onDecline}
+              style={styles.actionBtn}
+            >
+              Decline
+            </Button>
+          ) : null}
+          {onApprove != null ? (
+            <Button
+              variant="primary"
+              size="sm"
+              loading={approving}
+              disabled={busy}
+              onPress={onApprove}
+              style={styles.actionBtn}
+            >
+              Approve
+            </Button>
+          ) : null}
         </View>
       ) : null}
 

@@ -26,6 +26,7 @@ jest.mock("../../../services", () => ({
 import type ReactTestRenderer from "react-test-renderer";
 import { act, create } from "react-test-renderer";
 import { useFocusEffect } from "@react-navigation/native";
+import { AppState } from "react-native";
 import { attendanceMeService } from "../../../services";
 import type { AttendanceSummary } from "../../../services";
 import { ACCESS_REFRESH_MIN_GAP_MS } from "./attendanceAccessStore";
@@ -53,7 +54,11 @@ function summary(
   };
 }
 
-let probe: { state: AttendanceSummaryState; refresh: () => void };
+let probe: {
+  state: AttendanceSummaryState;
+  refresh: () => void;
+  refreshNow: () => Promise<void>;
+};
 function Probe({ enabled }: { enabled: boolean }) {
   probe = useAttendanceSummary(enabled);
   return null;
@@ -279,5 +284,109 @@ describe("races", () => {
 
     expect(getSummary).toHaveBeenCalledTimes(1);
     expect(probe.state.summary).toEqual(summary());
+  });
+});
+
+describe("forced refresh, teardown and foreground", () => {
+  it("refreshNow bypasses the min-gap and swaps in the new summary", async () => {
+    getSummary.mockResolvedValueOnce(summary());
+    getSummary.mockResolvedValueOnce(summary({ officeName: "Branch" }));
+    renderProbe();
+    await focusAndSettle();
+    expect(getSummary).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      await probe.refreshNow();
+      await flush();
+    });
+
+    expect(getSummary).toHaveBeenCalledTimes(2);
+    expect(probe.state.summary?.officeName).toBe("Branch");
+  });
+
+  it("a forced call during an in-flight fetch queues a follow-up instead of joining it", async () => {
+    let releaseFirst!: (v: AttendanceSummary) => void;
+    getSummary.mockImplementationOnce(
+      () => new Promise<AttendanceSummary>((res) => (releaseFirst = res))
+    );
+    renderProbe();
+    fireFocus();
+    // Forced refresh arrives while the first GET is still pending.
+    let forced!: Promise<void>;
+    act(() => {
+      forced = probe.refreshNow();
+    });
+    expect(getSummary).toHaveBeenCalledTimes(1);
+
+    getSummary.mockResolvedValueOnce(summary({ officeName: "Fresh" }));
+    await act(async () => {
+      releaseFirst(summary({ officeName: "Stale" }));
+      await flush();
+      await forced;
+      await flush();
+    });
+
+    expect(getSummary).toHaveBeenCalledTimes(2);
+    expect(probe.state.summary?.officeName).toBe("Fresh");
+  });
+
+  it("a queued forced refresh is dropped after unmount (no follow-up GET)", async () => {
+    let releaseFirst!: (v: AttendanceSummary) => void;
+    getSummary
+      .mockImplementationOnce(
+        () => new Promise<AttendanceSummary>((res) => (releaseFirst = res))
+      )
+      .mockResolvedValue(summary({ officeName: "Follow-up" }));
+    const renderer = renderProbe();
+    fireFocus();
+    expect(getSummary).toHaveBeenCalledTimes(1);
+
+    let forced!: Promise<void>;
+    act(() => {
+      forced = probe.refreshNow();
+    });
+    expect(getSummary).toHaveBeenCalledTimes(1);
+    act(() => renderer.unmount());
+    await act(async () => {
+      releaseFirst(summary({ officeName: "Stale" }));
+      await flush();
+      await forced;
+      await flush();
+    });
+    expect(getSummary).toHaveBeenCalledTimes(1);
+  });
+
+  it("foreground active after the gap refetches; background/inactive/unknown never do", async () => {
+    let listener: ((state: string) => void) | null = null;
+    const remove = jest.fn();
+    const spy = jest.spyOn(AppState, "addEventListener").mockImplementation(((
+      _type: string,
+      cb: (state: string) => void
+    ) => {
+      listener = cb;
+      return { remove };
+    }) as never);
+    getSummary.mockResolvedValue(summary());
+    renderProbe();
+    await focusAndSettle();
+    expect(getSummary).toHaveBeenCalledTimes(1);
+
+    pastTheGap();
+    for (const state of ["background", "inactive", "unknown"]) {
+      await act(async () => {
+        listener!(state);
+        await flush();
+      });
+      expect(getSummary).toHaveBeenCalledTimes(1);
+    }
+
+    getSummary.mockResolvedValueOnce(summary({ officeName: "Branch" }));
+    await act(async () => {
+      listener!("active");
+      await flush();
+    });
+    expect(getSummary).toHaveBeenCalledTimes(2);
+    expect(probe.state.summary?.officeName).toBe("Branch");
+    spy.mockRestore();
   });
 });

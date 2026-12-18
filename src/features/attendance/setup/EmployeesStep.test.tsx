@@ -440,3 +440,77 @@ describe("EmployeesStep — 20-1 loading feedback", () => {
     expect(onRetry).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("EmployeesStep — direct enable and chip edges", () => {
+  it("toggling on a never row that already carries an office enables directly without opening the picker", async () => {
+    const onEnable = jest.fn(async () => true);
+    const withOffice = row({
+      employeeId: "e7",
+      employeeName: "Neha",
+      phone: "",
+      officeId: "o1",
+      officeName: null,
+    });
+    let renderer!: ReturnType<typeof create>;
+    act(() => {
+      renderer = create(
+        <EmployeesStep
+          {...baseProps()}
+          roster={[withOffice]}
+          onEnable={onEnable}
+        />
+      );
+    });
+
+    // No phone tag when the wire carries no phone.
+    expect(stringTexts(renderer.root)).not.toContain("+919000000000");
+    const sw = rowSwitch(renderer.root, "Neha");
+    await act(async () => {
+      sw.props.onValueChange(true);
+    });
+
+    expect(onEnable).toHaveBeenCalledWith("e7", "o1");
+    expect(
+      renderer.root.findAll((n) => n.props?.visible === true && n.props?.onPick)
+    ).toHaveLength(0);
+  });
+
+  it("a covering row with an office id but no office name falls back to 'Office assigned'", () => {
+    const noName = row({
+      employeeId: "e8",
+      employeeName: "Asha",
+      attendanceStartDate: TODAY,
+      officeId: "o1",
+      officeName: null,
+    });
+    let renderer!: ReturnType<typeof create>;
+    act(() => {
+      renderer = create(<EmployeesStep {...baseProps()} roster={[noName]} />);
+    });
+    expect(stringTexts(renderer.root)).toContain("Office assigned");
+  });
+
+  it("calling the picker's onPick while no row is picking is a no-op", async () => {
+    const onEnable = jest.fn(async () => true);
+    let renderer!: ReturnType<typeof create>;
+    act(() => {
+      renderer = create(
+        <EmployeesStep
+          {...baseProps()}
+          roster={[NEVER]}
+          liveOffices={[{ id: "o1", name: "HQ" } as never]}
+          onEnable={onEnable}
+        />
+      );
+    });
+    const picker = renderer.root.findAll(
+      (n) =>
+        typeof n.props?.onPick === "function" &&
+        typeof n.props?.onClose === "function"
+    )[0];
+    await act(async () => {
+      picker.props.onPick("o1");
+    });
+    expect(onEnable).not.toHaveBeenCalled();
+  });
+});

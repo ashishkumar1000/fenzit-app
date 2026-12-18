@@ -16,13 +16,25 @@
  * coverage (`useTeam*Queue`, `teamModel`, `LeaveRequestCard`).
  */
 jest.mock("../profile", () => {
-  const holder: { profile: Record<string, unknown> | null } = { profile: null };
+  const holder: {
+    profile: Record<string, unknown> | null;
+    error: string | null;
+    isLoading: boolean;
+  } = { profile: null, error: null, isLoading: false };
   return {
     __esModule: true,
-    useMyProfile: () => ({ profile: holder.profile }),
+    useMyProfile: () => ({
+      profile: holder.profile,
+      error: holder.error,
+      isLoading: holder.isLoading,
+    }),
     __holder: holder,
   };
 });
+
+jest.mock("../appModules", () => ({
+  useModuleVisible: jest.fn(() => true),
+}));
 
 jest.mock("./components/TeamLeavePane", () => {
   const ReactLib = require("react");
@@ -55,14 +67,20 @@ import React from "react";
 import { Text } from "react-native";
 import { act, create } from "react-test-renderer";
 import type { ReactTestInstance, ReactTestRenderer } from "react-test-renderer";
-import { SegmentedControl } from "../../components/ui";
+import { Button, InlineError, SegmentedControl } from "../../components/ui";
+import { useModuleVisible } from "../appModules";
 import YourTeamScreen from "./YourTeamScreen";
 
 const holder = (
   jest.requireMock("../profile") as {
-    __holder: { profile: Record<string, unknown> | null };
+    __holder: {
+      profile: Record<string, unknown> | null;
+      error: string | null;
+      isLoading: boolean;
+    };
   }
 ).__holder;
+const moduleVisibleMock = useModuleVisible as jest.Mock;
 
 function profile(overrides: Record<string, unknown> = {}) {
   return {
@@ -102,6 +120,12 @@ function render(
   mounted.push(renderer);
   return { root: renderer.root, renderer, navigation };
 }
+
+beforeEach(() => {
+  holder.error = null;
+  holder.isLoading = false;
+  moduleVisibleMock.mockReturnValue(true);
+});
 
 afterEach(() => {
   act(() => {
@@ -291,5 +315,158 @@ describe("back with no history", () => {
 
     expect(navigation.goBack).toHaveBeenCalledTimes(1);
     expect(navigation.navigate).not.toHaveBeenCalled();
+  });
+});
+
+describe("segment counts and apply-on-behalf", () => {
+  it("announces actionable counts on the labels and ignores duplicate updates", () => {
+    holder.profile = profile();
+    const { root } = render();
+    const labelOf = (value: "leave" | "jobs" | "people") =>
+      root
+        .findByType(SegmentedControl)
+        .props.options.find(
+          (option: { value: string }) => option.value === value
+        )?.accessibilityLabel;
+
+    act(() => {
+      pane(root, "leave").props.onCountChange(2);
+    });
+    expect(labelOf("leave")).toBe("Leave, 2");
+    // Same count again: no label change, the state updater returns the cache.
+    act(() => {
+      pane(root, "leave").props.onCountChange(2);
+    });
+    expect(labelOf("leave")).toBe("Leave, 2");
+    act(() => {
+      pane(root, "leave").props.onCountChange(null);
+    });
+    expect(labelOf("leave")).toBeUndefined();
+    act(() => {
+      pane(root, "leave").props.onCountChange(3);
+    });
+    expect(labelOf("leave")).toBe("Leave, 3");
+
+    act(() => {
+      root.findByType(SegmentedControl).props.onChange("jobs");
+    });
+    act(() => {
+      pane(root, "jobs").props.onCountChange(1);
+    });
+    expect(labelOf("jobs")).toBe("Jobs, 1");
+    act(() => {
+      pane(root, "jobs").props.onCountChange(1);
+    });
+    expect(labelOf("jobs")).toBe("Jobs, 1");
+    act(() => {
+      pane(root, "jobs").props.onCountChange(4);
+    });
+    expect(labelOf("jobs")).toBe("Jobs, 4");
+  });
+
+  it("routes Apply for leave with the picked member or to the picker when none", () => {
+    holder.profile = profile({ role: "employee" });
+    const { root, navigation } = render({ segment: "people" });
+    const people = pane(root, "people");
+
+    act(() => {
+      people.props.onApplyFor(null);
+    });
+    expect(navigation.navigate).toHaveBeenCalledWith("ApplyOnBehalf");
+
+    act(() => {
+      people.props.onApplyFor({
+        userId: "u-riya",
+        name: "  Riya Nair  ",
+        employeeCode: "EMP-004",
+        status: "active",
+        avatarUrl: null,
+      });
+    });
+    expect(navigation.navigate).toHaveBeenLastCalledWith("ApplyOnBehalf", {
+      employeeId: "u-riya",
+      employeeName: "Riya Nair",
+      officeName: null,
+    });
+
+    act(() => {
+      people.props.onApplyFor({
+        userId: "u-blank",
+        name: "   ",
+        employeeCode: null,
+        status: "active",
+        avatarUrl: null,
+      });
+    });
+    expect(navigation.navigate).toHaveBeenLastCalledWith("ApplyOnBehalf", {
+      employeeId: "u-blank",
+      employeeName: "Team member",
+      officeName: null,
+    });
+  });
+});
+
+describe("profile load failure", () => {
+  it("shows the error with a Back that leaves the screen", () => {
+    holder.profile = null;
+    holder.error = "Network request failed";
+    holder.isLoading = false;
+    const { root, navigation } = render();
+
+    expect(
+      root.findAllByType(InlineError).map((e) => e.props.message)
+    ).toContain("Network request failed");
+    const texts = root.findAllByType(Text).map((node) => node.props.children);
+    expect(texts).toContain("Your team");
+
+    const back = root
+      .findAllByType(Button)
+      .find((button) => button.props.children === "Back");
+    expect(back).toBeDefined();
+    act(() => {
+      back!.props.onPress();
+    });
+    expect(navigation.goBack).toHaveBeenCalledTimes(1);
+  });
+
+  it("stays on the spinner while the profile is still loading even with an error", () => {
+    holder.profile = null;
+    holder.error = "boom";
+    holder.isLoading = true;
+    const { root } = render();
+
+    expect(root.findAllByType(InlineError)).toHaveLength(0);
+    expect(root.findAllByType(Text)).toHaveLength(0);
+  });
+});
+
+describe("your_team app module off", () => {
+  it("hides the People segment but keeps both approval queues", () => {
+    moduleVisibleMock.mockReturnValue(false);
+    holder.profile = profile();
+    const { root } = render();
+
+    expect(
+      root
+        .findByType(SegmentedControl)
+        .props.options.map((option: { value: string }) => option.value)
+    ).toEqual(["leave", "jobs"]);
+    expect(hasPane(root, "leave")).toBe(true);
+
+    act(() => {
+      root.findByType(SegmentedControl).props.onChange("jobs");
+    });
+    expect(hasPane(root, "jobs")).toBe(true);
+  });
+
+  it("a notification landing on People falls back to Leave when People is hidden", () => {
+    moduleVisibleMock.mockReturnValue(false);
+    holder.profile = profile();
+    const { root, navigation } = render({ segment: "people" });
+
+    expect(root.findByType(SegmentedControl).props.value).toBe("leave");
+    expect(hasPane(root, "leave")).toBe(true);
+    expect(hasPane(root, "people")).toBe(false);
+    expect(navigation.setParams).toHaveBeenCalledWith({ segment: undefined });
   });
 });

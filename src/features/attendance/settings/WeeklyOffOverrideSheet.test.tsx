@@ -15,7 +15,7 @@
  */
 import type ReactTestRenderer from "react-test-renderer";
 import { act, create } from "react-test-renderer";
-import { Text } from "react-native";
+import { ScrollView, Text } from "react-native";
 import WeeklyOffOverrideSheet from "./WeeklyOffOverrideSheet";
 import { ConfirmDialog, DatePickerField, Sheet } from "../../../components/ui";
 import {
@@ -577,5 +577,169 @@ describe("WeeklyOffOverrideSheet — back while a write is in flight", () => {
     const { root } = renderSheet({ override: overrideFor(PRIYA, [5]) });
     expect(root.findByType(Sheet).props.dismissible).toBe(true);
     expect(root.findByType(Sheet).props.onBackStep).toBeUndefined();
+  });
+});
+
+describe("WeeklyOffOverrideSheet — reset edges and footer clearance", () => {
+  function fullProps(over: Partial<SheetProps> = {}): SheetProps {
+    return {
+      visible: true,
+      onClose: jest.fn(),
+      today: TODAY,
+      employees: [PRIYA, RAMESH],
+      saveOverride: jest.fn().mockResolvedValue({}),
+      removeOverride: jest.fn().mockResolvedValue(undefined),
+      isSaving: false,
+      saveError: null,
+      onPickEmployee: jest.fn(),
+      ...over,
+    };
+  }
+
+  it("an edit override whose current view is missing degrades to no days selected", () => {
+    const broken = {
+      employeeId: PRIYA.id,
+      employeeName: PRIYA.name,
+      current: undefined,
+      next: null,
+    } as unknown as WeeklyOffOverrideResponse;
+    const { root } = renderSheet({ override: broken });
+    for (const day of [1, 2, 3, 4, 5, 6, 7] as IsoWeekday[]) {
+      expect(findPill(root, day).props.accessibilityState).toEqual({
+        checked: false,
+      });
+    }
+    expect(findButton(root, "Save").props.disabled).toBe(true);
+  });
+
+  it("open, hidden, then shown resets add-mode work to the hidden edit's baseline", () => {
+    const full = fullProps({ visible: true, pickedEmployee: RAMESH });
+    let renderer!: ReactTestRenderer.ReactTestRenderer;
+    act(() => {
+      renderer = create(<WeeklyOffOverrideSheet {...full} />);
+    });
+    const root = () => renderer.root;
+
+    // Add mode: change a day AND the date.
+    act(() => {
+      findPill(root(), 6).props.onPress(); // add Saturday
+    });
+    act(() => {
+      root().findByType(DatePickerField).props.onChange("2026-10-20");
+    });
+    expect(findPill(root(), 6).props.accessibilityState).toEqual({
+      checked: true,
+    });
+    expect(root().findByType(DatePickerField).props.value).toBe("2026-10-20");
+
+    // Hide while the parent swaps in an edit override: the hidden sheet
+    // retains the in-progress input (it resets only when shown).
+    const editOverride = overrideFor(PRIYA, [5], [4, 5], "2026-10-05");
+    act(() => {
+      renderer.update(
+        <WeeklyOffOverrideSheet
+          {...fullProps({
+            visible: false,
+            pickedEmployee: RAMESH,
+            override: editOverride,
+          })}
+        />
+      );
+    });
+    expect(findPill(root(), 6).props.accessibilityState).toEqual({
+      checked: true,
+    });
+    expect(root().findByType(DatePickerField).props.value).toBe("2026-10-20");
+
+    // Showing it resets to the new edit baseline (days + seeded date).
+    act(() => {
+      renderer.update(
+        <WeeklyOffOverrideSheet
+          {...fullProps({
+            visible: true,
+            pickedEmployee: RAMESH,
+            override: editOverride,
+          })}
+        />
+      );
+    });
+    expect(findPill(root(), 6).props.accessibilityState).toEqual({
+      checked: false,
+    });
+    expect(findPill(root(), 5).props.accessibilityState).toEqual({
+      checked: true,
+    });
+    expect(root().findByType(DatePickerField).props.value).toBe("2026-10-05");
+    expect(findButton(root(), "Save").props.disabled).toBe(true);
+    act(() => renderer.unmount());
+  });
+
+  it("choosing the first employee keeps the work in progress (days + date); swapping employees resets both", () => {
+    let renderer!: ReactTestRenderer.ReactTestRenderer;
+    act(() => {
+      renderer = create(
+        <WeeklyOffOverrideSheet {...fullProps({ pickedEmployee: undefined })} />
+      );
+    });
+    const root = () => renderer.root;
+
+    // Set work up before any employee is picked: add Saturday + a date.
+    act(() => {
+      findPill(root(), 6).props.onPress(); // add Saturday
+    });
+    act(() => {
+      root().findByType(DatePickerField).props.onChange("2026-10-20");
+    });
+    expect(findPill(root(), 6).props.accessibilityState).toEqual({
+      checked: true,
+    });
+
+    // First pick: previously undefined → no reset (the user's days and date stand).
+    act(() => {
+      renderer.update(
+        <WeeklyOffOverrideSheet {...fullProps({ pickedEmployee: RAMESH })} />
+      );
+    });
+    expect(findPill(root(), 6).props.accessibilityState).toEqual({
+      checked: true,
+    });
+    expect(root().findByType(DatePickerField).props.value).toBe("2026-10-20");
+
+    // Swap to a DIFFERENT employee: days reset to the Sunday baseline, the
+    // date clears, and the touched flag clears so Save is disabled again.
+    act(() => {
+      renderer.update(
+        <WeeklyOffOverrideSheet {...fullProps({ pickedEmployee: PRIYA })} />
+      );
+    });
+    expect(findPill(root(), 7).props.accessibilityState).toEqual({
+      checked: true,
+    });
+    expect(findPill(root(), 6).props.accessibilityState).toEqual({
+      checked: false,
+    });
+    expect(root().findByType(DatePickerField).props.value).toBe("");
+    expect(findButton(root(), "Save").props.disabled).toBe(true);
+    act(() => renderer.unmount());
+  });
+
+  it("measures the footer and adds its height to the scroll content clearance", () => {
+    const { root } = renderSheet({ pickedEmployee: RAMESH });
+    const scroll = () => root.findAllByType(ScrollView)[0];
+    const before = (
+      scroll().props.contentContainerStyle as Array<{
+        paddingBottom?: number;
+      }>
+    ).filter((s) => s.paddingBottom != null)[0].paddingBottom!;
+    const onHeight = root.findAll(
+      (n) => typeof n.props?.onHeight === "function"
+    )[0];
+    act(() => onHeight.props.onHeight(120));
+    const after = (
+      scroll().props.contentContainerStyle as Array<{
+        paddingBottom?: number;
+      }>
+    ).filter((s) => s.paddingBottom != null)[0].paddingBottom!;
+    expect(after).toBe(before + 120);
   });
 });

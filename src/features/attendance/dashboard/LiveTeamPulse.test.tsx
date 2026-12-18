@@ -154,3 +154,122 @@ describe("LiveTeamPulse — the per-employee day list", () => {
     expect(onOpenEmployee).toHaveBeenCalledWith(row);
   });
 });
+
+describe("LiveTeamPulse — status/detail edge matrix", () => {
+  function labels(root: ReturnType<typeof create>): string[] {
+    return root.root
+      .findAll(
+        (n) =>
+          typeof n.props.accessibilityLabel === "string" &&
+          n.props.accessibilityLabel.endsWith(". Tap for the month view.")
+      )
+      .map((n) => n.props.accessibilityLabel as string);
+  }
+
+  it("a not-checked-in row renders its neutral chip, no detail tag and no phone/office tags", () => {
+    const { renderer } = render([
+      stat({
+        employeeName: "Solo",
+        phone: "",
+        officeName: null,
+        status: "not_checked_in",
+        checkInAt: null,
+        checkoutAt: null,
+      }),
+    ]);
+    const t = texts(renderer);
+    expect(t).toContain("Not checked in");
+    expect(t).toContain("Solo");
+    // No phone tag or office line when the wire gives neither.
+    expect(t).not.toContain("+91 9810000001");
+    expect(t).not.toContain("Main Office");
+    // A11y label: no phone parens and no detail clause (nothing to add).
+    expect(labels(renderer)).toContain(
+      "Solo, Not checked in. Tap for the month view."
+    );
+  });
+
+  it("a late row without lateMinutes shows the bare Late chip and no detail when checkout is absent", () => {
+    const { renderer } = render([
+      stat({
+        status: "late",
+        lateMinutes: null,
+        checkoutAt: null,
+      }),
+    ]);
+    const t = texts(renderer);
+    expect(t).toContain("Late");
+    expect(t.some((x) => x.startsWith("Late ·"))).toBe(false);
+    // detailFor(late) returns null checkout -> no detail tag line.
+    expect(t.some((x) => x.startsWith("out "))).toBe(false);
+  });
+
+  it("a checked-in row with worked time but no valid checkout keeps only the worked time", () => {
+    const { renderer } = render([
+      stat({
+        status: "checked_in",
+        checkInAt: "2026-10-24T09:30:00+05:30",
+        checkoutAt: null,
+        workedMinutes: 45,
+      }),
+    ]);
+    const t = texts(renderer);
+    expect(t).toContain("Since 9:30 AM");
+    // Running check-in ignores workedMinutes (checkout is null) — no 'out'.
+    expect(t.some((x) => x.startsWith("out "))).toBe(false);
+  });
+
+  it("a short day under an hour reads minutes only; a short day without workedMinutes has no detail", () => {
+    const { renderer: short } = render([
+      stat({ status: "short_day", workedMinutes: 45 }),
+    ]);
+    expect(texts(short)).toContain("Worked 45m");
+    expect(texts(short)).toContain("Short day");
+
+    const { renderer: unknown } = render([
+      stat({ status: "short_day", workedMinutes: null }),
+    ]);
+    expect(texts(unknown)).toContain("Short day");
+    expect(texts(unknown).some((t) => t.startsWith("Worked "))).toBe(false);
+  });
+
+  it("a leave row names both halves and defaults a missing part to Full day", () => {
+    const { renderer } = render([
+      stat({
+        employeeId: "e1",
+        status: "on_leave",
+        checkInAt: null,
+        leavePart: "second_half",
+      }),
+      stat({
+        employeeId: "e2",
+        status: "on_leave",
+        checkInAt: null,
+        leavePart: null,
+      }),
+    ]);
+    const t = texts(renderer);
+    expect(t).toContain("Second half");
+    expect(t).toContain("Full day");
+    // A leave row never carries a checkout timestamp detail.
+    expect(t.some((x) => x.startsWith("out "))).toBe(false);
+  });
+
+  it("a checked-in row with a valid checkout and no workedMinutes shows only the check-out time", () => {
+    const { renderer } = render([
+      stat({
+        status: "checked_in",
+        checkoutAt: "2026-10-24T18:20:00+05:30",
+        workedMinutes: null,
+      }),
+    ]);
+    const t = texts(renderer);
+    expect(t.some((x) => x.includes("out 6:20 PM"))).toBe(true);
+    expect(t.some((x) => x.includes(" · out"))).toBe(false);
+    // The a11y label appends the formatted check-in instant (the row's
+    // identity detail), not the worked minutes.
+    expect(labels(renderer)[0]).toBe(
+      "Rahul Verma (+91 9810000001), Checked in, 9:30 AM. Tap for the month view."
+    );
+  });
+});

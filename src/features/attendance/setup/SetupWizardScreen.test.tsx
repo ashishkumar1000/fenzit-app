@@ -842,3 +842,60 @@ describe('exit without the "Attendance is on" notice', () => {
     );
   });
 });
+
+describe("SetupWizardScreen — manage links + exit fallback", () => {
+  const pressByLabel = (
+    root: ReactTestRenderer.ReactTestInstance,
+    label: string
+  ) =>
+    root.findAll(
+      (n) =>
+        n.props?.accessibilityLabel === label &&
+        typeof n.props.onPress === "function"
+    )[0];
+
+  it("Set weekly off opens the weekly-off screen with returnToSetup", async () => {
+    getSetup.mockResolvedValue(setupState({ currentStep: "weekly_off" }));
+    mockStepData();
+    const wizard = await renderLoaded();
+
+    await act(async () => {
+      findButton(wizard.root, "Set weekly off").props.onPress();
+    });
+
+    expect(wizard.navigation.navigate).toHaveBeenCalledWith(
+      "AttendanceWeeklyOff",
+      { returnToSetup: true }
+    );
+  });
+
+  it("Manage holidays opens the holidays screen", async () => {
+    getSetup.mockResolvedValue(setupState({ currentStep: "holidays" }));
+    mockStepData({ holidays: [] });
+    const wizard = await renderLoaded();
+
+    await act(async () => {
+      findButton(wizard.root, "Manage holidays").props.onPress();
+    });
+
+    expect(wizard.navigation.navigate).toHaveBeenCalledTimes(1);
+    expect(wizard.navigation.navigate.mock.calls[0][0]).toBe(
+      "AttendanceHolidays"
+    );
+  });
+
+  it("step-1 Back falls back to MainTabs when there is no history to pop", async () => {
+    getSetup.mockResolvedValue(setupState({ currentStep: "offices" }));
+    mockStepData();
+    const wizard = await renderLoaded();
+    wizard.navigation.canGoBack.mockReturnValue(false);
+
+    await act(async () => {
+      pressByLabel(wizard.root, "Back").props.onPress();
+      await flush();
+    });
+
+    expect(wizard.navigation.goBack).not.toHaveBeenCalled();
+    expect(wizard.navigation.navigate).toHaveBeenCalledWith("MainTabs");
+  });
+});

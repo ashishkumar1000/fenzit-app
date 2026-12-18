@@ -86,3 +86,52 @@ describe("listMyPayslips", () => {
     await expect(payslipsService.listMyPayslips()).resolves.toEqual([]);
   });
 });
+
+describe("requestMyPayslipPdf", () => {
+  const post = apiClient.post as jest.Mock;
+
+  it("POSTs /payroll/payslips/me/:month/pdf with no body and the caller idempotency key", async () => {
+    const queued = {
+      id: "req-1",
+      status: "queued",
+      createdAt: "2026-10-01T10:00:00Z",
+    };
+    post.mockResolvedValueOnce({ data: queued });
+
+    await expect(
+      payslipsService.requestMyPayslipPdf("2026-10", "idem-pdf")
+    ).resolves.toBe(queued);
+    expect(post).toHaveBeenCalledWith(
+      "/payroll/payslips/me/2026-10/pdf",
+      undefined,
+      { headers: { "X-Idempotency-Key": "idem-pdf" } }
+    );
+  });
+
+  it("percent-encodes the month path segment", async () => {
+    post.mockResolvedValueOnce({
+      data: { id: "req-2", status: "queued", createdAt: "x" },
+    });
+
+    await payslipsService.requestMyPayslipPdf("2026-10/extra", "idem-2");
+
+    expect(post).toHaveBeenCalledWith(
+      "/payroll/payslips/me/2026-10%2Fextra/pdf",
+      undefined,
+      { headers: { "X-Idempotency-Key": "idem-2" } }
+    );
+  });
+
+  it("propagates a 429 REPORT_IN_FLIGHT_LIMIT failure unchanged", async () => {
+    const err = {
+      status: 429,
+      code: "REPORT_IN_FLIGHT_LIMIT",
+      message: "wait",
+    };
+    post.mockRejectedValueOnce(err);
+
+    await expect(
+      payslipsService.requestMyPayslipPdf("2026-10", "idem-3")
+    ).rejects.toBe(err);
+  });
+});

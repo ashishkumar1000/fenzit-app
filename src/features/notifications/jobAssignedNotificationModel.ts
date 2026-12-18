@@ -47,7 +47,15 @@ const isText = (v: unknown): v is string =>
 const CUSTOMER_NAME_CAP = 30;
 
 function truncate(text: string, cap: number): string {
-  return text.length > cap ? `${text.slice(0, cap)}…` : text;
+  if (text.length <= cap) return text;
+  // Never cut between the halves of a surrogate pair: a cap landing after
+  // a high surrogate would print a lone half — a garbled glyph (same guard
+  // as jobApprovalNotificationModel).
+  const end =
+    text.charCodeAt(cap - 1) >= 0xd800 && text.charCodeAt(cap - 1) <= 0xdbff
+      ? cap - 1
+      : cap;
+  return `${text.slice(0, end)}…`;
 }
 
 /**

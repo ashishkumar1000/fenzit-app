@@ -255,7 +255,9 @@ function copyFor(
       // actionable queue (Pending), like leave.applied. Epic 24: a manager
       // recipient lands on the team queue instead (the tap model splits).
       const count = payload.pendingCount;
-      if (typeof count !== "number" || !Number.isInteger(count) || count < 0) {
+      // count < 1 is wire drift like the other models' zero-count guards:
+      // a reminder with nothing waiting must never read "0 leave requests".
+      if (typeof count !== "number" || !Number.isInteger(count) || count < 1) {
         return null;
       }
       return {

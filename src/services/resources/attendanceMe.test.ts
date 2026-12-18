@@ -384,3 +384,143 @@ describe("attendanceMeService.getSummary — the 17-8 leave facts on today (stri
     });
   });
 });
+
+describe("attendanceMeService.getSummary — today/todayRecord defensive unwrap", () => {
+  it("passes a valid todayRecord through with every wire field", async () => {
+    const record = {
+      checkinAt: "2026-09-30T09:32:00+05:30",
+      checkoutAt: "2026-09-30T18:05:00+05:30",
+      lateMinutes: 12,
+      isLate: true,
+      workedMinutes: 493,
+      earlyCheckout: false,
+      earlyCheckoutMinutes: 0,
+    };
+    get.mockResolvedValueOnce({ data: { todayRecord: record } });
+
+    const returned = await attendanceMeService.getSummary();
+
+    expect(returned.todayRecord).toEqual(record);
+  });
+
+  it("keeps an open check-in (checkoutAt null, summaries null) and strict-boolean isLate", async () => {
+    get.mockResolvedValueOnce({
+      data: {
+        todayRecord: {
+          checkinAt: "2026-09-30T09:32:00+05:30",
+          checkoutAt: null,
+          lateMinutes: null,
+          isLate: "true", // truthy string is not boolean true
+          workedMinutes: null,
+          earlyCheckout: null,
+          earlyCheckoutMinutes: null,
+        },
+      },
+    });
+
+    const returned = await attendanceMeService.getSummary();
+
+    expect(returned.todayRecord).toEqual({
+      checkinAt: "2026-09-30T09:32:00+05:30",
+      checkoutAt: null,
+      lateMinutes: null,
+      isLate: false,
+      workedMinutes: null,
+      earlyCheckout: null,
+      earlyCheckoutMinutes: null,
+    });
+  });
+
+  it("degrades malformed numeric/boolean record fields to null rather than leaking non-finite numbers", async () => {
+    get.mockResolvedValueOnce({
+      data: {
+        todayRecord: {
+          checkinAt: "2026-09-30T09:32:00+05:30",
+          checkoutAt: 42,
+          lateMinutes: Infinity,
+          isLate: 1,
+          workedMinutes: "480",
+          earlyCheckout: "yes",
+          earlyCheckoutMinutes: NaN,
+        },
+      },
+    });
+
+    const returned = await attendanceMeService.getSummary();
+
+    expect(returned.todayRecord).toEqual({
+      checkinAt: "2026-09-30T09:32:00+05:30",
+      checkoutAt: null,
+      lateMinutes: null,
+      isLate: false,
+      workedMinutes: null,
+      earlyCheckout: null,
+      earlyCheckoutMinutes: null,
+    });
+  });
+
+  it.each([null, "not-an-object", 42, [], {}])(
+    "degrades a malformed todayRecord (%p) to null",
+    async (bad) => {
+      get.mockResolvedValueOnce({ data: { todayRecord: bad } });
+
+      const returned = await attendanceMeService.getSummary();
+
+      expect(returned.todayRecord).toBeNull();
+    }
+  );
+
+  it("distinguishes an absent todayRecord (undefined) from an explicit null (pre-16-4 backend vs no record)", async () => {
+    get.mockResolvedValueOnce({ data: { today: null, todayRecord: null } });
+    const explicitNull = await attendanceMeService.getSummary();
+    expect(explicitNull.today).toBeNull();
+    expect(explicitNull.todayRecord).toBeNull();
+
+    get.mockResolvedValueOnce({ data: {} });
+    const legacy = await attendanceMeService.getSummary();
+    expect(legacy.today).toBeUndefined();
+    expect(legacy.todayRecord).toBeUndefined();
+  });
+
+  it("degrades a malformed today object (missing/invalid date) to null, keeping valid holiday nulls", async () => {
+    get.mockResolvedValueOnce({ data: { today: "tomorrow" } });
+    expect((await attendanceMeService.getSummary()).today).toBeNull();
+
+    get.mockResolvedValueOnce({
+      data: {
+        today: {
+          date: "2026-09-30",
+          isWeeklyOff: "false",
+          isHoliday: 1,
+          holidayName: 123,
+          isWorkingDay: "yes",
+        },
+      },
+    });
+    expect((await attendanceMeService.getSummary()).today).toEqual({
+      date: "2026-09-30",
+      isWeeklyOff: false,
+      isHoliday: false,
+      holidayName: null,
+      isWorkingDay: false,
+      leaveState: null,
+      leavePart: null,
+    });
+  });
+
+  it("passes finite office coordinates and degrades non-finite / non-number values to null", async () => {
+    get.mockResolvedValueOnce({
+      data: { officeLatitude: 12.9716, officeLongitude: 77.5946 },
+    });
+    const valid = await attendanceMeService.getSummary();
+    expect(valid.officeLatitude).toBe(12.9716);
+    expect(valid.officeLongitude).toBe(77.5946);
+
+    get.mockResolvedValueOnce({
+      data: { officeLatitude: Infinity, officeLongitude: "77.5" },
+    });
+    const invalid = await attendanceMeService.getSummary();
+    expect(invalid.officeLatitude).toBeNull();
+    expect(invalid.officeLongitude).toBeNull();
+  });
+});

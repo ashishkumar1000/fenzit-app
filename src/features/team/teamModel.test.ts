@@ -158,6 +158,12 @@ describe("decisionNote / jobDecisionNote", () => {
     expect(
       jobDecisionNote({ canDecide: true, reason: null }, "Vijay Singh")
     ).toBeNull();
+    expect(
+      jobDecisionNote(
+        { canDecide: false, reason: "not_pending" },
+        "Vijay Singh"
+      )
+    ).toBeNull();
   });
 });
 

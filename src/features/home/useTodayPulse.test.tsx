@@ -123,4 +123,24 @@ describe("useTodayPulse", () => {
     });
     expect(out.current).toMatchObject({ status: "ready", date: "2026-10-19" });
   });
+
+  it("a stale rejection cannot turn loading into an error while a newer request is pending", async () => {
+    const first = deferred<ReturnType<typeof data>>();
+    const second = deferred<ReturnType<typeof data>>();
+    fetchMock
+      .mockReturnValueOnce(first.promise)
+      .mockReturnValueOnce(second.promise);
+    const { out } = mount(true);
+    refocus();
+
+    await act(async () => {
+      first.reject(new Error("stale outage"));
+    });
+    expect(out.current.status).toBe("loading");
+
+    await act(async () => {
+      second.resolve(data("2026-10-19"));
+    });
+    expect(out.current).toMatchObject({ status: "ready", date: "2026-10-19" });
+  });
 });

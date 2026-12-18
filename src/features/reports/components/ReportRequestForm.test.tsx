@@ -14,7 +14,7 @@ import {
   type ReactTestInstance,
   type ReactTestRenderer,
 } from "react-test-renderer";
-import { Button, MultiSelect } from "../../../components/ui";
+import { Button, InlineError, MultiSelect } from "../../../components/ui";
 import { ReportRequestForm } from "./ReportRequestForm";
 import { availableReportTypes } from "../reportModel";
 import type { Technician } from "../../technicians/types";
@@ -228,5 +228,54 @@ describe("type select + attendance pickers (21-4)", () => {
       multi[1].props.onChange(["e1"]);
     });
     expect(changes).toEqual([{ officeIds: ["o1"] }, { employeeIds: ["e1"] }]);
+  });
+
+  it("falls back to the first offered type when the selection is no longer offered", () => {
+    // Gate flipped off mid-session: the form still says attendance, but the
+    // offered list is job-only — the view must show (and submit) the job type.
+    const { root, changes } = renderForm({
+      reportType: "attendance_report",
+      availableTypes: availableReportTypes(false),
+    });
+    const multi = root.findAllByType(MultiSelect);
+    expect(multi).toHaveLength(1);
+    expect(multi[0].props.label).toBe("Technicians");
+    expect(allText(root)).toContain("Employee job report");
+    expect(allText(root)).not.toContain("Attendance report");
+
+    // Its scope changes are the job report's technicianIds, not officeIds.
+    act(() => {
+      multi[0].props.onChange(["t-1"]);
+    });
+    expect(changes).toEqual([{ technicianIds: ["t-1"] }]);
+  });
+
+  it("shows the loading helper while the attendance scope roster is in flight", () => {
+    const { root } = renderForm({
+      reportType: "attendance_report",
+      availableTypes: availableReportTypes(true),
+      isLoadingScope: true,
+    });
+    const employees = root
+      .findAllByType(MultiSelect)
+      .find((m) => m.props.label === "Employees");
+    expect(employees?.props.helper).toBe("Loading your team…");
+  });
+
+  it("renders the submit failure banner above Generate", () => {
+    const { root } = renderForm({
+      submitError:
+        "You have a report generating. Wait for it to finish before creating another.",
+    });
+    expect(allText(root)).toContain("You have a report generating.");
+    const error = root.findByType(InlineError);
+    expect(error.props.message).toBe(
+      "You have a report generating. Wait for it to finish before creating another."
+    );
+    const ordered = root.findAll(() => true);
+    const errorIndex = ordered.indexOf(error);
+    const buttonIndex = ordered.indexOf(generateButton(root)!);
+    expect(errorIndex).toBeGreaterThanOrEqual(0);
+    expect(buttonIndex).toBeGreaterThan(errorIndex);
   });
 });

@@ -557,3 +557,440 @@ describe("review patches (2026-10-18 triage)", () => {
     expect(allow!.props.disabled).toBeFalsy();
   });
 });
+
+describe("LocationCaptureScreen — additional failure/recovery branches", () => {
+  it("an entry permission ask that is GRANTED proceeds straight to capture and advance", async () => {
+    servicesMock.mockResolvedValue(true);
+    fineCheckSpy.mockResolvedValue(false as never);
+    permissionMock.mockResolvedValueOnce({ status: "granted" });
+    fixMock.mockResolvedValueOnce({ latitude: 3, longitude: 4, accuracy: 5 });
+    const { root, navigation } = renderCapture();
+    await settle();
+
+    expect(permissionMock).toHaveBeenCalledTimes(1);
+    expect(fixMock).toHaveBeenCalledTimes(1);
+    expect(advanceMock).toHaveBeenCalledWith(
+      "job-1",
+      "verify_location",
+      "key-1",
+      { latitude: 3, longitude: 4, accuracy: 5 }
+    );
+    expect(navigation.goBack).toHaveBeenCalledTimes(1);
+    expect(hasText(root, BLOCKED_PERMISSION)).toBe(false);
+  });
+
+  it("a mid-capture services-off failure lands in blockedServices (never transient)", async () => {
+    servicesMock.mockResolvedValueOnce(true).mockResolvedValue(false);
+    fixMock.mockRejectedValueOnce(withCode(2, "position unavailable"));
+    const { root } = renderCapture();
+    await settle();
+
+    expect(hasText(root, BLOCKED_SERVICES)).toBe(true);
+    expect(advanceMock).not.toHaveBeenCalled();
+  });
+
+  it("a mid-capture permission failure lands in blockedPermission and counts a denial", async () => {
+    servicesMock.mockResolvedValue(true);
+    fixMock.mockRejectedValueOnce(withCode(1, "permission denied"));
+    const { root, navigation } = renderCapture();
+    await settle();
+
+    expect(hasText(root, BLOCKED_PERMISSION)).toBe(true);
+    expectNoButton(root, "Open settings"); // first denial only
+    expect(advanceMock).not.toHaveBeenCalled();
+    expect(navigation.goBack).not.toHaveBeenCalled();
+  });
+
+  it("[Allow location] prompt throw stays blocked, resets busy and never advances", async () => {
+    servicesMock.mockResolvedValue(true);
+    fineCheckSpy.mockResolvedValue(false as never);
+    checkPermissionMock.mockResolvedValue("denied" as never);
+    permissionMock
+      .mockResolvedValueOnce({ status: "denied" })
+      .mockRejectedValueOnce(new Error("prompt crashed"));
+    const { root } = renderCapture();
+    await settle();
+
+    await press("Allow location", root);
+
+    expect(hasText(root, BLOCKED_PERMISSION)).toBe(true);
+    expect(advanceMock).not.toHaveBeenCalled();
+    const allow = root
+      .findAllByType(Button)
+      .find((b) => b.props.children === "Allow location");
+    expect(allow!.props.disabled).toBeFalsy();
+  });
+
+  it("two rapid foreground active events start only ONE re-probe (synchronous guard)", async () => {
+    servicesMock.mockResolvedValue(false);
+    const { root } = renderCapture();
+    await settle();
+    expect(hasText(root, BLOCKED_SERVICES)).toBe(true);
+
+    let releaseServices!: (v: boolean) => void;
+    servicesMock.mockImplementationOnce(
+      () =>
+        new Promise<boolean>((resolve) => {
+          releaseServices = resolve;
+        })
+    );
+    fixMock.mockResolvedValueOnce({ latitude: 1, longitude: 2, accuracy: 3 });
+    await act(async () => {
+      appStateListener!("active");
+      appStateListener!("active");
+      for (let i = 0; i < 5; i++) await Promise.resolve();
+    });
+    // Only the initial probe + one re-probe (not two overlapping).
+    expect(servicesMock).toHaveBeenCalledTimes(2);
+    await act(async () => {
+      releaseServices(true);
+      for (let i = 0; i < 10; i++) await Promise.resolve();
+    });
+    expect(fixMock).toHaveBeenCalledTimes(1);
+    expect(advanceMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("unmounting while the services probe is in flight calls no permission/capture/advance", async () => {
+    // Permission denied + a permission prompt that would grant: without the
+    // mounted guard the probe would prompt, capture, advance and go back.
+    fineCheckSpy.mockResolvedValue(false as never);
+    permissionMock.mockResolvedValueOnce({ status: "granted" });
+    fixMock.mockResolvedValueOnce({ latitude: 1, longitude: 2, accuracy: 3 });
+    let releaseServices!: (v: boolean) => void;
+    servicesMock.mockImplementationOnce(
+      () =>
+        new Promise<boolean>((resolve) => {
+          releaseServices = resolve;
+        })
+    );
+    const { renderer, navigation } = renderCapture();
+    await settle();
+    act(() => renderer.unmount());
+    await act(async () => {
+      releaseServices(true);
+      for (let i = 0; i < 10; i++) await Promise.resolve();
+    });
+    expect(permissionMock).not.toHaveBeenCalled();
+    expect(fixMock).not.toHaveBeenCalled();
+    expect(advanceMock).not.toHaveBeenCalled();
+    expect(navigation.goBack).not.toHaveBeenCalled();
+  });
+
+  it("unmounting during the entry permission ask (rejected) leaves no advance and no crash", async () => {
+    servicesMock.mockResolvedValue(true);
+    fineCheckSpy.mockResolvedValue(false as never);
+    let rejectPermission!: (reason: unknown) => void;
+    permissionMock.mockImplementationOnce(
+      () =>
+        new Promise((_res, rej) => {
+          rejectPermission = rej;
+        })
+    );
+    const { renderer, navigation } = renderCapture();
+    await settle();
+    act(() => renderer.unmount());
+    await act(async () => {
+      rejectPermission(new Error("bridge died after unmount"));
+      for (let i = 0; i < 10; i++) await Promise.resolve();
+    });
+    expect(advanceMock).not.toHaveBeenCalled();
+    expect(navigation.goBack).not.toHaveBeenCalled();
+  });
+
+  it("unmounting mid-capture means a later capture failure never advances", async () => {
+    servicesMock.mockResolvedValue(true);
+    let rejectFix!: (reason: unknown) => void;
+    fixMock.mockImplementationOnce(
+      () =>
+        new Promise((_res, rej) => {
+          rejectFix = rej;
+        })
+    );
+    const { renderer, navigation } = renderCapture();
+    await settle();
+    act(() => renderer.unmount());
+    await act(async () => {
+      rejectFix(withCode(3, "Location request timed out"));
+      for (let i = 0; i < 10; i++) await Promise.resolve();
+    });
+    expect(advanceMock).not.toHaveBeenCalled();
+    expect(navigation.goBack).not.toHaveBeenCalled();
+  });
+
+  it("an advance rejection without a message property stringifies the value and retries", async () => {
+    fixMock.mockResolvedValue({ latitude: 1, longitude: 2, accuracy: 3 });
+    advanceMock.mockRejectedValueOnce({
+      toString: () => "gateway down",
+    } as never);
+    const { root, navigation } = renderCapture();
+    await settle();
+
+    expect(hasText(root, "gateway down")).toBe(true);
+    advanceMock.mockResolvedValueOnce({});
+    await press("Try again", root);
+    expect(advanceMock).toHaveBeenCalledTimes(2);
+    expect(navigation.goBack).toHaveBeenCalledTimes(1);
+  });
+
+  it("unmounting during a successful advance POST does not pop the screen beneath", async () => {
+    fixMock.mockResolvedValue({ latitude: 1, longitude: 2, accuracy: 3 });
+    let resolveAdvance!: (v: unknown) => void;
+    advanceMock.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolveAdvance = resolve;
+        })
+    );
+    const { renderer, navigation } = renderCapture();
+    await settle();
+    expect(advanceMock).toHaveBeenCalledTimes(1);
+    act(() => renderer.unmount());
+    await settle();
+    resolveAdvance({});
+    await settle();
+    expect(navigation.goBack).not.toHaveBeenCalled();
+  });
+
+  it("unmounting during a failed advance POST shows no late error state and no pop", async () => {
+    fixMock.mockResolvedValue({ latitude: 1, longitude: 2, accuracy: 3 });
+    let rejectAdvance!: (reason: unknown) => void;
+    advanceMock.mockImplementationOnce(
+      () =>
+        new Promise((_res, rej) => {
+          rejectAdvance = rej;
+        })
+    );
+    const { renderer, navigation } = renderCapture();
+    await settle();
+    act(() => renderer.unmount());
+    rejectAdvance(new Error("late failure"));
+    await settle();
+    expect(navigation.goBack).not.toHaveBeenCalled();
+  });
+
+  it("[Turn on location] when the dialog cannot enable stays blocked and runs no capture", async () => {
+    servicesMock.mockResolvedValue(false);
+    dialogMock.mockResolvedValueOnce({ locationServicesEnabled: false });
+    const sendIntentSpy = jest
+      .spyOn(require("react-native").Linking, "sendIntent")
+      .mockResolvedValue(undefined as never);
+    try {
+      const { root } = renderCapture();
+      await settle();
+      await press("Turn on location", root);
+
+      expect(dialogMock).toHaveBeenCalledTimes(1);
+      expect(sendIntentSpy).toHaveBeenCalledWith(
+        "android.settings.LOCATION_SOURCE_SETTINGS"
+      );
+      expect(fixMock).not.toHaveBeenCalled();
+      expect(advanceMock).not.toHaveBeenCalled();
+      expect(hasText(root, BLOCKED_SERVICES)).toBe(true);
+      const turnOn = root
+        .findAllByType(Button)
+        .find((b) => b.props.children === "Turn on location");
+      expect(turnOn!.props.disabled).toBeFalsy();
+    } finally {
+      sendIntentSpy.mockRestore();
+    }
+  });
+
+  it("unmounting while [Turn on location] is resolving runs no capture", async () => {
+    servicesMock.mockResolvedValue(false);
+    let resolveDialog!: (v: { locationServicesEnabled: boolean }) => void;
+    dialogMock.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolveDialog = resolve;
+        })
+    );
+    const { root, renderer } = renderCapture();
+    await settle();
+    const turnOn = expectButton(root, "Turn on location");
+    act(() => {
+      void turnOn.props.onPress();
+    });
+    act(() => renderer.unmount());
+    await settle();
+    resolveDialog({ locationServicesEnabled: true });
+    await settle();
+    expect(fixMock).not.toHaveBeenCalled();
+    expect(advanceMock).not.toHaveBeenCalled();
+  });
+
+  it("unmounting while [Allow location] is resolving (granted) runs no capture", async () => {
+    servicesMock.mockResolvedValue(true);
+    fineCheckSpy.mockResolvedValue(false as never);
+    checkPermissionMock.mockResolvedValue("denied" as never);
+    permissionMock.mockResolvedValueOnce({ status: "denied" });
+    const { root, renderer } = renderCapture();
+    await settle();
+
+    let resolvePermission!: (v: { status: string }) => void;
+    permissionMock.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolvePermission = resolve;
+        })
+    );
+    const allow = expectButton(root, "Allow location");
+    act(() => {
+      void allow.props.onPress();
+    });
+    act(() => renderer.unmount());
+    await settle();
+    resolvePermission({ status: "granted" });
+    await settle();
+    expect(fixMock).not.toHaveBeenCalled();
+    expect(advanceMock).not.toHaveBeenCalled();
+  });
+
+  it("unmounting while [Allow location] is resolving (rejected) is safe and never advances", async () => {
+    servicesMock.mockResolvedValue(true);
+    fineCheckSpy.mockResolvedValue(false as never);
+    checkPermissionMock.mockResolvedValue("denied" as never);
+    permissionMock.mockResolvedValueOnce({ status: "denied" });
+    const { root, renderer } = renderCapture();
+    await settle();
+
+    let rejectPermission!: (reason: unknown) => void;
+    permissionMock.mockImplementationOnce(
+      () =>
+        new Promise((_res, rej) => {
+          rejectPermission = rej;
+        })
+    );
+    const allow = expectButton(root, "Allow location");
+    act(() => {
+      void allow.props.onPress();
+    });
+    act(() => renderer.unmount());
+    await settle();
+    rejectPermission(new Error("late prompt death"));
+    await settle();
+    expect(advanceMock).not.toHaveBeenCalled();
+  });
+
+  it("Try again in the failed phase moves straight to the capturing spinner and recovers on success", async () => {
+    fixMock.mockRejectedValueOnce(withCode(3, "Location request timed out"));
+    const { root, navigation } = renderCapture();
+    await settle();
+    expect(hasText(root, TIMEOUT_COPY)).toBe(true);
+
+    let resolveFix!: (v: {
+      latitude: number;
+      longitude: number;
+      accuracy: number;
+    }) => void;
+    fixMock.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolveFix = resolve;
+        })
+    );
+    const tryAgain = expectButton(root, "Try again");
+    act(() => {
+      void tryAgain.props.onPress();
+    });
+    // The retry moves straight into the capturing phase (spinner copy); no
+    // second submit happens until the fix resolves.
+    expect(hasText(root, "Getting your location...")).toBe(true);
+    expect(advanceMock).not.toHaveBeenCalled();
+
+    await act(async () => {
+      resolveFix({ latitude: 7, longitude: 8, accuracy: 9 });
+      for (let i = 0; i < 10; i++) await Promise.resolve();
+    });
+    expect(advanceMock).toHaveBeenCalledTimes(1);
+    expect(navigation.goBack).toHaveBeenCalledTimes(1);
+  });
+
+  it("unmounting during a retried capture never advances or touches state", async () => {
+    fixMock.mockRejectedValueOnce(withCode(3, "Location request timed out"));
+    const { root, renderer, navigation } = renderCapture();
+    await settle();
+    let rejectFix!: (reason: unknown) => void;
+    fixMock.mockImplementationOnce(
+      () =>
+        new Promise((_res, rej) => {
+          rejectFix = rej;
+        })
+    );
+    const tryAgain = expectButton(root, "Try again");
+    act(() => {
+      void tryAgain.props.onPress();
+    });
+    act(() => renderer.unmount());
+    await settle();
+    rejectFix(withCode(3, "Location request timed out"));
+    await settle();
+    expect(advanceMock).not.toHaveBeenCalled();
+    expect(navigation.goBack).not.toHaveBeenCalled();
+  });
+
+  it("advanceFailed retry moves to the advancing spinner while in flight, and unmounting mid-retry is safe", async () => {
+    fixMock.mockResolvedValue({ latitude: 1, longitude: 2, accuracy: 3 });
+    advanceMock.mockRejectedValueOnce(new Error("network down"));
+    const { root, renderer, navigation } = renderCapture();
+    await settle();
+    expect(hasText(root, "network down")).toBe(true);
+
+    let resolveAdvance!: (v: unknown) => void;
+    advanceMock.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolveAdvance = resolve;
+        })
+    );
+    const retry = expectButton(root, "Try again");
+    act(() => {
+      void retry.props.onPress();
+    });
+    // Retrying enters the advancing phase; the screen stays put until it lands.
+    expect(hasText(root, "Getting your location...")).toBe(true);
+    expect(navigation.goBack).not.toHaveBeenCalled();
+    act(() => renderer.unmount());
+    await settle();
+    resolveAdvance({});
+    await settle();
+    expect(navigation.goBack).not.toHaveBeenCalled();
+  });
+
+  it("the header back control and Cancel on blockedPermission/failed both go back", async () => {
+    // Header back from a healthy-ish blocked screen.
+    servicesMock.mockResolvedValue(false);
+    const blocked = renderCapture();
+    await settle();
+    const headerBack = blocked.root.findAll(
+      (n) =>
+        n.props.accessibilityLabel === "Go back" &&
+        typeof n.props.onPress === "function"
+    )[0];
+    expect(headerBack).toBeDefined();
+    await act(async () => {
+      headerBack.props.onPress();
+    });
+    expect(blocked.navigation.goBack).toHaveBeenCalledTimes(1);
+
+    // Cancel on blockedPermission.
+    servicesMock.mockResolvedValue(true);
+    fineCheckSpy.mockResolvedValue(false as never);
+    checkPermissionMock.mockResolvedValue("denied" as never);
+    permissionMock.mockResolvedValueOnce({ status: "denied" });
+    const denied = renderCapture();
+    await settle();
+    expect(hasText(denied.root, BLOCKED_PERMISSION)).toBe(true);
+    await press("Cancel", denied.root);
+    expect(denied.navigation.goBack).toHaveBeenCalledTimes(1);
+
+    // Cancel on failed.
+    servicesMock.mockResolvedValue(true);
+    fineCheckSpy.mockResolvedValue(true as never);
+    fixMock.mockRejectedValueOnce(withCode(3, "Location request timed out"));
+    const failed = renderCapture();
+    await settle();
+    expect(hasText(failed.root, TIMEOUT_COPY)).toBe(true);
+    await press("Cancel", failed.root);
+    expect(failed.navigation.goBack).toHaveBeenCalledTimes(1);
+  });
+});

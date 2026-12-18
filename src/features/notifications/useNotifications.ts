@@ -265,8 +265,9 @@ export function markNotificationRead(id: string): Promise<void> {
   if (!row || row.readAt) return Promise.resolve();
 
   const gen = resetGen;
-  // Optimistic write first, snapshotting the row so the rollback can
-  // re-pair it (by id) against whatever rows are live when the POST lands.
+  // Optimistic write first, snapshotting the row's read-state so the
+  // rollback can re-pair readAt (by id) against whatever rows are live when
+  // the POST lands.
   const previous = { ...row };
   setState({
     items: state.items.map((n) =>
@@ -349,16 +350,20 @@ export function markAllNotificationsRead(): Promise<void> {
 }
 
 /**
- * Restores the pre-mutation rows. Reconciles by id against the CURRENT
- * list — a live refetch may have added rows while the POST was in flight;
- * those must not be wiped by the rollback's snapshot. The unread COUNT is
- * deliberately left alone here: a live count refetch may have landed a
- * fresher value than any snapshot, so the caller force-refetches the badge
- * from the server instead of restoring a possibly stale number.
+ * Restores the pre-mutation read state. Re-pairs ONLY `readAt` by id onto
+ * the CURRENT row — a live refetch may have updated the row's payload or
+ * added rows while the POST was in flight; those live fields must not be
+ * clobbered by the rollback's snapshot (same rule as rollbackMarkAll). The
+ * unread COUNT is deliberately left alone here: a live count refetch may
+ * have landed a fresher value than any snapshot, so the caller
+ * force-refetches the badge from the server instead of restoring a possibly
+ * stale number.
  */
 function rollbackMarkRead(previous: ApiNotification): void {
   setState({
-    items: state.items.map((n) => (n.id === previous.id ? previous : n)),
+    items: state.items.map((n) =>
+      n.id === previous.id ? { ...n, readAt: previous.readAt } : n
+    ),
   });
 }
 

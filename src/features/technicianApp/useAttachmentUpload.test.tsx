@@ -78,7 +78,7 @@ type HookState = {
 let latest: HookState | null = null;
 
 function Probe(props: {
-  jobId: string;
+  jobId: string | undefined;
   onConfirmed?: () => void;
   onLimit?: () => void;
 }) {
@@ -224,6 +224,108 @@ describe("useAttachmentUpload", () => {
     expect(requestUpload).toHaveBeenCalledTimes(2);
   });
 
+  it("start([]) and start without a jobId do nothing (no entry, no request)", async () => {
+    await renderHook({ jobId: "job-1" });
+    await act(async () => {
+      latest!.start([]);
+    });
+    expect(latest!.entries).toEqual([]);
+    expect(requestUpload).not.toHaveBeenCalled();
+
+    const noJob = await renderHook({ jobId: undefined });
+    await act(async () => {
+      latest!.start([file("a")]);
+    });
+    await act(async () => {});
+    expect(latest!.entries).toEqual([]);
+    expect(requestUpload).not.toHaveBeenCalled();
+    await act(async () => {
+      noJob.unmount();
+    });
+  });
+
+  it("retry ignores an unknown localId and a non-failed entry", async () => {
+    let releasePut!: (n: number) => void;
+    putMock.mockImplementation(
+      () =>
+        new Promise<number>((resolve) => {
+          releasePut = resolve;
+        })
+    );
+    await renderHook({ jobId: "job-1" });
+    await act(async () => {
+      latest!.start([file("a")]);
+    });
+    await act(async () => {});
+    expect(latest!.entries).toHaveLength(1);
+    expect(latest!.entries[0].phase).toBe("uploading");
+    const localId = latest!.entries[0].localId;
+
+    await act(async () => {
+      latest!.retry("does-not-exist");
+      latest!.retry(localId); // still in flight, not failed
+    });
+    expect(requestUpload).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      releasePut(100);
+    });
+    await act(async () => {});
+    expect(latest!.entries).toHaveLength(0);
+  });
+
+  it("a retry with no jobId does not touch the network and leaves the tile failed", async () => {
+    putMock.mockRejectedValueOnce(
+      Object.assign(new Error("R2 PUT failed: 500"), { status: 500 })
+    );
+    const renderer = await renderHook({ jobId: "job-1" });
+    await act(async () => {
+      latest!.start([file("a")]);
+    });
+    await act(async () => {});
+    expect(latest!.entries[0]).toMatchObject({ phase: "failed" });
+    const localId = latest!.entries[0].localId;
+
+    await act(async () => {
+      renderer.update(<Probe jobId={undefined} />);
+    });
+    await act(async () => {
+      latest!.retry(localId);
+    });
+    await act(async () => {});
+    expect(requestUpload).toHaveBeenCalledTimes(1);
+    expect(latest!.entries).toHaveLength(1);
+    expect(latest!.entries[0]).toMatchObject({
+      localId,
+      phase: "failed",
+      uploadId: "upload-1",
+      error: "R2 PUT failed: 500",
+    });
+  });
+
+  it("a 409 that lands after unmount never calls onLimit", async () => {
+    const onLimit = jest.fn();
+    let rejectUpload!: (reason: unknown) => void;
+    requestUpload.mockImplementationOnce(
+      () =>
+        new Promise((_res, rej) => {
+          rejectUpload = rej;
+        })
+    );
+    const renderer = await renderHook({ jobId: "job-1", onLimit });
+    await act(async () => {
+      latest!.start([file("a")]);
+    });
+    await act(async () => {
+      renderer.unmount();
+    });
+    await act(async () => {
+      rejectUpload(Object.assign(new Error("limit"), { status: 409 }));
+    });
+    await act(async () => {});
+    expect(onLimit).not.toHaveBeenCalled();
+  });
+
   // Review patch: callbacks (and tile updates) must not fire after unmount —
   // the screen behind them is gone, and a stray refetch would touch a dead
   // screen's state.
@@ -335,6 +437,43 @@ describe("useAttachmentUpload", () => {
           });
         })
       ).rejects.toEqual({ status: 409, code: "PHOTO_LIMIT", message: "limit" });
+    });
+
+    it("rejects without a jobId before touching the network", async () => {
+      await renderSigHook({ jobId: undefined as unknown as string });
+      await expect(
+        act(async () => {
+          await latest!.uploadOne!({
+            fileUri: "data:image/png;base64,AAA",
+            filename: "signature-job-1.png",
+            mimeType: "image/png",
+          });
+        })
+      ).rejects.toThrow("signature upload needs a job");
+      expect(requestUpload).not.toHaveBeenCalled();
+    });
+
+    it("surfaces a pipeline-only failure (no dep threw) with the entry's own copy", async () => {
+      // Incomplete presign body: the pipeline fails before PUT/confirm and
+      // never rejects a dep, so the error text must come from the emitted entry.
+      requestUpload.mockResolvedValueOnce({
+        presignedPutUrl: "",
+        uploadId: "",
+        key: "k-1",
+        expiresAt: "2999-01-01T00:00:00.000Z",
+      });
+      await renderSigHook({ jobId: "job-1" });
+      await expect(
+        act(async () => {
+          await latest!.uploadOne!({
+            fileUri: "data:image/png;base64,AAA",
+            filename: "signature-job-1.png",
+            mimeType: "image/png",
+          });
+        })
+      ).rejects.toThrow("presign response was incomplete");
+      expect(putMock).not.toHaveBeenCalled();
+      expect(confirmUpload).not.toHaveBeenCalled();
     });
   });
 });

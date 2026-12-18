@@ -290,4 +290,107 @@ describe("showPhotoSourceAlert", () => {
     expect(outcome.files).toHaveLength(1);
     expect(validateAsset(outcome.files[0])).not.toBeNull();
   });
+
+  it("guesses PNG and HEIF extensions when the picker omits a mime type", async () => {
+    launchLibraryMock.mockResolvedValue({
+      assets: [
+        { uri: "file:///tmp/a.png", fileName: "a.png" },
+        { uri: "file:///tmp/b.heif", fileName: "b.heif" },
+      ],
+    });
+    const outcome = await pressButton(1);
+    expect(outcome.files[0].mimeType).toBe("image/png");
+    expect(outcome.files[1].mimeType).toBe("image/heic");
+  });
+
+  it("filters assets with no uri and defaults missing fileSize to 0", async () => {
+    launchLibraryMock.mockResolvedValue({
+      assets: [
+        { fileName: "ghost.jpg", type: "image/jpeg" },
+        {
+          uri: "file:///tmp/no-size.jpg",
+          fileName: "no-size.jpg",
+          type: "image/jpeg",
+        },
+      ],
+    });
+    const outcome = await pressButton(1);
+    expect(outcome.files).toHaveLength(1);
+    expect(outcome.files[0]).toMatchObject({
+      fileUri: "file:///tmp/no-size.jpg",
+      fileSize: 0,
+    });
+  });
+
+  it("a camera shot whose uri has no extension falls back to .jpg", async () => {
+    launchCameraMock.mockResolvedValue({
+      assets: [{ uri: "file:///cache/camera-shot", type: "image/jpeg" }],
+    });
+    const outcome = await pressButton(0);
+    expect(outcome.files[0].filename).toMatch(/^photo-\d+\.jpg$/);
+    expect(outcome.files[0].mimeType).toBe("image/jpeg");
+    expect(outcome.files[0].fileSize).toBe(0);
+  });
+
+  it("a filename without any extension is not laundered into a jpeg", async () => {
+    launchLibraryMock.mockResolvedValue({
+      assets: [{ uri: "file:///tmp/photo", fileName: "photo", fileSize: 10 }],
+    });
+    const outcome = await pressButton(1);
+    expect(outcome.files[0].mimeType).toBe("application/octet-stream");
+    expect(validateAsset(outcome.files[0])).not.toBeNull();
+  });
+
+  it("clamps the gallery selection limit to the 5-photo cap (and honors 0 remaining)", async () => {
+    launchLibraryMock.mockResolvedValue({ assets: [] });
+    showPhotoSourceAlert(12, () => {});
+    const buttons = alertSpy.mock.calls.at(-1)![2]!;
+    await buttons[1].onPress?.();
+    expect(launchLibraryMock).toHaveBeenLastCalledWith(
+      expect.objectContaining({ selectionLimit: 5 }),
+      undefined
+    );
+
+    showPhotoSourceAlert(0, () => {});
+    const buttonsZero = alertSpy.mock.calls.at(-1)![2]!;
+    await buttonsZero[1].onPress?.();
+    expect(launchLibraryMock).toHaveBeenLastCalledWith(
+      expect.objectContaining({ selectionLimit: 0 }),
+      undefined
+    );
+  });
+
+  it("honors a caller maxDimension override on both launch paths", async () => {
+    launchLibraryMock.mockResolvedValue({ assets: [] });
+    launchCameraMock.mockResolvedValue({ assets: [] });
+
+    await new Promise<void>((resolve) => {
+      showPhotoSourceAlert(1, () => resolve(), { maxDimension: 512 });
+      const buttons = alertSpy.mock.calls.at(-1)![2]!;
+      void buttons[1].onPress?.();
+    });
+    expect(launchLibraryMock).toHaveBeenLastCalledWith(
+      expect.objectContaining({ maxWidth: 512, maxHeight: 512 }),
+      undefined
+    );
+
+    await new Promise<void>((resolve) => {
+      showPhotoSourceAlert(1, () => resolve(), { maxDimension: 512 });
+      const buttons = alertSpy.mock.calls.at(-1)![2]!;
+      void buttons[0].onPress?.();
+    });
+    expect(launchCameraMock).toHaveBeenLastCalledWith(
+      expect.objectContaining({ maxWidth: 512, maxHeight: 512 }),
+      undefined
+    );
+  });
+
+  it("opens the camera on Android once the runtime permission is granted", async () => {
+    setPlatform("android");
+    launchCameraMock.mockResolvedValue({ assets: [] });
+    const outcome = await pressButton(0);
+    expect(PermissionsAndroid.request).toHaveBeenCalledTimes(1);
+    expect(launchCameraMock).toHaveBeenCalledTimes(1);
+    expect(outcome.files).toEqual([]);
+  });
 });

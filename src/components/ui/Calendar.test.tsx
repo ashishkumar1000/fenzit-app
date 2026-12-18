@@ -145,3 +145,58 @@ describe("Calendar", () => {
     ).not.toThrow();
   });
 });
+
+describe("Calendar — polymorphic change coercion (strict, never fabricates a date)", () => {
+  const TODAY = "2026-09-27";
+
+  it("emits the local YYYY-MM-DD for an ISO date-time string", () => {
+    const onChange = jest.fn();
+    const renderer = renderCalendar({ today: TODAY, onChange });
+    act(() => {
+      libraryProps(renderer).onChange({ date: "2026-09-28T10:00:00.000Z" });
+    });
+    expect(onChange).toHaveBeenCalledWith("2026-09-28");
+  });
+
+  it("emits for a dayjs-like value via its toDate()", () => {
+    const onChange = jest.fn();
+    const renderer = renderCalendar({ today: TODAY, onChange });
+    act(() => {
+      libraryProps(renderer).onChange({
+        date: { toDate: () => new Date(2026, 8, 28, 15, 0, 0) },
+      });
+    });
+    expect(onChange).toHaveBeenCalledWith("2026-09-28");
+  });
+
+  it.each([
+    ["an invalid Date", new Date(Number.NaN)],
+    [
+      "a dayjs-like value whose toDate() is an invalid Date",
+      { toDate: () => new Date(Number.NaN) },
+    ],
+    ["an impossible calendar date", "2026-02-31"],
+    ["a non-ISO string", "28-09-2026"],
+    ["null", null],
+    ["a plain object without toDate", { foo: "bar" }],
+  ])("no-ops for %s", (_label, date) => {
+    const onChange = jest.fn();
+    const renderer = renderCalendar({ today: TODAY, onChange });
+    act(() => {
+      libraryProps(renderer).onChange({ date });
+    });
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("falls back to today as the month anchor when value is malformed", () => {
+    const renderer = renderCalendar({
+      value: "not-a-date",
+      today: TODAY,
+      onChange: jest.fn(),
+    });
+    const d = libraryProps(renderer).date;
+    expect(d.getFullYear()).toBe(2026);
+    expect(d.getMonth()).toBe(8);
+    expect(d.getDate()).toBe(27);
+  });
+});

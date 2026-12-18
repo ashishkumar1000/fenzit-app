@@ -269,10 +269,11 @@ export default function ReportsScreen({ navigation }: Props) {
   const handleOpen = useCallback(async (item: ReportListItem) => {
     setOpeningId(item.id);
     setOpenError(null);
+    let timeoutId: ReturnType<typeof setTimeout> | undefined;
     try {
-      const timeoutPromise = new Promise<never>((_, reject) =>
-        setTimeout(() => reject(new Error("timeout")), 10_000)
-      );
+      const timeoutPromise = new Promise<never>((_, reject) => {
+        timeoutId = setTimeout(() => reject(new Error("timeout")), 10_000);
+      });
       const status = await Promise.race([
         reportService.getReportStatus(item.id),
         timeoutPromise,
@@ -295,6 +296,7 @@ export default function ReportsScreen({ navigation }: Props) {
           : "Could not open the report. Try again."
       );
     } finally {
+      if (timeoutId !== undefined) clearTimeout(timeoutId);
       setOpeningId(null);
     }
   }, []);

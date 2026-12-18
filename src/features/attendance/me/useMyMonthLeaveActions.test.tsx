@@ -556,3 +556,172 @@ describe("convert to full day — cancel + a NEW pending re-file (the locked 202
     expect(latest?.actionState).toEqual({ kind: "idle" });
   });
 });
+
+// --- Unmount / stale edges + apply-leg already-handled copy --------------------
+
+describe("useMyMonthLeaveActions — teardown and stale-walk edges", () => {
+  it("a stale resolution walk that rejects after a day switch is ignored — the new walk stays resolving", async () => {
+    const walk1 = pend<Paginated<LeaveRequestRow>>();
+    listMyLeave.mockReturnValue(walk1.promise);
+    const { update } = renderHost({ leaveId: "lr1" });
+    expect(latest?.resolving).toBe(true);
+
+    // The employee switches to another leave day — its walk stays pending.
+    const walk2 = pend<Paginated<LeaveRequestRow>>();
+    listMyLeave.mockReturnValue(walk2.promise);
+    update({ leaveId: "lr2" });
+    expect(listMyLeave).toHaveBeenCalledTimes(2);
+    expect(latest?.resolving).toBe(true);
+    expect(latest?.leaveRequest).toBeNull();
+
+    // The old day's walk rejects late — it must not clear the new walk.
+    walk1.reject(apiErr("NETWORK_ERROR", "down"));
+    await settle();
+    expect(latest?.resolving).toBe(true);
+    expect(latest?.leaveRequest).toBeNull();
+  });
+
+  it("a cancel success landing after unmount never calls onWriteSuccess", async () => {
+    listMyLeave.mockResolvedValue(page([row()], null));
+    const { renderer, onWriteSuccess } = renderHost({
+      leaveId: "lr1",
+      workDate: "2026-10-03",
+    });
+    await settle();
+    const flight = pend<LeaveRequestRow>();
+    cancelLeave.mockReturnValue(flight.promise);
+    act(() => {
+      latest?.cancelLeave();
+    });
+    act(() => {
+      renderer.unmount();
+    });
+    flight.resolve(row());
+    await settle();
+    expect(onWriteSuccess).not.toHaveBeenCalled();
+  });
+
+  it("a cancel failure landing after unmount is dropped", async () => {
+    listMyLeave.mockResolvedValue(page([row()], null));
+    const { renderer, onWriteFailure } = renderHost({ leaveId: "lr1" });
+    await settle();
+    const flight = pend<LeaveRequestRow>();
+    cancelLeave.mockReturnValue(flight.promise);
+    act(() => {
+      latest?.cancelLeave();
+    });
+    act(() => {
+      renderer.unmount();
+    });
+    flight.reject(apiErr("INTERNAL", "boom"));
+    await settle();
+    expect(onWriteFailure).not.toHaveBeenCalled();
+  });
+
+  it("a convert whose cancel leg rejects after unmount never runs the apply leg", async () => {
+    listMyLeave.mockResolvedValue(page([row()], null));
+    const { renderer, onWriteFailure } = renderHost({
+      leaveId: "lr1",
+      workDate: "2026-10-03",
+    });
+    await settle();
+    const flight = pend<LeaveRequestRow>();
+    cancelLeave.mockReturnValue(flight.promise);
+    act(() => {
+      latest?.convertFullDay();
+    });
+    act(() => {
+      renderer.unmount();
+    });
+    flight.reject(apiErr("INTERNAL", "boom"));
+    await settle();
+    expect(applyLeave).not.toHaveBeenCalled();
+    expect(onWriteFailure).not.toHaveBeenCalled();
+  });
+
+  it("a convert apply success landing after unmount never calls onWriteSuccess", async () => {
+    listMyLeave.mockResolvedValue(page([row()], null));
+    const { renderer, onWriteSuccess } = renderHost({
+      leaveId: "lr1",
+      workDate: "2026-10-03",
+    });
+    await settle();
+    cancelLeave.mockResolvedValue(row());
+    const applyFlight = pend<LeaveRequestRow>();
+    applyLeave.mockReturnValue(applyFlight.promise);
+    act(() => {
+      latest?.convertFullDay();
+    });
+    await settle();
+    expect(applyLeave).toHaveBeenCalledTimes(1);
+    act(() => {
+      renderer.unmount();
+    });
+    applyFlight.resolve(row());
+    await settle();
+    expect(onWriteSuccess).not.toHaveBeenCalled();
+  });
+
+  it("a convert apply failure landing after unmount is dropped", async () => {
+    listMyLeave.mockResolvedValue(page([row()], null));
+    const { renderer, onWriteFailure } = renderHost({
+      leaveId: "lr1",
+      workDate: "2026-10-03",
+    });
+    await settle();
+    cancelLeave.mockResolvedValue(row());
+    const applyFlight = pend<LeaveRequestRow>();
+    applyLeave.mockReturnValue(applyFlight.promise);
+    act(() => {
+      latest?.convertFullDay();
+    });
+    await settle();
+    act(() => {
+      renderer.unmount();
+    });
+    applyFlight.reject(apiErr("INTERNAL", "boom"));
+    await settle();
+    expect(onWriteFailure).not.toHaveBeenCalled();
+  });
+});
+
+describe("convert apply-leg already-handled copy (AC 10)", () => {
+  it("keeps the server message and appends the already-cancelled line", async () => {
+    listMyLeave.mockResolvedValue(page([row()], null));
+    const { onWriteFailure } = renderHost({
+      leaveId: "lr1",
+      workDate: "2026-10-03",
+    });
+    await settle();
+    cancelLeave.mockResolvedValue(row());
+    applyLeave.mockRejectedValue(
+      apiErr("LEAVE_NOT_PENDING", "Already cancelled")
+    );
+    act(() => {
+      latest?.convertFullDay();
+    });
+    await settle();
+    expect(latest?.actionState).toEqual({
+      kind: "error",
+      message: "Already cancelled. Your half-day request is already cancelled.",
+    });
+    expect(onWriteFailure).toHaveBeenCalledTimes(1);
+  });
+
+  it("an already-handled apply with an empty message uses the shared generic line", async () => {
+    listMyLeave.mockResolvedValue(page([row()], null));
+    renderHost({ leaveId: "lr1", workDate: "2026-10-03" });
+    await settle();
+    cancelLeave.mockResolvedValue(row());
+    applyLeave.mockRejectedValue(apiErr("LEAVE_NOT_PENDING", ""));
+    act(() => {
+      latest?.convertFullDay();
+    });
+    await settle();
+    expect(latest?.actionState).toEqual({
+      kind: "error",
+      message:
+        "Something went wrong. Please try again. Your half-day request is already cancelled.",
+    });
+  });
+});

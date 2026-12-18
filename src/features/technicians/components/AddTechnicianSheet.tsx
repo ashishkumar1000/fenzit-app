@@ -92,9 +92,8 @@ function inviteErrorMessage(err: ApiError): string {
     // a refusal cancels the whole invite — say that, never imply a retry
     // sent nothing. Give the server line its full stop when it arrived
     // without one (the ownerLeaveModel precedent).
-    const line = (
-      err.message || "The reporting manager could not be set."
-    ).trim();
+    const line =
+      (err.message ?? "").trim() || "The reporting manager could not be set.";
     return `${/[.!?…]$/.test(line) ? line : `${line}.`} No invite was sent.`;
   }
   return "Could not send the invite. Try again.";
@@ -414,7 +413,7 @@ export function AddTechnicianSheet({ visible, onClose, onSubmit }: Props) {
             set. */}
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={`Reports to ${manager?.name ?? "the company owner"}`}
+              accessibilityLabel={`Reports to ${manager?.name?.trim() || "the company owner"}`}
               onPress={openManagerPicker}
               style={({ pressed }) => [
                 styles.managerRow,

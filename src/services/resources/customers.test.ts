@@ -117,3 +117,151 @@ describe("customerService.update (SPEC-edit-customer CAP-4)", () => {
     });
   });
 });
+
+describe("customerService.list and listAll", () => {
+  beforeEach(() => {
+    get.mockReset();
+  });
+
+  const page = (
+    rows: Array<{ id: string; name: string }>,
+    nextCursor: string | null,
+    hasMore: boolean
+  ) => ({ data: rows, nextCursor, hasMore });
+
+  it.each<[string, string | null]>([
+    ["null", null],
+    ["empty string", ""],
+  ])(
+    "listAll() stops when hasMore is true but nextCursor is %s",
+    async (_label, nextCursor) => {
+      get.mockResolvedValueOnce({
+        data: page([{ id: "c1", name: "A" }], nextCursor, true),
+      });
+
+      await expect(customerService.listAll()).resolves.toEqual([
+        { id: "c1", name: "A" },
+      ]);
+      expect(get).toHaveBeenCalledTimes(1);
+    }
+  );
+
+  it("list() sends no params arg when cursor is absent and params when present", async () => {
+    get.mockResolvedValueOnce({ data: page([], null, false) });
+    await customerService.list();
+    expect(get).toHaveBeenLastCalledWith("/customers", {});
+
+    get.mockResolvedValueOnce({ data: page([], null, false) });
+    await customerService.list("cursor-2");
+    expect(get).toHaveBeenLastCalledWith("/customers", {
+      params: { cursor: "cursor-2" },
+    });
+  });
+
+  it("listAll() returns all rows from a single page when hasMore is false", async () => {
+    get.mockResolvedValueOnce({
+      data: page([{ id: "c1", name: "A" }], null, false),
+    });
+
+    await expect(customerService.listAll()).resolves.toEqual([
+      { id: "c1", name: "A" },
+    ]);
+    expect(get).toHaveBeenCalledTimes(1);
+  });
+
+  it("listAll() follows nextCursor across pages and preserves order", async () => {
+    get
+      .mockResolvedValueOnce({
+        data: page(
+          [
+            { id: "c1", name: "A" },
+            { id: "c2", name: "B" },
+          ],
+          "cur-2",
+          true
+        ),
+      })
+      .mockResolvedValueOnce({
+        data: page([{ id: "c3", name: "C" }], "cur-3", true),
+      })
+      .mockResolvedValueOnce({
+        data: page([{ id: "c4", name: "D" }], null, false),
+      });
+
+    await expect(customerService.listAll()).resolves.toEqual([
+      { id: "c1", name: "A" },
+      { id: "c2", name: "B" },
+      { id: "c3", name: "C" },
+      { id: "c4", name: "D" },
+    ]);
+    expect(get).toHaveBeenNthCalledWith(1, "/customers", {});
+    expect(get).toHaveBeenNthCalledWith(2, "/customers", {
+      params: { cursor: "cur-2" },
+    });
+    expect(get).toHaveBeenNthCalledWith(3, "/customers", {
+      params: { cursor: "cur-3" },
+    });
+  });
+
+  it("listAll() stops when hasMore is true but nextCursor is null/empty", async () => {
+    get.mockResolvedValueOnce({
+      data: page([{ id: "c1", name: "A" }], null, true),
+    });
+
+    await expect(customerService.listAll()).resolves.toEqual([
+      { id: "c1", name: "A" },
+    ]);
+    expect(get).toHaveBeenCalledTimes(1);
+  });
+
+  it("listAll() stops and warns when the server repeats the same cursor (guard against a wrong param name)", async () => {
+    const warn = jest.spyOn(console, "warn").mockImplementation(() => {});
+    get
+      .mockResolvedValueOnce({
+        data: page([{ id: "c1", name: "A" }], "stuck", true),
+      })
+      .mockResolvedValueOnce({
+        data: page([{ id: "c2", name: "B" }], "stuck", true),
+      });
+
+    try {
+      const rows = await customerService.listAll();
+
+      expect(rows.map((row) => row.id)).toEqual(["c1", "c2"]);
+      expect(get).toHaveBeenCalledTimes(2);
+      expect(warn).toHaveBeenCalledWith(
+        expect.stringContaining("nextCursor did not advance")
+      );
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
+  it("listAll() caps runaway pagination at 20 pages and returns what it collected", async () => {
+    let pageNo = 0;
+    get.mockImplementation(async () => {
+      pageNo += 1;
+      return {
+        data: page(
+          [{ id: `c${pageNo}`, name: `Row ${pageNo}` }],
+          `cur-${pageNo}`,
+          true
+        ),
+      };
+    });
+
+    const rows = await customerService.listAll();
+
+    expect(get).toHaveBeenCalledTimes(20);
+    expect(rows).toHaveLength(20);
+    expect(rows[0]).toEqual({ id: "c1", name: "Row 1" });
+    expect(rows[19]).toEqual({ id: "c20", name: "Row 20" });
+  });
+
+  it("listAll() propagates a request failure rather than hiding it", async () => {
+    const error = { status: 500, code: "SERVER_ERROR" };
+    get.mockRejectedValueOnce(error);
+
+    await expect(customerService.listAll()).rejects.toBe(error);
+  });
+});

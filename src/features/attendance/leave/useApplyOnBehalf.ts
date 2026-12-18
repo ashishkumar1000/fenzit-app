@@ -360,7 +360,9 @@ export function useApplyOnBehalf(input: {
         setBalancesError(BALANCES_ERROR_MESSAGE);
       })
       .finally(() => {
-        if (requestSeq === balancesSeq.current) setBalancesLoading(false);
+        if (mounted.current && requestSeq === balancesSeq.current) {
+          setBalancesLoading(false);
+        }
       });
   }, []);
   useEffect(() => {

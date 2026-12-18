@@ -13,7 +13,7 @@ import type ReactTestRenderer from "react-test-renderer";
 import React from "react";
 import { act, create } from "react-test-renderer";
 import { Text, TextInput } from "react-native";
-import { Button } from "../../../components/ui";
+import { Button, Sheet } from "../../../components/ui";
 import { EditNameSheet } from "./EditNameSheet";
 
 jest.mock("../../../services", () => ({
@@ -372,4 +372,109 @@ it("does not send the request when Save is pressed on a blank or unchanged name"
   });
 
   expect(updateMe).not.toHaveBeenCalled();
+});
+
+describe("sheet dismissal and presentation guards", () => {
+  it("a close request while unchanged calls onClose straight through", () => {
+    const onClose = jest.fn();
+    const root = renderSheet({
+      visible: true,
+      currentName: "Kumar",
+      onClose,
+    });
+
+    act(() => {
+      root.findByType(Sheet).props.onClose();
+    });
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("blocks every close path while a PATCH is in flight and disables native dismissal", async () => {
+    const onClose = jest.fn();
+    let resolvePatch!: (profile: unknown) => void;
+    updateMe.mockReturnValueOnce(
+      new Promise((resolve) => {
+        resolvePatch = resolve;
+      })
+    );
+    const root = renderSheet({
+      visible: true,
+      currentName: "Kumar",
+      onClose,
+    });
+    typeName(root, "Kumar S");
+
+    await act(async () => {
+      submit(root);
+    });
+    const sheet = root.findByType(Sheet);
+    expect(sheet.props.dismissible).toBe(false);
+
+    act(() => {
+      sheet.props.onClose();
+    });
+    expect(onClose).not.toHaveBeenCalled();
+
+    await act(async () => {
+      resolvePatch({ id: "u-1", name: "Kumar S" });
+    });
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(root.findByType(Sheet).props.dismissible).toBe(true);
+  });
+
+  it("focuses the name input when the native sheet finishes presenting", () => {
+    const focusSpy = jest
+      .spyOn(TextInput.prototype as unknown as { focus: () => void }, "focus")
+      .mockImplementation(() => {});
+    const root = renderSheet({
+      visible: true,
+      currentName: "Kumar",
+      onClose: () => {},
+    });
+
+    act(() => {
+      root.findByType(Sheet).props.onDidPresent?.();
+    });
+
+    expect(focusSpy).toHaveBeenCalledTimes(1);
+    focusSpy.mockRestore();
+  });
+});
+
+describe("error copy robustness", () => {
+  it.each([
+    ["an empty message", { status: 500, message: "" }],
+    ["undefined rejection", undefined],
+    ["null rejection", null],
+  ])("falls back to generic copy for %s", async (_name, rejection) => {
+    const onClose = jest.fn();
+    updateMe.mockRejectedValueOnce(rejection);
+    const root = renderSheet({ visible: true, currentName: "Kumar", onClose });
+    typeName(root, "Kumar S");
+
+    await act(async () => {
+      submit(root);
+    });
+
+    expect(onClose).not.toHaveBeenCalled();
+    const copy = root.findAllByType(Text).map((t) => t.props.children);
+    expect(copy).toContain("Something went wrong. Try again.");
+  });
+
+  it("can save the first-ever name when the profile has no name yet", async () => {
+    const onClose = jest.fn();
+    const patched = { id: "u-1", name: "Kumar" };
+    updateMe.mockResolvedValueOnce(patched);
+    const root = renderSheet({ visible: true, currentName: null, onClose });
+    typeName(root, "Kumar");
+
+    await act(async () => {
+      submit(root);
+    });
+
+    expect(updateMe).toHaveBeenCalledWith({ name: "Kumar" });
+    expect(storeProfile).toHaveBeenCalledWith(patched);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
 });

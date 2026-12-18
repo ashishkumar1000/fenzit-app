@@ -229,3 +229,64 @@ describe("remediateAttendanceLocation — the right flow per state", () => {
     expect(mockOpenSettings).not.toHaveBeenCalled();
   });
 });
+
+describe("attendanceLocationPermission — probe/request failures fail safe", () => {
+  it("iOS granted but accuracy read throws → granted (never block a capture on a native hiccup)", async () => {
+    useOs("ios");
+    mockCheck.mockResolvedValue("granted");
+    mockAccuracy.mockRejectedValueOnce(new Error("accuracy bridge dead"));
+
+    await expect(resolveAttendanceLocationState()).resolves.toBe("granted");
+  });
+
+  it("a thrown permission probe resolves denied and logs, instead of crashing the Today screen", async () => {
+    const errorSpy = jest.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      fineCheckSpy.mockRejectedValueOnce(new Error("permission bridge dead"));
+
+      await expect(resolveAttendanceLocationState()).resolves.toBe("denied");
+      expect(errorSpy).toHaveBeenCalledWith(
+        "[attendanceLocationPermission] probe failed:",
+        expect.any(Error)
+      );
+    } finally {
+      errorSpy.mockRestore();
+    }
+  });
+
+  it("Android remediation request throws → denied without opening Settings", async () => {
+    const errorSpy = jest.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      requestSpy.mockRejectedValueOnce(new Error("request bridge dead"));
+
+      await expect(remediateAttendanceLocation("denied")).resolves.toBe(
+        "denied"
+      );
+      expect(mockOpenSettings).not.toHaveBeenCalled();
+      expect(errorSpy).toHaveBeenCalledWith(
+        "[attendanceLocationPermission] request failed:",
+        expect.any(Error)
+      );
+    } finally {
+      errorSpy.mockRestore();
+    }
+  });
+
+  it("iOS remediation request throws → falls through to Settings and returns denied (the tap is never dead)", async () => {
+    const errorSpy = jest.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      useOs("ios");
+      mockRequestPermission.mockRejectedValueOnce(
+        new Error("request bridge dead")
+      );
+
+      await expect(remediateAttendanceLocation("denied")).resolves.toBe(
+        "denied"
+      );
+      expect(mockOpenSettings).toHaveBeenCalled();
+      expect(errorSpy).toHaveBeenCalled();
+    } finally {
+      errorSpy.mockRestore();
+    }
+  });
+});

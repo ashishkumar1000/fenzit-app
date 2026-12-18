@@ -9,6 +9,7 @@
  * states are exercised by driving the Image's onLoad/onError callbacks.
  */
 import { act, create, type ReactTestRenderer } from "react-test-renderer";
+import { Platform, StatusBar } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { AttachmentViewer, type ViewerItem } from "./AttachmentViewer";
 import { colors, spacing, typography } from "../theme";
@@ -377,5 +378,126 @@ describe("AttachmentViewer", () => {
       (t) => t.props.testID === "attachment-viewer-counter-text"
     );
     expect(counterText.props.style.color).toBe(colors.onPrimary);
+  });
+});
+
+describe("AttachmentViewer — report action and platform header", () => {
+  const realOS = Platform.OS;
+  afterEach(() => {
+    Object.defineProperty(Platform, "OS", {
+      value: realOS,
+      configurable: true,
+    });
+  });
+
+  function setOS(os: "ios" | "android") {
+    Object.defineProperty(Platform, "OS", { value: os, configurable: true });
+  }
+
+  it("offers Report on a photo page and forwards the displayed item", async () => {
+    const onReport = jest.fn();
+    const renderer = await render({ items: [PHOTO_A, PHOTO_B] });
+    await openWith(renderer, {
+      items: [PHOTO_A, PHOTO_B],
+      initialIndex: 0,
+      onReport,
+    });
+    const report = renderer.root
+      .findAll((t) => t.props.testID === "attachment-viewer-report")
+      .find((t) => typeof t.props.onPress === "function");
+    expect(report).toBeDefined();
+    await act(async () => {
+      report!.props.onPress();
+    });
+    expect(onReport).toHaveBeenCalledWith(PHOTO_A);
+  });
+
+  it("never offers Report on the signature page or when the host has no reporter", async () => {
+    const onReport = jest.fn();
+    const withSignature = await render({ items: [PHOTO_A, SIGNATURE] });
+    await openWith(withSignature, {
+      items: [PHOTO_A, SIGNATURE],
+      initialIndex: 1,
+      onReport,
+    });
+    expect(
+      withSignature.root.findAll(
+        (t) => t.props.testID === "attachment-viewer-report",
+        { deep: true }
+      )
+    ).toHaveLength(0);
+
+    const withoutReporter = await render({ items: [PHOTO_A] });
+    await openWith(withoutReporter, { items: [PHOTO_A] });
+    expect(
+      withoutReporter.root.findAll(
+        (t) => t.props.testID === "attachment-viewer-report",
+        { deep: true }
+      )
+    ).toHaveLength(0);
+  });
+
+  it("on iOS pads the header by the live top inset and hides the status bar", async () => {
+    setOS("ios");
+    const metrics = {
+      insets: { top: 12, bottom: 34, left: 0, right: 0 },
+      frame: { x: 0, y: 0, width: 0, height: 0 },
+    };
+    let renderer!: ReactTestRenderer;
+    await act(async () => {
+      renderer = create(
+        <SafeAreaProvider initialMetrics={metrics}>
+          <AttachmentViewer
+            visible
+            initialIndex={0}
+            onClose={() => {}}
+            items={[PHOTO_A, PHOTO_B]}
+          />
+        </SafeAreaProvider>
+      );
+    });
+    const header = renderer.root.findAll(
+      (t) => t.props.testID === "attachment-viewer-header"
+    )[0];
+    const styles = Array.isArray(header.props.style)
+      ? header.props.style
+      : [header.props.style];
+    expect(
+      styles.some(
+        (s: { paddingTop?: number }) => s?.paddingTop === spacing.s5 + 12
+      )
+    ).toBe(true);
+    expect(renderer.root.findAllByType(StatusBar).length).toBeGreaterThan(0);
+  });
+
+  it("on Android keeps the fixed token inset and never renders the iOS status bar", async () => {
+    setOS("android");
+    const metrics = {
+      insets: { top: 12, bottom: 34, left: 0, right: 0 },
+      frame: { x: 0, y: 0, width: 0, height: 0 },
+    };
+    let renderer!: ReactTestRenderer;
+    await act(async () => {
+      renderer = create(
+        <SafeAreaProvider initialMetrics={metrics}>
+          <AttachmentViewer
+            visible
+            initialIndex={0}
+            onClose={() => {}}
+            items={[PHOTO_A, PHOTO_B]}
+          />
+        </SafeAreaProvider>
+      );
+    });
+    const header = renderer.root.findAll(
+      (t) => t.props.testID === "attachment-viewer-header"
+    )[0];
+    const styles = Array.isArray(header.props.style)
+      ? header.props.style
+      : [header.props.style];
+    expect(
+      styles.some((s: { paddingTop?: number }) => s?.paddingTop === spacing.s5)
+    ).toBe(true);
+    expect(renderer.root.findAllByType(StatusBar)).toHaveLength(0);
   });
 });

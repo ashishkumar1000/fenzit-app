@@ -43,7 +43,7 @@ jest.mock("../../../services", () => ({
 import type ReactTestRenderer from "react-test-renderer";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { act, create } from "react-test-renderer";
-import { AppState, Text } from "react-native";
+import { AccessibilityInfo, AppState, ScrollView, Text } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
 import { fetchMonthly, officesService } from "../../../services";
 import { monthRange } from "../../../services/resources/attendanceDayStatus";
@@ -247,6 +247,14 @@ function chipColor(
   return style?.color as string | undefined;
 }
 
+const createdRenderers: ReactTestRenderer.ReactTestRenderer[] = [];
+
+afterEach(() => {
+  for (const renderer of createdRenderers.splice(0)) {
+    act(() => renderer.unmount());
+  }
+});
+
 function renderScreen(opts: { embedded?: boolean } = {}) {
   const navigation = {
     navigate: jest.fn(),
@@ -264,6 +272,7 @@ function renderScreen(opts: { embedded?: boolean } = {}) {
       />
     );
   });
+  createdRenderers.push(renderer);
   return { renderer, navigation };
 }
 
@@ -375,7 +384,11 @@ describe("AttendanceMonthlyScreen — bootstrap + loading postures", () => {
     fetchMock
       .mockResolvedValueOnce(envelope({ today: laterEcho }))
       .mockResolvedValue(
-        envelope({ today: laterEcho, from: `${NEXT_MONTH}-01` })
+        envelope({
+          today: laterEcho,
+          from: `${NEXT_MONTH}-01`,
+          to: laterEcho,
+        })
       );
     const { renderer } = renderScreen();
     await fireFocus();
@@ -935,5 +948,190 @@ describe("AttendanceMonthlyScreen — AppState-active refetch (19-5)", () => {
       await flush();
     });
     expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("AttendanceMonthlyScreen — back, pull-to-refresh, retry wiring", () => {
+  let announce: jest.SpyInstance;
+
+  beforeEach(() => {
+    jest.resetAllMocks();
+    consumedFocusCalls = 0;
+    officesListMock.mockResolvedValue([]);
+    announce = jest
+      .spyOn(AccessibilityInfo, "announceForAccessibility")
+      .mockImplementation(() => undefined);
+  });
+
+  afterEach(() => {
+    announce.mockRestore();
+    jest.restoreAllMocks();
+  });
+
+  it("header back pops when history exists and falls back to MainTabs when it does not", async () => {
+    fetchMock.mockResolvedValue(envelope());
+    const { renderer, navigation } = renderScreen();
+    await fireFocus();
+    const header = renderer.root.findByType(ScreenHeader as never);
+    act(() => {
+      header.props.onBack();
+    });
+    expect(navigation.goBack).toHaveBeenCalledTimes(1);
+    expect(navigation.navigate).not.toHaveBeenCalled();
+
+    navigation.canGoBack.mockReturnValue(false);
+    act(() => {
+      header.props.onBack();
+    });
+    expect(navigation.navigate).toHaveBeenCalledWith("MainTabs");
+    expect(navigation.goBack).toHaveBeenCalledTimes(1);
+  });
+
+  it("pull-to-refresh reloads, announces, keeps rows up and is inert while in flight", async () => {
+    fetchMock.mockResolvedValueOnce(envelope());
+    const { renderer } = renderScreen();
+    await fireFocus();
+
+    let resolveRefresh!: (v: AttendanceMonthlyData) => void;
+    fetchMock.mockReturnValueOnce(
+      new Promise<AttendanceMonthlyData>((r) => {
+        resolveRefresh = r;
+      })
+    );
+    let refreshPromise!: Promise<void>;
+    await act(async () => {
+      const scroll = renderer.root.findAllByType(ScrollView as never)[0];
+      refreshPromise = scroll.props.refreshControl.props.onRefresh();
+      await Promise.resolve();
+    });
+    expect(announce).toHaveBeenCalledWith("Refreshing attendance");
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    // The rows stay up while the silent refresh runs (no param skeleton).
+    expect(texts(renderer)).toContain("Asha");
+    // The in-flight latch makes a same-tick second pull inert.
+    await act(async () => {
+      const scroll = renderer.root.findAllByType(ScrollView as never)[0];
+      await scroll.props.refreshControl.props.onRefresh();
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+
+    await act(async () => {
+      resolveRefresh(envelope());
+      await refreshPromise;
+      await flush();
+    });
+    expect(
+      renderer.root.findAllByType(ScrollView as never)[0].props.refreshControl
+        .props.refreshing
+    ).toBe(false);
+  });
+
+  it("a refetch failure's Retry banner refetches and clears the error on success", async () => {
+    fetchMock
+      .mockResolvedValueOnce(envelope())
+      .mockRejectedValueOnce(new Error("network down"))
+      .mockResolvedValueOnce(
+        envelope({
+          employees: [
+            employee({ employeeId: "e9", employeeName: "Recovered" }),
+          ],
+        })
+      );
+    const { renderer } = renderScreen();
+    await fireFocus();
+    expect(texts(renderer)).toContain("Asha");
+
+    await fireFocus();
+    expect(texts(renderer)).toContain(MONTHLY_ERROR_COPY);
+    expect(retries(renderer)).toHaveLength(1);
+
+    await act(async () => {
+      retries(renderer)[0]();
+      await flush();
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(texts(renderer)).toContain("Recovered");
+    expect(texts(renderer)).not.toContain(MONTHLY_ERROR_COPY);
+  });
+
+  it("dismissing the office filter sheet leaves the current selection and fetches nothing", async () => {
+    fetchMock.mockResolvedValue(envelope());
+    const { renderer } = renderScreen();
+    await fireFocus();
+    await act(async () => {
+      findButton(
+        renderer,
+        "Filter by office, currently All offices"
+      ).props.onPress();
+      await flush();
+    });
+    const sheet = renderer.root.findAllByType(OfficeFilterSheet as never)[0];
+    expect(sheet.props.visible).toBe(true);
+    act(() => {
+      sheet.props.onClose();
+    });
+    expect(
+      renderer.root.findAllByType(OfficeFilterSheet as never)[0].props.visible
+    ).toBe(false);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(texts(renderer)).toContain("All offices");
+  });
+
+  it("a corrected-echo follow-up failure re-arms the correction for the next successful fetch", async () => {
+    const laterEcho = `${NEXT_MONTH}-10`;
+    fetchMock
+      .mockResolvedValueOnce(envelope({ today: laterEcho }))
+      .mockRejectedValueOnce(new Error("network down"))
+      // The re-armed correction tries again on the next successful focus load.
+      .mockResolvedValueOnce(envelope({ today: laterEcho }))
+      .mockResolvedValue(
+        envelope({
+          today: laterEcho,
+          from: `${NEXT_MONTH}-01`,
+          to: laterEcho,
+        })
+      );
+    const { renderer } = renderScreen();
+    await fireFocus();
+    await flush();
+    // First load + the correction follow-up (which failed).
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock.mock.calls[1].slice(0, 2)).toEqual([
+      `${NEXT_MONTH}-01`,
+      laterEcho,
+    ]);
+    // The pair reverted to the last-good seed month + kept its rows and
+    // surfaced the refetch error copy.
+    expect(chip(renderer, SEED).props.accessibilityState).toMatchObject({
+      selected: true,
+    });
+    expect(texts(renderer)).toContain("Asha");
+    expect(texts(renderer)).toContain(MONTHLY_ERROR_COPY);
+
+    // The next focus load re-attempts the one-shot correction (not burned).
+    await fireFocus();
+    await flush();
+    expect(fetchMock).toHaveBeenCalledTimes(4);
+    expect(fetchMock.mock.calls[3].slice(0, 2)).toEqual([
+      `${NEXT_MONTH}-01`,
+      laterEcho,
+    ]);
+    expect(chip(renderer, NEXT_MONTH).props.accessibilityState).toMatchObject({
+      selected: true,
+    });
+    expect(texts(renderer)).toContain("Asha");
+    expect(texts(renderer)).not.toContain(MONTHLY_ERROR_COPY);
+  });
+
+  it("an AppState subscription without remove() unmounts safely", async () => {
+    jest.spyOn(AppState, "addEventListener").mockImplementation((() => {
+      return undefined;
+    }) as never);
+    fetchMock.mockResolvedValue(envelope());
+    const { renderer } = renderScreen();
+    await fireFocus();
+    expect(() => {
+      act(() => renderer.unmount());
+    }).not.toThrow();
   });
 });

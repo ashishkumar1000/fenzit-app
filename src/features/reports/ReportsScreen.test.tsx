@@ -19,7 +19,7 @@
  * tappable-card / Retry-button contracts are what this screen drives.
  */
 import React from "react";
-import { ActivityIndicator, Text } from "react-native";
+import { ActivityIndicator, RefreshControl, Text } from "react-native";
 import {
   act,
   create,
@@ -63,6 +63,15 @@ jest.mock("../profile/useMyProfile", () => ({
   useMyProfile: jest.fn(),
 }));
 
+// The attendance scope loaders fire only for the attendance report; the
+// tests that select it drive these directly.
+jest.mock("../../services/resources/offices", () => ({
+  officesService: { list: jest.fn() },
+}));
+jest.mock("../../services/resources/enrolments", () => ({
+  enrolmentsService: { list: jest.fn() },
+}));
+
 // The form is a prop-recording stub: the 21-4 screen-seam tests assert what
 // the screen HANDS the form (available types per gate) and what its submit
 // callback sends — without rendering the real form here.
@@ -87,13 +96,34 @@ import ReportsScreen from "./ReportsScreen";
 import { useMyProfile } from "../profile/useMyProfile";
 import { ReportRequestForm } from "./components/ReportRequestForm";
 import type { ReportTypeOption } from "./reportModel";
+import { officesService } from "../../services/resources/offices";
+import { enrolmentsService } from "../../services/resources/enrolments";
 
 const useMyProfileMock = useMyProfile as jest.Mock;
+const officesListMock = officesService.list as jest.Mock;
+const enrolmentsListMock = enrolmentsService.list as jest.Mock;
 const ReportRequestFormMock = ReportRequestForm as unknown as jest.Mock;
 const formProps = (): {
   availableTypes: ReportTypeOption[];
   reportType: string;
   onSubmit: () => void;
+  onChange: (next: {
+    startDate?: string;
+    endDate?: string;
+    technicianIds?: string[];
+    officeIds?: string[];
+    employeeIds?: string[];
+  }) => void;
+  onSelectType: (reportType: string) => void;
+  startDate: string;
+  endDate: string;
+  selectedTechnicianIds: string[];
+  selectedOfficeIds: string[];
+  selectedEmployeeIds: string[];
+  offices: { id: string; name: string }[];
+  employees: { id: string; name: string }[];
+  isLoadingScope: boolean;
+  submitError: string | null;
 } => {
   const last = ReportRequestFormMock.mock.calls.at(-1)?.[0];
   if (!last) throw new Error("form never rendered");
@@ -136,8 +166,13 @@ function defaultStore() {
     submitError: null as string | null,
     retryingId: null as string | null,
     retryError: null as string | null,
+    isLoadingMore: false,
+    hasMore: false,
+    isPolling: false,
+    syncPaused: false,
     hasPending: false,
     refresh: jest.fn().mockResolvedValue(undefined),
+    loadMore: jest.fn(),
     clear: jest.fn(),
   };
 }
@@ -148,6 +183,8 @@ beforeEach(() => {
   loadReportsMock.mockResolvedValue(undefined);
   createReportRequestMock.mockResolvedValue(undefined);
   retryReportRequestMock.mockResolvedValue(undefined);
+  officesListMock.mockResolvedValue([]);
+  enrolmentsListMock.mockResolvedValue([]);
   store = defaultStore();
   useReportsMock.mockImplementation(() => store);
   // Default: attendance enabled — the gate-off arm is asserted explicitly.
@@ -635,5 +672,436 @@ describe("attendance report screen seam (21-4 review gaps)", () => {
     // With the gate off, the form reports the job type even if internal
     // state had strayed — the submit follows the OFFERED type.
     expect(formProps().reportType).toBe("technician_job_activity");
+  });
+});
+
+function allText(root: ReactTestInstance): string {
+  return root
+    .findAllByType(Text)
+    .map((t) => flatten(t.props.children))
+    .join("\n");
+}
+
+describe("form state wiring", () => {
+  it("stores every changed field and ignores absent ones", () => {
+    renderScreen();
+
+    act(() => {
+      formProps().onChange({
+        startDate: "2026-09-02",
+        endDate: "2026-09-05",
+        technicianIds: ["t-1"],
+        officeIds: ["o-1"],
+        employeeIds: ["e-1"],
+      });
+    });
+    let next = formProps();
+    expect(next.startDate).toBe("2026-09-02");
+    expect(next.endDate).toBe("2026-09-05");
+    expect(next.selectedTechnicianIds).toEqual(["t-1"]);
+    expect(next.selectedOfficeIds).toEqual(["o-1"]);
+    expect(next.selectedEmployeeIds).toEqual(["e-1"]);
+
+    act(() => {
+      next.onChange({});
+    });
+    next = formProps();
+    expect(next.startDate).toBe("2026-09-02");
+    expect(next.endDate).toBe("2026-09-05");
+    expect(next.selectedTechnicianIds).toEqual(["t-1"]);
+    expect(next.selectedOfficeIds).toEqual(["o-1"]);
+    expect(next.selectedEmployeeIds).toEqual(["e-1"]);
+  });
+
+  it("falls back to the first offered type when the selection is gated off", async () => {
+    useMyProfileMock.mockReturnValue({
+      profile: { attendance: { attendanceEnabled: false } },
+    });
+    renderScreen();
+
+    act(() => {
+      formProps().onSelectType("attendance_report");
+    });
+    expect(formProps().reportType).toBe("technician_job_activity");
+
+    await act(async () => {
+      formProps().onSubmit();
+      await Promise.resolve();
+    });
+    expect(createReportRequestMock).toHaveBeenCalledWith(
+      expect.objectContaining({ reportType: "technician_job_activity" })
+    );
+  });
+});
+
+describe("attendance scope loading", () => {
+  it("loads live offices and enrolled employees only, once, for attendance", async () => {
+    let resolveOffices!: (rows: unknown[]) => void;
+    let resolveRoster!: (rows: unknown[]) => void;
+    officesListMock.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolveOffices = resolve;
+        })
+    );
+    enrolmentsListMock.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolveRoster = resolve;
+        })
+    );
+    renderScreen();
+    expect(officesListMock).not.toHaveBeenCalled();
+    expect(enrolmentsListMock).not.toHaveBeenCalled();
+
+    act(() => {
+      formProps().onSelectType("attendance_report");
+    });
+    expect(officesListMock).toHaveBeenCalledWith(false);
+    expect(enrolmentsListMock).toHaveBeenCalledTimes(1);
+    expect(formProps().isLoadingScope).toBe(true);
+
+    await act(async () => {
+      resolveOffices([
+        { id: "o-live", name: "HQ", archivedAt: null },
+        { id: "o-arch", name: "Old", archivedAt: "2026-01-01T00:00:00Z" },
+      ]);
+      resolveRoster([
+        {
+          employeeId: "e-1",
+          employeeName: "Asha",
+          attendanceStartDate: "2026-09-01",
+        },
+        {
+          employeeId: "e-2",
+          employeeName: "Not enrolled",
+          attendanceStartDate: null,
+        },
+      ]);
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(formProps().isLoadingScope).toBe(false);
+    expect(formProps().offices).toEqual([{ id: "o-live", name: "HQ" }]);
+    expect(formProps().employees).toEqual([{ id: "e-1", name: "Asha" }]);
+
+    // The scope is loaded lazily ONCE: switching away and back does not refetch.
+    act(() => {
+      formProps().onSelectType("technician_job_activity");
+    });
+    act(() => {
+      formProps().onSelectType("attendance_report");
+    });
+    expect(officesListMock).toHaveBeenCalledTimes(1);
+    expect(enrolmentsListMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("a failed scope load clears the pickers and unlatches so re-selecting retries", async () => {
+    officesListMock.mockRejectedValueOnce(new Error("scope down"));
+    renderScreen();
+
+    act(() => {
+      formProps().onSelectType("attendance_report");
+    });
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    expect(formProps().isLoadingScope).toBe(false);
+    expect(formProps().offices).toEqual([]);
+    expect(formProps().employees).toEqual([]);
+
+    officesListMock.mockResolvedValueOnce([
+      { id: "o-1", name: "Branch", archivedAt: null },
+    ]);
+    enrolmentsListMock.mockResolvedValueOnce([
+      {
+        employeeId: "e-1",
+        employeeName: "Asha",
+        attendanceStartDate: "2026-09-01",
+      },
+    ]);
+    act(() => {
+      formProps().onSelectType("technician_job_activity");
+    });
+    act(() => {
+      formProps().onSelectType("attendance_report");
+    });
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(officesListMock).toHaveBeenCalledTimes(2);
+    expect(formProps().isLoadingScope).toBe(false);
+    expect(formProps().offices).toEqual([{ id: "o-1", name: "Branch" }]);
+    expect(formProps().employees).toEqual([{ id: "e-1", name: "Asha" }]);
+  });
+});
+
+describe("submit payload scopes", () => {
+  it("sends technician ids for the job report and null when all are included", async () => {
+    renderScreen();
+
+    await act(async () => {
+      formProps().onSubmit();
+      await Promise.resolve();
+    });
+    expect(createReportRequestMock).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        reportType: "technician_job_activity",
+        technicianIds: null,
+        officeIds: undefined,
+      })
+    );
+
+    act(() => {
+      formProps().onChange({ technicianIds: ["t-1", "t-2"] });
+    });
+    await act(async () => {
+      formProps().onSubmit();
+      await Promise.resolve();
+    });
+    expect(createReportRequestMock).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        reportType: "technician_job_activity",
+        technicianIds: ["t-1", "t-2"],
+        officeIds: undefined,
+      })
+    );
+  });
+
+  it("sends employee and office selections for attendance and omits empty scopes", async () => {
+    renderScreen();
+    await act(async () => {
+      formProps().onSelectType("attendance_report");
+      await Promise.resolve();
+    });
+
+    await act(async () => {
+      formProps().onSubmit();
+      await Promise.resolve();
+    });
+    expect(createReportRequestMock).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        reportType: "attendance_report",
+        technicianIds: null,
+        officeIds: undefined,
+      })
+    );
+
+    act(() => {
+      formProps().onChange({ employeeIds: ["e-1"], officeIds: ["o-1"] });
+    });
+    await act(async () => {
+      formProps().onSubmit();
+      await Promise.resolve();
+    });
+    expect(createReportRequestMock).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        reportType: "attendance_report",
+        technicianIds: ["e-1"],
+        officeIds: ["o-1"],
+      })
+    );
+  });
+});
+
+describe("opening edge cases", () => {
+  it("a row that failed since render shows the mapped failure copy", async () => {
+    store.reports = [makeRow({ id: "r-1", status: "ready" })];
+    getReportStatus.mockResolvedValueOnce({
+      status: "failed",
+      error: { code: "REPORT_TOO_LARGE" },
+    });
+    const root = renderScreen();
+
+    await act(async () => {
+      tappableCard(root)!.props.onPress();
+    });
+
+    expect(openUrlMock).not.toHaveBeenCalled();
+    expect(allText(root)).toContain(
+      "Too many jobs in range. Narrow the date range."
+    );
+  });
+
+  it("a failed status without an error code gets the generic failure line", async () => {
+    store.reports = [makeRow({ id: "r-1", status: "ready" })];
+    getReportStatus.mockResolvedValueOnce({ status: "failed" });
+    const root = renderScreen();
+
+    await act(async () => {
+      tappableCard(root)!.props.onPress();
+    });
+
+    expect(allText(root)).toContain("This report failed. Try again.");
+  });
+
+  it("reports a timeout when the status fetch hangs", async () => {
+    jest.useFakeTimers();
+    try {
+      store.reports = [makeRow({ id: "r-1", status: "ready" })];
+      getReportStatus.mockReturnValueOnce(new Promise(() => {}));
+      const root = renderScreen();
+
+      await act(async () => {
+        const pending = tappableCard(root)!.props.onPress();
+        jest.advanceTimersByTime(10_000);
+        await pending;
+      });
+
+      expect(openUrlMock).not.toHaveBeenCalled();
+      expect(allText(root)).toContain("Failed to open PDF — try again");
+    } finally {
+      jest.clearAllTimers();
+      jest.useRealTimers();
+    }
+  });
+
+  it("clears the open timeout once the status settles early", async () => {
+    // Fake only setTimeout/clearTimeout: the count then reflects the open
+    // timeout alone, not React's internal scheduling timers.
+    jest.useFakeTimers({
+      doNotFake: [
+        "hrtime",
+        "nextTick",
+        "performance",
+        "queueMicrotask",
+        "requestAnimationFrame",
+        "cancelAnimationFrame",
+        "requestIdleCallback",
+        "cancelIdleCallback",
+        "setImmediate",
+        "clearImmediate",
+        "setInterval",
+        "clearInterval",
+      ],
+    });
+    try {
+      store.reports = [makeRow({ id: "r-1", status: "ready" })];
+      getReportStatus.mockResolvedValueOnce({
+        id: "r-1",
+        status: "ready",
+        file: {
+          url: "https://files.fenzit.com/signed.pdf",
+          sizeBytes: 1,
+          filename: "r.pdf",
+        },
+      });
+      const root = renderScreen();
+
+      await act(async () => {
+        await tappableCard(root)!.props.onPress();
+        await Promise.resolve();
+        await Promise.resolve();
+        await Promise.resolve();
+      });
+
+      expect(openUrlMock).toHaveBeenCalledWith(
+        "https://files.fenzit.com/signed.pdf"
+      );
+      expect(jest.getTimerCount()).toBe(0);
+    } finally {
+      jest.clearAllTimers();
+      jest.useRealTimers();
+    }
+  });
+});
+
+describe("refresh, polling and sync banners", () => {
+  it("pull-to-refresh calls the store once and ignores a second pull in flight", async () => {
+    store.reports = [makeRow()];
+    let resolveRefresh!: () => void;
+    store.refresh = jest.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          resolveRefresh = resolve;
+        })
+    );
+    const root = renderScreen();
+
+    act(() => {
+      root.findByType(RefreshControl).props.onRefresh();
+    });
+    expect(store.refresh).toHaveBeenCalledTimes(1);
+    expect(root.findByType(RefreshControl).props.refreshing).toBe(true);
+
+    act(() => {
+      root.findByType(RefreshControl).props.onRefresh();
+    });
+    expect(store.refresh).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      resolveRefresh();
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    expect(root.findByType(RefreshControl).props.refreshing).toBe(false);
+  });
+
+  it("shows the loading skeleton with a polling label when empty", () => {
+    store.reports = [];
+    store.isLoading = true;
+    store.isPolling = true;
+    const root = renderScreen();
+
+    expect(root.findAllByType(ReportRow)).toHaveLength(0);
+    expect(allText(root)).toContain("Refreshing…");
+    expect(allText(root)).not.toContain("No reports yet");
+  });
+
+  it("shows the refreshing label on the loaded list while polling", () => {
+    store.reports = [makeRow()];
+    store.isPolling = true;
+    const root = renderScreen();
+    expect(allText(root)).toContain("Refreshing…");
+  });
+
+  it("shows the sync-paused banner and its Retry refreshes and hides it", () => {
+    store.reports = [makeRow()];
+    store.syncPaused = true;
+    const root = renderScreen();
+
+    expect(allText(root)).toContain("Couldn't refresh — pull to retry");
+    const retry = root
+      .findAllByType(Button)
+      .find((b) => flatten(b.props.children) === "Retry");
+    expect(retry).toBeDefined();
+    act(() => {
+      retry!.props.onPress();
+    });
+
+    expect(store.refresh).toHaveBeenCalledTimes(1);
+    expect(allText(root)).not.toContain("Couldn't refresh — pull to retry");
+  });
+
+  it("offers Load more when more pages exist and spins it while loading", () => {
+    const loadMore = jest.fn();
+    store.reports = [makeRow()];
+    store.hasMore = true;
+    store.loadMore = loadMore;
+    const root = renderScreen();
+
+    const findLoadMore = () =>
+      root
+        .findAllByType(Button)
+        .find((b) => flatten(b.props.children) === "Load more");
+    expect(findLoadMore()).toBeDefined();
+    act(() => {
+      findLoadMore()!.props.onPress();
+    });
+    expect(loadMore).toHaveBeenCalledTimes(1);
+
+    store.isLoadingMore = true;
+    act(() => {
+      lastRenderer!.update(
+        <ReportsScreen navigation={nav() as never} route={{} as never} />
+      );
+    });
+    expect(findLoadMore()!.props.disabled).toBe(true);
+    expect(findLoadMore()!.props.loading).toBe(true);
   });
 });

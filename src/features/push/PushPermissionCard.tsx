@@ -64,8 +64,13 @@ export function PushPermissionCard() {
     try {
       const result = await requestNotificationPermission();
       // Blocked for good: the OS will not prompt again, so Settings is the way back.
+      // A failed open must still re-probe and settle the button state.
       if (result === "never_ask") {
-        await Linking.openSettings();
+        try {
+          await Linking.openSettings();
+        } catch (err) {
+          console.warn("[push] could not open Settings:", err);
+        }
       }
       const granted = await notificationPermissionState();
       setState(granted === "granted" ? "granted" : "off");

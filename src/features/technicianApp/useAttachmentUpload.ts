@@ -181,6 +181,9 @@ export function useAttachmentUpload({
   /** AC 4 — retry a failed tile: reset it and restart the WHOLE action. */
   const retry = useCallback(
     (localId: string) => {
+      // No job to upload against — leave the tile failed instead of flipping
+      // it to presigning and stranding it without a pipeline.
+      if (!jobId) return;
       // Double-tap guard: the reset's state update flushes asynchronously, so
       // a second tap can still see the stale 'failed' phase in entriesRef.
       if (inFlightRef.current.has(localId)) return;
@@ -196,7 +199,7 @@ export function useAttachmentUpload({
       patchEntry(reset);
       void runPipeline(reset);
     },
-    [patchEntry, runPipeline]
+    [jobId, patchEntry, runPipeline]
   );
 
   /**

@@ -118,16 +118,26 @@ export function PushEnableCard({
     setAsking(true);
     try {
       const result = await requestNotificationPermission();
+      let openedSettings = false;
       if (result === "never_ask") {
         // The OS will not prompt again: Settings is the only way back.
-        await Linking.openSettings();
+        // A failed open must not skip the probe/state update below, but it
+        // must not suppress either — the user made no choice and never saw
+        // the settings screen, so leave the card up for a retry.
+        try {
+          await Linking.openSettings();
+          openedSettings = true;
+        } catch (err) {
+          console.warn("[push] could not open Settings:", err);
+        }
       }
       const granted = await notificationPermissionState();
       if (granted === "granted") {
         setState("done");
       } else if (result === "never_ask") {
-        // Blocked for good: the card never returns this install.
-        suppress();
+        // Blocked for good only when Settings actually opened: the card
+        // never returns this install. A failed hand-off leaves it up.
+        if (openedSettings) suppress();
       } else {
         // A plain "Don't allow": treated like "Later" (hidden for this
         // session, counted towards the two dismissals).

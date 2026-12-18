@@ -20,6 +20,11 @@ import type { AttendanceAccess, AttendanceSummary } from "../../../services";
 import {
   buildPolicyRows,
   formatCutOffCopy,
+  formatTodaySubtitle,
+  graceChip,
+  monthChipName,
+  shiftDurationChip,
+  weeklyOffChip,
   formatHhmm12,
   formatStartsOnCopy,
   formatTimingRange,
@@ -296,5 +301,58 @@ describe("buildPolicyRows (the summary card's policy rows with chips)", () => {
     expect(rows[2].chip).toBeNull();
     // The value row stays honest: the START itself is the cut-off.
     expect(rows[2].value).toBe("Late after 9:30 AM");
+  });
+});
+
+describe("attendance model — edge inputs", () => {
+  it("shiftDurationChip returns null for malformed, reversed or equal times", () => {
+    expect(shiftDurationChip("9:00", "17:00")).toBeNull();
+    expect(shiftDurationChip("24:00", "17:00")).toBeNull();
+    expect(shiftDurationChip("17:00", "09:00")).toBeNull();
+    expect(shiftDurationChip("09:00", "09:00")).toBeNull();
+    expect(shiftDurationChip(null, "17:00")).toBeNull();
+    expect(shiftDurationChip("09:00", "17:30")).toBe("8h 30m shift");
+  });
+
+  it("graceChip hides absent, non-finite and non-positive values", () => {
+    expect(graceChip(null)).toBeNull();
+    expect(graceChip(undefined as unknown as number)).toBeNull();
+    expect(graceChip(Number.NaN)).toBeNull();
+    expect(graceChip(0)).toBeNull();
+    expect(graceChip(-5)).toBeNull();
+    expect(graceChip(15.9)).toBe("15 min grace");
+  });
+
+  it("weeklyOffChip filters junk days and rejects non-arrays", () => {
+    expect(weeklyOffChip(null as unknown as number[])).toBeNull();
+    expect(weeklyOffChip([])).toBeNull();
+    expect(weeklyOffChip([0, 99])).toBeNull();
+    expect(weeklyOffChip([5])).toBe("Friday off");
+    expect(weeklyOffChip([7, 5, 0, 99])).toBe("2 days off");
+  });
+
+  it("monthChipName returns null for malformed or out-of-range dates", () => {
+    expect(monthChipName(null)).toBeNull();
+    expect(monthChipName("2026-10")).toBeNull();
+    expect(monthChipName("2026-13-01")).toBeNull();
+    expect(monthChipName("2026-10-12")).toBe("October");
+  });
+
+  it("formatTodaySubtitle rejects malformed dates and renders valid ones", () => {
+    expect(formatTodaySubtitle(null)).toBeNull();
+    expect(formatTodaySubtitle("12/10/2026")).toBeNull();
+    expect(formatTodaySubtitle("2026-13-01")).toBeNull();
+    expect(formatTodaySubtitle("2026-10-32")).toBeNull();
+    expect(formatTodaySubtitle("2026-10-12")).toBe("Today, Monday · 12 Oct");
+  });
+
+  it("formatTodaySubtitle rejects impossible calendar dates (no rollover)", () => {
+    expect(formatTodaySubtitle("2026-02-31")).toBeNull();
+    expect(formatTodaySubtitle("2026-02-29")).toBeNull(); // 2026 is not a leap year
+    expect(formatTodaySubtitle("2026-04-31")).toBeNull();
+    expect(formatTodaySubtitle("2026-00-10")).toBeNull();
+    expect(formatTodaySubtitle("2026-10-00")).toBeNull();
+    // A real leap day still renders with the right weekday.
+    expect(formatTodaySubtitle("2024-02-29")).toBe("Today, Thursday · 29 Feb");
   });
 });

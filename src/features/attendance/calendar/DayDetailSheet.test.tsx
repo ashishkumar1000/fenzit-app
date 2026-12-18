@@ -1106,3 +1106,51 @@ describe("hardware back and the stages (2026-12-01 sweep)", () => {
     expect(findButtonByText(root, "Save correction")).toBeDefined();
   });
 });
+
+describe("DayDetailSheet — apply-leave CTA, stage Back and note attribution", () => {
+  it("pressing Apply leave hands the tapped workDate to the host callback", async () => {
+    const onApplyLeave = jest.fn();
+    const root = await renderSheet({
+      scope: { kind: "me" },
+      onApplyLeave,
+    });
+    const apply = findButtonByText(root, "Apply leave");
+    expect(apply).toBeDefined();
+    await act(async () => {
+      apply!.props.onPress();
+    });
+    expect(onApplyLeave).toHaveBeenCalledWith("2026-09-14");
+  });
+
+  it("the correction stage's own Back button returns to the detail body", async () => {
+    const root = await renderSheet({ onCorrect: jest.fn() });
+    await enterCorrectStage(root);
+    expect(findButtonByText(root, "Save correction")).toBeDefined();
+
+    await act(async () => {
+      findButtonByText(root, "Back")!.props.onPress();
+    });
+
+    expect(findButtonByText(root, "Correct day")).toBeDefined();
+    expect(findButtonByText(root, "Save correction")).toBeUndefined();
+  });
+
+  it("a correction note without an actor renders no Fixed by attribution", async () => {
+    fetchCorrectionsMock.mockResolvedValueOnce({
+      data: [],
+      nextCursor: null,
+      hasMore: false,
+    });
+    const note = entry({ actorName: null, note: "Manual fix" });
+    const root = await renderSheet({
+      day: row({ markers: ["corrected"], latestCorrection: note }),
+    });
+
+    expect(texts(root)).toContain("“Manual fix”");
+    expect(texts(root).some((t) => t.startsWith("Fixed by"))).toBe(false);
+    const card = root.findAll(
+      (n) => n.props?.accessibilityLabel === "Correction note: Manual fix"
+    );
+    expect(card.length).toBeGreaterThan(0);
+  });
+});

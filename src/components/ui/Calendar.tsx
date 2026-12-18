@@ -97,7 +97,14 @@ function coerceDateOut(value: DateType | undefined): Date | undefined {
     return fromLocalDate(parsed) === day ? parsed : undefined;
   }
   // dayjs: unwrap through its own toDate() — never anchor on the clock.
-  if (isDayjsLike(value)) return value.toDate();
+  // A dayjs-like object can still hand back an invalid Date; reject it so
+  // NaN can never reach `onChange` ("NaN-NaN-NaN").
+  if (isDayjsLike(value)) {
+    const parsed = value.toDate();
+    return parsed instanceof Date && !Number.isNaN(parsed.getTime())
+      ? parsed
+      : undefined;
+  }
   return undefined;
 }
 

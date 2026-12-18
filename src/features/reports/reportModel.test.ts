@@ -119,6 +119,21 @@ describe("validateRange", () => {
     );
   });
 
+  it("defaults the clock to the live IST today when no instant is given", () => {
+    jest.useFakeTimers();
+    jest.setSystemTime(new Date("2026-09-20T10:00:00.000Z"));
+    try {
+      expect(todayIst()).toBe("2026-09-20");
+      expect(validateRange("2026-09-01", "2026-09-20")).toBeNull();
+      // A day past the live IST today is rejected by the default clock.
+      expect(validateRange("2026-09-01", "2026-09-21")).toBe(
+        "End date cannot be in the future"
+      );
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
   it("accepts today as the end date (the IST clock says it is not future)", () => {
     expect(validateRange("2026-09-01", "2026-09-20", now)).toBeNull();
     // Even just after the 18:30 UTC boundary, when IST has already moved on.

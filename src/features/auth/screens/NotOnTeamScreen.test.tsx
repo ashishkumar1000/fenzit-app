@@ -121,3 +121,21 @@ it('"Use another number" goes back to re-enter the number', () => {
 
   expect(baseProps.onUseAnotherNumber).toHaveBeenCalledTimes(1);
 });
+
+it("a rejected share sheet is swallowed and logged, never thrown at the user", async () => {
+  const failure = new Error("share sheet unavailable");
+  const shareSpy = jest.spyOn(Share, "share").mockRejectedValueOnce(failure);
+  const errorSpy = jest.spyOn(console, "error").mockImplementation(() => {});
+  const r = render();
+
+  await act(async () => {
+    pressableFor(r.root, "Share").props.onPress();
+    await Promise.resolve();
+  });
+
+  expect(shareSpy).toHaveBeenCalledTimes(1);
+  expect(errorSpy).toHaveBeenCalledWith("[NotOnTeam] share failed:", failure);
+
+  errorSpy.mockRestore();
+  shareSpy.mockRestore();
+});

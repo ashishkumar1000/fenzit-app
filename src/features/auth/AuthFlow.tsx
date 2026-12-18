@@ -7,7 +7,7 @@
  * success, it calls `onComplete`, and the app gate (useAuth) flips to the
  * main app.
  */
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { DIAL_CODE, OTP_LENGTH, RESEND_SECONDS } from "./constants";
 import type { AuthResult, AuthStep, BusinessProfile } from "./types";
 import { PhoneScreen } from "./screens/PhoneScreen";
@@ -147,6 +147,9 @@ export default function AuthFlow({ onComplete, intent = null }: Props) {
   const [otpError, setOtpError] = useState("");
   const [phoneError, setPhoneError] = useState("");
   const [profileError, setProfileError] = useState("");
+  // Same-frame double-tap guard: `verifying` only takes effect on the next
+  // render, so two verify taps in one frame would both pass the check.
+  const verifyInFlightRef = useRef(false);
 
   const changePhone = useCallback((digits: string) => {
     setPhone(digits);
@@ -209,7 +212,9 @@ export default function AuthFlow({ onComplete, intent = null }: Props) {
 
   // --- Step 2: verify the OTP -------------------------------------------
   const verifyOtp = useCallback(async () => {
-    if (code.length !== OTP_LENGTH || verifying) return;
+    if (code.length !== OTP_LENGTH || verifying || verifyInFlightRef.current)
+      return;
+    verifyInFlightRef.current = true;
     setVerifying(true);
     setOtpError("");
     try {
@@ -263,6 +268,7 @@ export default function AuthFlow({ onComplete, intent = null }: Props) {
       setOtpError(apiError.message);
       setCode("");
     } finally {
+      verifyInFlightRef.current = false;
       setVerifying(false);
     }
   }, [code, otpSessionId, phone, profile, onComplete, verifying, intent]);

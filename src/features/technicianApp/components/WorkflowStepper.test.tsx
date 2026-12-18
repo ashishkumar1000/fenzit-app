@@ -9,6 +9,8 @@
  */
 import ReactTestRenderer from "react-test-renderer";
 import { act, create } from "react-test-renderer";
+import { View } from "react-native";
+import { colors } from "../../../theme";
 import { WorkflowStepper } from "./WorkflowStepper";
 import { buildStepper, type StepperJob } from "../stepperModel";
 import type { ActivityLogEntry, WorkflowTemplateStep } from "../../../services";
@@ -83,15 +85,28 @@ function job(overrides: Partial<StepperJob> = {}): StepperJob {
 
 function renderStepper(
   stepperJob: StepperJob,
-  props: Partial<StepperProps> = {}
+  props: Partial<StepperProps> = {},
+  log: ActivityLogEntry[] = NO_LOG
 ): TestRoot {
   let renderer!: ReactTestRenderer.ReactTestRenderer;
   act(() => {
     renderer = create(
-      <WorkflowStepper steps={buildStepper(stepperJob, NO_LOG)} {...props} />
+      <WorkflowStepper steps={buildStepper(stepperJob, log)} {...props} />
     );
   });
   return renderer.root;
+}
+
+function flattenStyle(style: unknown): Record<string, unknown> {
+  if (!style) return {};
+  if (Array.isArray(style)) {
+    return style.reduce<Record<string, unknown>>(
+      (acc, item) => ({ ...acc, ...flattenStyle(item) }),
+      {}
+    );
+  }
+  if (typeof style === "object") return style as Record<string, unknown>;
+  return {};
 }
 
 /** Pressables that actually carry a handler (React 19 duplicate fibers don't).
@@ -208,5 +223,58 @@ describe("WorkflowStepper", () => {
     expect(
       root.findAllByProps({ children: "Custom Start Label" }).length
     ).toBeGreaterThan(0);
+  });
+
+  it("a done row's timestamp renders in the uppercased meridiem format", () => {
+    const root = renderStepper(
+      { ...job({ currentStepIndex: 0, status: "in_progress" }) },
+      {},
+      [
+        {
+          id: "log-1",
+          eventType: "step_on_my_way",
+          actorId: "tech-1",
+          metadata: null,
+          createdAt: "2026-09-04T08:44:00.000Z", // 2:14 PM IST
+        } as ActivityLogEntry,
+      ]
+    );
+    expect(root.findAllByProps({ children: "2:14 PM" }).length).toBeGreaterThan(
+      0
+    );
+  });
+
+  it("an unparseable done timestamp renders the raw string, never a wrong time", () => {
+    const root = renderStepper(
+      { ...job({ currentStepIndex: 0, status: "in_progress" }) },
+      {},
+      [
+        {
+          id: "log-1",
+          eventType: "step_on_my_way",
+          actorId: "tech-1",
+          metadata: null,
+          createdAt: "not-a-timestamp",
+        } as ActivityLogEntry,
+      ]
+    );
+    expect(
+      root.findAllByProps({ children: "not-a-timestamp" }).length
+    ).toBeGreaterThan(0);
+  });
+
+  it("connectors tint green into a done row and stay subtle otherwise", () => {
+    // Index 1 done → row 0's connector leads into done (green); row 1's leads
+    // into the next row (subtle).
+    const root = renderStepper(
+      job({ currentStepIndex: 1, status: "in_progress" })
+    );
+    const connectors = root
+      .findAllByType(View)
+      .map((n) => flattenStyle(n.props.style))
+      .filter((s) => s.width === 2 && typeof s.backgroundColor === "string");
+    expect(connectors.length).toBeGreaterThanOrEqual(2);
+    expect(connectors[0].backgroundColor).toBe(colors.status.done.border);
+    expect(connectors[1].backgroundColor).toBe(colors.borderSubtle);
   });
 });

@@ -231,3 +231,38 @@ describe("nothing pre-selected (the user ask)", () => {
     );
   });
 });
+
+describe("defaults and countdown guard", () => {
+  it("optional props omitted: idle postures, 01:30 window, no error flag", () => {
+    let renderer!: ReactTestRenderer;
+    act(() => {
+      renderer = create(
+        <OtpScreen
+          phone="9000000000"
+          code=""
+          onChangeCode={() => {}}
+          onVerify={() => {}}
+          onResend={() => {}}
+          onChangeNumber={() => {}}
+        />
+      );
+    });
+    lastRenderer = renderer;
+
+    expect(texts(renderer.root)).toContain("New code in 01:30");
+    const otpInput = renderer.root.findAllByProps({ testID: "otp-input" })[0];
+    expect(otpInput.props.error).toBe(false);
+  });
+
+  it("pressing the resend action during the countdown files nothing", () => {
+    const onResend = jest.fn();
+    const root = renderScreen({ onResend }).root;
+
+    expect(resendLink(root).props.disabled).toBe(true);
+    act(() => {
+      resendLink(root).props.onPress();
+    });
+
+    expect(onResend).not.toHaveBeenCalled();
+  });
+});

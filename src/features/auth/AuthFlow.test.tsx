@@ -31,7 +31,7 @@ jest.mock("./screens/OtpScreen", () => ({ OtpScreen: () => null }));
 jest.mock("./screens/ProfileScreen", () => ({ ProfileScreen: () => null }));
 
 import AuthFlow from "./AuthFlow";
-import { authApi } from "../../services";
+import { authApi, setAuthToken } from "../../services";
 import { PhoneScreen } from "./screens/PhoneScreen";
 import { OtpScreen } from "./screens/OtpScreen";
 import { ProfileScreen } from "./screens/ProfileScreen";
@@ -111,6 +111,56 @@ it("the setupCompany payload carries no serviceCategories key", async () => {
     companyName: "Fenzit Services",
     stateCode: "TN",
   });
+
+  await ReactTestRenderer.act(async () => {
+    renderer.unmount();
+  });
+});
+
+it("double-tapping verify in the same frame calls verifyOtp once", async () => {
+  let renderer!: ReactTestRenderer.ReactTestRenderer;
+  await ReactTestRenderer.act(async () => {
+    renderer = ReactTestRenderer.create(<AuthFlow onComplete={jest.fn()} />);
+  });
+  await ReactTestRenderer.act(async () => {
+    await renderer.root.findByType(PhoneScreen).props.onContinue();
+  });
+  await ReactTestRenderer.act(async () => {
+    renderer.root.findByType(OtpScreen).props.onChangeCode("1234");
+  });
+
+  // Keep the request pending: `verifying` state has not re-rendered yet, so
+  // only the in-flight ref guard can stop the second tap.
+  let resolveVerify!: (value: unknown) => void;
+  verifyOtp.mockReturnValueOnce(
+    new Promise((resolve) => {
+      resolveVerify = resolve;
+    })
+  );
+  const onVerify = renderer.root.findByType(OtpScreen).props.onVerify;
+  let first!: Promise<void>;
+  let second!: Promise<void>;
+  await ReactTestRenderer.act(async () => {
+    first = onVerify();
+    second = onVerify();
+  });
+
+  expect(verifyOtp).toHaveBeenCalledTimes(1);
+
+  await ReactTestRenderer.act(async () => {
+    resolveVerify({
+      token: "token-1",
+      user: {
+        userId: "u-1",
+        tenantId: null,
+        role: null,
+        name: null,
+        platformAdmin: false,
+      },
+    });
+    await Promise.all([first, second]);
+  });
+  expect(setAuthToken).toHaveBeenCalledWith("token-1");
 
   await ReactTestRenderer.act(async () => {
     renderer.unmount();

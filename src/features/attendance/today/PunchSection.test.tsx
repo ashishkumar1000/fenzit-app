@@ -11,6 +11,7 @@
 import type ReactTestRenderer from "react-test-renderer";
 import { act, create } from "react-test-renderer";
 import { AccessibilityInfo, Linking, Platform, Text } from "react-native";
+import { colors } from "../../../theme";
 import { PunchSection } from "./PunchSection";
 import { PunchButton } from "./PunchButton";
 import { ConfirmDialog } from "../../../components/ui";
@@ -18,6 +19,7 @@ import { useCheckInOut } from "./useCheckInOut";
 import { usePunchPrescreen } from "./usePunchPrescreen";
 import type { AttendanceSummaryState } from "../me/useAttendanceSummary";
 import type { AttendanceTodayRecord } from "../../../services/resources/attendanceMe";
+import { HOLIDAY_DIALOG, LEAVE_DIALOG } from "./checkInDialogs";
 
 jest.mock("./useCheckInOut", () => ({
   useCheckInOut: jest.fn(),
@@ -115,6 +117,19 @@ function textContaining(
       : String(children ?? "");
     return flat.includes(part);
   });
+}
+
+/** Flattened text ink from a Text node's style (arrays, nested arrays). */
+function textColor(node: ReactTestRenderer.ReactTestInstance): unknown {
+  const layers = (
+    Array.isArray(node.props.style)
+      ? node.props.style.flat(Infinity)
+      : [node.props.style]
+  ) as Array<Record<string, unknown> | null | undefined>;
+  const withColor = layers.find(
+    (layer) => layer != null && typeof layer === "object" && "color" in layer
+  );
+  return withColor?.color;
 }
 
 /** The big action is the PunchButton (its own Pressable shell, not a
@@ -527,5 +542,290 @@ describe("the blocked-tap popups — OUR dialog first, the OS only from its conf
     tapPunch(view);
     expect(dialogsUp(view)).toHaveLength(0);
     expect(press).toHaveBeenCalledWith("check_in");
+  });
+});
+
+describe("PunchSection — callbacks, announcements and dialog wiring", () => {
+  type SectionProps = React.ComponentProps<typeof PunchSection>;
+
+  function createSection(overrides: Partial<SectionProps> = {}) {
+    const refreshSummaryNow = jest.fn(() => Promise.resolve());
+    const refreshAccessNow = jest.fn();
+    const summary = summaryState();
+    const renderer = createSectionWith({
+      summary: { state: summary, refresh: jest.fn() },
+      refreshSummaryNow,
+      refreshAccessNow,
+      ...overrides,
+    });
+    return { renderer, refreshSummaryNow, refreshAccessNow };
+  }
+
+  function createSectionWith(props: SectionProps) {
+    let renderer!: ReactTestRenderer.ReactTestRenderer;
+    act(() => {
+      renderer = create(<PunchSection {...props} />);
+    });
+    mountedRenderers.push(renderer);
+    return renderer;
+  }
+
+  function rerenderSection(
+    renderer: ReactTestRenderer.ReactTestRenderer,
+    props: SectionProps
+  ) {
+    act(() => {
+      renderer.update(<PunchSection {...props} />);
+    });
+  }
+
+  function punchPress(renderer: ReactTestRenderer.ReactTestRenderer) {
+    const button = renderer.root.findAllByType(PunchButton)[0];
+    act(() => {
+      button.props.onPress();
+    });
+  }
+
+  it("passes onSettled to the hook: refreshSummaryNow + fence recapture fire together", () => {
+    const recapture = jest.fn();
+    (usePunchPrescreen as jest.Mock).mockReturnValue({
+      fix: null,
+      recapture,
+      adoptFix: jest.fn(),
+    });
+    let captured: Record<string, unknown> | undefined;
+    useCheckInOutMock.mockImplementation((input: Record<string, unknown>) => {
+      captured = input;
+      return hookOverrides();
+    });
+    const summary = summaryState();
+    const refreshSummaryNow = jest.fn(() => Promise.resolve());
+    const refreshAccessNow = jest.fn();
+    createSectionWith({
+      summary: { state: summary, refresh: jest.fn() },
+      refreshSummaryNow,
+      refreshAccessNow,
+    });
+    expect(captured!.onSettled as () => void).toBeInstanceOf(Function);
+    act(() => {
+      (captured!.onSettled as () => void)();
+    });
+    expect(refreshSummaryNow).toHaveBeenCalledTimes(1);
+    expect(recapture).toHaveBeenCalledTimes(1);
+    expect(captured!.onAccessDenied).toBe(refreshAccessNow);
+  });
+
+  it("a bumped refreshTick re-probes the fence; the initial tick 0 does not", () => {
+    const recapture = jest.fn();
+    (usePunchPrescreen as jest.Mock).mockReturnValue({
+      fix: null,
+      recapture,
+      adoptFix: jest.fn(),
+    });
+    useCheckInOutMock.mockReturnValue(hookOverrides());
+    const summary = summaryState();
+    const base: SectionProps = {
+      summary: { state: summary, refresh: jest.fn() },
+      refreshSummaryNow: jest.fn(() => Promise.resolve()),
+      refreshAccessNow: jest.fn(),
+      refreshTick: 0,
+    };
+    const renderer = createSectionWith(base);
+    expect(recapture).not.toHaveBeenCalled();
+    rerenderSection(renderer, { ...base, refreshTick: 1 });
+    expect(recapture).toHaveBeenCalledTimes(1);
+  });
+
+  it("adoptFix from the check-in capture is fed back into the prescreen", () => {
+    const adoptFix = jest.fn();
+    const recapture = jest.fn();
+    (usePunchPrescreen as jest.Mock).mockReturnValue({
+      fix: null,
+      recapture,
+      adoptFix,
+    });
+    useCheckInOutMock.mockReturnValue(
+      hookOverrides({ lastFix: { latitude: 12.1, longitude: 77.2 } })
+    );
+    createSectionWith({
+      summary: { state: summaryState(), refresh: jest.fn() },
+      refreshSummaryNow: jest.fn(() => Promise.resolve()),
+      refreshAccessNow: jest.fn(),
+    });
+    expect(adoptFix).toHaveBeenCalledWith({
+      latitude: 12.1,
+      longitude: 77.2,
+    });
+  });
+
+  it("announces Checked in on an open record and Checked out when it closes", () => {
+    useCheckInOutMock.mockReturnValue(hookOverrides({ record: null }));
+    const summary = summaryState();
+    const base: SectionProps = {
+      summary: { state: summary, refresh: jest.fn() },
+      refreshSummaryNow: jest.fn(() => Promise.resolve()),
+      refreshAccessNow: jest.fn(),
+    };
+    const renderer = createSectionWith(base);
+    (AccessibilityInfo.announceForAccessibility as jest.Mock).mockClear();
+
+    // Record opens → "Checked in".
+    useCheckInOutMock.mockReturnValue(hookOverrides({ record: openRecord }));
+    rerenderSection(renderer, base);
+    expect(AccessibilityInfo.announceForAccessibility).toHaveBeenCalledWith(
+      "Checked in"
+    );
+
+    // Record closes → "Checked out".
+    useCheckInOutMock.mockReturnValue(hookOverrides({ record }));
+    rerenderSection(renderer, base);
+    expect(AccessibilityInfo.announceForAccessibility).toHaveBeenCalledWith(
+      "Checked out"
+    );
+
+    // Re-rendering the SAME record does not re-announce.
+    (AccessibilityInfo.announceForAccessibility as jest.Mock).mockClear();
+    rerenderSection(renderer, base);
+    expect(AccessibilityInfo.announceForAccessibility).not.toHaveBeenCalled();
+  });
+
+  it("renders the leave/holiday ConfirmDialog and wires confirm/cancel to settleConfirm", () => {
+    const settleConfirm = jest.fn();
+    useCheckInOutMock.mockReturnValue(
+      hookOverrides({ confirmAsk: "leave", settleConfirm })
+    );
+    const summary = summaryState();
+    const base: SectionProps = {
+      summary: { state: summary, refresh: jest.fn() },
+      refreshSummaryNow: jest.fn(() => Promise.resolve()),
+      refreshAccessNow: jest.fn(),
+    };
+    const renderer = createSectionWith(base);
+    let dialog = renderer.root.findAllByType(ConfirmDialog);
+    expect(dialog).toHaveLength(1);
+    expect(dialog[0].props.title).toBe(LEAVE_DIALOG.title);
+    expect(dialog[0].props.message).toBe(LEAVE_DIALOG.message);
+    act(() => {
+      dialog[0].props.onConfirm();
+    });
+    expect(settleConfirm).toHaveBeenCalledWith(true);
+
+    useCheckInOutMock.mockReturnValue(
+      hookOverrides({ confirmAsk: "holiday", settleConfirm })
+    );
+    rerenderSection(renderer, base);
+    dialog = renderer.root.findAllByType(ConfirmDialog);
+    expect(dialog[0].props.title).toBe(HOLIDAY_DIALOG.title);
+    expect(dialog[0].props.message).toBe(HOLIDAY_DIALOG.message);
+    act(() => {
+      dialog[0].props.onCancel();
+    });
+    expect(settleConfirm).toHaveBeenCalledWith(false);
+
+    useCheckInOutMock.mockReturnValue(hookOverrides({ confirmAsk: null }));
+    rerenderSection(renderer, base);
+    expect(renderer.root.findAllByType(ConfirmDialog)).toHaveLength(0);
+  });
+
+  it("the service-off dialog cancel closes it without leaving the app", () => {
+    useCheckInOutMock.mockReturnValue(
+      hookOverrides({ permission: "serviceOff" })
+    );
+    const summary = summaryState();
+    const renderer = createSectionWith({
+      summary: { state: summary, refresh: jest.fn() },
+      refreshSummaryNow: jest.fn(() => Promise.resolve()),
+      refreshAccessNow: jest.fn(),
+    });
+    punchPress(renderer);
+    const dialog = renderer.root.findAllByType(ConfirmDialog);
+    expect(dialog).toHaveLength(1);
+    expect(dialog[0].props.title).toBe("Location is off");
+    act(() => {
+      dialog[0].props.onCancel();
+    });
+    expect(renderer.root.findAllByType(ConfirmDialog)).toHaveLength(0);
+  });
+
+  it("the permission dialog confirm triggers remediation and closes", () => {
+    const openRemediation = jest.fn();
+    useCheckInOutMock.mockReturnValue(
+      hookOverrides({ permission: "preciseOff", openRemediation })
+    );
+    const summary = summaryState();
+    const renderer = createSectionWith({
+      summary: { state: summary, refresh: jest.fn() },
+      refreshSummaryNow: jest.fn(() => Promise.resolve()),
+      refreshAccessNow: jest.fn(),
+    });
+    punchPress(renderer);
+    const dialog = renderer.root.findAllByType(ConfirmDialog);
+    expect(dialog).toHaveLength(1);
+    act(() => {
+      dialog[0].props.onConfirm();
+    });
+    expect(openRemediation).toHaveBeenCalledTimes(1);
+    expect(renderer.root.findAllByType(ConfirmDialog)).toHaveLength(0);
+  });
+
+  it("a checked-in day presses check_out; a fresh day presses check_in", () => {
+    const press = jest.fn();
+    useCheckInOutMock.mockReturnValue(
+      hookOverrides({ record: openRecord, press })
+    );
+    const summary = summaryState();
+    const base: SectionProps = {
+      summary: { state: summary, refresh: jest.fn() },
+      refreshSummaryNow: jest.fn(() => Promise.resolve()),
+      refreshAccessNow: jest.fn(),
+    };
+    const renderer = createSectionWith(base);
+    punchPress(renderer);
+    expect(press).toHaveBeenCalledWith("check_out");
+
+    press.mockClear();
+    useCheckInOutMock.mockReturnValue(hookOverrides({ record: null, press }));
+    rerenderSection(renderer, base);
+    punchPress(renderer);
+    expect(press).toHaveBeenCalledWith("check_in");
+  });
+
+  it("an info-tone message renders the info style; an office without coordinates keeps the card", () => {
+    const state = summaryState();
+    state.summary = {
+      ...state.summary!,
+      officeLatitude: null,
+      officeLongitude: null,
+      officeName: null,
+    };
+    useCheckInOutMock.mockReturnValue(
+      hookOverrides({
+        message: { tone: "info", text: "Attendance note" },
+      })
+    );
+    const base: SectionProps = {
+      summary: { state, refresh: jest.fn() },
+      refreshSummaryNow: jest.fn(() => Promise.resolve()),
+      refreshAccessNow: jest.fn(),
+    };
+    const renderer = createSectionWith(base);
+    const infoText = textContaining(renderer.root, "Attendance note")[0];
+    expect(infoText).toBeDefined();
+    const infoColor = textColor(infoText);
+    expect(infoColor).toBe(colors.textMuted);
+    // Still offers the ready check-in control (no office coords needed).
+    expect(textContaining(renderer.root, "Check in").length).toBeGreaterThan(0);
+
+    // The error tone carries the error ink — a distinct container color.
+    useCheckInOutMock.mockReturnValue(
+      hookOverrides({
+        message: { tone: "error", text: "Check-in failed" },
+      })
+    );
+    rerenderSection(renderer, base);
+    const errorText = textContaining(renderer.root, "Check-in failed")[0];
+    expect(errorText).toBeDefined();
+    expect(textColor(errorText)).toBe(colors.status.cancelled.fg);
+    expect(textColor(errorText)).not.toBe(infoColor);
   });
 });

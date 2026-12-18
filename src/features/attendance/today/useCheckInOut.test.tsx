@@ -29,7 +29,12 @@ import {
 } from "@react-native-community/netinfo";
 import { captureAttendanceLocation } from "../../../services/location/attendanceLocation";
 import { attendanceCheckInService } from "../../../services";
-import { resolveAttendanceLocationState } from "../../../services/location/attendanceLocationPermission";
+import NetInfo from "@react-native-community/netinfo";
+import { AppState } from "react-native";
+import {
+  remediateAttendanceLocation,
+  resolveAttendanceLocationState,
+} from "../../../services/location/attendanceLocationPermission";
 import type { AttendanceTodayFacts } from "../../../services/resources/attendanceMe";
 import { ConfirmDialog } from "../../../components/ui";
 import { HOLIDAY_DIALOG, LEAVE_DIALOG } from "./checkInDialogs";
@@ -875,6 +880,211 @@ describe("the offline gate", () => {
     });
 
     __setNetInfoState(onlineState);
+    unmount(renderer);
+  });
+});
+
+describe("permission probe + connectivity + remediation edge paths", () => {
+  const remediate = remediateAttendanceLocation as jest.Mock;
+
+  it("a failing NetInfo.fetch probe assumes online and lets the POST decide", async () => {
+    const renderer = renderProbe(workingDayFacts);
+    const originalFetch = NetInfo.fetch;
+    NetInfo.fetch = (() =>
+      Promise.reject(new Error("probe failed"))) as typeof NetInfo.fetch;
+    try {
+      await act(async () => {
+        probe.press("check_in");
+        await act(async () => {});
+      });
+    } finally {
+      NetInfo.fetch = originalFetch;
+    }
+    expect(probe.message).toBeNull();
+    expect(capture).toHaveBeenCalledTimes(1);
+    expect(checkIn).toHaveBeenCalledTimes(1);
+    unmount(renderer);
+  });
+
+  it("returning to the foreground re-probes the permission state (not while backgrounded)", async () => {
+    const listeners: Array<(state: string) => void> = [];
+    const spy = jest.spyOn(AppState, "addEventListener").mockImplementation(((
+      _event: string,
+      cb: (state: string) => void
+    ) => {
+      listeners.push(cb);
+      return { remove: jest.fn() };
+    }) as never);
+    try {
+      resolveState.mockResolvedValueOnce("denied");
+      const renderer = renderProbe(workingDayFacts);
+      await act(async () => {});
+      expect(probe.permission).toBe("denied");
+      expect(listeners.length).toBeGreaterThan(0);
+
+      resolveState.mockResolvedValueOnce("granted");
+      await act(async () => {
+        listeners.forEach((cb) => cb("background"));
+        await Promise.resolve();
+      });
+      expect(resolveState).toHaveBeenCalledTimes(1);
+      expect(probe.permission).toBe("denied");
+
+      resolveState.mockResolvedValueOnce("granted");
+      await act(async () => {
+        listeners.forEach((cb) => cb("active"));
+        await Promise.resolve();
+      });
+      expect(resolveState).toHaveBeenCalledTimes(2);
+      expect(probe.permission).toBe("granted");
+      unmount(renderer);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it("openRemediation runs the remediation for the current permission and adopts the answer", async () => {
+    resolveState.mockResolvedValueOnce("denied");
+    const renderer = renderProbe(workingDayFacts);
+    await act(async () => {});
+    expect(probe.permission).toBe("denied");
+    remediate.mockResolvedValueOnce("granted");
+    await act(async () => {
+      probe.openRemediation();
+      await Promise.resolve();
+    });
+    expect(remediate).toHaveBeenCalledWith("denied");
+    expect(probe.permission).toBe("granted");
+    unmount(renderer);
+  });
+
+  it("rate-limit countdown ticks every second and self-clears at expiry", async () => {
+    jest.useFakeTimers();
+    jest.setSystemTime(new Date("2026-10-01T10:00:00.000Z"));
+    const renderer = renderProbe(workingDayFacts);
+    try {
+      checkIn.mockRejectedValueOnce({
+        status: 429,
+        code: "ATTENDANCE_RATE_LIMITED",
+        message: "Too many attempts",
+        retryAfterSeconds: 2,
+      });
+      await act(async () => {
+        probe.press("check_in");
+        await act(async () => {});
+      });
+      expect(probe.rateLimitedUntil).not.toBeNull();
+      const until = probe.rateLimitedUntil!;
+      const startedNow = probe.now;
+
+      await act(async () => {
+        jest.advanceTimersByTime(1000);
+      });
+      expect(probe.now).toBeGreaterThan(startedNow);
+      expect(probe.rateLimitedUntil).toBe(until); // still blocked
+
+      await act(async () => {
+        jest.advanceTimersByTime(1000);
+      });
+      expect(probe.rateLimitedUntil).toBeNull(); // self-cleared at expiry
+    } finally {
+      unmount(renderer);
+      jest.useRealTimers();
+    }
+  });
+
+  it("the full-day-leave confirmation re-checks connectivity at confirm (offline sends nothing)", async () => {
+    const renderer = renderProbe(approvedFullDayLeaveFacts);
+    await act(async () => {
+      probe.press("check_in");
+      await Promise.resolve();
+    });
+    renderedDialog(renderer.root);
+    await act(async () => {
+      __setNetInfoState(offlineState);
+      await Promise.resolve();
+    });
+    await settleDialog(renderer.root, "confirm");
+    expect(capture).not.toHaveBeenCalled();
+    expect(checkIn).not.toHaveBeenCalled();
+    expect(probe.message).toEqual({
+      tone: "error",
+      text: "You're offline. Check-in needs a working connection.",
+    });
+    await act(async () => {
+      __setNetInfoState(onlineState);
+      await Promise.resolve();
+    });
+    unmount(renderer);
+  });
+});
+
+describe("seedRecord initial adoption + tenant-midnight freshness", () => {
+  const summaryRecord = {
+    checkinAt: "2026-09-29T09:30:00+05:30",
+    checkoutAt: null,
+    lateMinutes: null,
+    isLate: false,
+    workedMinutes: null,
+    earlyCheckout: null,
+    earlyCheckoutMinutes: null,
+  };
+
+  it("adopts a summary record when no local record exists yet", async () => {
+    const renderer = renderProbe(workingDayFacts);
+    act(() => {
+      probe.seedRecord(summaryRecord);
+    });
+    expect(probe.record).toEqual(summaryRecord);
+    unmount(renderer);
+  });
+
+  it("a local record from a PREVIOUS day is stale — the server's today wins (even null clears it)", async () => {
+    const renderer = renderProbe(workingDayFacts);
+    await act(async () => {
+      probe.press("check_in");
+      await act(async () => {});
+    });
+    expect(probe.record).not.toBeNull();
+    // The app survives overnight: today's facts now name the NEXT date.
+    await act(async () => {
+      renderer.update(
+        <Probe today={{ ...workingDayFacts, date: "2026-09-30" }} />
+      );
+    });
+    act(() => {
+      probe.seedRecord(null);
+    });
+    expect(probe.record).toBeNull();
+
+    // A new summary for the new day seeds cleanly.
+    act(() => {
+      probe.seedRecord({
+        ...summaryRecord,
+        checkinAt: "2026-09-30T09:45:00+05:30",
+      });
+    });
+    expect(probe.record).toMatchObject({
+      checkinAt: "2026-09-30T09:45:00+05:30",
+    });
+    unmount(renderer);
+  });
+
+  it("a summary carrying NO checkout never clobbers an open local record", async () => {
+    const renderer = renderProbe(workingDayFacts);
+    await act(async () => {
+      probe.press("check_in");
+      await act(async () => {});
+    });
+    const local = probe.record;
+    const openSummary = {
+      ...summaryRecord,
+      checkinAt: "2026-09-29T09:00:00+05:30",
+    };
+    act(() => {
+      probe.seedRecord(openSummary);
+    });
+    expect(probe.record).toBe(local);
     unmount(renderer);
   });
 });

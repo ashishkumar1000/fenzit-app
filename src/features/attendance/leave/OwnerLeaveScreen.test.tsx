@@ -1682,3 +1682,165 @@ describe("read-only pending rows (plan 28-20: decision.canDecide false)", () => 
     expect(findButtonByText(cards[1], "Revoke")).toBeDefined();
   });
 });
+
+describe("OwnerLeaveScreen — viewer back fallback + pane door + in-flight guards", () => {
+  it("the viewer's header back with no history lands on MainTabs", async () => {
+    mockCanWrite = false;
+    const { root, navigation } = await renderScreen();
+    navigation.canGoBack.mockReturnValue(false);
+    act(() => {
+      headerBack(root).props.onPress();
+    });
+    expect(navigation.navigate).toHaveBeenCalledWith("MainTabs");
+    expect(navigation.goBack).not.toHaveBeenCalled();
+  });
+
+  it("the Settings door toggles back to Requests and shows its pressed state", async () => {
+    listOwnerLeave.mockResolvedValue(page([], null));
+    const { root, navigation } = await renderScreen();
+    const door = findButtons(root, "Settings")[0];
+    const resolved =
+      typeof door.props.style === "function"
+        ? door.props.style({ pressed: true })
+        : door.props.style;
+    const style = StyleSheet.flatten(resolved);
+    expect(style.opacity).toBe(0.8);
+
+    act(() => {
+      door.props.onPress();
+    });
+    expect(findButtons(root, "Requests")).toHaveLength(1);
+    act(() => {
+      findButtons(root, "Requests")[0].props.onPress();
+    });
+    expect(findButtons(root, "Settings")).toHaveLength(1);
+    expect(navigation.goBack).not.toHaveBeenCalled();
+  });
+
+  it("the sheet ignores onClose while a sheet-hosted write is submitting, then closes on success", async () => {
+    let resolveWrite!: (v: LeaveRequestRow) => void;
+    approveLeave.mockReturnValue(
+      new Promise<LeaveRequestRow>((resolve) => {
+        resolveWrite = resolve;
+      })
+    );
+    listOwnerLeave.mockResolvedValueOnce(page([leaveRow()], null));
+    const { root } = await renderScreen();
+    await act(async () => {
+      root.findAllByType(LeaveRequestCard)[0].props.onPress();
+    });
+    let sheet = root.findAllByType(Sheet)[0];
+    expect(sheet.props.visible).toBe(true);
+    await act(async () => {
+      root.findAllByType(LeaveDetailSheet)[0].props.onApprove();
+    });
+    sheet = root.findAllByType(Sheet)[0];
+    expect(sheet.props.dismissible).toBe(false);
+    // Mid-write dismissal is a no-op (the latch holds the sheet open).
+    act(() => {
+      root.findAllByType(LeaveDetailSheet)[0].props.onClose();
+    });
+    expect(root.findAllByType(Sheet)[0].props.visible).toBe(true);
+    await act(async () => {
+      resolveWrite(leaveRow({ id: "r1", status: "approved" }));
+      await Promise.resolve();
+    });
+    expect(root.findAllByType(LeaveDetailSheet)[0].props.visible).toBe(false);
+  });
+
+  it("a reject with a typed reason sends the trimmed reason on the wire", async () => {
+    rejectLeave.mockResolvedValue(leaveRow({ id: "r1", status: "rejected" }));
+    listOwnerLeave.mockResolvedValueOnce(page([leaveRow()], null));
+    const { root } = await renderScreen();
+    await act(async () => {
+      root.findAllByType(LeaveRequestCard)[0].props.onPress();
+    });
+    await act(async () => {
+      findButtonByText(root, "Reject")!.props.onPress();
+    });
+    await act(async () => {
+      sheetInput(root).props.onChangeText("  Too short notice  ");
+    });
+    await act(async () => {
+      findButtonByText(root, "Reject request")!.props.onPress();
+    });
+    expect(rejectLeave).toHaveBeenCalledWith("r1", "Too short notice");
+    expect(announce).toHaveBeenCalledWith("Leave rejected");
+    expect(root.findAllByType(LeaveDetailSheet)[0].props.visible).toBe(false);
+  });
+
+  it("unmount mid inline-approve success drops the response (no announce / profile refresh)", async () => {
+    let resolveWrite!: (v: LeaveRequestRow) => void;
+    approveLeave.mockReturnValue(
+      new Promise<LeaveRequestRow>((resolve) => {
+        resolveWrite = resolve;
+      })
+    );
+    listOwnerLeave.mockResolvedValueOnce(page([leaveRow()], null));
+    const { root, renderer } = await renderScreen();
+    await act(async () => {
+      root.findAllByType(LeaveRequestCard)[0].props.onApprove();
+    });
+    act(() => {
+      renderer.unmount();
+    });
+    await act(async () => {
+      resolveWrite(leaveRow({ id: "r1", status: "approved" }));
+      await Promise.resolve();
+    });
+    expect(announce).not.toHaveBeenCalled();
+    expect(loadMyProfile).not.toHaveBeenCalled();
+  });
+
+  it("unmount mid inline-approve failure drops the error response", async () => {
+    let rejectWrite!: (e: unknown) => void;
+    approveLeave.mockReturnValue(
+      new Promise<LeaveRequestRow>((_res, rej) => {
+        rejectWrite = rej;
+      })
+    );
+    listOwnerLeave.mockResolvedValueOnce(page([leaveRow()], null));
+    const { root, renderer } = await renderScreen();
+    await act(async () => {
+      root.findAllByType(LeaveRequestCard)[0].props.onApprove();
+    });
+    act(() => {
+      renderer.unmount();
+    });
+    await act(async () => {
+      rejectWrite({
+        status: 409,
+        code: "LEAVE_NOT_PENDING",
+        message: "Already decided",
+      });
+      await Promise.resolve();
+    });
+    expect(loadMyProfile).not.toHaveBeenCalled();
+  });
+
+  it("unmount mid sheet-write success drops the response safely", async () => {
+    let resolveWrite!: (v: LeaveRequestRow) => void;
+    rejectLeave.mockReturnValue(
+      new Promise<LeaveRequestRow>((resolve) => {
+        resolveWrite = resolve;
+      })
+    );
+    listOwnerLeave.mockResolvedValueOnce(page([leaveRow()], null));
+    const { root, renderer } = await renderScreen();
+    await act(async () => {
+      root.findAllByType(LeaveRequestCard)[0].props.onPress();
+    });
+    await act(async () => {
+      root.findAllByType(LeaveDetailSheet)[0].props.onReject(undefined);
+    });
+    act(() => {
+      renderer.unmount();
+    });
+    await act(async () => {
+      resolveWrite(leaveRow({ id: "r1", status: "rejected" }));
+      await Promise.resolve();
+    });
+    expect(announce).not.toHaveBeenCalled();
+    expect(loadMyProfile).not.toHaveBeenCalled();
+  });
+});

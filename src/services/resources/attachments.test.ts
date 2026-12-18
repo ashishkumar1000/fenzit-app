@@ -103,3 +103,62 @@ describe("attachmentService.confirmUpload", () => {
     );
   });
 });
+
+describe("attachmentService.reportPhoto", () => {
+  const REPORT = {
+    id: "rep-1",
+    attachmentId: "att-1",
+    reason: "harassment",
+    status: "open",
+    createdAt: "2026-09-05T00:02:00.000Z",
+  };
+
+  it("POSTs the report without a note when none is supplied (or it is empty)", async () => {
+    post.mockResolvedValueOnce({ data: REPORT });
+
+    await expect(
+      attachmentService.reportPhoto("job-1", "att-1", "harassment")
+    ).resolves.toBe(REPORT);
+    expect(post).toHaveBeenLastCalledWith(
+      "/jobs/job-1/attachments/att-1/report",
+      { reason: "harassment" }
+    );
+    expect(post.mock.calls[0][1]).not.toHaveProperty("note");
+
+    post.mockResolvedValueOnce({ data: REPORT });
+    await attachmentService.reportPhoto("job-1", "att-1", "harassment", "");
+    expect(post).toHaveBeenLastCalledWith(
+      "/jobs/job-1/attachments/att-1/report",
+      { reason: "harassment" }
+    );
+  });
+
+  it("includes the optional note when provided", async () => {
+    post.mockResolvedValueOnce({ data: REPORT });
+
+    await attachmentService.reportPhoto(
+      "job-1",
+      "att-1",
+      "harassment",
+      "Comments on the photo"
+    );
+
+    expect(post).toHaveBeenCalledWith("/jobs/job-1/attachments/att-1/report", {
+      reason: "harassment",
+      note: "Comments on the photo",
+    });
+  });
+
+  it("propagates a 403/422 failure unchanged", async () => {
+    const err = {
+      status: 403,
+      code: "FORBIDDEN",
+      message: "Technician not assigned",
+    };
+    post.mockRejectedValueOnce(err);
+
+    await expect(
+      attachmentService.reportPhoto("job-1", "att-1", "spam")
+    ).rejects.toBe(err);
+  });
+});

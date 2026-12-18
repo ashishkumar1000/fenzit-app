@@ -25,7 +25,7 @@
  * card and attachment block are deliberately NOT built — the wire carries
  * no balances and no attachment field (the render-never-invent rule).
  */
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   KeyboardAvoidingView,
   Platform,
@@ -60,6 +60,14 @@ type Props = NativeStackScreenProps<TechnicianRootStackParamList, "LeaveApply">;
 export default function LeaveApplyScreen({ navigation, route }: Props) {
   const leave = useLeaveApply({ navigation, route });
 
+  const mountedRef = useRef(true);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
   const policyVisible = useModuleVisible("shift_location_policy");
   // The policy sheet's one-shot fetch (lazy — the first ⓘ open pays the
   // GET; retries re-fetch; a failed refetch over loaded rows keeps them).
@@ -80,11 +88,13 @@ export default function LeaveApplyScreen({ navigation, route }: Props) {
     attendanceMeService
       .getSummary()
       .then((summary) => {
+        if (!mountedRef.current) return;
         policyLoaded.current = true;
         setPolicySummary(summary);
         setPolicyError(null);
       })
       .catch((err: { message?: string }) => {
+        if (!mountedRef.current) return;
         setPolicyError(
           err?.message ??
             "We could not load the attendance rules. Check your connection and try again."
@@ -92,7 +102,7 @@ export default function LeaveApplyScreen({ navigation, route }: Props) {
       })
       .finally(() => {
         policyInFlight.current = false;
-        setPolicyLoading(false);
+        if (mountedRef.current) setPolicyLoading(false);
       });
   }, []);
 

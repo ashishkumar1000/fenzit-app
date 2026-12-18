@@ -19,6 +19,36 @@ jest.mock("@react-navigation/native", () => {
   };
 });
 
+// Connectivity + push card are mocked at their boundaries so the screen's
+// own effects and padding posture can be driven deterministically.
+const mockNetInfoListeners: Array<
+  (state: { isConnected: boolean | null }) => void
+> = [];
+const mockNetInfoFetch = jest.fn();
+const mockNetInfoUnsubscribe = jest.fn();
+jest.mock("@react-native-community/netinfo", () => ({
+  __esModule: true,
+  default: {
+    addEventListener: (
+      cb: (state: { isConnected: boolean | null }) => void
+    ) => {
+      mockNetInfoListeners.push(cb);
+      return mockNetInfoUnsubscribe;
+    },
+    fetch: (...args: unknown[]) => mockNetInfoFetch(...args),
+  },
+}));
+
+const mockPushVisibleCallbacks: Array<(visible: boolean) => void> = [];
+jest.mock("../push/PushEnableCard", () => ({
+  PUSH_CARD_CLEARANCE: 96,
+  PushEnableCard: (props: { onVisibleChange?: (visible: boolean) => void }) => {
+    if (props.onVisibleChange)
+      mockPushVisibleCallbacks.push(props.onVisibleChange);
+    return null;
+  },
+}));
+
 const mockNavigation = { navigate: jest.fn(), goBack: jest.fn() };
 
 let mockProfile: { name: string | null } | null = { name: "Priya" };
@@ -94,14 +124,18 @@ const mockUseNow = jest.fn(() => 0);
 import TodayScreen from "./TodayScreen";
 import { EmptyState } from "../../components/ui";
 import type { ApiJob } from "../jobs/types";
+import { ActivityIndicator, View } from "react-native";
+import { colors } from "../../theme";
 
 type Renderer = ReactTestRenderer.ReactTestRenderer;
+const mounted: Renderer[] = [];
 
 async function mountScreen(): Promise<Renderer> {
   let renderer!: Renderer;
   await act(async () => {
     renderer = ReactTestRenderer.create(React.createElement(TodayScreen));
   });
+  mounted.push(renderer);
   return renderer;
 }
 
@@ -122,9 +156,18 @@ beforeEach(() => {
     refreshToday: jest.fn().mockResolvedValue(undefined),
   };
   mockUnreadCount = null;
+  mockProfile = { name: "Priya" };
+  mockAccessSnapshot = { status: "unknown", access: null };
+  mockNetInfoListeners.length = 0;
+  mockPushVisibleCallbacks.length = 0;
+  mockNetInfoFetch.mockReset();
+  mockNetInfoFetch.mockResolvedValue({ isConnected: true });
 });
 
 afterEach(() => {
+  act(() => {
+    while (mounted.length) mounted.pop()!.unmount();
+  });
   jest.clearAllMocks();
 });
 
@@ -370,5 +413,203 @@ describe("the 20-3 punch hosting gate", () => {
     expect(mockSummaryHook.refreshNow).toHaveBeenCalled();
     expect(mockLastPunchProps).not.toBeNull();
     expect(mockLastPunchProps!.refreshTick).toBe(1);
+  });
+});
+
+function flattenStyle(style: unknown): Record<string, unknown> {
+  if (!style) return {};
+  if (Array.isArray(style)) {
+    return style.reduce<Record<string, unknown>>(
+      (acc, item) => ({ ...acc, ...flattenStyle(item) }),
+      {}
+    );
+  }
+  if (typeof style === "object") return style as Record<string, unknown>;
+  return {};
+}
+
+describe("TodayScreen — loading, failed refresh and dismissal", () => {
+  it("shows the spinner only on the first load, not when refreshing a loaded day", async () => {
+    mockJobsStore = {
+      ...mockJobsStore,
+      isLoadingToday: true,
+      hasLoadedToday: false,
+    };
+    const first = await mountScreen();
+    expect(first.root.findAllByType(ActivityIndicator).length).toBeGreaterThan(
+      0
+    );
+
+    mockJobsStore = {
+      ...mockJobsStore,
+      isLoadingToday: true,
+      hasLoadedToday: true,
+    };
+    const loaded = await mountScreen();
+    expect(loaded.root.findAllByType(ActivityIndicator)).toHaveLength(0);
+    expect(loaded.root.findByType(EmptyState).props.title).toBe(
+      "No jobs assigned yet"
+    );
+  });
+
+  it("a failed refresh keeps rows behind a dismissible banner; a new error re-shows it", async () => {
+    mockJobsStore = {
+      today: [techJob(30)],
+      isLoadingToday: false,
+      errorToday: "Stale data",
+      hasLoadedToday: true,
+      refreshToday: jest.fn().mockResolvedValue(undefined),
+    };
+    const renderer = await mountScreen();
+    expect(renderedText(renderer)).toContain("Stale data");
+    expect(renderedText(renderer)).toContain("AC service");
+
+    const dismiss = renderer.root
+      .findAllByProps({ label: "Dismiss" })
+      .find((n) => typeof n.props.onPress === "function");
+    expect(dismiss).toBeDefined();
+    await act(async () => {
+      dismiss!.props.onPress();
+    });
+    expect(renderedText(renderer)).not.toContain("Stale data");
+
+    mockJobsStore = { ...mockJobsStore, errorToday: "New failure" };
+    await act(async () => {
+      renderer.update(React.createElement(TodayScreen));
+    });
+    expect(renderedText(renderer)).toContain("New failure");
+  });
+
+  it("tapping a job card navigates to its detail; the separator still renders", async () => {
+    mockJobsStore = {
+      today: [
+        techJob(30),
+        { ...techJob(45), id: "job-2", jobNumber: "JB-2026-0043" },
+      ],
+      isLoadingToday: false,
+      errorToday: null,
+      hasLoadedToday: true,
+      refreshToday: jest.fn().mockResolvedValue(undefined),
+    };
+    const renderer = await mountScreen();
+    const card = renderer.root.findAll(
+      (n) =>
+        n.props.job?.id === "job-1" && typeof n.props.onPress === "function"
+    )[0];
+    expect(card).toBeDefined();
+    const job = card.props.job;
+    await act(async () => {
+      card.props.onPress(job);
+    });
+    expect(mockNavigation.navigate).toHaveBeenCalledWith("TechJobDetail", {
+      jobId: "job-1",
+    });
+    // The section list's ItemSeparatorComponent body renders between rows.
+    const list = renderer.root.findByType(SectionList);
+    const separator = list.props.ItemSeparatorComponent?.();
+    expect(separator).toBeTruthy();
+  });
+
+  it("a nameless profile renders without a personalised greeting", async () => {
+    mockProfile = null;
+    const renderer = await mountScreen();
+    expect(renderedText(renderer)).not.toContain("Priya");
+    expect(renderedText(renderer)).toContain("No jobs assigned yet");
+  });
+});
+
+describe("TodayScreen — connectivity, pull refresh and push clearance", () => {
+  it("the header dot stays hidden until the first NetInfo read, then follows live updates", async () => {
+    let resolveFetch!: (state: { isConnected: boolean }) => void;
+    mockNetInfoFetch.mockImplementationOnce(
+      () =>
+        new Promise<{ isConnected: boolean }>((resolve) => {
+          resolveFetch = resolve;
+        })
+    );
+    const renderer = await mountScreen();
+    const dot = () =>
+      renderer.root.findAllByType(View).find((node) => {
+        const s = flattenStyle(node.props.style);
+        return s.width === 14 && s.height === 14 && s.borderRadius === 7;
+      });
+    // Before the first read lands, connectivity is unknown — no dot.
+    expect(dot()).toBeUndefined();
+
+    await act(async () => {
+      resolveFetch({ isConnected: true });
+    });
+    expect(dot()).toBeDefined();
+    expect(flattenStyle(dot()!.props.style).backgroundColor).toBe(
+      colors.success
+    );
+
+    await act(async () => {
+      mockNetInfoListeners.forEach((cb) => cb({ isConnected: false }));
+    });
+    expect(flattenStyle(dot()!.props.style).backgroundColor).toBe(
+      colors.textMuted
+    );
+  });
+
+  it("a failed NetInfo.fetch is swallowed and leaves the dot hidden (unknown)", async () => {
+    mockNetInfoFetch.mockRejectedValueOnce(new Error("netinfo unavailable"));
+    const renderer = await mountScreen();
+    const dot = renderer.root.findAllByType(View).find((node) => {
+      const s = flattenStyle(node.props.style);
+      return s.width === 14 && s.height === 14 && s.borderRadius === 7;
+    });
+    expect(dot).toBeUndefined();
+  });
+
+  it("pull refresh with attendance OFF refreshes jobs but never the punch summary", async () => {
+    mockAccessSnapshot = {
+      status: "ready",
+      access: { attendanceAccess: "none" },
+    };
+    const renderer = await mountScreen();
+    mockLastPunchProps = null;
+    await act(async () => {
+      renderer.root.findByProps({ testID: "today-refresh" }).props.onRefresh();
+    });
+    expect(mockJobsStore.refreshToday).toHaveBeenCalledTimes(1);
+    expect(mockSummaryHook.refreshNow).not.toHaveBeenCalled();
+    expect(mockLastPunchProps).toBeNull();
+  });
+
+  it("the compact empty-day Refresh control runs the full pull refresh path", async () => {
+    mockAccessSnapshot = {
+      status: "ready",
+      access: { attendanceAccess: "active" },
+    };
+    const renderer = await mountScreen();
+    const refresh = renderer.root
+      .findAllByProps({ accessibilityLabel: "Refresh schedule" })
+      .find((n) => typeof n.props.onPress === "function");
+    expect(refresh).toBeDefined();
+    await act(async () => {
+      refresh!.props.onPress();
+    });
+    expect(mockJobsStore.refreshToday).toHaveBeenCalledTimes(1);
+    expect(mockSummaryHook.refreshNow).toHaveBeenCalledTimes(1);
+  });
+
+  it("reserves bottom clearance for the list while the push card is visible", async () => {
+    const renderer = await mountScreen();
+    const list = renderer.root.findByType(SectionList);
+    const hasClearance = () =>
+      (list.props.contentContainerStyle as unknown[])
+        .map(flattenStyle)
+        .some((s) => s.paddingBottom === 96);
+
+    expect(mockPushVisibleCallbacks.length).toBeGreaterThan(0);
+    await act(async () => {
+      mockPushVisibleCallbacks[mockPushVisibleCallbacks.length - 1](true);
+    });
+    expect(hasClearance()).toBe(true);
+    await act(async () => {
+      mockPushVisibleCallbacks[mockPushVisibleCallbacks.length - 1](false);
+    });
+    expect(hasClearance()).toBe(false);
   });
 });
