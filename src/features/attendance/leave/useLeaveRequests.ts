@@ -11,16 +11,16 @@
  * refresh of the ACTIVE filter only (announced), and the cursor-scoped
  * load-more. The screen renders; this decides.
  */
-import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
-import { AccessibilityInfo, AppState } from 'react-native';
-import { attendanceLeaveService } from '../../../services';
+import { useCallback, useEffect, useReducer, useRef, useState } from "react";
+import { AccessibilityInfo, AppState } from "react-native";
+import { attendanceLeaveService } from "../../../services";
 import {
   LEAVE_FILTERS,
   initialRequestsState,
   requestsReducer,
   type LeaveCounts,
   type LeaveFilter,
-} from './requestsModel';
+} from "./requestsModel";
 
 const PAGE_SIZE = 20;
 /** The search needle's commit debounce — typing never fires per keystroke. */
@@ -30,14 +30,18 @@ const SEARCH_MAX_LENGTH = 100;
 
 /** The hook only subscribes to focus — the structural slice it needs. */
 type FocusNavigation = {
-  addListener: (event: 'focus', cb: () => void) => () => void;
+  addListener: (event: "focus", cb: () => void) => () => void;
 };
 
 export function useLeaveRequests(
   navigation: FocusNavigation,
-  initialFilter: LeaveFilter,
+  initialFilter: LeaveFilter
 ) {
-  const [state, dispatch] = useReducer(requestsReducer, undefined, initialRequestsState);
+  const [state, dispatch] = useReducer(
+    requestsReducer,
+    undefined,
+    initialRequestsState
+  );
   const [activeFilter, setActiveFilter] = useState<LeaveFilter>(initialFilter);
   const [refreshing, setRefreshing] = useState(false);
   // WHICH filter's refresh failed — the notice must not bleed onto another
@@ -55,7 +59,10 @@ export function useLeaveRequests(
   // response could resolve out of order under a newer needle/landing and
   // overwrite the fresher list (found in the code review, 2026-11-26).
   const fetchSeq = useRef<Record<LeaveFilter, number>>(
-    Object.fromEntries(LEAVE_FILTERS.map(filter => [filter, 0])) as Record<LeaveFilter, number>,
+    Object.fromEntries(LEAVE_FILTERS.map((filter) => [filter, 0])) as Record<
+      LeaveFilter,
+      number
+    >
   );
 
   useEffect(() => {
@@ -73,17 +80,17 @@ export function useLeaveRequests(
   const fetchFirst = useCallback((filter: LeaveFilter, qFor?: string) => {
     const q = qFor ?? stateRef.current.q;
     const seq = ++fetchSeq.current[filter];
-    dispatch({ type: 'pageStart', filter });
+    dispatch({ type: "pageStart", filter });
     attendanceLeaveService
       .listOwnerLeave({
-        ...(filter === 'all' ? {} : { status: filter }),
-        ...(q === '' ? {} : { q }),
+        ...(filter === "all" ? {} : { status: filter }),
+        ...(q === "" ? {} : { q }),
         limit: PAGE_SIZE,
       })
-      .then(res => {
+      .then((res) => {
         if (!mounted.current || fetchSeq.current[filter] !== seq) return;
         dispatch({
-          type: 'pageSuccess',
+          type: "pageSuccess",
           filter,
           items: res.data,
           nextCursor: res.nextCursor,
@@ -93,7 +100,7 @@ export function useLeaveRequests(
       })
       .catch(() => {
         if (!mounted.current || fetchSeq.current[filter] !== seq) return;
-        dispatch({ type: 'pageError', filter });
+        dispatch({ type: "pageError", filter });
         setRefreshFailed(filter);
       });
   }, []);
@@ -105,7 +112,7 @@ export function useLeaveRequests(
       .leaveSummary()
       .then((summary: { counts: LeaveCounts }) => {
         if (!mounted.current) return;
-        dispatch({ type: 'countsSuccess', counts: summary.counts });
+        dispatch({ type: "countsSuccess", counts: summary.counts });
       })
       .catch(() => {
         // Quiet: the pills and totals line render bare until the next
@@ -126,11 +133,11 @@ export function useLeaveRequests(
   // (its success would append the pre-refresh page onto the replaced list
   // and replay a stale cursor) — defer via the stale mark (17-6 review P2).
   useEffect(() => {
-    return navigation.addListener('focus', () => {
+    return navigation.addListener("focus", () => {
       const filter = activeRef.current;
       refreshCounts();
       if (stateRef.current.pages[filter].loading) {
-        dispatch({ type: 'markStale' });
+        dispatch({ type: "markStale" });
         return;
       }
       if (stateRef.current.pages[filter].loaded) fetchFirst(filter);
@@ -140,11 +147,14 @@ export function useLeaveRequests(
   // Foregrounding: the cache may be hours old — mark everything stale and
   // silently refresh the visible filter; the others refetch on re-entry.
   useEffect(() => {
-    const sub = AppState.addEventListener('change', appState => {
-      if (appState !== 'active') return;
-      dispatch({ type: 'markStale' });
+    const sub = AppState.addEventListener("change", (appState) => {
+      if (appState !== "active") return;
+      dispatch({ type: "markStale" });
       const filter = activeRef.current;
-      if (!stateRef.current.pages[filter].loading && stateRef.current.pages[filter].loaded) {
+      if (
+        !stateRef.current.pages[filter].loading &&
+        stateRef.current.pages[filter].loaded
+      ) {
         fetchFirst(filter);
       }
       refreshCounts();
@@ -158,13 +168,13 @@ export function useLeaveRequests(
     (raw: string) => {
       const q = raw.trim().slice(0, SEARCH_MAX_LENGTH);
       if (q === stateRef.current.q) return;
-      dispatch({ type: 'qCommitted', q });
+      dispatch({ type: "qCommitted", q });
       // The needle change resets every filter's page — every in-flight
       // response (any filter, any kind) belongs to the old needle's world.
       for (const filter of LEAVE_FILTERS) fetchSeq.current[filter] += 1;
       fetchFirst(activeRef.current, q);
     },
-    [fetchFirst],
+    [fetchFirst]
   );
 
   /** Debounced search input — typing schedules a commit; each keystroke
@@ -173,13 +183,16 @@ export function useLeaveRequests(
   const searchInput = useCallback(
     (raw: string) => {
       if (searchTimer.current) clearTimeout(searchTimer.current);
-      if (raw.trim() === '') {
-        commitSearch('');
+      if (raw.trim() === "") {
+        commitSearch("");
         return;
       }
-      searchTimer.current = setTimeout(() => commitSearch(raw), SEARCH_DEBOUNCE_MS);
+      searchTimer.current = setTimeout(
+        () => commitSearch(raw),
+        SEARCH_DEBOUNCE_MS
+      );
     },
-    [commitSearch],
+    [commitSearch]
   );
 
   /** Consume a merged `{ tab }` landing param (read-once-then-clear): the
@@ -195,7 +208,7 @@ export function useLeaveRequests(
       fetchFirst(filter);
       refreshCounts();
     },
-    [fetchFirst, refreshCounts],
+    [fetchFirst, refreshCounts]
   );
 
   const switchFilter = useCallback(
@@ -209,12 +222,12 @@ export function useLeaveRequests(
         // it (and a load-more's success would append pre-refresh rows
         // onto the replaced list). Defer via the stale mark — the focus
         // handler's posture, applied to the pill switch.
-        dispatch({ type: 'markStale' });
+        dispatch({ type: "markStale" });
         return;
       }
       if (!target.loaded || stateRef.current.stale[filter]) fetchFirst(filter);
     },
-    [activeFilter, fetchFirst],
+    [activeFilter, fetchFirst]
   );
 
   // Pull-to-refresh resets the ACTIVE filter only; announced to screen
@@ -225,31 +238,31 @@ export function useLeaveRequests(
     const filter = activeFilter;
     setRefreshing(true);
     setRefreshFailed(null);
-    dispatch({ type: 'pageStart', filter });
+    dispatch({ type: "pageStart", filter });
     // The epoch this refresh belongs to — a q commit or a newer fetch
     // invalidates the response (its rows predate the reset).
     const seq = fetchSeq.current[filter];
     const q = stateRef.current.q;
     attendanceLeaveService
       .listOwnerLeave({
-        ...(filter === 'all' ? {} : { status: filter }),
-        ...(q === '' ? {} : { q }),
+        ...(filter === "all" ? {} : { status: filter }),
+        ...(q === "" ? {} : { q }),
         limit: PAGE_SIZE,
       })
-      .then(res => {
+      .then((res) => {
         if (!mounted.current || fetchSeq.current[filter] !== seq) return;
         dispatch({
-          type: 'pageSuccess',
+          type: "pageSuccess",
           filter,
           items: res.data,
           nextCursor: res.nextCursor,
           hasMore: res.hasMore,
         });
-        AccessibilityInfo.announceForAccessibility('Leave requests updated');
+        AccessibilityInfo.announceForAccessibility("Leave requests updated");
       })
       .catch(() => {
         if (!mounted.current || fetchSeq.current[filter] !== seq) return;
-        dispatch({ type: 'pageError', filter });
+        dispatch({ type: "pageError", filter });
         setRefreshFailed(filter);
       })
       .finally(() => {
@@ -263,7 +276,7 @@ export function useLeaveRequests(
     const filter = activeFilter;
     const page = stateRef.current.pages[filter];
     if (page.loading || page.endReached || page.cursor == null) return;
-    dispatch({ type: 'loadMoreStart', filter });
+    dispatch({ type: "loadMoreStart", filter });
     // No epoch bump — the load-more belongs to the CURRENT epoch; a q
     // commit or a first-page fetch mid-flight invalidates its response
     // (appending old-needle rows onto a reset page is unrepresentable).
@@ -271,15 +284,15 @@ export function useLeaveRequests(
     const q = stateRef.current.q;
     attendanceLeaveService
       .listOwnerLeave({
-        ...(filter === 'all' ? {} : { status: filter }),
-        ...(q === '' ? {} : { q }),
+        ...(filter === "all" ? {} : { status: filter }),
+        ...(q === "" ? {} : { q }),
         cursor: page.cursor,
         limit: PAGE_SIZE,
       })
-      .then(res => {
+      .then((res) => {
         if (!mounted.current || fetchSeq.current[filter] !== seq) return;
         dispatch({
-          type: 'loadMoreSuccess',
+          type: "loadMoreSuccess",
           filter,
           items: res.data,
           nextCursor: res.nextCursor,
@@ -288,7 +301,7 @@ export function useLeaveRequests(
       })
       .catch(() => {
         if (!mounted.current || fetchSeq.current[filter] !== seq) return;
-        dispatch({ type: 'loadMoreError', filter });
+        dispatch({ type: "loadMoreError", filter });
       });
   }, [activeFilter]);
 

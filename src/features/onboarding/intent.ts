@@ -7,18 +7,18 @@
  * dead end, never a second account type. Only the employee-side mismatch
  * gets a correction line; the owner-side mismatch routes silently.
  */
-import type { UserRole } from '../../services';
+import type { UserRole } from "../../services";
 
-export type OnboardingIntent = 'owner' | 'staff';
+export type OnboardingIntent = "owner" | "staff";
 
 /** One-line correction shown above the tour when intent and reality differ. */
 export function mismatchNotice(
   intent: OnboardingIntent | null,
-  role: UserRole | null,
+  role: UserRole | null
 ): string | null {
   if (!intent) return null;
-  if (intent === 'owner' && role === 'employee') {
-    return 'This number is registered as a field employee \u2014 here\u2019s the employee app.';
+  if (intent === "owner" && role === "employee") {
+    return "This number is registered as a field employee \u2014 here\u2019s the employee app.";
   }
   return null;
 }

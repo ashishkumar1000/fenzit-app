@@ -20,25 +20,41 @@
 import {
   formatOffsetInstantTime,
   formatWorkedMinutes,
-} from '../../../utils/offsetInstant';
-import type { DayStatusRow } from '../../../services/resources/attendanceDayStatus';
-import { DAY_STATUS_LABELS } from '../../../services/resources/attendanceDayStatus';
-import type { MonthStatusesScope } from './useMonthStatuses';
+} from "../../../utils/offsetInstant";
+import type { DayStatusRow } from "../../../services/resources/attendanceDayStatus";
+import { DAY_STATUS_LABELS } from "../../../services/resources/attendanceDayStatus";
+import type { MonthStatusesScope } from "./useMonthStatuses";
 
 const WEEKDAY_NAMES = [
-  'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday',
+  "Sunday",
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
 ];
 
 const MONTH_NAMES = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December',
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
 ];
 
 /** "2026-09-14" → "14 September" (fixed English, no locale). */
 export function dayMonthLabel(workDate: string): string {
   const month = Number(workDate.slice(5, 7));
   const day = Number(workDate.slice(8, 10));
-  return `${day} ${MONTH_NAMES[month - 1] ?? ''}`.trim();
+  return `${day} ${MONTH_NAMES[month - 1] ?? ""}`.trim();
 }
 
 /** "2026-09-14" → "Monday, 14 September" — the sheet title (the mock's
@@ -48,7 +64,8 @@ export function daySheetTitle(workDate: string): string {
   const year = Number(workDate.slice(0, 4));
   const month = Number(workDate.slice(5, 7));
   const day = Number(workDate.slice(8, 10));
-  const weekday = WEEKDAY_NAMES[new Date(Date.UTC(year, month - 1, day)).getUTCDay()];
+  const weekday =
+    WEEKDAY_NAMES[new Date(Date.UTC(year, month - 1, day)).getUTCDay()];
   return `${weekday}, ${dayMonthLabel(workDate)}`;
 }
 
@@ -56,14 +73,12 @@ export function daySheetTitle(workDate: string): string {
  *  never guesses the geofence radius); null renders nothing. */
 export function distanceSuffix(
   distanceM: number | null,
-  officeName: string | null,
+  officeName: string | null
 ): string {
-  if (distanceM == null) return '';
+  if (distanceM == null) return "";
   const metres = Math.round(distanceM);
-  if (metres === 0) return ' · At the office';
-  return officeName
-    ? ` · ${metres} m from ${officeName}`
-    : ` · ${metres} m`;
+  if (metres === 0) return " · At the office";
+  return officeName ? ` · ${metres} m from ${officeName}` : ` · ${metres} m`;
 }
 
 /**
@@ -77,7 +92,7 @@ export function instantValue(
   iso: string | null,
   distanceM: number | null,
   officeName: string | null,
-  workDate: string,
+  workDate: string
 ): string | null {
   const time = formatOffsetInstantTime(iso);
   if (time == null) return null;
@@ -96,7 +111,7 @@ export function workedValue(row: DayStatusRow): string | null {
 
 /** The day's display label ("Present", …) — the no-row case is Not tracked. */
 export function dayLabel(row: DayStatusRow | null): string {
-  return DAY_STATUS_LABELS[row?.status ?? 'not_tracked'];
+  return DAY_STATUS_LABELS[row?.status ?? "not_tracked"];
 }
 
 /**
@@ -111,11 +126,11 @@ export function dayLabel(row: DayStatusRow | null): string {
 export function canCorrectDay(
   day: DayStatusRow | null,
   today: string | null,
-  scope: MonthStatusesScope,
+  scope: MonthStatusesScope
 ): boolean {
-  if (scope.kind !== 'owner') return false;
+  if (scope.kind !== "owner") return false;
   if (day == null || today == null) return false;
-  if (day.status === 'not_tracked') return false;
+  if (day.status === "not_tracked") return false;
   return day.workDate <= today;
 }
 
@@ -131,9 +146,9 @@ export function isLeaveDay(day: DayStatusRow | null): boolean {
   if (day == null) return false;
   return (
     day.leaveRequestId != null ||
-    day.status === 'leave' ||
-    day.status === 'half_day_leave' ||
-    day.markers.includes('leave_pending')
+    day.status === "leave" ||
+    day.status === "half_day_leave" ||
+    day.markers.includes("leave_pending")
   );
 }
 
@@ -145,7 +160,7 @@ export function isLeaveDay(day: DayStatusRow | null): boolean {
  */
 export function canCancelLeaveDay(
   day: DayStatusRow | null,
-  today: string | null,
+  today: string | null
 ): boolean {
   if (day == null || today == null) return false;
   if (day.leaveRequestId == null) return false;
@@ -163,10 +178,10 @@ export function canCancelLeaveDay(
  */
 export function canConvertHalfDay(
   day: DayStatusRow | null,
-  today: string | null,
+  today: string | null
 ): boolean {
   if (day == null || today == null) return false;
-  if (day.status !== 'half_day_leave') return false;
+  if (day.status !== "half_day_leave") return false;
   return day.workDate > today;
 }
 
@@ -180,7 +195,7 @@ export function canConvertHalfDay(
 export function buildOffsetInstant(
   workDate: string,
   time: string,
-  offset: string,
+  offset: string
 ): string {
   return `${workDate}T${time}:00${offset}`;
 }
@@ -202,11 +217,11 @@ export function tenantOffsetFromCarried(
 ): string {
   for (const iso of instants) {
     if (iso == null) continue;
-    if (iso.endsWith('Z')) return '+00:00';
+    if (iso.endsWith("Z")) return "+00:00";
     const tail = iso.slice(-6);
     if (/^[+-]\d{2}:\d{2}$/.test(tail)) return tail;
   }
-  return '+05:30';
+  return "+05:30";
 }
 
 /**
@@ -217,8 +232,8 @@ export function tenantOffsetFromCarried(
  */
 export function dayTimesLine(row: DayStatusRow | null): string | null {
   const times = [row?.checkinAt, row?.checkoutAt]
-    .map(iso => formatOffsetInstantTime(iso))
+    .map((iso) => formatOffsetInstantTime(iso))
     .filter((time): time is string => time != null);
   if (times.length === 0) return null;
-  return times.join(' – ');
+  return times.join(" – ");
 }

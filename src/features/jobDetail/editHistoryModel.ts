@@ -14,8 +14,8 @@
  * resolve a MOVED name, so those render as "X changed" without values
  * instead of a bare UUID.
  */
-import type { ActivityLogEntry } from '../../services';
-import { formatIstDateTimeLabel } from '../../utils/istDate';
+import type { ActivityLogEntry } from "../../services";
+import { formatIstDateTimeLabel } from "../../utils/istDate";
 
 export interface EditChangeRow {
   /** Plain-English field label ("Start time", "Location"). */
@@ -29,34 +29,39 @@ export interface EditChangeRow {
 }
 
 const FIELD_LABELS: Record<string, string> = {
-  description: 'Description',
-  scheduledStart: 'Start time',
-  scheduledEnd: 'End time',
-  notesForTechnician: 'Notes',
-  priority: 'Priority',
-  serviceLocation: 'Location',
-  skillId: 'Skill',
-  customerId: 'Customer',
-  technicianId: 'Employee',
+  description: "Description",
+  scheduledStart: "Start time",
+  scheduledEnd: "End time",
+  notesForTechnician: "Notes",
+  priority: "Priority",
+  serviceLocation: "Location",
+  skillId: "Skill",
+  customerId: "Customer",
+  technicianId: "Employee",
 };
 
 /** Fields whose before/after are UUIDs — not displayable from the log. */
-const ID_FIELDS = new Set(['skillId', 'customerId', 'technicianId']);
+const ID_FIELDS = new Set(["skillId", "customerId", "technicianId"]);
 
-const isText = (v: unknown): v is string => typeof v === 'string' && v.trim().length > 0;
+const isText = (v: unknown): v is string =>
+  typeof v === "string" && v.trim().length > 0;
 
 /** ISO timestamp → "13 Nov, 7:00 pm" in IST wall-clock (NOT the device's
  *  timezone — see formatIstDateTimeLabel); anything else renders "—". */
 function formatValue(field: string, value: unknown): string {
-  if (field === 'scheduledStart' || field === 'scheduledEnd') {
-    if (!isText(value)) return '—';
-    return formatIstDateTimeLabel(value) ?? '—';
+  if (field === "scheduledStart" || field === "scheduledEnd") {
+    if (!isText(value)) return "—";
+    return formatIstDateTimeLabel(value) ?? "—";
   }
-  if (field === 'priority') {
-    if (!isText(value)) return '—';
-    return value === 'urgent' ? 'Urgent' : value === 'normal' ? 'Normal' : value;
+  if (field === "priority") {
+    if (!isText(value)) return "—";
+    return value === "urgent"
+      ? "Urgent"
+      : value === "normal"
+        ? "Normal"
+        : value;
   }
-  if (!isText(value)) return '—';
+  if (!isText(value)) return "—";
   return value.length > 60 ? `${value.slice(0, 60)}…` : value;
 }
 
@@ -67,12 +72,15 @@ function formatValue(field: string, value: unknown): string {
  * label alone, as it always has.
  */
 export function editChangeRows(entry: ActivityLogEntry): EditChangeRow[] {
-  if (entry.eventType !== 'job_edited') return [];
-  const changes = entry.metadata?.['changes'];
-  if (!changes || typeof changes !== 'object' || Array.isArray(changes)) return [];
+  if (entry.eventType !== "job_edited") return [];
+  const changes = entry.metadata?.["changes"];
+  if (!changes || typeof changes !== "object" || Array.isArray(changes))
+    return [];
   const rows: EditChangeRow[] = [];
-  for (const [field, raw] of Object.entries(changes as Record<string, unknown>)) {
-    if (!raw || typeof raw !== 'object') continue;
+  for (const [field, raw] of Object.entries(
+    changes as Record<string, unknown>
+  )) {
+    if (!raw || typeof raw !== "object") continue;
     const { before, after } = raw as { before?: unknown; after?: unknown };
     if (ID_FIELDS.has(field)) {
       rows.push({

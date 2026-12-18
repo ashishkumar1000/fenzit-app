@@ -24,10 +24,10 @@
  *     the parallel `officesService.list()` fallback runs only while the
  *     envelope carries none; its failure just hides the pill.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { fetchDashboard, officesService } from '../../../services';
-import type { AttendanceDashboardData } from '../../../services';
-import { LOAD_ERROR_COPY } from './LoadErrorRetry';
+import { useCallback, useEffect, useRef, useState } from "react";
+import { fetchDashboard, officesService } from "../../../services";
+import type { AttendanceDashboardData } from "../../../services";
+import { LOAD_ERROR_COPY } from "./LoadErrorRetry";
 
 /** The pick payload the filter sheet commits — null = "All offices". */
 export type DashboardOfficePick = { id: string; name: string } | null;
@@ -79,8 +79,8 @@ export function useDashboardData() {
   const lastGoodPickRef = useRef<{ id: string; name: string } | null>(null);
   const seqRef = useRef(0);
   const /** The office count for the Sites pill — null while never known
-         *  (the pill hides rather than shows a made-up number); a failed
-         *  fallback keeps the last count it had from an envelope. */
+     *  (the pill hides rather than shows a made-up number); a failed
+     *  fallback keeps the last count it had from an envelope. */
     [officeCount, setOfficeCount] = useState<number | null>(null);
 
   const load = useCallback(async () => {
@@ -100,9 +100,9 @@ export function useDashboardData() {
     if (dataRef.current === null || dataRef.current.offices === null) {
       void officesService
         .list()
-        .then(list => {
+        .then((list) => {
           if (seq !== seqRef.current) return;
-          setOfficeCount(prev => prev ?? list.length);
+          setOfficeCount((prev) => prev ?? list.length);
         })
         .catch(() => {
           if (seq !== seqRef.current) return;
@@ -117,7 +117,7 @@ export function useDashboardData() {
       lastGoodPickRef.current =
         fetchOfficeId === null
           ? null
-          : { id: fetchOfficeId, name: fetchOfficeName ?? '' };
+          : { id: fetchOfficeId, name: fetchOfficeName ?? "" };
       setData(res);
       setFirstLoadError(null);
       setRefetchError(false);
@@ -136,7 +136,7 @@ export function useDashboardData() {
         officeIdRef.current = lastGood?.id ?? null;
         pickedNameRef.current = lastGood?.name ?? null;
         setPickedOffice(
-          lastGood ? { id: lastGood.id, name: lastGood.name } : null,
+          lastGood ? { id: lastGood.id, name: lastGood.name } : null
         );
       }
       if (dataRef.current === null) {
@@ -153,17 +153,14 @@ export function useDashboardData() {
    *  refetches never shimmer (same-scope silent in-place updates — a
    *  PICK changes scope, so the previous office's numbers may not sit
    *  under the new office's name). */
-  const runWithShimmer = useCallback(
-    (op: () => Promise<void>) => {
-      shimmerRefs.current += 1;
-      setManualShimmer(true);
-      void op().finally(() => {
-        shimmerRefs.current -= 1;
-        if (shimmerRefs.current === 0) setManualShimmer(false);
-      });
-    },
-    [],
-  );
+  const runWithShimmer = useCallback((op: () => Promise<void>) => {
+    shimmerRefs.current += 1;
+    setManualShimmer(true);
+    void op().finally(() => {
+      shimmerRefs.current -= 1;
+      if (shimmerRefs.current === 0) setManualShimmer(false);
+    });
+  }, []);
 
   /** The manual Refresh press ALSO re-shows the card shimmer — only
    *  manual; focus/AppState refetches stay silent (the D10 discipline). */
@@ -184,7 +181,7 @@ export function useDashboardData() {
       setPickedOffice(office);
       runWithShimmer(load);
     },
-    [load, runWithShimmer],
+    [load, runWithShimmer]
   );
 
   return {

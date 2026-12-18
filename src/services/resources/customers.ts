@@ -10,9 +10,9 @@
  *
  * Owner-only: a technician JWT gets 403. Rejects with `ApiError` on failure.
  */
-import { apiClient } from '../api/apiClient';
-import type { Paginated } from '../api/pagination';
-import type { JobServiceType, JobStatusApi } from './jobs';
+import { apiClient } from "../api/apiClient";
+import type { Paginated } from "../api/pagination";
+import type { JobServiceType, JobStatusApi } from "./jobs";
 
 export interface CreateCustomerRequest {
   name: string;
@@ -50,7 +50,7 @@ export interface CreateCustomerRequest {
  * the row straight into a list store must default them (a fresh customer has
  * no jobs), e.g. `upsertCustomer`.
  */
-export type CreatedCustomer = Omit<ApiCustomer, 'jobCount' | 'lastJobDate'>;
+export type CreatedCustomer = Omit<ApiCustomer, "jobCount" | "lastJobDate">;
 
 /**
  * `POST /customers` — creates a customer for the owner's tenant.
@@ -60,7 +60,7 @@ export type CreatedCustomer = Omit<ApiCustomer, 'jobCount' | 'lastJobDate'>;
  *   409 duplicate phone number · 422 validation error
  */
 async function create(input: CreateCustomerRequest): Promise<CreatedCustomer> {
-  const res = await apiClient.post<CreatedCustomer>('/customers', input);
+  const res = await apiClient.post<CreatedCustomer>("/customers", input);
   return res.data;
 }
 
@@ -102,7 +102,7 @@ export interface UpdateCustomerRequest {
  */
 async function update(
   id: string,
-  patch: UpdateCustomerRequest,
+  patch: UpdateCustomerRequest
 ): Promise<CreatedCustomer> {
   const res = await apiClient.patch<CreatedCustomer>(`/customers/${id}`, patch);
   return res.data;
@@ -155,7 +155,7 @@ export interface ApiCustomer {
  * than loop indefinitely.
  */
 async function list(cursor?: string): Promise<Paginated<ApiCustomer>> {
-  const res = await apiClient.get<Paginated<ApiCustomer>>('/customers', {
+  const res = await apiClient.get<Paginated<ApiCustomer>>("/customers", {
     ...(cursor ? { params: { cursor } } : {}),
   });
   return res.data;
@@ -211,7 +211,7 @@ export interface CustomerDetail {
    * Optional on the type: older cached profiles may predate the field.
    */
   addressDetails?: string | null;
-  createdVia: 'manual' | 'job_creation';
+  createdVia: "manual" | "job_creation";
   createdAt: string;
   tenantId: string;
   jobHistory: Paginated<JobHistoryItem>;
@@ -229,7 +229,7 @@ export interface CustomerDetail {
 async function getById(
   id: string,
   cursor?: string,
-  signal?: AbortSignal,
+  signal?: AbortSignal
 ): Promise<CustomerDetail> {
   const res = await apiClient.get<CustomerDetail>(`/customers/${id}`, {
     ...(cursor ? { params: { cursor } } : {}),
@@ -263,7 +263,7 @@ async function listAll(): Promise<ApiCustomer[]> {
     if (!envelope.hasMore || !envelope.nextCursor) break;
     if (envelope.nextCursor === cursor) {
       console.warn(
-        '[customerService.listAll] nextCursor did not advance — stopping. Is the cursor query param named something other than `cursor`?',
+        "[customerService.listAll] nextCursor did not advance — stopping. Is the cursor query param named something other than `cursor`?"
       );
       break;
     }

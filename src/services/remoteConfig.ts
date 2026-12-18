@@ -22,9 +22,9 @@
  * behavior (forward-compatibility constraint: old binaries must keep
  * working as the server grows the key set).
  */
-import { Platform } from 'react-native';
-import { API_BASE_URL, API_TIMEOUT } from '../config';
-import { storage } from './storage';
+import { Platform } from "react-native";
+import { API_BASE_URL, API_TIMEOUT } from "../config";
+import { storage } from "./storage";
 
 export interface RemoteConfigValues {
   /** Legacy minimum version (both platforms). Fallback only when a platform key is missing. */
@@ -54,21 +54,21 @@ export interface RemoteConfigValues {
  * must fail safe to current behavior when the server is unreachable.
  */
 export const REMOTE_CONFIG_DEFAULTS: RemoteConfigValues = {
-  min_supported_version: '1.0.0',
-  force_update_message: 'Please update the Fenzit app to continue.',
-  min_supported_version_android: '1.0.0',
-  min_supported_version_ios: '1.0.0',
-  force_update_message_android: 'Please update the Fenzit app to continue.',
-  force_update_message_ios: 'Please update the Fenzit app to continue.',
-  store_url_android: '',
-  store_url_ios: '',
-  support_email: 'hello@fenzit.com',
-  support_phone: '+91 92792 30451',
+  min_supported_version: "1.0.0",
+  force_update_message: "Please update the Fenzit app to continue.",
+  min_supported_version_android: "1.0.0",
+  min_supported_version_ios: "1.0.0",
+  force_update_message_android: "Please update the Fenzit app to continue.",
+  force_update_message_ios: "Please update the Fenzit app to continue.",
+  store_url_android: "",
+  store_url_ios: "",
+  support_email: "hello@fenzit.com",
+  support_phone: "+91 92792 30451",
   api_timeout_ms: API_TIMEOUT,
-  maintenance_banner: '',
+  maintenance_banner: "",
 };
 
-const STORAGE_KEY = 'remoteConfig.v1';
+const STORAGE_KEY = "remoteConfig.v1";
 const FETCH_DEADLINE_MS = 5_000;
 /** Foreground-refetch throttle; a cold start always fetches. */
 const MIN_REFRESH_INTERVAL_MS = 15 * 60 * 1000;
@@ -77,46 +77,50 @@ type Listener = (values: RemoteConfigValues) => void;
 const listeners = new Set<Listener>();
 
 function pickKnown(raw: unknown): Partial<RemoteConfigValues> {
-  if (!raw || typeof raw !== 'object') return {};
+  if (!raw || typeof raw !== "object") return {};
   const record = raw as Record<string, unknown>;
   const picked: Partial<RemoteConfigValues> = {};
-  if (typeof record.min_supported_version === 'string') {
+  if (typeof record.min_supported_version === "string") {
     picked.min_supported_version = record.min_supported_version;
   }
-  if (typeof record.force_update_message === 'string') {
+  if (typeof record.force_update_message === "string") {
     picked.force_update_message = record.force_update_message;
   }
   // Legacy keys seed a platform key only when the server did not send that
   // platform key at all, so an older config keeps working unchanged.
   const legacyVersion = record.min_supported_version;
   const legacyMessage = record.force_update_message;
-  for (const platform of ['android', 'ios'] as const) {
+  for (const platform of ["android", "ios"] as const) {
     const versionKey = `min_supported_version_${platform}` as const;
     const messageKey = `force_update_message_${platform}` as const;
-    if (typeof record[versionKey] === 'string') picked[versionKey] = record[versionKey];
-    else if (typeof legacyVersion === 'string') picked[versionKey] = legacyVersion;
-    if (typeof record[messageKey] === 'string') picked[messageKey] = record[messageKey];
-    else if (typeof legacyMessage === 'string') picked[messageKey] = legacyMessage;
+    if (typeof record[versionKey] === "string")
+      picked[versionKey] = record[versionKey];
+    else if (typeof legacyVersion === "string")
+      picked[versionKey] = legacyVersion;
+    if (typeof record[messageKey] === "string")
+      picked[messageKey] = record[messageKey];
+    else if (typeof legacyMessage === "string")
+      picked[messageKey] = legacyMessage;
   }
-  if (typeof record.store_url_android === 'string') {
+  if (typeof record.store_url_android === "string") {
     picked.store_url_android = record.store_url_android;
   }
-  if (typeof record.store_url_ios === 'string') {
+  if (typeof record.store_url_ios === "string") {
     picked.store_url_ios = record.store_url_ios;
   }
-  if (typeof record.support_email === 'string') {
+  if (typeof record.support_email === "string") {
     picked.support_email = record.support_email;
   }
-  if (typeof record.support_phone === 'string') {
+  if (typeof record.support_phone === "string") {
     picked.support_phone = record.support_phone;
   }
   if (
-    typeof record.api_timeout_ms === 'number' &&
+    typeof record.api_timeout_ms === "number" &&
     Number.isFinite(record.api_timeout_ms)
   ) {
     picked.api_timeout_ms = record.api_timeout_ms;
   }
-  if (typeof record.maintenance_banner === 'string') {
+  if (typeof record.maintenance_banner === "string") {
     picked.maintenance_banner = record.maintenance_banner;
   }
   return picked;
@@ -125,7 +129,10 @@ function pickKnown(raw: unknown): Partial<RemoteConfigValues> {
 function loadMerged(): RemoteConfigValues {
   try {
     const raw = storage.getString(STORAGE_KEY);
-    return { ...REMOTE_CONFIG_DEFAULTS, ...pickKnown(raw ? JSON.parse(raw) : null) };
+    return {
+      ...REMOTE_CONFIG_DEFAULTS,
+      ...pickKnown(raw ? JSON.parse(raw) : null),
+    };
   } catch {
     return { ...REMOTE_CONFIG_DEFAULTS };
   }
@@ -181,7 +188,7 @@ export async function refreshRemoteConfig(force = false): Promise<boolean> {
   try {
     const response = await fetch(`${API_BASE_URL}/config/app`, {
       signal: controller.signal,
-      headers: { Accept: 'application/json' },
+      headers: { Accept: "application/json" },
     });
     if (!response.ok) {
       lastFetchStartedAtMs = 0;
@@ -197,7 +204,7 @@ export async function refreshRemoteConfig(force = false): Promise<boolean> {
   }
 }
 
-export type ForceUpdatePlatform = 'android' | 'ios';
+export type ForceUpdatePlatform = "android" | "ios";
 
 /** The force-update rule for one platform, ready for the gate and the screen. */
 export interface ForceUpdateRule {
@@ -209,7 +216,7 @@ export interface ForceUpdateRule {
 
 /** Android or iOS, from the running build. Anything that is not iOS is Android. */
 export function currentForceUpdatePlatform(): ForceUpdatePlatform {
-  return Platform.OS === 'ios' ? 'ios' : 'android';
+  return Platform.OS === "ios" ? "ios" : "android";
 }
 
 /**
@@ -219,18 +226,32 @@ export function currentForceUpdatePlatform(): ForceUpdatePlatform {
  */
 export function getForceUpdateRule(
   platform: ForceUpdatePlatform = currentForceUpdatePlatform(),
-  config: RemoteConfigValues = getRemoteConfig(),
+  config: RemoteConfigValues = getRemoteConfig()
 ): ForceUpdateRule {
-  const isIos = platform === 'ios';
-  const version = (isIos ? config.min_supported_version_ios : config.min_supported_version_android).trim();
-  const message = (isIos ? config.force_update_message_ios : config.force_update_message_android).trim();
-  const storeUrl = (isIos ? config.store_url_ios : config.store_url_android).trim();
+  const isIos = platform === "ios";
+  const version = (
+    isIos
+      ? config.min_supported_version_ios
+      : config.min_supported_version_android
+  ).trim();
+  const message = (
+    isIos
+      ? config.force_update_message_ios
+      : config.force_update_message_android
+  ).trim();
+  const storeUrl = (
+    isIos ? config.store_url_ios : config.store_url_android
+  ).trim();
   return {
     minVersion:
-      version || config.min_supported_version.trim() || REMOTE_CONFIG_DEFAULTS.min_supported_version,
+      version ||
+      config.min_supported_version.trim() ||
+      REMOTE_CONFIG_DEFAULTS.min_supported_version,
     message:
-      message || config.force_update_message.trim() || REMOTE_CONFIG_DEFAULTS.force_update_message,
-    storeUrl: storeUrl.startsWith('https://') ? storeUrl : '',
+      message ||
+      config.force_update_message.trim() ||
+      REMOTE_CONFIG_DEFAULTS.force_update_message,
+    storeUrl: storeUrl.startsWith("https://") ? storeUrl : "",
   };
 }
 
@@ -241,7 +262,7 @@ export function getForceUpdateRule(
  */
 export function compareVersions(a: string, b: string): number {
   const parse = (version: string) =>
-    version.split('.').map(part => parseInt(part, 10) || 0);
+    version.split(".").map((part) => parseInt(part, 10) || 0);
   const left = parse(a);
   const right = parse(b);
   for (let i = 0; i < Math.max(left.length, right.length); i += 1) {

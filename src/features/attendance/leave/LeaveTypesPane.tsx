@@ -16,21 +16,26 @@
  * gets the transport line, and a 403/404 refetches the catalog so a
  * vanished type cannot keep a stale card open.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import {
   AlarmClockCheck,
   Heart,
   Umbrella,
   VenetianMask,
-} from 'lucide-react-native';
-import type { ComponentType } from 'react';
-import { Button, EmptyState, InlineError, Skeleton } from '../../../components/ui';
-import { colors, radius, shadow, spacing, typography } from '../../../theme';
-import type { ApiError } from '../../../services/api/apiError';
-import { FALLBACK_ERROR_MESSAGE } from '../../../services/api/apiError';
-import { attendanceLeaveService, type LeaveTypeView } from '../../../services';
+} from "lucide-react-native";
+import type { ComponentType } from "react";
+import {
+  Button,
+  EmptyState,
+  InlineError,
+  Skeleton,
+} from "../../../components/ui";
+import { colors, radius, shadow, spacing, typography } from "../../../theme";
+import type { ApiError } from "../../../services/api/apiError";
+import { FALLBACK_ERROR_MESSAGE } from "../../../services/api/apiError";
+import { attendanceLeaveService, type LeaveTypeView } from "../../../services";
 import {
   classifyTypeSaveFailure,
   chipSubLabel,
@@ -42,13 +47,16 @@ import {
   patchBody,
   typeDirty,
   type LeaveTypeDraft,
-} from './leaveTypesModel';
-import { LeaveTypeEditorCard } from './LeaveTypeEditorCard';
-import { ScrollFade } from './ScrollFade';
+} from "./leaveTypesModel";
+import { LeaveTypeEditorCard } from "./LeaveTypeEditorCard";
+import { ScrollFade } from "./ScrollFade";
 
 /** The chip + header tile's glyph — web's CODE_GLYPH; the umbrella is the
  *  fallback for a legacy row. */
-const CODE_GLYPH: Record<string, ComponentType<{ size?: number; color?: string }>> = {
+const CODE_GLYPH: Record<
+  string,
+  ComponentType<{ size?: number; color?: string }>
+> = {
   earned: Umbrella,
   sick: VenetianMask,
   bereavement: Heart,
@@ -62,7 +70,10 @@ export function LeaveTypesPane() {
   const [drafts, setDrafts] = useState<Record<string, LeaveTypeDraft>>({});
   const [savingId, setSavingId] = useState<string | null>(null);
   const [savedId, setSavedId] = useState<string | null>(null);
-  const [saveError, setSaveError] = useState<{ id: string; message: string } | null>(null);
+  const [saveError, setSaveError] = useState<{
+    id: string;
+    message: string;
+  } | null>(null);
   const mounted = useRef(true);
   const loadingRef = useRef(false);
 
@@ -79,13 +90,16 @@ export function LeaveTypesPane() {
   const applyCatalog = useCallback((rows: LeaveTypeView[]) => {
     const ordered = orderLeaveTypes(rows);
     setTypes(ordered);
-    setDrafts(prev => {
+    setDrafts((prev) => {
       const next: Record<string, LeaveTypeDraft> = {};
-      for (const row of ordered) next[row.id] = prev[row.id] ?? draftFromType(row);
+      for (const row of ordered)
+        next[row.id] = prev[row.id] ?? draftFromType(row);
       return next;
     });
-    setSelectedId(prev =>
-      prev && ordered.some(row => row.id === prev) ? prev : ordered[0]?.id ?? null,
+    setSelectedId((prev) =>
+      prev && ordered.some((row) => row.id === prev)
+        ? prev
+        : (ordered[0]?.id ?? null)
     );
   }, []);
 
@@ -98,11 +112,11 @@ export function LeaveTypesPane() {
     setLoadError(null);
     attendanceLeaveService
       .listCompanyLeaveTypes()
-      .then(rows => {
+      .then((rows) => {
         if (mounted.current) applyCatalog(rows);
       })
       .catch((err: ApiError) => {
-        if (!mounted.current || err.code === 'CANCELLED') return;
+        if (!mounted.current || err.code === "CANCELLED") return;
         setLoadError(err.message || FALLBACK_ERROR_MESSAGE);
       })
       .finally(() => {
@@ -114,12 +128,15 @@ export function LeaveTypesPane() {
     loadCatalog();
   }, [loadCatalog]);
 
-  const selected = types?.find(row => row.id === selectedId) ?? null;
+  const selected = types?.find((row) => row.id === selectedId) ?? null;
 
-  const changeDraft = useCallback((id: string, patch: Partial<LeaveTypeDraft>) => {
-    setDrafts(prev => ({ ...prev, [id]: { ...prev[id], ...patch } }));
-    setSavedId(prev => (prev === id ? null : prev));
-  }, []);
+  const changeDraft = useCallback(
+    (id: string, patch: Partial<LeaveTypeDraft>) => {
+      setDrafts((prev) => ({ ...prev, [id]: { ...prev[id], ...patch } }));
+      setSavedId((prev) => (prev === id ? null : prev));
+    },
+    []
+  );
 
   const save = useCallback(
     (type: LeaveTypeView) => {
@@ -133,15 +150,17 @@ export function LeaveTypesPane() {
       // 2026-11-26).
       const asleepSave = !draft.enabled;
       setSavingId(type.id);
-      setSaveError(prev => (prev?.id === type.id ? null : prev));
+      setSaveError((prev) => (prev?.id === type.id ? null : prev));
       attendanceLeaveService
         .patchLeaveType(type.id, body)
-        .then(row => {
+        .then((row) => {
           if (!mounted.current) return;
-          setTypes(prev =>
-            orderLeaveTypes((prev ?? []).map(item => (item.id === row.id ? row : item))),
+          setTypes((prev) =>
+            orderLeaveTypes(
+              (prev ?? []).map((item) => (item.id === row.id ? row : item))
+            )
           );
-          setDrafts(prev => {
+          setDrafts((prev) => {
             const fresh = draftFromType(row);
             if (!asleepSave) return { ...prev, [row.id]: fresh };
             // Keep the held rule drafts; only `enabled` follows the server.
@@ -166,12 +185,12 @@ export function LeaveTypesPane() {
           if (!mounted.current) return;
           setSavingId(null);
           const failure = classifyTypeSaveFailure(err);
-          if (failure.kind === 'cancelled') return;
+          if (failure.kind === "cancelled") return;
           setSaveError({ id: type.id, message: failure.message });
-          if (failure.kind === 'gone') loadCatalog();
+          if (failure.kind === "gone") loadCatalog();
         });
     },
-    [drafts, savingId, loadCatalog],
+    [drafts, savingId, loadCatalog]
   );
 
   if (types === null && loadError === null) {
@@ -204,7 +223,11 @@ export function LeaveTypesPane() {
       </View>
     );
   }
-  if (types === null || selected === null || drafts[selected.id] === undefined) {
+  if (
+    types === null ||
+    selected === null ||
+    drafts[selected.id] === undefined
+  ) {
     return null;
   }
 
@@ -225,26 +248,35 @@ export function LeaveTypesPane() {
   const validDays = rate && daysOk(selectedDraft.days);
   const postable = Object.keys(patchBody(selected, selectedDraft)).length > 0;
   const stickyDisabled =
-    savingId != null || !postable || (selectedDraft.enabled && rate && !validDays);
+    savingId != null ||
+    !postable ||
+    (selectedDraft.enabled && rate && !validDays);
 
   return (
     <View style={styles.pane}>
       <ScrollView
-        contentContainerStyle={[styles.content, stickyVisible && styles.contentWithBar]}
+        contentContainerStyle={[
+          styles.content,
+          stickyVisible && styles.contentWithBar,
+        ]}
         keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}>
+        showsVerticalScrollIndicator={false}
+      >
         <View style={styles.configuredRow}>
           <Text style={styles.sectionLabel}>Leave categories</Text>
-          <Text style={styles.configuredLine}>{configuredCount(types)} configured</Text>
+          <Text style={styles.configuredLine}>
+            {configuredCount(types)} configured
+          </Text>
         </View>
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.chipRow}>
-          {types.map(type => {
+          contentContainerStyle={styles.chipRow}
+        >
+          {types.map((type) => {
             const active = type.id === selectedId;
             const off = !type.enabled;
-            const Glyph = CODE_GLYPH[type.code ?? ''] ?? Umbrella;
+            const Glyph = CODE_GLYPH[type.code ?? ""] ?? Umbrella;
             // The unsaved-edit marker: a dirty chip carries the dot so an
             // admin who flips a rule and switches chip/tab can still SEE
             // that a save is pending (the editor's own Save button is below
@@ -256,7 +288,7 @@ export function LeaveTypesPane() {
                 key={type.id}
                 accessibilityRole="tab"
                 accessibilityState={{ selected: active }}
-                accessibilityLabel={`${type.name}, ${chipSubLabel(type)}${dirty ? ', unsaved changes' : ''}`}
+                accessibilityLabel={`${type.name}, ${chipSubLabel(type)}${dirty ? ", unsaved changes" : ""}`}
                 onPress={() => setSelectedId(type.id)}
                 style={({ pressed }) => [
                   styles.chip,
@@ -266,26 +298,43 @@ export function LeaveTypesPane() {
                   // styling agrees.
                   !active && off && styles.chipOff,
                   pressed && styles.chipPressed,
-                ]}>
+                ]}
+              >
                 <Glyph
                   size={15}
-                  color={active ? colors.surfaceCard : off ? colors.textMuted : colors.primary}
+                  color={
+                    active
+                      ? colors.surfaceCard
+                      : off
+                        ? colors.textMuted
+                        : colors.primary
+                  }
                 />
                 <View style={styles.chipTexts}>
                   <Text
                     numberOfLines={1}
                     style={
-                      active ? styles.chipNameActive : off ? styles.chipNameOff : styles.chipNameIdle
-                    }>
+                      active
+                        ? styles.chipNameActive
+                        : off
+                          ? styles.chipNameOff
+                          : styles.chipNameIdle
+                    }
+                  >
                     {type.name}
                   </Text>
                   <Text
                     numberOfLines={1}
-                    style={active ? styles.chipSubActive : styles.chipSubIdle}>
+                    style={active ? styles.chipSubActive : styles.chipSubIdle}
+                  >
                     {chipSubLabel(type)}
                   </Text>
                 </View>
-                {dirty ? <View style={active ? styles.chipDotActive : styles.chipDotIdle} /> : null}
+                {dirty ? (
+                  <View
+                    style={active ? styles.chipDotActive : styles.chipDotIdle}
+                  />
+                ) : null}
               </Pressable>
             );
           })}
@@ -302,14 +351,18 @@ export function LeaveTypesPane() {
             savingElsewhere={savingId != null && savingId !== selected.id}
             saved={savedId === selected.id}
             error={saveError?.id === selected.id ? saveError.message : null}
-            onChange={patch => changeDraft(selected.id, patch)}
+            onChange={(patch) => changeDraft(selected.id, patch)}
             onSave={() => save(selected)}
           />
         </View>
       </ScrollView>
       <ScrollFade />
       {stickyVisible ? (
-        <SafeAreaView edges={['bottom']} style={styles.stickyBar} pointerEvents="box-none">
+        <SafeAreaView
+          edges={["bottom"]}
+          style={styles.stickyBar}
+          pointerEvents="box-none"
+        >
           <View style={styles.stickyCard}>
             <View style={styles.stickyTexts}>
               <Text numberOfLines={1} style={styles.stickyName}>
@@ -317,8 +370,8 @@ export function LeaveTypesPane() {
               </Text>
               <Text numberOfLines={1} style={styles.stickyHint}>
                 {selectedDirty && !postable && !savingSelected
-                  ? 'Rule changes hold while the type is off.'
-                  : 'Unsaved changes'}
+                  ? "Rule changes hold while the type is off."
+                  : "Unsaved changes"}
               </Text>
             </View>
             <Button
@@ -326,7 +379,8 @@ export function LeaveTypesPane() {
               size="sm"
               loading={savingSelected}
               disabled={stickyDisabled}
-              onPress={() => save(selected)}>
+              onPress={() => save(selected)}
+            >
               Save
             </Button>
           </View>
@@ -339,7 +393,7 @@ export function LeaveTypesPane() {
 const styles = StyleSheet.create({
   centerBlock: {
     gap: spacing.s3,
-    alignItems: 'stretch',
+    alignItems: "stretch",
   },
   pane: {
     flex: 1,
@@ -353,14 +407,14 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.s8 + 68,
   },
   stickyBar: {
-    position: 'absolute',
+    position: "absolute",
     left: 0,
     right: 0,
     bottom: 0,
   },
   stickyCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s3,
     marginHorizontal: spacing.s4,
     marginBottom: spacing.s3,
@@ -386,22 +440,22 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
   },
   configuredRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     marginBottom: spacing.s2,
     paddingHorizontal: spacing.s1,
   },
   sectionLabel: {
     ...typography.caption,
-    fontWeight: '600',
+    fontWeight: "600",
     letterSpacing: 0.8,
-    textTransform: 'uppercase',
+    textTransform: "uppercase",
     color: colors.textMuted,
   },
   configuredLine: {
     ...typography.caption,
-    fontWeight: '600',
+    fontWeight: "600",
     color: colors.primary,
   },
   chipRow: {
@@ -409,8 +463,8 @@ const styles = StyleSheet.create({
     paddingRight: spacing.s4,
   },
   chip: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
     borderRadius: radius.pill,
     borderWidth: 1,
@@ -433,7 +487,7 @@ const styles = StyleSheet.create({
   },
   chipNameOff: {
     ...typography.caption,
-    fontWeight: '600',
+    fontWeight: "600",
     color: colors.textMuted,
   },
   chipPressed: {
@@ -441,12 +495,12 @@ const styles = StyleSheet.create({
   },
   chipNameActive: {
     ...typography.caption,
-    fontWeight: '600',
+    fontWeight: "600",
     color: colors.surfaceCard,
   },
   chipNameIdle: {
     ...typography.caption,
-    fontWeight: '600',
+    fontWeight: "600",
     color: colors.textStrong,
   },
   chipSubActive: {

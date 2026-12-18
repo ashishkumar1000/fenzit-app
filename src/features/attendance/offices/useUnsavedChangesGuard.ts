@@ -5,19 +5,23 @@
  * replays the held action. Saving or archiving calls `allowLeave()` first so
  * their own `goBack()` is never intercepted.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
-import type { NavigationAction, NavigationProp, ParamListBase } from '@react-navigation/native';
+import { useCallback, useEffect, useRef, useState } from "react";
+import type {
+  NavigationAction,
+  NavigationProp,
+  ParamListBase,
+} from "@react-navigation/native";
 
 export function useUnsavedChangesGuard(
-  navigation: Pick<NavigationProp<ParamListBase>, 'addListener' | 'dispatch'>,
-  dirty: boolean,
+  navigation: Pick<NavigationProp<ParamListBase>, "addListener" | "dispatch">,
+  dirty: boolean
 ) {
   const [askOpen, setAskOpen] = useState(false);
   const heldAction = useRef<NavigationAction | null>(null);
   const allowed = useRef(false);
 
   useEffect(() => {
-    return navigation.addListener('beforeRemove', (e) => {
+    return navigation.addListener("beforeRemove", (e) => {
       if (!dirty || allowed.current) return;
       e.preventDefault();
       heldAction.current = e.data.action;

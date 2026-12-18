@@ -14,7 +14,7 @@
  * button message, because "no fix was ever obtained" (timeout) and "a fix
  * was obtained and rejected" (stale) are different employee problems.
  */
-import { getCurrentPosition } from 'react-native-nitro-geolocation';
+import { getCurrentPosition } from "react-native-nitro-geolocation";
 
 /** The AD-20 capture object — the check-in/out request body's location. */
 export interface AttendanceLocationFix {
@@ -31,14 +31,14 @@ export interface AttendanceLocationFix {
 }
 
 export type AttendanceLocationFailure =
-  | 'timeout'      // code 3 — no fix was ever obtained (≠ low accuracy)
-  | 'permission'   // code 1 — a residual denial after the probe
-  | 'unavailable'  // code 2 (and Play-services/settings 4/5) — services off
-  | 'stale'        // local pre-reject: the fix is older than the server's
-                   // 30 s window — a doomed submission 422s with no attempt
-                   // row and no employee-visible feedback, so we refuse it
-                   // here instead
-  | 'unknown';     // code −1 or anything unrecognized
+  | "timeout" // code 3 — no fix was ever obtained (≠ low accuracy)
+  | "permission" // code 1 — a residual denial after the probe
+  | "unavailable" // code 2 (and Play-services/settings 4/5) — services off
+  | "stale" // local pre-reject: the fix is older than the server's
+  // 30 s window — a doomed submission 422s with no attempt
+  // row and no employee-visible feedback, so we refuse it
+  // here instead
+  | "unknown"; // code −1 or anything unrecognized
 
 /** The capture strategy (loosened by user direction, 2026-10-02 — pre-DLT
  *  indoor testing saw EVERY strict high-accuracy capture time out at desks
@@ -69,15 +69,15 @@ function classifyFailure(err: unknown): AttendanceLocationFailure {
   const raw = err as RawLocationError;
   switch (raw?.code) {
     case 1:
-      return 'permission';
+      return "permission";
     case 2:
     case 4:
     case 5:
-      return 'unavailable';
+      return "unavailable";
     case 3:
-      return 'timeout';
+      return "timeout";
     default:
-      return 'unknown';
+      return "unknown";
   }
 }
 
@@ -89,7 +89,7 @@ export async function captureAttendanceLocation(): Promise<AttendanceLocationFix
   let fix;
   try {
     fix = await getCurrentPosition({
-      accuracy: { android: 'balanced', ios: 'best' },
+      accuracy: { android: "balanced", ios: "best" },
       maximumAge: 15_000,
       timeout: CAPTURE_TIMEOUT_MS,
     });
@@ -98,52 +98,52 @@ export async function captureAttendanceLocation(): Promise<AttendanceLocationFix
     // services-off failures are deterministic — the retry cannot succeed,
     // and the remediation copy depends on the exact failure.
     const failure = classifyFailure(err);
-    if (failure !== 'timeout') {
+    if (failure !== "timeout") {
       // 'permission' and 'unavailable' are expected, user-fixable states
       // the screen already explains (blocked-posture card + popup) — an
       // error log for them only paints dev builds red on every
       // services-off launch (owner report 2026-11-10). Only an
       // unrecognized failure is worth the error log.
-      if (failure === 'unknown') {
-        console.error('[attendanceLocation] capture failed:', err);
+      if (failure === "unknown") {
+        console.error("[attendanceLocation] capture failed:", err);
       }
       throw failure;
     }
     try {
       fix = await getCurrentPosition({
-        accuracy: { android: 'high', ios: 'best' },
+        accuracy: { android: "high", ios: "best" },
         maximumAge: 0, // never a cached fix on the strict attempt (AD-20)
         timeout: FALLBACK_TIMEOUT_MS,
       });
     } catch (retryErr) {
-      console.error('[attendanceLocation] capture failed:', retryErr);
+      console.error("[attendanceLocation] capture failed:", retryErr);
       throw classifyFailure(retryErr);
     }
   }
 
   const { latitude, longitude, accuracy } = fix.coords;
   if (
-    typeof latitude !== 'number' ||
-    typeof longitude !== 'number' ||
-    typeof accuracy !== 'number'
+    typeof latitude !== "number" ||
+    typeof longitude !== "number" ||
+    typeof accuracy !== "number"
   ) {
-    throw 'unknown';
+    throw "unknown";
   }
 
   const fixAgeMs = Math.min(
     Math.max(0, Date.now() - fix.timestamp),
-    FIX_AGE_MAX_MS,
+    FIX_AGE_MAX_MS
   );
   if (fixAgeMs > FIX_MAX_AGE_MS) {
-    throw 'stale';
+    throw "stale";
   }
 
   return {
     latitude,
     longitude,
     accuracyM: accuracy,
-    mocked: typeof fix.mocked === 'boolean' ? fix.mocked : null,
-    provider: typeof fix.provider === 'string' ? fix.provider : null,
+    mocked: typeof fix.mocked === "boolean" ? fix.mocked : null,
+    provider: typeof fix.provider === "string" ? fix.provider : null,
     fixAgeMs,
   };
 }

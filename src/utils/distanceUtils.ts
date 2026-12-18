@@ -13,17 +13,14 @@ const EARTH_RADIUS_M = 6_371_008.8;
 /** Great-circle distance in metres between two lat/long pairs (degrees in). */
 export function haversineMetres(
   a: { latitude: number; longitude: number },
-  b: { latitude: number; longitude: number },
+  b: { latitude: number; longitude: number }
 ): number {
   const toRad = (deg: number) => (deg * Math.PI) / 180;
   const sinLat = Math.sin(toRad(b.latitude - a.latitude) / 2);
   const sinLon = Math.sin(toRad(b.longitude - a.longitude) / 2);
   const h =
     sinLat * sinLat +
-    Math.cos(toRad(a.latitude)) *
-      Math.cos(toRad(b.latitude)) *
-      sinLon *
-      sinLon;
+    Math.cos(toRad(a.latitude)) * Math.cos(toRad(b.latitude)) * sinLon * sinLon;
   return 2 * EARTH_RADIUS_M * Math.asin(Math.min(1, Math.sqrt(h)));
 }
 

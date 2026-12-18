@@ -10,8 +10,8 @@
  * changing "what a 409 means" never requires touching how axios is
  * configured, and vice versa.
  */
-import axios from 'axios';
-import type { AxiosError } from 'axios';
+import axios from "axios";
+import type { AxiosError } from "axios";
 
 /**
  * The normalized error every failed request rejects with.
@@ -48,7 +48,7 @@ export interface ApiError {
  * The copy used when no backend message arrived AND no caller-specific copy
  * exists — the shared generic line, so every surface shows the same words.
  */
-export const FALLBACK_ERROR_MESSAGE = 'Something went wrong with that request.';
+export const FALLBACK_ERROR_MESSAGE = "Something went wrong with that request.";
 
 /**
  * Stamp `apiClient`'s per-request deadline puts on a config right before
@@ -60,7 +60,7 @@ export const FALLBACK_ERROR_MESSAGE = 'Something went wrong with that request.';
  * error and no Retry. Declared here rather than in `apiClient` so
  * `toApiError` can read it without a circular import.
  */
-export const DEADLINE_ABORTED = '__fenzitDeadlineAborted';
+export const DEADLINE_ABORTED = "__fenzitDeadlineAborted";
 
 /**
  * Converts any axios failure (network error, timeout, cancelled request, or
@@ -71,7 +71,10 @@ export const DEADLINE_ABORTED = '__fenzitDeadlineAborted';
  * @param error - The error axios rejected the request with.
  * @param onUnauthorized - Optional callback invoked when the response is a 401, e.g. to trigger a logout. Kept as a parameter (rather than imported) so this module has no dependency on auth/session code.
  */
-export function toApiError(error: AxiosError, onUnauthorized?: () => void): ApiError {
+export function toApiError(
+  error: AxiosError,
+  onUnauthorized?: () => void
+): ApiError {
   // No `response` means the request never completed: offline, DNS failure,
   // server unreachable, timeout, or an aborted/cancelled request.
   if (!error.response) {
@@ -86,14 +89,15 @@ export function toApiError(error: AxiosError, onUnauthorized?: () => void): ApiE
     // CANCELLED branch below and be silently swallowed as an intentional
     // cancel by abort-filtering callers.
     const deadlineAborted = Boolean(
-      (error.config as Record<string, unknown> | undefined)?.[DEADLINE_ABORTED],
+      (error.config as Record<string, unknown> | undefined)?.[DEADLINE_ABORTED]
     );
-    const isTimeout = error.code === 'ECONNABORTED' || deadlineAborted;
+    const isTimeout = error.code === "ECONNABORTED" || deadlineAborted;
     if (isTimeout) {
       return {
         status: 0,
-        code: 'TIMEOUT',
-        message: 'The request took too long. Check your connection and try again.',
+        code: "TIMEOUT",
+        message:
+          "The request took too long. Check your connection and try again.",
       };
     }
 
@@ -101,21 +105,21 @@ export function toApiError(error: AxiosError, onUnauthorized?: () => void): ApiE
     // unmount) is not a failure — flag it distinctly so callers can ignore
     // it silently instead of showing a "network error" toast for something
     // the app did on purpose.
-    if (axios.isCancel(error) || error.code === 'ERR_CANCELED') {
+    if (axios.isCancel(error) || error.code === "ERR_CANCELED") {
       return {
         status: 0,
-        code: 'CANCELLED',
-        message: 'Request was cancelled.',
+        code: "CANCELLED",
+        message: "Request was cancelled.",
       };
     }
 
     return {
       status: 0,
-      code: 'NETWORK_ERROR',
-      message: 'Could not reach the server. Check your connection and try again.',
+      code: "NETWORK_ERROR",
+      message:
+        "Could not reach the server. Check your connection and try again.",
     };
   }
-
 
   const { status, data } = error.response;
   // The Fenzit backend's error envelope is `{ statusCode, error_code, message }`
@@ -125,8 +129,7 @@ export function toApiError(error: AxiosError, onUnauthorized?: () => void): ApiE
   // arrive as an array: NestJS's ValidationPipe serializes DTO violations as
   // one string per violation.
   const payload = data as
-    | { error_code?: string; message?: string | string[] }
-    | undefined;
+    { error_code?: string; message?: string | string[] } | undefined;
 
   if (status === 401) {
     onUnauthorized?.();
@@ -135,9 +138,12 @@ export function toApiError(error: AxiosError, onUnauthorized?: () => void): ApiE
   return {
     status,
     code: payload?.error_code ?? defaultCodeForStatus(status),
-    message: flattenErrorMessage(payload?.message) ?? defaultMessageForStatus(status),
+    message:
+      flattenErrorMessage(payload?.message) ?? defaultMessageForStatus(status),
     details: data,
-    ...(status >= 400 && { retryAfterSeconds: parseRetryAfterSeconds(error.response.headers) }),
+    ...(status >= 400 && {
+      retryAfterSeconds: parseRetryAfterSeconds(error.response.headers),
+    }),
   };
 }
 
@@ -149,10 +155,10 @@ export function toApiError(error: AxiosError, onUnauthorized?: () => void): ApiE
  */
 function parseRetryAfterSeconds(headers: unknown): number | undefined {
   const raw = (headers as Record<string, unknown> | undefined)?.[
-    'retry-after'
+    "retry-after"
   ] as string | number | undefined;
   if (raw === undefined || raw === null) return undefined;
-  const seconds = typeof raw === 'number' ? raw : Number(String(raw).trim());
+  const seconds = typeof raw === "number" ? raw : Number(String(raw).trim());
   return Number.isInteger(seconds) && seconds > 0 ? seconds : undefined;
 }
 
@@ -166,7 +172,7 @@ function flattenErrorMessage(message?: string | string[]): string | undefined {
   if (message === undefined) return undefined;
   if (Array.isArray(message)) {
     // An empty array must fall back to the status default, not render ''.
-    return message.length ? message.join('. ') : undefined;
+    return message.length ? message.join(". ") : undefined;
   }
   // An empty or whitespace-only string is "no message arrived", same as
   // undefined — callers render `message` verbatim in banners, and a blank
@@ -175,7 +181,6 @@ function flattenErrorMessage(message?: string | string[]): string | undefined {
   // coalescing at the call site).
   return message.trim() ? message : undefined;
 }
-
 
 /**
  * Extracts the server's `currentStep` from a workflow-advance 422 —
@@ -189,24 +194,24 @@ function flattenErrorMessage(message?: string | string[]): string | undefined {
  */
 export function workflowCurrentStep(e: ApiError): string | null | undefined {
   const d = e.details as { currentStep?: string | null } | undefined;
-  return e.code === 'INVALID_WORKFLOW_STEP' ? d?.currentStep : undefined;
+  return e.code === "INVALID_WORKFLOW_STEP" ? d?.currentStep : undefined;
 }
 
 /** Machine-readable fallback when the backend response has no `error_code` field. */
 function defaultCodeForStatus(status: number): string {
-
-  if (status === 401) return 'UNAUTHORIZED';
-  if (status === 403) return 'FORBIDDEN';
-  if (status === 404) return 'NOT_FOUND';
-  if (status >= 500) return 'SERVER_ERROR';
-  return 'REQUEST_ERROR';
+  if (status === 401) return "UNAUTHORIZED";
+  if (status === 403) return "FORBIDDEN";
+  if (status === 404) return "NOT_FOUND";
+  if (status >= 500) return "SERVER_ERROR";
+  return "REQUEST_ERROR";
 }
 
 /** Human-readable fallback when the backend response has no `message` field. */
 function defaultMessageForStatus(status: number): string {
-  if (status === 401) return 'Your session has expired. Please log in again.';
+  if (status === 401) return "Your session has expired. Please log in again.";
   if (status === 403) return "You don't have permission to do that.";
   if (status === 404) return "That couldn't be found.";
-  if (status >= 500) return 'Something went wrong on our end. Please try again.';
+  if (status >= 500)
+    return "Something went wrong on our end. Please try again.";
   return FALLBACK_ERROR_MESSAGE;
 }

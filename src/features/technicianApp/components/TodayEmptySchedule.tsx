@@ -15,12 +15,12 @@
  * On populated days the title renders standalone above the job sections
  * — the card is the empty day's render.
  */
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Plus, RefreshCw } from 'lucide-react-native';
-import { EmptyState } from '../../../components/ui';
-import { colors, radius, spacing, typography } from '../../../theme';
-import { TodayClipboardArt } from './TodayClipboardArt';
-import { TodayScheduleArt } from './TodayScheduleArt';
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Plus, RefreshCw } from "lucide-react-native";
+import { EmptyState } from "../../../components/ui";
+import { colors, radius, spacing, typography } from "../../../theme";
+import { TodayClipboardArt } from "./TodayClipboardArt";
+import { TodayScheduleArt } from "./TodayScheduleArt";
 
 type Props = {
   onRefresh: () => void;
@@ -34,7 +34,11 @@ export function TodayEmptySchedule({ onRefresh, compact = false }: Props) {
       <View style={styles.compactCard}>
         <View style={styles.compactHeader}>
           <View style={styles.headerDot} />
-          <Text style={styles.title} maxFontSizeMultiplier={1.4} accessibilityRole="header">
+          <Text
+            style={styles.title}
+            maxFontSizeMultiplier={1.4}
+            accessibilityRole="header"
+          >
             {"Today's Schedule & Tasks"}
           </Text>
         </View>
@@ -59,7 +63,11 @@ export function TodayEmptySchedule({ onRefresh, compact = false }: Props) {
             onPress={onRefresh}
             accessibilityRole="button"
             accessibilityLabel="Refresh schedule"
-            style={({ pressed }) => [styles.refreshPill, pressed && styles.refreshPillPressed]}>
+            style={({ pressed }) => [
+              styles.refreshPill,
+              pressed && styles.refreshPillPressed,
+            ]}
+          >
             <RefreshCw size={16} color={colors.textStrong} strokeWidth={2.2} />
             <Text style={styles.refreshLabel} maxFontSizeMultiplier={1.4}>
               Refresh
@@ -71,7 +79,10 @@ export function TodayEmptySchedule({ onRefresh, compact = false }: Props) {
   }
   return (
     <View style={styles.card}>
-      <Text style={[styles.title, styles.bigTitleGap]} accessibilityRole="header">
+      <Text
+        style={[styles.title, styles.bigTitleGap]}
+        accessibilityRole="header"
+      >
         {"Today's Schedule & Tasks"}
       </Text>
       <View style={styles.well}>
@@ -93,8 +104,10 @@ export function TodayEmptySchedule({ onRefresh, compact = false }: Props) {
           ctaLabel="Tap to refresh"
           // The mockup's pill: full well width, dark brand ink icon — the
           // ghost variant's label ink, not blue.
-          ctaStyle={{ alignSelf: 'stretch', marginHorizontal: spacing.s3 }}
-          ctaIcon={<RefreshCw size={16} color={colors.textStrong} strokeWidth={2.2} />}
+          ctaStyle={{ alignSelf: "stretch", marginHorizontal: spacing.s3 }}
+          ctaIcon={
+            <RefreshCw size={16} color={colors.textStrong} strokeWidth={2.2} />
+          }
           onPressCta={onRefresh}
         />
       </View>
@@ -132,7 +145,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.s2,
     paddingVertical: spacing.s4,
     borderWidth: 1.5,
-    borderStyle: 'dashed',
+    borderStyle: "dashed",
     borderColor: colors.borderSubtle,
     borderRadius: radius.lg,
   },
@@ -145,8 +158,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
     borderWidth: 3,
     borderColor: colors.surfacePage,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   // ---- Compact variant (attendance enabled) ----
   compactCard: {
@@ -161,8 +174,8 @@ const styles = StyleSheet.create({
     padding: spacing.s4,
   },
   compactHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
   },
   headerDot: {
@@ -177,8 +190,8 @@ const styles = StyleSheet.create({
     marginVertical: spacing.s3,
   },
   compactRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s3,
   },
   // 48, not the mockup's larger chip: with the 44pt Refresh pill beside
@@ -188,8 +201,8 @@ const styles = StyleSheet.create({
     height: 48,
     borderRadius: radius.lg,
     backgroundColor: colors.primarySoft,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   compactCopy: {
     flex: 1,
@@ -206,8 +219,8 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
   },
   refreshPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
     height: 44,
     paddingHorizontal: spacing.s4,

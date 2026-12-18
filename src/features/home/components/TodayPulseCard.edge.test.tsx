@@ -23,7 +23,7 @@ const pulse = (counts: Partial<Pulse["counts"]> = {}): Pulse =>
       late: 0,
       ...counts,
     },
-  } as Pulse);
+  }) as Pulse;
 
 const mounted: ReactTestRenderer.ReactTestRenderer[] = [];
 afterEach(() => {

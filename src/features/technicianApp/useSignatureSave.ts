@@ -26,19 +26,22 @@
  * // EPIC4: NetInfo gate — Epic 4 swaps the post-failure copy for a
  * pre-flight reachability check.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { jobService, type ApiError } from '../../services';
-import { workflowCurrentStep } from '../../services/api/apiError';
-import { generateIdempotencyKey } from '../../utils/idempotency';
-import { useAttachmentUpload } from './useAttachmentUpload';
-import { errorMessage } from './attachmentUploadModel';
-import { getCurrentPosition } from './geolocation';
-import { SIGNATURE_MIME_TYPE, signatureFilename } from '../../utils/signatureExport';
-import type { WorkflowTemplateStep } from '../../services/resources/jobs';
+import { useCallback, useEffect, useRef, useState } from "react";
+import { jobService, type ApiError } from "../../services";
+import { workflowCurrentStep } from "../../services/api/apiError";
+import { generateIdempotencyKey } from "../../utils/idempotency";
+import { useAttachmentUpload } from "./useAttachmentUpload";
+import { errorMessage } from "./attachmentUploadModel";
+import { getCurrentPosition } from "./geolocation";
+import {
+  SIGNATURE_MIME_TYPE,
+  signatureFilename,
+} from "../../utils/signatureExport";
+import type { WorkflowTemplateStep } from "../../services/resources/jobs";
 
 /** AC 7's offline copy — shown for a network-class failure until Epic 4's
  * pre-flight reachability check lands (// EPIC4: NetInfo gate). */
-const OFFLINE_COPY = 'Signature upload needs internet.';
+const OFFLINE_COPY = "Signature upload needs internet.";
 
 type Props = {
   jobId: string | undefined;
@@ -55,7 +58,7 @@ type Props = {
 export function useSignatureSave({ jobId, stepKey, steps, pop }: Props) {
   const { uploadOne } = useAttachmentUpload({
     jobId,
-    attachmentType: 'signature',
+    attachmentType: "signature",
   });
 
   const [busy, setBusy] = useState(false);
@@ -113,7 +116,7 @@ export function useSignatureSave({ jobId, stepKey, steps, pop }: Props) {
             jobId,
             stepKey,
             generateIdempotencyKey(),
-            location,
+            location
           );
         } catch (caught) {
           // A 422 whose body names this stepKey (or a later step) means
@@ -125,9 +128,16 @@ export function useSignatureSave({ jobId, stepKey, steps, pop }: Props) {
           // server's vocabulary is the source of truth here.
           let recorded = false;
           if (currentStep != null && steps && steps.length > 0 && stepKey) {
-            const currentStepIndex = steps.findIndex(s => s?.key === currentStep);
-            const signatureStepIndex = steps.findIndex(s => s?.key === stepKey);
-            recorded = currentStepIndex >= 0 && signatureStepIndex >= 0 && currentStepIndex >= signatureStepIndex;
+            const currentStepIndex = steps.findIndex(
+              (s) => s?.key === currentStep
+            );
+            const signatureStepIndex = steps.findIndex(
+              (s) => s?.key === stepKey
+            );
+            recorded =
+              currentStepIndex >= 0 &&
+              signatureStepIndex >= 0 &&
+              currentStepIndex >= signatureStepIndex;
           }
           if (!recorded) throw caught;
         }
@@ -138,14 +148,14 @@ export function useSignatureSave({ jobId, stepKey, steps, pop }: Props) {
         setError(
           (caught as ApiError).status === 0
             ? OFFLINE_COPY
-            : errorMessage(caught),
+            : errorMessage(caught)
         );
       } finally {
         busyRef.current = false;
         if (mountedRef.current) setBusy(false);
       }
     },
-    [jobId, stepKey, steps, pop, uploadOne],
+    [jobId, stepKey, steps, pop, uploadOne]
   );
 
   const resetForNewDrawing = useCallback(() => {
@@ -158,7 +168,7 @@ export function useSignatureSave({ jobId, stepKey, steps, pop }: Props) {
   /** A broken pad has no drawing to save — surface it as the inline error
    *  (the caller also disables Save via its own stroke state). */
   const reportPadFailure = useCallback(() => {
-    setError('Signature pad failed to load — go back and try again.');
+    setError("Signature pad failed to load — go back and try again.");
   }, []);
 
   return { busy, error, submitSignature, resetForNewDrawing, reportPadFailure };

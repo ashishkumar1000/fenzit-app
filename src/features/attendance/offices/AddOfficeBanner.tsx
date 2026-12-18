@@ -4,10 +4,10 @@
  * route to a ringed marker, like a check-in radius), the plus tile, a title
  * and a one-line hint. The whole banner is the button.
  */
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Plus } from 'lucide-react-native';
-import { GradientSurface } from '../../../components/ui';
-import { colors, radius, spacing, typography } from '../../../theme';
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Plus } from "lucide-react-native";
+import { GradientSurface } from "../../../components/ui";
+import { colors, radius, spacing, typography } from "../../../theme";
 
 type Props = { onPress: () => void };
 
@@ -17,14 +17,17 @@ export default function AddOfficeBanner({ onPress }: Props) {
       accessibilityRole="button"
       accessibilityLabel="Add office"
       onPress={onPress}
-      style={({ pressed }) => [styles.press, pressed && styles.pressed]}>
+      style={({ pressed }) => [styles.press, pressed && styles.pressed]}
+    >
       <GradientSurface pattern="map" style={styles.surface}>
         <View style={styles.icon}>
           <Plus size={20} color={colors.primary} strokeWidth={2.2} />
         </View>
         <View style={styles.texts}>
           <Text style={styles.title}>Add office</Text>
-          <Text style={styles.subtitle}>Set the check-in area &amp; shift hours</Text>
+          <Text style={styles.subtitle}>
+            Set the check-in area &amp; shift hours
+          </Text>
         </View>
       </GradientSurface>
     </Pressable>
@@ -40,8 +43,8 @@ const styles = StyleSheet.create({
     opacity: 0.9,
   },
   surface: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s3,
     padding: spacing.s4,
   },
@@ -50,8 +53,8 @@ const styles = StyleSheet.create({
     height: 40,
     borderRadius: radius.md,
     backgroundColor: colors.primarySoft,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   texts: {
     flex: 1,

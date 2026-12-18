@@ -11,7 +11,7 @@
  * disabled and the confirm spins (the host also flips the sheet's
  * `dismissible`).
  */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from "react";
 import {
   AccessibilityInfo,
   ActivityIndicator,
@@ -19,18 +19,23 @@ import {
   Text,
   View,
   type TextInputInstance,
-} from 'react-native';
-import { Button, InlineError, InlineNotice, Input } from '../../../components/ui';
-import { colors, spacing, typography } from '../../../theme';
-import type { LeaveRequestRow } from '../../../services/resources/attendanceLeave';
-import { istTodayDate } from '../../../utils/istDate';
-import { LeaveSplitSummary } from './LeaveSplitSummary';
-import { useLeaveActionPreview } from './useLeaveActionPreview';
+} from "react-native";
+import {
+  Button,
+  InlineError,
+  InlineNotice,
+  Input,
+} from "../../../components/ui";
+import { colors, spacing, typography } from "../../../theme";
+import type { LeaveRequestRow } from "../../../services/resources/attendanceLeave";
+import { istTodayDate } from "../../../utils/istDate";
+import { LeaveSplitSummary } from "./LeaveSplitSummary";
+import { useLeaveActionPreview } from "./useLeaveActionPreview";
 import {
   buildLeaveSplitCopy,
   leaveConfirmContext,
   leaveConfirmLabel,
-} from './leaveSplitModel';
+} from "./leaveSplitModel";
 
 const REASON_MAX = 500;
 const REASON_NEAR_LIMIT = 450;
@@ -47,12 +52,22 @@ export function RevokeSheet(input: {
   /** The both-arrays-empty notice's OK — closes the WHOLE sheet. */
   onDismissHandled: () => void;
 }) {
-  const { request, submitting, errorMessage, onBack, onConfirm, onDismissHandled } = input;
+  const {
+    request,
+    submitting,
+    errorMessage,
+    onBack,
+    onConfirm,
+    onDismissHandled,
+  } = input;
 
   // The preview is refetched on EVERY stage entry (fresh mount) — never
   // cached from a previous open (D1: cutoff- and midnight-sensitive).
-  const { state: previewState, retry } = useLeaveActionPreview('revoke', request.id);
-  const [reason, setReason] = useState('');
+  const { state: previewState, retry } = useLeaveActionPreview(
+    "revoke",
+    request.id
+  );
+  const [reason, setReason] = useState("");
   const reasonRef = useRef<TextInputInstance>(null);
 
   // The stage mounts while the sheet is already presented — the right
@@ -62,7 +77,7 @@ export function RevokeSheet(input: {
   }, []);
 
   const copy =
-    previewState.kind === 'loaded'
+    previewState.kind === "loaded"
       ? buildLeaveSplitCopy(previewState.preview, istTodayDate())
       : null;
   const shape = copy?.shape ?? null;
@@ -78,11 +93,11 @@ export function RevokeSheet(input: {
       AccessibilityInfo.announceForAccessibility(compositeLabel);
     }
   }, [compositeLabel]);
-  const reasonFilled = reason.trim() !== '';
+  const reasonFilled = reason.trim() !== "";
   // The gate: disabled until the reason is filled — and until the preview
   // has landed (D1: while loading the confirm renders disabled).
   const confirmDisabled =
-    submitting || previewState.kind !== 'loaded' || !reasonFilled;
+    submitting || previewState.kind !== "loaded" || !reasonFilled;
 
   const confirm = (
     <Button
@@ -92,50 +107,68 @@ export function RevokeSheet(input: {
       onPress={() => onConfirm(reason.trim())}
       disabled={confirmDisabled}
       loading={submitting}
-      accessibilityState={{ disabled: confirmDisabled }}>
+      accessibilityState={{ disabled: confirmDisabled }}
+    >
       {leaveConfirmLabel(
-        'revoke',
-        previewState.kind === 'loaded'
+        "revoke",
+        previewState.kind === "loaded"
           ? leaveConfirmContext(previewState.preview)
-          : 'whole',
+          : "whole"
       )}
     </Button>
   );
 
-  if (previewState.kind === 'error') {
+  if (previewState.kind === "error") {
     return (
       <View style={styles.block}>
         <InlineError message={previewState.message} />
         <Button variant="secondary" size="lg" fullWidth onPress={retry}>
           Retry
         </Button>
-        <Button variant="ghost" size="lg" fullWidth onPress={onBack} disabled={submitting}>
+        <Button
+          variant="ghost"
+          size="lg"
+          fullWidth
+          onPress={onBack}
+          disabled={submitting}
+        >
           Back
         </Button>
       </View>
     );
   }
 
-  if (shape === 'already-handled') {
+  if (shape === "already-handled") {
     // The stale-sheet shape (both arrays empty): the honest notice + OK
     // that closes the whole sheet.
     return (
       <View style={styles.block} accessibilityLiveRegion="polite">
         <InlineNotice message={copy!.compositeLabel} tone="neutral" />
-        <Button variant="secondary" size="lg" fullWidth onPress={onDismissHandled}>
+        <Button
+          variant="secondary"
+          size="lg"
+          fullWidth
+          onPress={onDismissHandled}
+        >
           OK
         </Button>
       </View>
     );
   }
 
-  if (shape === 'nothing-actionable') {
+  if (shape === "nothing-actionable") {
     // Nothing remains to revoke: the confirm AND the reason are hidden —
     // Back/close are the exits (the dead-control rule).
     return (
       <View style={styles.block} accessibilityLiveRegion="polite">
         <InlineNotice message={copy!.compositeLabel} tone="neutral" />
-        <Button variant="ghost" size="lg" fullWidth onPress={onBack} disabled={submitting}>
+        <Button
+          variant="ghost"
+          size="lg"
+          fullWidth
+          onPress={onBack}
+          disabled={submitting}
+        >
           Back
         </Button>
       </View>
@@ -144,12 +177,15 @@ export function RevokeSheet(input: {
 
   return (
     <View style={styles.block}>
-      {previewState.kind === 'loading' ? (
+      {previewState.kind === "loading" ? (
         <View style={styles.heroLoading}>
           <ActivityIndicator size="small" color={colors.primary} />
         </View>
       ) : (
-        <LeaveSplitSummary preview={previewState.preview} today={istTodayDate()} />
+        <LeaveSplitSummary
+          preview={previewState.preview}
+          today={istTodayDate()}
+        />
       )}
 
       <View style={styles.reasonField}>
@@ -167,7 +203,8 @@ export function RevokeSheet(input: {
           style={[
             styles.counter,
             reason.length >= REASON_NEAR_LIMIT ? styles.counterNearLimit : null,
-          ]}>
+          ]}
+        >
           {reason.length} / {REASON_MAX}
         </Text>
       </View>
@@ -175,7 +212,13 @@ export function RevokeSheet(input: {
       {errorMessage !== null ? <InlineError message={errorMessage} /> : null}
 
       {confirm}
-      <Button variant="ghost" size="lg" fullWidth onPress={onBack} disabled={submitting}>
+      <Button
+        variant="ghost"
+        size="lg"
+        fullWidth
+        onPress={onBack}
+        disabled={submitting}
+      >
         Back
       </Button>
     </View>
@@ -187,8 +230,8 @@ const styles = StyleSheet.create({
     gap: spacing.s2,
   },
   heroLoading: {
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     minHeight: 28,
   },
   reasonField: {
@@ -197,7 +240,7 @@ const styles = StyleSheet.create({
   counter: {
     ...typography.caption,
     color: colors.textMuted,
-    alignSelf: 'flex-end',
+    alignSelf: "flex-end",
   },
   counterNearLimit: {
     color: colors.status.scheduled.fg,

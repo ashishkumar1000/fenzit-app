@@ -10,13 +10,13 @@
  * AuthFlow pattern: steps are component state, not navigator routes, so
  * every step renders through this one frame).
  */
-import type { ReactNode } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { ChevronLeft } from 'lucide-react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { IconButton } from '../../../components/ui';
-import { colors, spacing, typography } from '../../../theme';
-import { StepIndicator } from '../../auth/components/StepIndicator';
+import type { ReactNode } from "react";
+import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { ChevronLeft } from "lucide-react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { IconButton } from "../../../components/ui";
+import { colors, spacing, typography } from "../../../theme";
+import { StepIndicator } from "../../auth/components/StepIndicator";
 
 type Props = {
   /** 1-based — feeds StepIndicator's `current` unchanged. */
@@ -51,9 +51,14 @@ export function WizardStepFrame({
   children,
 }: Props) {
   return (
-    <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
+    <SafeAreaView style={styles.root} edges={["top", "bottom"]}>
       <View style={styles.header}>
-        <IconButton variant="ghost" size="md" label={backLabel} onPress={onBack}>
+        <IconButton
+          variant="ghost"
+          size="md"
+          label={backLabel}
+          onPress={onBack}
+        >
           <ChevronLeft size={22} color={colors.textStrong} strokeWidth={2} />
         </IconButton>
         <View style={styles.headerText}>
@@ -73,7 +78,8 @@ export function WizardStepFrame({
           style={styles.scroll}
           contentContainerStyle={styles.body}
           showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled">
+          keyboardShouldPersistTaps="handled"
+        >
           {children}
         </ScrollView>
       ) : (
@@ -93,8 +99,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surfacePage,
   },
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
     paddingRight: spacing.s4,
     paddingBottom: spacing.s2,
@@ -112,7 +118,7 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
   },
   indicatorWrap: {
-    alignItems: 'center',
+    alignItems: "center",
     paddingVertical: spacing.s4,
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: colors.borderSubtle,

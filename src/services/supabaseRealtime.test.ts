@@ -7,25 +7,25 @@
  * teardown. The supabase-js constructor is stubbed; the polyfill
  * side-effects are no-ops under node (both globals already exist).
  */
-import { createClient } from '@supabase/supabase-js';
-import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from '../config';
-import { getRealtimeToken } from './realtimeToken';
+import { createClient } from "@supabase/supabase-js";
+import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "../config";
+import { getRealtimeToken } from "./realtimeToken";
 import {
   getUserChannel,
   userNotificationsTopic,
   teardownChannel,
-} from './supabaseRealtime';
+} from "./supabaseRealtime";
 
-jest.mock('@supabase/supabase-js', () => {
+jest.mock("@supabase/supabase-js", () => {
   const client = {
     channel: jest.fn(() => ({ on: jest.fn(), subscribe: jest.fn() })),
     removeChannel: jest.fn(() => Promise.resolve()),
   };
   return { createClient: jest.fn(() => client), __client: client };
 });
-jest.mock('./realtimeToken', () => ({ getRealtimeToken: jest.fn() }));
+jest.mock("./realtimeToken", () => ({ getRealtimeToken: jest.fn() }));
 
-const { __client: clientStub } = jest.requireMock('@supabase/supabase-js') as {
+const { __client: clientStub } = jest.requireMock("@supabase/supabase-js") as {
   __client: { channel: jest.Mock; removeChannel: jest.Mock };
 };
 const createClientMock = createClient as jest.Mock;
@@ -35,58 +35,72 @@ const getRealtimeTokenMock = getRealtimeToken as jest.Mock;
 // constructor ran when the module loaded, and afterEach's clearAllMocks
 // wipes call history between tests.
 const [clientUrl, clientKey, clientOptions] = (createClientMock.mock.calls[0] ??
-  []) as unknown as [string, string, { auth: unknown; accessToken: () => Promise<string> }];
+  []) as unknown as [
+  string,
+  string,
+  { auth: unknown; accessToken: () => Promise<string> },
+];
 
 afterEach(() => jest.clearAllMocks());
 
-describe('client construction', () => {
-  it('builds the singleton from the config keys with supabase auth bypassed', () => {
+describe("client construction", () => {
+  it("builds the singleton from the config keys with supabase auth bypassed", () => {
     expect(clientUrl).toBe(SUPABASE_URL);
     expect(clientKey).toBe(SUPABASE_PUBLISHABLE_KEY);
-    expect(clientOptions.auth).toEqual({ persistSession: false, autoRefreshToken: false });
-    expect(typeof clientOptions.accessToken).toBe('function');
+    expect(clientOptions.auth).toEqual({
+      persistSession: false,
+      autoRefreshToken: false,
+    });
+    expect(typeof clientOptions.accessToken).toBe("function");
   });
 
-  it('the accessToken callback returns the EXCHANGED token, never the login JWT', async () => {
+  it("the accessToken callback returns the EXCHANGED token, never the login JWT", async () => {
     const { accessToken } = clientOptions;
 
-    getRealtimeTokenMock.mockResolvedValue('exchanged-realtime-jwt');
-    await expect(accessToken()).resolves.toBe('exchanged-realtime-jwt');
+    getRealtimeTokenMock.mockResolvedValue("exchanged-realtime-jwt");
+    await expect(accessToken()).resolves.toBe("exchanged-realtime-jwt");
     expect(getRealtimeTokenMock).toHaveBeenCalled();
 
     // A null exchange (logged out / failed fetch) maps to '' — an empty
     // join credential that fails into the log-only subscribe path, never a
     // fallback to the login JWT.
     getRealtimeTokenMock.mockResolvedValue(null);
-    await expect(accessToken()).resolves.toBe('');
+    await expect(accessToken()).resolves.toBe("");
   });
 });
 
-describe('topic + channel factory', () => {
-  it('derives the exact private topic Story 3.1 broadcasts on', () => {
-    expect(userNotificationsTopic('abc-123')).toBe('user:abc-123:notifications');
+describe("topic + channel factory", () => {
+  it("derives the exact private topic Story 3.1 broadcasts on", () => {
+    expect(userNotificationsTopic("abc-123")).toBe(
+      "user:abc-123:notifications"
+    );
   });
 
-  it('creates the channel as private — that is what triggers server-side RLS', () => {
-    const channel = getUserChannel('abc-123');
+  it("creates the channel as private — that is what triggers server-side RLS", () => {
+    const channel = getUserChannel("abc-123");
 
-    expect(clientStub.channel).toHaveBeenCalledWith('user:abc-123:notifications', {
-      config: { private: true },
-    });
+    expect(clientStub.channel).toHaveBeenCalledWith(
+      "user:abc-123:notifications",
+      {
+        config: { private: true },
+      }
+    );
     expect(channel).toBeDefined();
   });
 });
 
-describe('teardownChannel', () => {
-  it('removes the channel from the client', () => {
+describe("teardownChannel", () => {
+  it("removes the channel from the client", () => {
     const channel = { on: jest.fn(), subscribe: jest.fn() };
     teardownChannel(channel as never);
 
     expect(clientStub.removeChannel).toHaveBeenCalledWith(channel);
   });
 
-  it('swallows a removeChannel rejection (silent-degradation contract)', async () => {
-    clientStub.removeChannel.mockRejectedValueOnce(new Error('socket already closed'));
+  it("swallows a removeChannel rejection (silent-degradation contract)", async () => {
+    clientStub.removeChannel.mockRejectedValueOnce(
+      new Error("socket already closed")
+    );
     const channel = { on: jest.fn(), subscribe: jest.fn() };
 
     expect(() => teardownChannel(channel as never)).not.toThrow();

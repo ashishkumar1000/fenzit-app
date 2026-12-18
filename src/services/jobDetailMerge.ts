@@ -7,7 +7,7 @@
  * tests can still pull the REAL helper in via `jest.requireActual` without
  * dragging the API client / MMKV chain into the suite.
  */
-import type { ApiJob, JobDetail } from './resources/jobs';
+import type { ApiJob, JobDetail } from "./resources/jobs";
 
 /**
  * Merges a mutation/list-shape `ApiJob` over an existing `JobDetail` without
@@ -19,7 +19,7 @@ import type { ApiJob, JobDetail } from './resources/jobs';
  */
 export function mergeJobIntoDetail(
   detail: JobDetail | null,
-  job: ApiJob,
+  job: ApiJob
 ): JobDetail | null {
   if (!detail) return detail;
   // Rest-destructure strips the thin `{ id, name }` embeds — the same

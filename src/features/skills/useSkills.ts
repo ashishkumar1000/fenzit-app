@@ -9,11 +9,11 @@
  *
  * Read-only — write paths were removed in Story 5.4 (skill management screens deleted).
  */
-import { useCallback, useEffect, useSyncExternalStore } from 'react';
-import { skillService } from '../../services';
-import { registerReset } from '../../services/resetRegistry';
-import type { ApiError, Skill } from '../../services';
-import { FOCUS_REFRESH_TTL_MS } from '../../constants';
+import { useCallback, useEffect, useSyncExternalStore } from "react";
+import { skillService } from "../../services";
+import { registerReset } from "../../services/resetRegistry";
+import type { ApiError, Skill } from "../../services";
+import { FOCUS_REFRESH_TTL_MS } from "../../constants";
 
 export interface SkillsState {
   skills: Skill[];
@@ -60,7 +60,7 @@ let requestSeq = 0;
 
 function setState(next: Partial<SkillsState>) {
   state = { ...state, ...next };
-  subscribers.forEach(notify => notify());
+  subscribers.forEach((notify) => notify());
 }
 
 function subscribe(callback: () => void) {
@@ -95,7 +95,7 @@ async function fetchSkills(): Promise<void> {
       lastLoadedAt: Date.now(),
     });
   } catch (error) {
-    console.warn('[useSkills] GET /skills failed →', error);
+    console.warn("[useSkills] GET /skills failed →", error);
     if (seq !== requestSeq) return;
     // `skills` is deliberately retained: a failed refresh keeps the stale
     // rows on screen and surfaces `error` as the dismissible banner. The
@@ -104,7 +104,7 @@ async function fetchSkills(): Promise<void> {
     // usable message, so the failure still renders a banner.
     setState({
       isLoading: false,
-      error: (error as ApiError)?.message || 'Something went wrong',
+      error: (error as ApiError)?.message || "Something went wrong",
       hasLoaded: true,
     });
   }

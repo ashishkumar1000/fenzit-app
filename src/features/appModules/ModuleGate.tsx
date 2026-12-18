@@ -12,23 +12,23 @@
  * gate shows the app's loader rather than "unavailable", so a direct link never
  * flashes a refusal before the truth arrives.
  */
-import type { ReactNode } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { useNavigation } from '@react-navigation/native';
-import { Lock } from 'lucide-react-native';
-import { EmptyState } from '../../components/ui';
-import { colors } from '../../theme';
-import ScreenHeader from '../attendance/offices/ScreenHeader';
-import type { AppModuleKey } from '../../services/resources/appModules';
-import { useAppModules } from './visibilityStore';
+import type { ReactNode } from "react";
+import { ActivityIndicator, StyleSheet, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useNavigation } from "@react-navigation/native";
+import { Lock } from "lucide-react-native";
+import { EmptyState } from "../../components/ui";
+import { colors } from "../../theme";
+import ScreenHeader from "../attendance/offices/ScreenHeader";
+import type { AppModuleKey } from "../../services/resources/appModules";
+import { useAppModules } from "./visibilityStore";
 
 /** What a blocked route shows. No setting names, no "ask your owner". */
 export function ModuleUnavailableScreen() {
   const navigation = useNavigation<{ goBack: () => void }>();
   const goBack = () => navigation.goBack();
   return (
-    <SafeAreaView style={styles.screen} edges={['top']}>
+    <SafeAreaView style={styles.screen} edges={["top"]}>
       <ScreenHeader title="Not available" onBack={goBack} />
       <EmptyState
         icon={<Lock size={26} color={colors.textMuted} strokeWidth={1.75} />}
@@ -50,7 +50,7 @@ export function ModuleUnavailableScreen() {
 function ModuleLoadingScreen() {
   const navigation = useNavigation<{ goBack: () => void }>();
   return (
-    <SafeAreaView style={styles.screen} edges={['top']}>
+    <SafeAreaView style={styles.screen} edges={["top"]}>
       <ScreenHeader title="Loading" onBack={() => navigation.goBack()} />
       <View style={styles.loading}>
         <ActivityIndicator size="large" color={colors.primary} />
@@ -67,7 +67,7 @@ export function ModuleGate({
   children: ReactNode;
 }) {
   const snapshot = useAppModules();
-  if (snapshot.status === 'unknown') return <ModuleLoadingScreen />;
+  if (snapshot.status === "unknown") return <ModuleLoadingScreen />;
   if (!snapshot.modules[module]) return <ModuleUnavailableScreen />;
   return <>{children}</>;
 }
@@ -79,8 +79,8 @@ const styles = StyleSheet.create({
   },
   loading: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     backgroundColor: colors.surfacePage,
   },
 });

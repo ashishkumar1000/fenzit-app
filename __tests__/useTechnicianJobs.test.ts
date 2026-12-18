@@ -13,10 +13,10 @@
  * `clearTechnicianJobs()` between tests resets the module state and
  * invalidates in-flight responses.
  */
-import React from 'react';
-import ReactTestRenderer from 'react-test-renderer';
+import React from "react";
+import ReactTestRenderer from "react-test-renderer";
 
-jest.mock('../src/services', () => ({
+jest.mock("../src/services", () => ({
   jobService: { list: jest.fn() },
 }));
 
@@ -25,9 +25,9 @@ import {
   loadToday,
   upsertTechnicianJob,
   useTechnicianJobs,
-} from '../src/features/technicianApp/useTechnicianJobs';
-import { jobService } from '../src/services';
-import type { ApiJob, Paginated } from '../src/services';
+} from "../src/features/technicianApp/useTechnicianJobs";
+import { jobService } from "../src/services";
+import type { ApiJob, Paginated } from "../src/services";
 
 const list = jobService.list as jest.Mock;
 
@@ -35,22 +35,22 @@ function makeJob(id: string, overrides: Partial<ApiJob> = {}): ApiJob {
   return {
     id,
     jobNumber: `JB-2026-${id}`,
-    tenantId: 't1',
+    tenantId: "t1",
     customerId: `c-${id}`,
     technicianId: `tech-${id}`,
-    serviceLocation: 'Chennai',
-    skill: { id: 's-1', name: 'plumbing' },
-    scheduledStart: '2026-09-04T04:30:00.000Z',
+    serviceLocation: "Chennai",
+    skill: { id: "s-1", name: "plumbing" },
+    scheduledStart: "2026-09-04T04:30:00.000Z",
     scheduledEnd: null,
-    status: 'scheduled',
+    status: "scheduled",
     currentStep: null,
-    priority: 'normal',
+    priority: "normal",
     requireCompletionPhoto: false,
     requireCompletionSignature: false,
     description: null,
     notesForTechnician: null,
-    createdAt: '2026-09-03T09:00:00Z',
-    updatedAt: '2026-09-03T09:00:00Z',
+    createdAt: "2026-09-03T09:00:00Z",
+    updatedAt: "2026-09-03T09:00:00Z",
     completedAt: null,
     ...overrides,
   };
@@ -99,17 +99,17 @@ beforeEach(() => {
   clearTechnicianJobs();
 });
 
-describe('loadToday', () => {
-  it('calls GET /jobs with no params (server scopes to the caller)', async () => {
-    list.mockResolvedValue(page([makeJob('j1')], null));
+describe("loadToday", () => {
+  it("calls GET /jobs with no params (server scopes to the caller)", async () => {
+    list.mockResolvedValue(page([makeJob("j1")], null));
     mountProbe();
     await run(() => loadToday());
     expect(list).toHaveBeenCalledWith({});
-    expect(probe?.today.map(j => j.id)).toEqual(['j1']);
+    expect(probe?.today.map((j) => j.id)).toEqual(["j1"]);
     expect(probe?.hasLoadedToday).toBe(true);
   });
 
-  it('throttles a repeat load within the TTL, but force bypasses it', async () => {
+  it("throttles a repeat load within the TTL, but force bypasses it", async () => {
     list.mockResolvedValue(page([], null));
     mountProbe();
     await run(() => loadToday());
@@ -120,84 +120,90 @@ describe('loadToday', () => {
     expect(list).toHaveBeenCalledTimes(2);
   });
 
-  it('queues a forced refresh behind the in-flight load instead of joining it', async () => {
+  it("queues a forced refresh behind the in-flight load instead of joining it", async () => {
     let resolveList!: (p: Paginated<ApiJob>) => void;
-    list.mockReturnValue(new Promise<Paginated<ApiJob>>(resolve => (resolveList = resolve)));
+    list.mockReturnValue(
+      new Promise<Paginated<ApiJob>>((resolve) => (resolveList = resolve))
+    );
 
     mountProbe();
     const first = loadToday(); // load 1 in flight
     const queued = loadToday({ force: true }); // queues behind it
-    resolveList(page([makeJob('j1')], null));
+    resolveList(page([makeJob("j1")], null));
 
     // The queue re-issues the load after the first settles → second call.
     await run(() => Promise.all([first, queued]));
     expect(list).toHaveBeenCalledTimes(2);
-    expect(probe?.today.map(j => j.id)).toEqual(['j1']);
+    expect(probe?.today.map((j) => j.id)).toEqual(["j1"]);
   });
 });
 
-describe('upsertTechnicianJob', () => {
+describe("upsertTechnicianJob", () => {
   beforeEach(() => {
-    list.mockResolvedValue(page([makeJob('j1')], null));
+    list.mockResolvedValue(page([makeJob("j1")], null));
   });
 
-  it('replaces the row Today holds', async () => {
+  it("replaces the row Today holds", async () => {
     await mountAndLoad();
 
     apply(() => {
-      upsertTechnicianJob(makeJob('j1', { status: 'in_progress' }));
+      upsertTechnicianJob(makeJob("j1", { status: "in_progress" }));
     });
 
-    expect(probe?.today.map(j => j.id)).toEqual(['j1']);
-    expect(probe?.today[0].status).toBe('in_progress');
+    expect(probe?.today.map((j) => j.id)).toEqual(["j1"]);
+    expect(probe?.today[0].status).toBe("in_progress");
   });
 
-  it('does NOT hand-rebalance a completed job out of Today', async () => {
+  it("does NOT hand-rebalance a completed job out of Today", async () => {
     await mountAndLoad();
 
-    apply(() => upsertTechnicianJob(makeJob('j1', { status: 'completed' })));
+    apply(() => upsertTechnicianJob(makeJob("j1", { status: "completed" })));
 
     // Upsert-in-place only: the next load picks the row up server-side.
-    expect(probe?.today[0].status).toBe('completed');
+    expect(probe?.today[0].status).toBe("completed");
     expect(probe?.today).toHaveLength(1);
   });
 
-  it('ignores a row Today does not hold', async () => {
+  it("ignores a row Today does not hold", async () => {
     await mountAndLoad();
 
-    apply(() => upsertTechnicianJob(makeJob('unknown', { status: 'completed' })));
+    apply(() =>
+      upsertTechnicianJob(makeJob("unknown", { status: "completed" }))
+    );
 
-    expect(probe?.today.map(j => j.id)).toEqual(['j1']);
+    expect(probe?.today.map((j) => j.id)).toEqual(["j1"]);
   });
 
-  it('a load that started before an optimistic upsert does not revert it', async () => {
+  it("a load that started before an optimistic upsert does not revert it", async () => {
     // Real Epic 3 flow: the row is on screen, the user acts on it, and a
     // refresh fired just before the action is still in flight.
     await mountAndLoad();
 
     let resolveList!: (p: Paginated<ApiJob>) => void;
-    list.mockReturnValue(new Promise<Paginated<ApiJob>>(resolve => (resolveList = resolve)));
+    list.mockReturnValue(
+      new Promise<Paginated<ApiJob>>((resolve) => (resolveList = resolve))
+    );
     const loading = loadToday({ force: true }); // load 2 in flight…
 
     // The optimistic row write lands while the load is still away.
-    apply(() => upsertTechnicianJob(makeJob('j1', { status: 'in_progress' })));
+    apply(() => upsertTechnicianJob(makeJob("j1", { status: "in_progress" })));
 
-    resolveList(page([makeJob('j1', { status: 'scheduled' })], null));
+    resolveList(page([makeJob("j1", { status: "scheduled" })], null));
     await run(() => loading);
 
     // The response predates the mutation — committing it would silently
     // revert the optimistic row until the next refetch.
-    expect(probe?.today[0].status).toBe('in_progress');
+    expect(probe?.today[0].status).toBe("in_progress");
   });
 });
 
-describe('clearTechnicianJobs', () => {
-  it('resets the store and discards a late in-flight response', async () => {
+describe("clearTechnicianJobs", () => {
+  it("resets the store and discards a late in-flight response", async () => {
     let resolveList!: (p: Paginated<ApiJob>) => void;
     list.mockReturnValue(
-      new Promise<Paginated<ApiJob>>(resolve => {
+      new Promise<Paginated<ApiJob>>((resolve) => {
         resolveList = resolve;
-      }),
+      })
     );
 
     mountProbe();
@@ -208,7 +214,7 @@ describe('clearTechnicianJobs', () => {
     expect(probe?.today).toHaveLength(0);
 
     // A response that settles after the reset must not commit.
-    resolveList(page([makeJob('j1')], null));
+    resolveList(page([makeJob("j1")], null));
     await run(() => loading);
     expect(probe?.today).toHaveLength(0);
     expect(probe?.hasLoadedToday).toBe(false);

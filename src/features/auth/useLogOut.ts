@@ -14,12 +14,12 @@
  * start. The telemetry identity is cleared too (Analytics + Crashlytics
  * stop attributing to this user).
  */
-import { useCallback } from 'react';
-import { runAllResets } from '../../services';
-import { getAuthToken, clearAuthToken } from '../../services/authToken';
-import { clearTelemetryRole } from '../../services/telemetry';
-import { unregisterPush } from '../push/pushToken';
-import { useAuth } from './useAuth';
+import { useCallback } from "react";
+import { runAllResets } from "../../services";
+import { getAuthToken, clearAuthToken } from "../../services/authToken";
+import { clearTelemetryRole } from "../../services/telemetry";
+import { unregisterPush } from "../push/pushToken";
+import { useAuth } from "./useAuth";
 
 export function useLogOut(): () => void {
   const { reset } = useAuth();

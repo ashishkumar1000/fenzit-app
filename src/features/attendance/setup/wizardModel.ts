@@ -21,13 +21,10 @@
  * (the PATCH body); services never import from features, so the model
  * re-exports it rather than redefining it.
  */
-import type {
-  EnrolmentOverview,
-  SetupStep,
-} from '../../../services';
-import type { Office, OfficeRule } from '../../../types/office';
+import type { EnrolmentOverview, SetupStep } from "../../../services";
+import type { Office, OfficeRule } from "../../../types/office";
 
-export type { SetupStep } from '../../../services';
+export type { SetupStep } from "../../../services";
 
 /** The fixed walking order (UX-DR6) — FOUR steps. The old second step,
  *  "timings", was folded into "offices" (UX finding 12: it repeated the same
@@ -38,36 +35,38 @@ export type { SetupStep } from '../../../services';
  *  (`resumeStep`). Never reorder shipped wizards — a resumed `currentStep`
  *  from the server is an index into THIS list. */
 export const SETUP_STEPS: readonly SetupStep[] = [
-  'offices',
-  'weekly_off',
-  'holidays',
-  'employees',
+  "offices",
+  "weekly_off",
+  "holidays",
+  "employees",
 ];
 
 /** Plain-business-English titles, in `SETUP_STEPS` order. */
 export const STEP_TITLES: Record<SetupStep, string> = {
-  offices: 'Offices & hours',
-  timings: 'Offices & hours', // legacy marker — resumes on the offices step
-  weekly_off: 'Weekly off',
-  holidays: 'Holidays',
-  employees: 'Employees',
+  offices: "Offices & hours",
+  timings: "Offices & hours", // legacy marker — resumes on the offices step
+  weekly_off: "Weekly off",
+  holidays: "Holidays",
+  employees: "Employees",
 };
 
 /** The one-line "what this step is for" under each title. */
 export const STEP_DESCRIPTIONS: Record<SetupStep, string> = {
-  offices: 'Add each place your team works from, with its location and working hours.',
-  timings: 'Add each place your team works from, with its location and working hours.',
-  weekly_off: 'Pick the days your team is off each week.',
-  holidays: 'Add one-off holidays on top of the weekly off.',
-  employees: 'Choose who tracks attendance and where.',
+  offices:
+    "Add each place your team works from, with its location and working hours.",
+  timings:
+    "Add each place your team works from, with its location and working hours.",
+  weekly_off: "Pick the days your team is off each week.",
+  holidays: "Add one-off holidays on top of the weekly off.",
+  employees: "Choose who tracks attendance and where.",
 };
 
 /** The step the wizard shows for a server-saved marker: the retired
  *  `'timings'` marker lands on the merged "offices" step; an unknown value
  *  falls back to the first step. */
 export function resumeStep(saved: SetupStep | null): SetupStep {
-  if (saved === 'timings') return 'offices';
-  return saved !== null && SETUP_STEPS.includes(saved) ? saved : 'offices';
+  if (saved === "timings") return "offices";
+  return saved !== null && SETUP_STEPS.includes(saved) ? saved : "offices";
 }
 
 /** 0-based position of a step in the walking order. */
@@ -114,7 +113,7 @@ export function liveOffices(offices: Office[]): Office[] {
  * home) — imported here and re-exported so the wizard's import shape and
  * tests are untouched.
  */
-import { enrolmentCoversToday } from '../enrolments/enrolmentsModel';
+import { enrolmentCoversToday } from "../enrolments/enrolmentsModel";
 
 export { enrolmentCoversToday };
 
@@ -130,13 +129,13 @@ export function describeOfficeRule(rule: OfficeRule): string {
  * without usable coordinates (the BE requires them, so this should not occur).
  */
 export function describeOfficeLocation(
-  office: Pick<Office, 'latitude' | 'longitude' | 'radiusM'>,
+  office: Pick<Office, "latitude" | "longitude" | "radiusM">
 ): { set: boolean; label: string } {
   const placed =
     Number.isFinite(office.latitude) && Number.isFinite(office.longitude);
   return placed
     ? { set: true, label: `Pin set \u00B7 ${office.radiusM} m radius` }
-    : { set: false, label: 'No pin set' };
+    : { set: false, label: "No pin set" };
 }
 
 /** What the per-step Continue gate reads — computed once by the screen
@@ -169,20 +168,20 @@ export interface StepGateSnapshot {
  */
 export function continueGateReason(
   step: SetupStep,
-  snapshot: StepGateSnapshot,
+  snapshot: StepGateSnapshot
 ): string | null {
-  if (step === 'offices') {
+  if (step === "offices") {
     if (snapshot.liveOfficeCount === 0) {
-      return 'Add at least one office to continue.';
+      return "Add at least one office to continue.";
     }
     return snapshot.liveOfficesMissingRule === 0
       ? null
-      : 'Every office needs its timings set before you continue.';
+      : "Every office needs its timings set before you continue.";
   }
-  if (step === 'weekly_off') {
+  if (step === "weekly_off") {
     return snapshot.weeklyOffConfigured
       ? null
-      : 'Save your default weekly off first.';
+      : "Save your default weekly off first.";
   }
   return null;
 }
@@ -206,21 +205,21 @@ export interface CompletionGateSnapshot {
  *   satisfy the mirror.
  */
 export function completionGateReason(
-  snapshot: CompletionGateSnapshot,
+  snapshot: CompletionGateSnapshot
 ): string | null {
   const live = liveOffices(snapshot.offices);
   if (live.length === 0) {
-    return 'Add at least one office to enable attendance.';
+    return "Add at least one office to enable attendance.";
   }
   const liveOfficeIds = new Set(live.map((office) => office.id));
   const enrolled = snapshot.roster.some(
     (row) =>
       enrolmentCoversToday(row, snapshot.today) &&
       row.officeId !== null &&
-      liveOfficeIds.has(row.officeId),
+      liveOfficeIds.has(row.officeId)
   );
   if (!enrolled) {
-    return 'Turn on attendance for at least one employee assigned to a live office, starting today.';
+    return "Turn on attendance for at least one employee assigned to a live office, starting today.";
   }
   return null;
 }

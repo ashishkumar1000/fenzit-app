@@ -64,13 +64,18 @@ export function runAllResets(): void {
   // the iteration (or any time after the bump) must already see the new
   // epoch and skip its write.
   epoch += 1;
-  [...resets].forEach(fn => {
+  [...resets].forEach((fn) => {
     try {
       fn();
     } catch (e) {
       // Name the failing reset — an anonymous "reset failed" in production
       // logs is undiagnosable.
-      console.warn('[resetRegistry] reset failed:', fn.name || '<anonymous>', '→', e);
+      console.warn(
+        "[resetRegistry] reset failed:",
+        fn.name || "<anonymous>",
+        "→",
+        e
+      );
     }
   });
 }

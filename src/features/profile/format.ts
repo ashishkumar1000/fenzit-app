@@ -5,8 +5,8 @@
  * `phoneNumber`); every screen that shows a phone number needs them joined
  * the same way, so the joining lives here rather than being repeated inline.
  */
-import type { MyProfile } from '../../services';
-import { ROLE_LABELS, isUserRole } from '../auth/roles';
+import type { MyProfile } from "../../services";
+import { ROLE_LABELS, isUserRole } from "../auth/roles";
 
 /**
  * First word of a name, or `null` when there is no name — profiles can have
@@ -14,12 +14,12 @@ import { ROLE_LABELS, isUserRole } from '../auth/roles';
  * one), so callers must render the no-name branch themselves.
  */
 export function firstName(name: string | null): string | null {
-  return name?.split(' ')[0] ?? null;
+  return name?.split(" ")[0] ?? null;
 }
 
 /** `+91 2121212121` — dial code and number, single space between. */
 export function formatPhone(
-  profile: Pick<MyProfile, 'countryCode' | 'phoneNumber'>,
+  profile: Pick<MyProfile, "countryCode" | "phoneNumber">
 ): string {
   return `${profile.countryCode} ${profile.phoneNumber}`;
 }
@@ -31,5 +31,5 @@ export function formatPhone(
  * badge than a raw code like `company_admin` on screen.
  */
 export function formatRole(role: string | null | undefined): string {
-  return isUserRole(role) ? ROLE_LABELS[role] : '';
+  return isUserRole(role) ? ROLE_LABELS[role] : "";
 }

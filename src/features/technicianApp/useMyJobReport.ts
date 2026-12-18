@@ -17,10 +17,10 @@
  * the current UI. A failed refresh keeps the loaded report on screen
  * behind the error banner (MyJobsDetails), matching the jobs screens.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { addIstDays, istTodayDate } from '../../utils/istDate';
-import { jobReportService } from '../../services';
-import type { EmployeeReportResponse } from '../../services';
+import { useCallback, useEffect, useRef, useState } from "react";
+import { addIstDays, istTodayDate } from "../../utils/istDate";
+import { jobReportService } from "../../services";
+import type { EmployeeReportResponse } from "../../services";
 
 /** The window presets the card offers, in days. */
 export type ReportRangeDays = 7 | 30;
@@ -56,15 +56,19 @@ export function useMyJobReport(enabled: boolean = true): MyJobReportState {
     setError(null);
     jobReportService
       .employeeReport({ from, to })
-      .then(data => {
+      .then((data) => {
         if (seqRef.current === seq) {
           setReport(data);
           setIsLoading(false);
         }
       })
-      .catch(err => {
+      .catch((err) => {
         if (seqRef.current === seq) {
-          setError(err instanceof Error ? err.message : 'Failed to load your job summary.');
+          setError(
+            err instanceof Error
+              ? err.message
+              : "Failed to load your job summary."
+          );
           setIsLoading(false);
         }
       });
@@ -78,7 +82,7 @@ export function useMyJobReport(enabled: boolean = true): MyJobReportState {
     setRangeDaysState(days);
   }, []);
 
-  const refresh = useCallback(() => setRefreshTick(t => t + 1), []);
+  const refresh = useCallback(() => setRefreshTick((t) => t + 1), []);
 
   return { report, rangeDays, isLoading, error, setRangeDays, refresh };
 }

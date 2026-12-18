@@ -21,7 +21,7 @@
 const fetchMock = jest.fn();
 globalThis.fetch = fetchMock as unknown as typeof fetch;
 
-import { putToPresignedUrl } from './r2Upload';
+import { putToPresignedUrl } from "./r2Upload";
 
 /** Fake XHR: `send` resolves (or errors) on the next microtask — or hangs. */
 let xhrBlob: Blob | null = null;
@@ -32,7 +32,7 @@ class FakeXhr {
   onreadystatechange: () => void = () => {};
   readyState = 0;
   response: Blob | null = null;
-  responseType = '';
+  responseType = "";
   open(): void {}
   abort(): void {}
   send(): void {
@@ -52,8 +52,8 @@ globalThis.XMLHttpRequest = FakeXhr as unknown as typeof XMLHttpRequest;
 
 /** A blob stand-in with a controllable size (the confirm phase reads it). */
 function fakeBlob(size: number): Blob {
-  const blob = new Blob(['']);
-  Object.defineProperty(blob, 'size', { value: size });
+  const blob = new Blob([""]);
+  Object.defineProperty(blob, "size", { value: size });
   return blob as Blob;
 }
 
@@ -69,116 +69,118 @@ afterEach(() => {
   jest.useRealTimers();
 });
 
-describe('putToPresignedUrl', () => {
-  it('reads via XHR and PUTs the blob with Content-Type and no auth header, resolving the blob size', async () => {
+describe("putToPresignedUrl", () => {
+  it("reads via XHR and PUTs the blob with Content-Type and no auth header, resolving the blob size", async () => {
     xhrBlob = fakeBlob(2048);
     fetchMock.mockResolvedValueOnce(new Response(null, { status: 200 })); // the PUT
 
     const size = await putToPresignedUrl(
-      'https://r2.example.com/put?sig=1',
-      'file:///tmp/photo.jpg',
-      'image/jpeg',
-      CAP,
+      "https://r2.example.com/put?sig=1",
+      "file:///tmp/photo.jpg",
+      "image/jpeg",
+      CAP
     );
 
     expect(size).toBe(2048);
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const [url, init] = fetchMock.mock.calls[0];
-    expect(url).toBe('https://r2.example.com/put?sig=1');
-    expect(init.method).toBe('PUT');
-    expect(init.headers).toEqual({ 'Content-Type': 'image/jpeg' });
+    expect(url).toBe("https://r2.example.com/put?sig=1");
+    expect(init.method).toBe("PUT");
+    expect(init.headers).toEqual({ "Content-Type": "image/jpeg" });
     expect(init.body).toBeInstanceOf(Blob);
     expect(init.headers.Authorization).toBeUndefined();
   });
 
-  it('allows a blob at EXACTLY the cap', async () => {
+  it("allows a blob at EXACTLY the cap", async () => {
     xhrBlob = fakeBlob(CAP);
     fetchMock.mockResolvedValueOnce(new Response(null, { status: 200 }));
 
     const size = await putToPresignedUrl(
-      'https://r2.example.com/put?sig=1',
-      'file:///tmp/photo.jpg',
-      'image/jpeg',
-      CAP,
+      "https://r2.example.com/put?sig=1",
+      "file:///tmp/photo.jpg",
+      "image/jpeg",
+      CAP
     );
 
     expect(size).toBe(CAP);
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
-  it('throws BEFORE the PUT when the blob exceeds maxBytes (no bytes uploaded)', async () => {
+  it("throws BEFORE the PUT when the blob exceeds maxBytes (no bytes uploaded)", async () => {
     xhrBlob = fakeBlob(CAP + 1);
     await expect(
       putToPresignedUrl(
-        'https://r2.example.com/put?sig=1',
-        'file:///tmp/huge.jpg',
-        'image/jpeg',
-        CAP,
-      ),
-    ).rejects.toThrow('exceeds the 10 MB limit');
+        "https://r2.example.com/put?sig=1",
+        "file:///tmp/huge.jpg",
+        "image/jpeg",
+        CAP
+      )
+    ).rejects.toThrow("exceeds the 10 MB limit");
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('throws on a non-2xx PUT (status included) and never retries', async () => {
+  it("throws on a non-2xx PUT (status included) and never retries", async () => {
     xhrBlob = fakeBlob(10);
     fetchMock.mockResolvedValueOnce(new Response(null, { status: 403 }));
     await expect(
       putToPresignedUrl(
-        'https://r2.example.com/put?sig=1',
-        'file:///tmp/photo.jpg',
-        'image/png',
-        CAP,
-      ),
-    ).rejects.toThrow('R2 PUT failed: 403');
+        "https://r2.example.com/put?sig=1",
+        "file:///tmp/photo.jpg",
+        "image/png",
+        CAP
+      )
+    ).rejects.toThrow("R2 PUT failed: 403");
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
-  it('throws when the XHR file read fails', async () => {
+  it("throws when the XHR file read fails", async () => {
     xhrFails = true;
     await expect(
       putToPresignedUrl(
-        'https://r2.example.com/put?sig=1',
-        'file:///tmp/missing.jpg',
-        'image/jpeg',
-        CAP,
-      ),
-    ).rejects.toThrow('could not read the file');
+        "https://r2.example.com/put?sig=1",
+        "file:///tmp/missing.jpg",
+        "image/jpeg",
+        CAP
+      )
+    ).rejects.toThrow("could not read the file");
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('throws when the XHR read completes without a blob payload', async () => {
+  it("throws when the XHR read completes without a blob payload", async () => {
     xhrBlob = null;
     await expect(
       putToPresignedUrl(
-        'https://r2.example.com/put?sig=1',
-        'file:///tmp/empty.jpg',
-        'image/jpeg',
-        CAP,
-      ),
-    ).rejects.toThrow('could not read the file');
+        "https://r2.example.com/put?sig=1",
+        "file:///tmp/empty.jpg",
+        "image/jpeg",
+        CAP
+      )
+    ).rejects.toThrow("could not read the file");
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('times out a hung PUT at 60 s and rejects (tile can land on Retry)', async () => {
+  it("times out a hung PUT at 60 s and rejects (tile can land on Retry)", async () => {
     jest.useFakeTimers();
     xhrBlob = fakeBlob(10);
     // A fetch that never resolves on its own — only the abort signal ends it.
     fetchMock.mockImplementation(
       (_url: string, init: { signal: AbortSignal }) =>
         new Promise<Response>((_resolve, reject) => {
-          init.signal.addEventListener('abort', () => reject(new Error('Aborted')));
-        }),
+          init.signal.addEventListener("abort", () =>
+            reject(new Error("Aborted"))
+          );
+        })
     );
 
     const pending = putToPresignedUrl(
-      'https://r2.example.com/put?sig=1',
-      'file:///tmp/photo.jpg',
-      'image/jpeg',
-      CAP,
+      "https://r2.example.com/put?sig=1",
+      "file:///tmp/photo.jpg",
+      "image/jpeg",
+      CAP
     );
     // Attach the rejection handler BEFORE the timer fires, or the rejection
     // lands unhandled and Jest fails the test for the warning, not the throw.
-    const expectation = expect(pending).rejects.toThrow('R2 PUT timed out');
+    const expectation = expect(pending).rejects.toThrow("R2 PUT timed out");
     // Just under the deadline: the PUT is in flight, nothing thrown yet.
     await jest.advanceTimersByTimeAsync(59_999);
     expect(fetchMock).toHaveBeenCalledTimes(1);
@@ -187,23 +189,25 @@ describe('putToPresignedUrl', () => {
     await expectation;
   });
 
-  it('times out a hung file read at 60 s before any PUT is attempted', async () => {
+  it("times out a hung file read at 60 s before any PUT is attempted", async () => {
     jest.useFakeTimers();
     xhrHangs = true;
 
     const pending = putToPresignedUrl(
-      'https://r2.example.com/put?sig=1',
-      'file:///tmp/stuck.jpg',
-      'image/jpeg',
-      CAP,
+      "https://r2.example.com/put?sig=1",
+      "file:///tmp/stuck.jpg",
+      "image/jpeg",
+      CAP
     );
-    const expectation = expect(pending).rejects.toThrow('timed out reading the file');
+    const expectation = expect(pending).rejects.toThrow(
+      "timed out reading the file"
+    );
     await jest.advanceTimersByTimeAsync(60_000);
     await expectation;
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('decodes a data: URI in JS and PUTs its bytes — never the XHR read', async () => {
+  it("decodes a data: URI in JS and PUTs its bytes — never the XHR read", async () => {
     // RN's XHR reads a data: URI as a 0-byte blob (pending the on-device
     // smoke test), so the data branch must bypass readBlob entirely: the
     // XHR is left configured to fail, proving it is never touched.
@@ -211,17 +215,17 @@ describe('putToPresignedUrl', () => {
     fetchMock.mockResolvedValueOnce(new Response(null, { status: 200 }));
 
     const size = await putToPresignedUrl(
-      'https://r2.example.com/put?sig=1',
-      'data:image/png;base64,aGVsbG8=',
-      'image/png',
-      CAP,
+      "https://r2.example.com/put?sig=1",
+      "data:image/png;base64,aGVsbG8=",
+      "image/png",
+      CAP
     );
 
     expect(size).toBe(5); // 'hello' — the confirm phase's sizeBytes
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const [, init] = fetchMock.mock.calls[0];
-    expect(init.method).toBe('PUT');
-    expect(init.headers).toEqual({ 'Content-Type': 'image/png' });
+    expect(init.method).toBe("PUT");
+    expect(init.headers).toEqual({ "Content-Type": "image/png" });
     // The body is the decoded bytes themselves — RN's network layer puts
     // ArrayBuffer views on the wire byte-exact (no Blob, no UTF-8 mangling).
     expect(init.body).toBeInstanceOf(Uint8Array);
@@ -230,45 +234,45 @@ describe('putToPresignedUrl', () => {
     ]);
   });
 
-  it('enforces the size cap on a decoded data: URI before the PUT', async () => {
+  it("enforces the size cap on a decoded data: URI before the PUT", async () => {
     // Base64 decodes to ¾ of its char count — 2×CAP chars → 1.5×CAP bytes.
-    const oversized = `data:image/png;base64,${'A'.repeat(CAP * 2)}`;
+    const oversized = `data:image/png;base64,${"A".repeat(CAP * 2)}`;
     await expect(
       putToPresignedUrl(
-        'https://r2.example.com/put?sig=1',
+        "https://r2.example.com/put?sig=1",
         oversized,
-        'image/png',
-        CAP,
-      ),
-    ).rejects.toThrow('exceeds the 10 MB limit');
+        "image/png",
+        CAP
+      )
+    ).rejects.toThrow("exceeds the 10 MB limit");
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('rejects a data URI without the base64 marker instead of falling through to the XHR', async () => {
+  it("rejects a data URI without the base64 marker instead of falling through to the XHR", async () => {
     // A non-base64 data URI would silently become the 0-byte XHR blob — a
     // loud failure is the contract.
     xhrFails = true;
     await expect(
       putToPresignedUrl(
-        'https://r2.example.com/put?sig=1',
-        'data:image/png;charset=utf-8,hello',
-        'image/png',
-        CAP,
-      ),
-    ).rejects.toThrow('unsupported data URI');
+        "https://r2.example.com/put?sig=1",
+        "data:image/png;charset=utf-8,hello",
+        "image/png",
+        CAP
+      )
+    ).rejects.toThrow("unsupported data URI");
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('clears the deadline timer once the PUT settles', async () => {
+  it("clears the deadline timer once the PUT settles", async () => {
     jest.useFakeTimers();
     xhrBlob = fakeBlob(10);
     fetchMock.mockResolvedValueOnce(new Response(null, { status: 200 }));
 
     await putToPresignedUrl(
-      'https://r2.example.com/put?sig=1',
-      'file:///tmp/photo.jpg',
-      'image/jpeg',
-      CAP,
+      "https://r2.example.com/put?sig=1",
+      "file:///tmp/photo.jpg",
+      "image/jpeg",
+      CAP
     );
 
     expect(jest.getTimerCount()).toBe(0);

@@ -12,37 +12,37 @@
 
 /** Google Maps style JSON — light theme matched to the Fenzit palette. */
 export const LIGHT_MAP_STYLE = [
-  { elementType: 'geometry', stylers: [{ color: '#F9FAFB' }] },
-  { elementType: 'labels.text.fill', stylers: [{ color: '#6B7280' }] },
-  { elementType: 'labels.text.stroke', stylers: [{ color: '#FFFFFF' }] },
+  { elementType: "geometry", stylers: [{ color: "#F9FAFB" }] },
+  { elementType: "labels.text.fill", stylers: [{ color: "#6B7280" }] },
+  { elementType: "labels.text.stroke", stylers: [{ color: "#FFFFFF" }] },
   {
-    featureType: 'road',
-    elementType: 'geometry',
-    stylers: [{ color: '#FFFFFF' }],
+    featureType: "road",
+    elementType: "geometry",
+    stylers: [{ color: "#FFFFFF" }],
   },
   {
-    featureType: 'road',
-    elementType: 'geometry.stroke',
-    stylers: [{ color: '#E5E7EB' }],
+    featureType: "road",
+    elementType: "geometry.stroke",
+    stylers: [{ color: "#E5E7EB" }],
   },
   {
-    featureType: 'water',
-    elementType: 'geometry',
-    stylers: [{ color: '#C9E4F4' }],
+    featureType: "water",
+    elementType: "geometry",
+    stylers: [{ color: "#C9E4F4" }],
   },
   {
-    featureType: 'poi',
-    elementType: 'geometry',
-    stylers: [{ color: '#EFF2F6' }],
+    featureType: "poi",
+    elementType: "geometry",
+    stylers: [{ color: "#EFF2F6" }],
   },
   {
-    featureType: 'poi.park',
-    elementType: 'geometry',
-    stylers: [{ color: '#D3E8D3' }],
+    featureType: "poi.park",
+    elementType: "geometry",
+    stylers: [{ color: "#D3E8D3" }],
   },
   {
-    featureType: 'transit',
-    elementType: 'geometry',
-    stylers: [{ color: '#E9EDF2' }],
+    featureType: "transit",
+    elementType: "geometry",
+    stylers: [{ color: "#E9EDF2" }],
   },
 ];

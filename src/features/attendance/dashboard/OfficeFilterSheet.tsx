@@ -16,23 +16,23 @@
  * would read "you have no offices", which would be a lie when the request
  * just failed.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   AccessibilityInfo,
   ScrollView,
   StyleSheet,
   Text,
   View,
-} from 'react-native';
-import { ArrowRight, Building2, LayoutGrid } from 'lucide-react-native';
-import { Button, InlineError, Sheet, Skeleton } from '../../../components/ui';
-import { colors, radius, spacing, typography } from '../../../theme';
-import { officesService } from '../../../services';
-import { OfficeCard } from './OfficeCard';
-import type { DashboardOfficeStat } from '../../../services';
-import type { Office } from '../../../services';
+} from "react-native";
+import { ArrowRight, Building2, LayoutGrid } from "lucide-react-native";
+import { Button, InlineError, Sheet, Skeleton } from "../../../components/ui";
+import { colors, radius, spacing, typography } from "../../../theme";
+import { officesService } from "../../../services";
+import { OfficeCard } from "./OfficeCard";
+import type { DashboardOfficeStat } from "../../../services";
+import type { Office } from "../../../services";
 
-type Posture = 'loading' | 'failed' | 'ready';
+type Posture = "loading" | "failed" | "ready";
 
 export type OfficeFilterSheetProps = {
   visible: boolean;
@@ -61,20 +61,20 @@ export function OfficeFilterSheet({
    *  `offices`) — its fetch runs on every present, so a just-added office
    *  is never missing from its picker. */
   const [fallbackOffices, setFallbackOffices] = useState<Office[]>([]);
-  const [fallbackPosture, setFallbackPosture] = useState<Posture>('loading');
+  const [fallbackPosture, setFallbackPosture] = useState<Posture>("loading");
   const seqRef = useRef(0);
 
   const loadFallback = useCallback(async () => {
     const seq = ++seqRef.current;
-    setFallbackPosture('loading');
+    setFallbackPosture("loading");
     try {
       const list = await officesService.list();
       if (seq !== seqRef.current) return;
       setFallbackOffices(list);
-      setFallbackPosture('ready');
+      setFallbackPosture("ready");
     } catch {
       if (seq !== seqRef.current) return;
-      setFallbackPosture('failed');
+      setFallbackPosture("failed");
     }
   }, []);
 
@@ -101,8 +101,9 @@ export function OfficeFilterSheet({
       onPick(null);
       return;
     }
-    const row = stats?.find(o => o.id === draft) ??
-      fallbackOffices.find(o => o.id === draft);
+    const row =
+      stats?.find((o) => o.id === draft) ??
+      fallbackOffices.find((o) => o.id === draft);
     if (!row) return;
     onPick({ id: draft, name: row.name });
   };
@@ -116,13 +117,11 @@ export function OfficeFilterSheet({
     stat: DashboardOfficeStat | null;
   }> =
     stats !== null
-      ? stats.map(o => ({ id: o.id, name: o.name, stat: o }))
-      : fallbackOffices.map(o => ({ id: o.id, name: o.name, stat: null }));
+      ? stats.map((o) => ({ id: o.id, name: o.name, stat: o }))
+      : fallbackOffices.map((o) => ({ id: o.id, name: o.name, stat: null }));
 
   const checkedInTotal =
-    stats !== null
-      ? stats.reduce((sum, o) => sum + o.checkedIn, 0)
-      : null;
+    stats !== null ? stats.reduce((sum, o) => sum + o.checkedIn, 0) : null;
 
   return (
     <Sheet
@@ -134,7 +133,7 @@ export function OfficeFilterSheet({
       scrollable
       onDidPresent={() => {
         AccessibilityInfo.announceForAccessibility(
-          'Filter by office. Choose which office the numbers show.',
+          "Filter by office. Choose which office the numbers show."
         );
       }}
       footer={
@@ -144,7 +143,8 @@ export function OfficeFilterSheet({
             size="md"
             style={styles.footerButton}
             onPress={() => setDraft(null)}
-            disabled={draft === null}>
+            disabled={draft === null}
+          >
             Reset
           </Button>
           <Button
@@ -154,16 +154,18 @@ export function OfficeFilterSheet({
             trailingIcon={
               <ArrowRight size={18} color={colors.onPrimary} strokeWidth={2} />
             }
-            onPress={applyDraft}>
+            onPress={applyDraft}
+          >
             Apply Filter
           </Button>
         </View>
-      }>
-      {stats === null && fallbackPosture === 'loading' ? (
+      }
+    >
+      {stats === null && fallbackPosture === "loading" ? (
         <View style={styles.posture}>
           <Skeleton rows={3} />
         </View>
-      ) : stats === null && fallbackPosture === 'failed' ? (
+      ) : stats === null && fallbackPosture === "failed" ? (
         <View style={styles.posture}>
           {/* Non-dismissible retry inside the sheet: it re-fetches on every
               present, but a failed present must not read as an empty list
@@ -173,7 +175,8 @@ export function OfficeFilterSheet({
             variant="secondary"
             size="md"
             style={styles.retry}
-            onPress={() => void loadFallback()}>
+            onPress={() => void loadFallback()}
+          >
             Retry
           </Button>
         </View>
@@ -184,7 +187,8 @@ export function OfficeFilterSheet({
           // `scrollable` mode hands card drags off to the native sheet.
           style={styles.list}
           contentContainerStyle={styles.listContent}
-          showsVerticalScrollIndicator={false}>
+          showsVerticalScrollIndicator={false}
+        >
           {rows.length === 0 ? (
             <Text style={styles.empty}>
               No offices yet — add one from Attendance offices first.
@@ -193,7 +197,11 @@ export function OfficeFilterSheet({
             <>
               <OfficeCard
                 leading={
-                  <LayoutGrid size={20} color={colors.onPrimary} strokeWidth={2} />
+                  <LayoutGrid
+                    size={20}
+                    color={colors.onPrimary}
+                    strokeWidth={2}
+                  />
                 }
                 chipBg={colors.primary}
                 title="All offices"
@@ -201,9 +209,9 @@ export function OfficeFilterSheet({
                   stats !== null
                     ? stats.length > 0
                       ? `${stats.length} ${
-                          stats.length === 1 ? 'location' : 'locations'
+                          stats.length === 1 ? "location" : "locations"
                         } registered · ${checkedInTotal} checked in today`
-                      : 'No offices registered yet'
+                      : "No offices registered yet"
                     : undefined
                 }
                 a11yHint="Shows today's summary for every office together"
@@ -214,7 +222,7 @@ export function OfficeFilterSheet({
               {/* One stat card per office. When the envelope carries stats
                   the rows come from `stats` (name + tallies together); the
                   fallback name-only list otherwise, in its name order. */}
-              {rows.map(row => {
+              {rows.map((row) => {
                 const stat = row.stat;
                 return (
                   <OfficeCard
@@ -232,7 +240,7 @@ export function OfficeFilterSheet({
                       stat === null
                         ? undefined
                         : stat.tracked === 0
-                          ? 'No one is on attendance here today'
+                          ? "No one is on attendance here today"
                           : `${stat.tracked} tracked · ${stat.checkedIn} checked in today`
                     }
                     activeChip={stat !== null && stat.checkedIn > 0}
@@ -240,7 +248,7 @@ export function OfficeFilterSheet({
                       stat === null
                         ? undefined
                         : stat.tracked === 0
-                          ? 'No one is on attendance at this office today'
+                          ? "No one is on attendance at this office today"
                           : `${stat.tracked} tracked, ${stat.checkedIn} checked in today`
                     }
                     selected={draft === row.id}
@@ -271,11 +279,11 @@ const styles = StyleSheet.create({
   empty: {
     ...typography.body,
     color: colors.textMuted,
-    textAlign: 'center',
+    textAlign: "center",
     paddingVertical: spacing.s6,
   },
   footer: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: spacing.s3,
     padding: spacing.s4,
     // Opaque: the pinned footer floats above the scrolled body — translucent

@@ -14,18 +14,18 @@
  */
 const mockMounted: string[] = [];
 
-jest.mock('./MainTabs', () => ({
+jest.mock("./MainTabs", () => ({
   __esModule: true,
   default: function MainTabs() {
     return null;
   },
 }));
-jest.mock('../features/technicians', () => ({
+jest.mock("../features/technicians", () => ({
   TechniciansScreen: function TechniciansScreen() {
     return null;
   },
 }));
-jest.mock('../features/newJob', () => ({
+jest.mock("../features/newJob", () => ({
   NewJobScreen: function NewJobScreen() {
     return null;
   },
@@ -39,36 +39,36 @@ jest.mock('../features/newJob', () => ({
     return null;
   },
 }));
-jest.mock('../features/jobDetail', () => ({
+jest.mock("../features/jobDetail", () => ({
   JobDetailScreen: function JobDetailScreen() {
     return null;
   },
 }));
-jest.mock('../features/notifications', () => ({
+jest.mock("../features/notifications", () => ({
   NotificationsScreen: function NotificationsScreen() {
     return null;
   },
 }));
-jest.mock('../features/reports', () => ({
+jest.mock("../features/reports", () => ({
   ReportsScreen: function ReportsScreen() {
     return null;
   },
 }));
-jest.mock('../features/customerDetail', () => ({
+jest.mock("../features/customerDetail", () => ({
   CustomerDetailScreen: function CustomerDetailScreen() {
     return null;
   },
 }));
-jest.mock('../features/customers', () => ({
+jest.mock("../features/customers", () => ({
   AddCustomerScreen: function AddCustomerScreen() {
     return null;
   },
   CustomersScreen: function CustomersScreen() {
-    mockMounted.push('Customers');
+    mockMounted.push("Customers");
     return null;
   },
 }));
-jest.mock('../features/attendance/offices', () => ({
+jest.mock("../features/attendance/offices", () => ({
   OfficesScreen: function OfficesScreen() {
     return null;
   },
@@ -79,41 +79,44 @@ jest.mock('../features/attendance/offices', () => ({
     return null;
   },
 }));
-jest.mock('../features/attendance/home', () => ({
+jest.mock("../features/attendance/home", () => ({
   AttendanceHomeScreen: function AttendanceHomeScreen() {
     return null;
   },
 }));
-jest.mock('../features/attendance/dashboard', () => ({
+jest.mock("../features/attendance/dashboard", () => ({
   AttendanceDashboardScreen: function AttendanceDashboardScreen() {
     return null;
   },
 }));
-jest.mock('../features/attendance/monthly/AttendanceMonthlyScreen', () => ({
+jest.mock("../features/attendance/monthly/AttendanceMonthlyScreen", () => ({
   __esModule: true,
   default: function AttendanceMonthlyScreen() {
     return null;
   },
 }));
-jest.mock('../features/attendance/month-detail/AttendanceEmployeeMonthScreen', () => ({
-  __esModule: true,
-  default: function AttendanceEmployeeMonthScreen() {
-    return null;
-  },
-}));
-jest.mock('../features/attendance/leave/OwnerLeaveScreen', () => ({
+jest.mock(
+  "../features/attendance/month-detail/AttendanceEmployeeMonthScreen",
+  () => ({
+    __esModule: true,
+    default: function AttendanceEmployeeMonthScreen() {
+      return null;
+    },
+  })
+);
+jest.mock("../features/attendance/leave/OwnerLeaveScreen", () => ({
   __esModule: true,
   default: function OwnerLeaveScreen() {
     return null;
   },
 }));
-jest.mock('../features/attendance/leave/ApplyOnBehalfScreen', () => ({
+jest.mock("../features/attendance/leave/ApplyOnBehalfScreen", () => ({
   __esModule: true,
   default: function ApplyOnBehalfScreen() {
     return null;
   },
 }));
-jest.mock('../features/attendance/settings', () => ({
+jest.mock("../features/attendance/settings", () => ({
   SettingsScreen: function SettingsScreen() {
     return null;
   },
@@ -124,35 +127,35 @@ jest.mock('../features/attendance/settings', () => ({
     return null;
   },
 }));
-jest.mock('../features/attendance/setup', () => ({
+jest.mock("../features/attendance/setup", () => ({
   SetupWizardScreen: function SetupWizardScreen() {
     return null;
   },
 }));
-jest.mock('../features/attendance/enrolments/RosterScreen', () => ({
+jest.mock("../features/attendance/enrolments/RosterScreen", () => ({
   __esModule: true,
   default: function RosterScreen() {
     return null;
   },
 }));
-jest.mock('../features/attendance/enrolments/DatePickerScreen', () => ({
+jest.mock("../features/attendance/enrolments/DatePickerScreen", () => ({
   __esModule: true,
   default: function DatePickerScreen() {
     return null;
   },
 }));
 
-import type ReactTestRenderer from 'react-test-renderer';
-import React from 'react';
-import { act, create } from 'react-test-renderer';
+import type ReactTestRenderer from "react-test-renderer";
+import React from "react";
+import { act, create } from "react-test-renderer";
 import {
   createNavigationContainerRef,
   NavigationContainer,
-} from '@react-navigation/native';
-import RootNavigator from './RootNavigator';
-import type { RootStackParamList } from './types';
+} from "@react-navigation/native";
+import RootNavigator from "./RootNavigator";
+import type { RootStackParamList } from "./types";
 
-describe('RootNavigator — the stacked Customers route', () => {
+describe("RootNavigator — the stacked Customers route", () => {
   beforeEach(() => {
     mockMounted.length = 0;
   });
@@ -164,18 +167,18 @@ describe('RootNavigator — the stacked Customers route', () => {
       r = create(
         <NavigationContainer ref={ref}>
           <RootNavigator />
-        </NavigationContainer>,
+        </NavigationContainer>
       );
     });
     expect(ref.isReady()).toBe(true);
     // Initial route is MainTabs (stubbed) — no customers screen mounted.
-    expect(mockMounted).not.toContain('Customers');
+    expect(mockMounted).not.toContain("Customers");
 
     act(() => {
-      ref.navigate('Customers');
+      ref.navigate("Customers");
     });
 
-    expect(mockMounted).toContain('Customers');
+    expect(mockMounted).toContain("Customers");
     act(() => {
       r.unmount();
     });

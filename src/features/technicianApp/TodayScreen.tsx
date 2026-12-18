@@ -23,7 +23,7 @@
  * need backend support that doesn't exist; adding them now would just be
  * UI over no data.
  */
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
   RefreshControl,
@@ -31,31 +31,31 @@ import {
   StyleSheet,
   Text,
   View,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { useFocusEffect, useNavigation } from '@react-navigation/native';
-import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import NetInfo from '@react-native-community/netinfo';
-import { Eyebrow, InlineError } from '../../components/ui';
-import { PushEnableCard, PUSH_CARD_CLEARANCE } from '../push/PushEnableCard';
-import { colors, spacing, typography } from '../../theme';
-import { useNow } from '../../hooks';
-import { firstName, loadMyProfile, useMyProfile } from '../profile';
-import { JobCard } from '../jobs/components/JobCard';
-import { loadUnreadCount, useNotifications } from '../notifications';
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useFocusEffect, useNavigation } from "@react-navigation/native";
+import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import NetInfo from "@react-native-community/netinfo";
+import { Eyebrow, InlineError } from "../../components/ui";
+import { PushEnableCard, PUSH_CARD_CLEARANCE } from "../push/PushEnableCard";
+import { colors, spacing, typography } from "../../theme";
+import { useNow } from "../../hooks";
+import { firstName, loadMyProfile, useMyProfile } from "../profile";
+import { JobCard } from "../jobs/components/JobCard";
+import { loadUnreadCount, useNotifications } from "../notifications";
 import {
   refreshAttendanceAccessNow,
   useAttendanceAccess,
-} from '../attendance/me/attendanceAccessStore';
-import { useAttendanceSummary } from '../attendance/me/useAttendanceSummary';
-import { PunchSection } from '../attendance/today/PunchSection';
-import { TodayHeader } from './components/TodayHeader';
-import { ConnectionErrorState } from '../../components/ConnectionErrorState';
-import { TodayEmptySchedule } from './components/TodayEmptySchedule';
-import type { ApiJob } from '../jobs/types';
-import { buildTodaySections } from './todaySections';
-import { loadToday, useTechnicianJobs } from './useTechnicianJobs';
-import type { TechnicianRootStackParamList } from '../../navigation/types';
+} from "../attendance/me/attendanceAccessStore";
+import { useAttendanceSummary } from "../attendance/me/useAttendanceSummary";
+import { PunchSection } from "../attendance/today/PunchSection";
+import { TodayHeader } from "./components/TodayHeader";
+import { ConnectionErrorState } from "../../components/ConnectionErrorState";
+import { TodayEmptySchedule } from "./components/TodayEmptySchedule";
+import type { ApiJob } from "../jobs/types";
+import { buildTodaySections } from "./todaySections";
+import { loadToday, useTechnicianJobs } from "./useTechnicianJobs";
+import type { TechnicianRootStackParamList } from "../../navigation/types";
 
 export default function TodayScreen() {
   const [pushCardShown, setPushCardShown] = useState(false);
@@ -65,19 +65,20 @@ export default function TodayScreen() {
   // Story 14-3: the bell badge — same shared store the owner's bells read.
   const { unreadCount } = useNotifications();
   const [isRefreshing, setIsRefreshing] = useState(false);
-  const navigation = useNavigation<NativeStackNavigationProp<TechnicianRootStackParamList>>();
+  const navigation =
+    useNavigation<NativeStackNavigationProp<TechnicianRootStackParamList>>();
 
   // The header dot's truth — the same NetInfo source the punch reads.
   // null until the first read: the dot hides rather than guessing.
   const [online, setOnline] = useState<boolean | null>(null);
   useEffect(() => {
-    const sub = NetInfo.addEventListener(state =>
-      setOnline(state.isConnected === true),
+    const sub = NetInfo.addEventListener((state) =>
+      setOnline(state.isConnected === true)
     );
     // A failed initial read leaves the state null — the dot stays hidden
     // (unknown), never gray by guesswork.
     void NetInfo.fetch()
-      .then(state => setOnline(state.isConnected === true))
+      .then((state) => setOnline(state.isConnected === true))
       .catch(() => undefined);
     return () => sub();
   }, []);
@@ -88,7 +89,7 @@ export default function TodayScreen() {
   // min-gap throttled (its second mount on the Attendance tab is accepted).
   const { access } = useAttendanceAccess();
   const accessState = access?.attendanceAccess ?? null;
-  const punchEnabled = accessState === 'active';
+  const punchEnabled = accessState === "active";
   const {
     state: punchSummaryState,
     refresh: refreshPunchSummary,
@@ -112,14 +113,14 @@ export default function TodayScreen() {
     useCallback(() => {
       void loadToday();
       void loadUnreadCount();
-    }, []),
+    }, [])
   );
 
   const handleRefresh = useCallback(async () => {
     setIsRefreshing(true);
     // One pull, three truths: the day's jobs, the punch's summary inputs
     // (office pin/record — the fence reads them) and the fence probe itself.
-    setPunchRefreshTick(tick => tick + 1);
+    setPunchRefreshTick((tick) => tick + 1);
     if (punchEnabled) void refreshPunchSummaryNow().catch(() => undefined);
     await refreshToday();
     setIsRefreshing(false);
@@ -127,15 +128,14 @@ export default function TodayScreen() {
 
   const handleOpenJob = useCallback(
     (job: ApiJob) => {
-      navigation.navigate('TechJobDetail', { jobId: job.id });
+      navigation.navigate("TechJobDetail", { jobId: job.id });
     },
-    [navigation],
+    [navigation]
   );
 
   const handleOpenNotifications = useCallback(() => {
-    navigation.navigate('Notifications');
+    navigation.navigate("Notifications");
   }, [navigation]);
-
 
   const sections = buildTodaySections(today);
   // The urgency rail's clock — one 60s tick for the sectioned list.
@@ -145,7 +145,7 @@ export default function TodayScreen() {
   const name = firstName(profile?.name ?? null);
 
   return (
-    <SafeAreaView style={styles.root} edges={['top']}>
+    <SafeAreaView style={styles.root} edges={["top"]}>
       <TodayHeader
         name={name}
         avatarUrl={profile?.avatarUrl ?? null}
@@ -176,79 +176,90 @@ export default function TodayScreen() {
               explain why they may be stale. */}
           {errorToday && hasLoadedToday && !errorDismissed ? (
             <View style={styles.bannerWrap}>
-              <InlineError message={errorToday} onDismiss={() => setErrorDismissed(true)} />
+              <InlineError
+                message={errorToday}
+                onDismiss={() => setErrorDismissed(true)}
+              />
             </View>
           ) : null}
           <SectionList
-          sections={sections}
-          keyExtractor={item => item.id}
-          renderItem={({ item }) => (
-            <JobCard job={item} urgencyNow={now} showFooter={false} onPress={handleOpenJob} />
-          )}
-          renderSectionHeader={({ section }) => (
-            <Eyebrow style={styles.sectionHeaderSpacing}>
-              {section.title}
-            </Eyebrow>
-          )}
-          // The punch zone rides ABOVE the job sections (the 20-3 AC) — as
-          // the list header it scrolls with the day, and its loading/error
-          // postures are the section's own. The schedule title labels the
-          // populated list here; on an empty day the title lives INSIDE
-          // the schedule card instead (the mockup's one-card render), so
-          // it never shows twice.
-          ListHeaderComponent={
-            <>
-              {punchEnabled ? (
-                <View style={styles.punchWrap}>
-                  <PunchSection
-                    summary={{ state: punchSummaryState, refresh: refreshPunchSummary }}
-                    refreshSummaryNow={refreshPunchSummaryNow}
-                    refreshAccessNow={refreshAttendanceAccessNow}
-                    refreshTick={punchRefreshTick}
-                  />
-                </View>
-              ) : null}
-              {/* The schedule title navigates by heading for screen-reader
+            sections={sections}
+            keyExtractor={(item) => item.id}
+            renderItem={({ item }) => (
+              <JobCard
+                job={item}
+                urgencyNow={now}
+                showFooter={false}
+                onPress={handleOpenJob}
+              />
+            )}
+            renderSectionHeader={({ section }) => (
+              <Eyebrow style={styles.sectionHeaderSpacing}>
+                {section.title}
+              </Eyebrow>
+            )}
+            // The punch zone rides ABOVE the job sections (the 20-3 AC) — as
+            // the list header it scrolls with the day, and its loading/error
+            // postures are the section's own. The schedule title labels the
+            // populated list here; on an empty day the title lives INSIDE
+            // the schedule card instead (the mockup's one-card render), so
+            // it never shows twice.
+            ListHeaderComponent={
+              <>
+                {punchEnabled ? (
+                  <View style={styles.punchWrap}>
+                    <PunchSection
+                      summary={{
+                        state: punchSummaryState,
+                        refresh: refreshPunchSummary,
+                      }}
+                      refreshSummaryNow={refreshPunchSummaryNow}
+                      refreshAccessNow={refreshAttendanceAccessNow}
+                      refreshTick={punchRefreshTick}
+                    />
+                  </View>
+                ) : null}
+                {/* The schedule title navigates by heading for screen-reader
                   users (the Eyebrow sections already do). */}
-              {sections.length > 0 ? (
-                <Text style={styles.scheduleTitle} accessibilityRole="header">
-                  {"Today's Schedule & Tasks"}
-                </Text>
-              ) : null}
-            </>
-          }
-          contentContainerStyle={[
-            styles.listContent,
-            // The zero-padding empty posture is the BIG empty well's alone
-            // (its EmptyState self-insets). The compact day keeps the list
-            // gutter — stripping it here full-bled the punch circle and the
-            // fence verdict card (the pink "Too far from…" card touched
-            // both screen edges; Sally pass 2026-11-20).
-            sections.length === 0 && !punchEnabled && styles.listContentEmpty,
-            pushCardShown && { paddingBottom: PUSH_CARD_CLEARANCE },
-          ]}
-          ItemSeparatorComponent={() => <View style={styles.separator} />}
-          showsVerticalScrollIndicator={false}
-          refreshControl={
-            <RefreshControl
-              testID="today-refresh"
-              refreshing={isRefreshing}
-              onRefresh={() => void handleRefresh()}
-              colors={[colors.primary]}
-              tintColor={colors.primary}
-            />
-          }
-          ListEmptyComponent={
-            // The mockup's empty day, in two variants (owner call
-            // 2026-11-10): attendance-enabled technicians get the compact
-            // one-row card — the punch zone owns their attention — while
-            // everyone else keeps the tall dashed well.
-            <TodayEmptySchedule
-              compact={punchEnabled}
-              onRefresh={() => void handleRefresh()}
-            />
-          }
-        />
+                {sections.length > 0 ? (
+                  <Text style={styles.scheduleTitle} accessibilityRole="header">
+                    {"Today's Schedule & Tasks"}
+                  </Text>
+                ) : null}
+              </>
+            }
+            contentContainerStyle={[
+              styles.listContent,
+              // The zero-padding empty posture is the BIG empty well's alone
+              // (its EmptyState self-insets). The compact day keeps the list
+              // gutter — stripping it here full-bled the punch circle and the
+              // fence verdict card (the pink "Too far from…" card touched
+              // both screen edges; Sally pass 2026-11-20).
+              sections.length === 0 && !punchEnabled && styles.listContentEmpty,
+              pushCardShown && { paddingBottom: PUSH_CARD_CLEARANCE },
+            ]}
+            ItemSeparatorComponent={() => <View style={styles.separator} />}
+            showsVerticalScrollIndicator={false}
+            refreshControl={
+              <RefreshControl
+                testID="today-refresh"
+                refreshing={isRefreshing}
+                onRefresh={() => void handleRefresh()}
+                colors={[colors.primary]}
+                tintColor={colors.primary}
+              />
+            }
+            ListEmptyComponent={
+              // The mockup's empty day, in two variants (owner call
+              // 2026-11-10): attendance-enabled technicians get the compact
+              // one-row card — the punch zone owns their attention — while
+              // everyone else keeps the tall dashed well.
+              <TodayEmptySchedule
+                compact={punchEnabled}
+                onRefresh={() => void handleRefresh()}
+              />
+            }
+          />
         </>
       )}
       <PushEnableCard onVisibleChange={setPushCardShown} />
@@ -276,7 +287,7 @@ const styles = StyleSheet.create({
   // at 32dp while the cards sat at 16dp — the misalignment on screen,
   // Sally 2026-11-13).
   punchWrap: {
-    alignSelf: 'stretch',
+    alignSelf: "stretch",
     paddingTop: spacing.s2,
     paddingBottom: spacing.s3,
   },
@@ -308,8 +319,8 @@ const styles = StyleSheet.create({
   },
   centered: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     gap: spacing.s3,
     padding: spacing.s4,
   },

@@ -16,15 +16,15 @@
  * error + Retry block render NO interactive control (the holiday
  * pre-flight gate must be ABLE to fire before any check-in happens).
  */
-import { AccessibilityInfo } from 'react-native';
-import { StyleSheet, Text, View } from 'react-native';
-import { CalendarX, Sun } from 'lucide-react-native';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Button, ConfirmDialog, Skeleton } from '../../../components/ui';
-import { colors, fontSize, spacing } from '../../../theme';
-import { useNow } from '../../../hooks';
-import type { AttendanceSummaryState } from '../me/useAttendanceSummary';
-import { formatOffsetInstantTime } from '../../../utils/offsetInstant';
+import { AccessibilityInfo } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
+import { CalendarX, Sun } from "lucide-react-native";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Button, ConfirmDialog, Skeleton } from "../../../components/ui";
+import { colors, fontSize, spacing } from "../../../theme";
+import { useNow } from "../../../hooks";
+import type { AttendanceSummaryState } from "../me/useAttendanceSummary";
+import { formatOffsetInstantTime } from "../../../utils/offsetInstant";
 import {
   buildTodayTiles,
   deriveTodayButtonState,
@@ -32,15 +32,20 @@ import {
   punchStatusCard,
   shiftSpanMinutes,
   type PunchOffice,
-} from './attendanceTodayModel';
-import { PunchButton } from './PunchButton';
-import { PunchStatusCard } from './PunchStatusCard';
-import { PunchCard } from './PunchCard';
-import { HOLIDAY_DIALOG, LEAVE_DIALOG, PERMISSION_DIALOG, SERVICE_OFF_DIALOG } from './checkInDialogs';
-import { useCheckInOut } from './useCheckInOut';
-import { usePunchPrescreen } from './usePunchPrescreen';
-import { openDeviceLocationSettings } from '../../../services/location/deviceLocation';
-import type { AttendanceTodayRecord } from '../../../services/resources/attendanceMe';
+} from "./attendanceTodayModel";
+import { PunchButton } from "./PunchButton";
+import { PunchStatusCard } from "./PunchStatusCard";
+import { PunchCard } from "./PunchCard";
+import {
+  HOLIDAY_DIALOG,
+  LEAVE_DIALOG,
+  PERMISSION_DIALOG,
+  SERVICE_OFF_DIALOG,
+} from "./checkInDialogs";
+import { useCheckInOut } from "./useCheckInOut";
+import { usePunchPrescreen } from "./usePunchPrescreen";
+import { openDeviceLocationSettings } from "../../../services/location/deviceLocation";
+import type { AttendanceTodayRecord } from "../../../services/resources/attendanceMe";
 
 interface Props {
   /** The summary hook's state + min-gapped refresh (the first-load Retry). */
@@ -124,13 +129,16 @@ export function PunchSection({
     const wasOpen = prev !== null && !prev.checkoutAt;
     const nowDone = check.record !== null && !!check.record.checkoutAt;
     if (nowDone && !(wasOpen && prev?.checkoutAt)) {
-      AccessibilityInfo.announceForAccessibility('Checked out');
+      AccessibilityInfo.announceForAccessibility("Checked out");
     } else if (check.record && !check.record.checkoutAt && !wasOpen) {
-      AccessibilityInfo.announceForAccessibility('Checked in');
+      AccessibilityInfo.announceForAccessibility("Checked in");
     }
   }, [check.record]);
 
-  const formatTime = useCallback((iso: string) => formatOffsetInstantTime(iso), []);
+  const formatTime = useCallback(
+    (iso: string) => formatOffsetInstantTime(iso),
+    []
+  );
 
   // The fence inputs: the anchored office from the summary (no pin ⇒ no
   // fence) and the prescreen's latest fix. The clock folds the rate-limit
@@ -163,7 +171,7 @@ export function PunchSection({
   });
 
   const onPress = useCallback(() => {
-    if (buttonState.kind === 'serviceOff') {
+    if (buttonState.kind === "serviceOff") {
       // Owner request 2026-11-10: a service-off tap must not silently
       // bounce to Settings — it asks first (the popup carries the WHY),
       // and only its "Turn on location" leaves the app.
@@ -171,15 +179,15 @@ export function PunchSection({
       return;
     }
     if (
-      buttonState.kind === 'permissionDenied' ||
-      buttonState.kind === 'preciseOff'
+      buttonState.kind === "permissionDenied" ||
+      buttonState.kind === "preciseOff"
     ) {
       // Owner request 2026-11-10: ask in our own voice first — the OS
       // sheet fires only from the dialog's confirm.
       setPermissionAsk(true);
       return;
     }
-    check.press(buttonState.kind === 'readyOut' ? 'check_out' : 'check_in');
+    check.press(buttonState.kind === "readyOut" ? "check_out" : "check_in");
   }, [buttonState.kind, check]);
 
   // The punch card renders from the hook-local record wherever it exists
@@ -194,16 +202,17 @@ export function PunchSection({
     s?.startTime && s?.endTime
       ? {
           endText: formatShiftClock(s.endTime),
-          rangeText: [formatShiftClock(s.startTime), formatShiftClock(s.endTime)]
-            .filter(Boolean)
-            .join(' - ') || null,
+          rangeText:
+            [formatShiftClock(s.startTime), formatShiftClock(s.endTime)]
+              .filter(Boolean)
+              .join(" - ") || null,
           spanMinutes: shiftSpanMinutes(s.startTime, s.endTime),
         }
       : null;
   const tilesModel = check.record
     ? buildTodayTiles(check.record, formatTime, schedule)
     : null;
-  const done = buttonState.kind === 'done';
+  const done = buttonState.kind === "done";
 
   // Card-vs-message precedence: a settled server message outranks the card
   // (the server copy is the authoritative explanation — no exceptions now
@@ -221,9 +230,9 @@ export function PunchSection({
   // The confirmation copy the hook has asked the view to present (20-1) —
   // null while no dialog is up.
   const confirmDialog =
-    check.confirmAsk === 'leave'
+    check.confirmAsk === "leave"
       ? LEAVE_DIALOG
-      : check.confirmAsk === 'holiday'
+      : check.confirmAsk === "holiday"
         ? HOLIDAY_DIALOG
         : null;
 
@@ -269,11 +278,12 @@ export function PunchSection({
         <Text
           style={[
             styles.message,
-            check.message.tone === 'error'
+            check.message.tone === "error"
               ? styles.messageError
               : styles.messageInfo,
           ]}
-          maxFontSizeMultiplier={1.6}>
+          maxFontSizeMultiplier={1.6}
+        >
           {check.message.text}
         </Text>
       ) : null}
@@ -294,7 +304,7 @@ export function PunchSection({
           confirmLabel={confirmDialog.confirmLabel}
           cancelLabel={confirmDialog.cancelLabel}
           icon={
-            check.confirmAsk === 'leave' ? (
+            check.confirmAsk === "leave" ? (
               <CalendarX size={20} color={colors.primary} strokeWidth={2} />
             ) : (
               <Sun size={20} color={colors.primary} strokeWidth={2} />
@@ -354,11 +364,11 @@ export function PunchSection({
 const styles = StyleSheet.create({
   section: {
     gap: spacing.s3,
-    alignItems: 'stretch',
+    alignItems: "stretch",
     paddingVertical: spacing.s2,
   },
   center: {
-    alignItems: 'center',
+    alignItems: "center",
     gap: spacing.s2,
     paddingVertical: spacing.s4,
   },
@@ -368,14 +378,14 @@ const styles = StyleSheet.create({
   errorText: {
     fontSize: fontSize.sm,
     color: colors.status.cancelled.fg,
-    textAlign: 'center',
+    textAlign: "center",
   },
   cardWrap: {
-    alignSelf: 'stretch',
+    alignSelf: "stretch",
   },
   message: {
     fontSize: fontSize.sm,
-    textAlign: 'center',
+    textAlign: "center",
     lineHeight: Math.round(fontSize.sm * 1.4),
   },
   messageError: {

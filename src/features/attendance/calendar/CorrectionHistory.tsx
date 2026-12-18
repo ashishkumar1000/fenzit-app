@@ -17,7 +17,7 @@
  * native `scrollable` mode requires a fixed detent + footer; reachability
  * is the goal — 50 entries scroll fine in the box).
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Pressable,
@@ -25,17 +25,17 @@ import {
   StyleSheet,
   Text,
   View,
-} from 'react-native';
-import { ChevronDown, ChevronRight } from 'lucide-react-native';
-import { Button, InlineError } from '../../../components/ui';
-import { colors, radius, spacing, typography } from '../../../theme';
-import { formatOffsetInstantDate } from '../../../utils/offsetInstant';
+} from "react-native";
+import { ChevronDown, ChevronRight } from "lucide-react-native";
+import { Button, InlineError } from "../../../components/ui";
+import { colors, radius, spacing, typography } from "../../../theme";
+import { formatOffsetInstantDate } from "../../../utils/offsetInstant";
 import {
   fetchCorrections,
   formatCorrectionValue,
   type CorrectionEntry,
-} from '../../../services/resources/attendanceCorrections';
-import type { MonthStatusesScope } from './useMonthStatuses';
+} from "../../../services/resources/attendanceCorrections";
+import type { MonthStatusesScope } from "./useMonthStatuses";
 
 const PAGE_SIZE = 50;
 
@@ -78,13 +78,13 @@ export function CorrectionHistory({
         ...(pageCursor != null ? { cursor: pageCursor } : {}),
         limit: PAGE_SIZE,
       })
-        .then(page => {
+        .then((page) => {
           if (key !== workDateRef.current || !visibleRef.current) return;
           if (seq !== seqRef.current) return;
-          setHistory(prev =>
+          setHistory((prev) =>
             pageCursor != null && prev != null
               ? [...prev, ...page.data]
-              : page.data,
+              : page.data
           );
           setCursor(page.nextCursor);
           setLoading(false);
@@ -96,14 +96,18 @@ export function CorrectionHistory({
           setLoading(false);
         });
     },
-    [],
+    []
   );
 
   const fetchForScope = useCallback(
     (key: string, pageCursor?: string) => {
-      fetchPage(key, scope.kind === 'owner' ? scope.employeeId : null, pageCursor);
+      fetchPage(
+        key,
+        scope.kind === "owner" ? scope.employeeId : null,
+        pageCursor
+      );
     },
-    [fetchPage, scope],
+    [fetchPage, scope]
   );
 
   // Set when the first page FOR a day has been asked for — the fetch must
@@ -159,8 +163,9 @@ export function CorrectionHistory({
           accessibilityRole="button"
           accessibilityLabel={`Correction history, ${entryCount} corrections`}
           accessibilityState={{ expanded }}
-          onPress={() => setExpanded(prev => !prev)}
-          style={styles.disclosure}>
+          onPress={() => setExpanded((prev) => !prev)}
+          style={styles.disclosure}
+        >
           <Text style={styles.disclosureLabel}>
             {`Correction history · ${entryCount} corrections`}
           </Text>
@@ -173,15 +178,15 @@ export function CorrectionHistory({
       ) : null}
       {showDisclosure && expanded && history != null ? (
         <ScrollView style={styles.historyList} nestedScrollEnabled>
-          {history.map(entry => (
+          {history.map((entry) => (
             <View key={entry.id} style={styles.historyEntry}>
               <Text style={styles.historyMeta}>
-                {`${entry.actorName ?? 'Owner'} · ${formatOffsetInstantDate(entry.correctedAt) ?? ''}`}
+                {`${entry.actorName ?? "Owner"} · ${formatOffsetInstantDate(entry.correctedAt) ?? ""}`}
               </Text>
               <Text style={styles.historyChange}>
                 {`${formatCorrectionValue(entry.oldValue)} → ${formatCorrectionValue(entry.newValue)}`}
               </Text>
-              {entry.note.trim() !== '' ? (
+              {entry.note.trim() !== "" ? (
                 <Text style={styles.historyNote}>{`“${entry.note}”`}</Text>
               ) : null}
             </View>
@@ -191,7 +196,8 @@ export function CorrectionHistory({
               accessibilityRole="button"
               accessibilityLabel="Show earlier corrections"
               onPress={() => fetchForScope(workDate, cursor)}
-              style={styles.showEarlier}>
+              style={styles.showEarlier}
+            >
               <Text style={styles.showEarlierLabel}>Show earlier</Text>
             </Pressable>
           ) : null}
@@ -203,13 +209,13 @@ export function CorrectionHistory({
 
 const styles = StyleSheet.create({
   spinner: {
-    alignSelf: 'center',
+    alignSelf: "center",
     paddingVertical: spacing.s2,
   },
   disclosure: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     gap: spacing.s3,
     backgroundColor: colors.surfacePage,
     borderWidth: 1,

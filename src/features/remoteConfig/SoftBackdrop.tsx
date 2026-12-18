@@ -1,6 +1,6 @@
-import { StyleSheet } from 'react-native';
-import Svg, { Circle, G } from 'react-native-svg';
-import { colors } from '../../theme';
+import { StyleSheet } from "react-native";
+import Svg, { Circle, G } from "react-native-svg";
+import { colors } from "../../theme";
 
 /**
  * Soft decoration behind the update card: two large tinted discs in the top
@@ -16,12 +16,39 @@ export function SoftBackdrop() {
       viewBox="0 0 300 400"
       preserveAspectRatio="xMidYMid slice"
       pointerEvents="none"
-      accessible={false}>
+      accessible={false}
+    >
       <G>
-        <Circle cx={270} cy={-10} r={120} fill={colors.primary} fillOpacity={0.07} />
-        <Circle cx={-20} cy={410} r={110} fill={colors.status.warning.solid} fillOpacity={0.09} />
-        <Circle cx={300} cy={70} r={46} stroke={colors.primary} strokeOpacity={0.12} strokeWidth={2} fill="none" />
-        <Circle cx={10} cy={330} r={28} fill={colors.primary} fillOpacity={0.05} />
+        <Circle
+          cx={270}
+          cy={-10}
+          r={120}
+          fill={colors.primary}
+          fillOpacity={0.07}
+        />
+        <Circle
+          cx={-20}
+          cy={410}
+          r={110}
+          fill={colors.status.warning.solid}
+          fillOpacity={0.09}
+        />
+        <Circle
+          cx={300}
+          cy={70}
+          r={46}
+          stroke={colors.primary}
+          strokeOpacity={0.12}
+          strokeWidth={2}
+          fill="none"
+        />
+        <Circle
+          cx={10}
+          cy={330}
+          r={28}
+          fill={colors.primary}
+          fillOpacity={0.05}
+        />
       </G>
     </Svg>
   );

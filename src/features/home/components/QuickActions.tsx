@@ -25,11 +25,11 @@
  * would size to their labels instead of splitting the row evenly. The wrapper
  * owns the flex; the Card stretches to fill it.
  */
-import { StyleSheet, Text, View } from 'react-native';
-import { HardHat, PlusCircle, UserPlus } from 'lucide-react-native';
-import { Card } from '../../../components/ui';
-import { colors, spacing, typography } from '../../../theme';
-import PrimaryTileBackdrop from './PrimaryTileBackdrop';
+import { StyleSheet, Text, View } from "react-native";
+import { HardHat, PlusCircle, UserPlus } from "lucide-react-native";
+import { Card } from "../../../components/ui";
+import { colors, spacing, typography } from "../../../theme";
+import PrimaryTileBackdrop from "./PrimaryTileBackdrop";
 
 export type QuickActionsProps = {
   onNewJob: () => void;
@@ -85,7 +85,8 @@ export function QuickActions({
             styles.tile,
             styles.primaryTile,
             !canCreateJob && styles.disabledTile,
-          ]}>
+          ]}
+        >
           <PrimaryTileBackdrop />
           <PlusCircle
             color={colors.onPrimary}
@@ -94,7 +95,8 @@ export function QuickActions({
           />
           <Text
             style={[styles.label, styles.primaryLabel]}
-            numberOfLines={LABEL_LINES}>
+            numberOfLines={LABEL_LINES}
+          >
             New job
           </Text>
         </Card>
@@ -106,7 +108,8 @@ export function QuickActions({
           padding="sm"
           onPress={onAddCustomer}
           accessibilityRole="button"
-          style={styles.tile}>
+          style={styles.tile}
+        >
           <UserPlus
             color={colors.primary}
             size={ICON_SIZE}
@@ -120,7 +123,8 @@ export function QuickActions({
               style={styles.countText}
               numberOfLines={1}
               adjustsFontSizeToFit
-              minimumFontScale={MIN_FONT_SCALE}>
+              minimumFontScale={MIN_FONT_SCALE}
+            >
               {customerCount} total
             </Text>
           ) : null}
@@ -135,7 +139,8 @@ export function QuickActions({
           padding="sm"
           onPress={onAddTechnician}
           accessibilityRole="button"
-          style={[styles.tile, !canCreateJob && styles.primaryTile]}>
+          style={[styles.tile, !canCreateJob && styles.primaryTile]}
+        >
           {canCreateJob ? null : <PrimaryTileBackdrop />}
           <HardHat
             color={canCreateJob ? colors.primary : colors.onPrimary}
@@ -144,7 +149,8 @@ export function QuickActions({
           />
           <Text
             style={[styles.label, !canCreateJob && styles.primaryLabel]}
-            numberOfLines={LABEL_LINES}>
+            numberOfLines={LABEL_LINES}
+          >
             Add employee
           </Text>
           {technicianCount > 0 ? (
@@ -152,7 +158,8 @@ export function QuickActions({
               style={styles.countText}
               numberOfLines={1}
               adjustsFontSizeToFit
-              minimumFontScale={MIN_FONT_SCALE}>
+              minimumFontScale={MIN_FONT_SCALE}
+            >
               {technicianCount} total
             </Text>
           ) : null}
@@ -164,7 +171,7 @@ export function QuickActions({
 
 const styles = StyleSheet.create({
   row: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: spacing.s3,
   },
   tileWrap: {
@@ -177,8 +184,8 @@ const styles = StyleSheet.create({
     // line (icon 26 + gap 8 + label ~18 + gap 8 + caption ~16 + padding 24
     // ≈ 100, plus 4px headroom). A two-line label grows its own tile.
     minHeight: 104,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     gap: spacing.s2,
   },
   primaryTile: {
@@ -193,11 +200,11 @@ const styles = StyleSheet.create({
   label: {
     ...typography.labelStrong,
     color: colors.textStrong,
-    textAlign: 'center',
+    textAlign: "center",
     // Stretch to the tile's inner width so a long label wraps inside the
     // tile. Under the tile's `alignItems: 'center'` the label would size to
     // its own text and the second line gets no room.
-    alignSelf: 'stretch',
+    alignSelf: "stretch",
   },
   primaryLabel: {
     color: colors.onPrimary,

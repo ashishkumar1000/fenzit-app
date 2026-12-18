@@ -18,20 +18,20 @@
  * MMKV copy (the roster is what makes invites made on another install, or
  * before this one, visible again).
  */
-import { useCallback, useSyncExternalStore } from 'react';
-import { storage } from '../../services/storage';
-import { technicianService } from '../../services';
-import type { ProfileTechnician } from '../../services';
-import { currentResetEpoch, registerReset } from '../../services/resetRegistry';
-import { DIAL_CODE } from './constants';
-import { parseInviteSmsStatus } from './inviteSms';
-import type { InviteSmsStatus, NewTechnicianInput, Technician } from './types';
+import { useCallback, useSyncExternalStore } from "react";
+import { storage } from "../../services/storage";
+import { technicianService } from "../../services";
+import type { ProfileTechnician } from "../../services";
+import { currentResetEpoch, registerReset } from "../../services/resetRegistry";
+import { DIAL_CODE } from "./constants";
+import { parseInviteSmsStatus } from "./inviteSms";
+import type { InviteSmsStatus, NewTechnicianInput, Technician } from "./types";
 
-const KEY = 'fenzit.technicians';
+const KEY = "fenzit.technicians";
 /** Ids/phones of technicians removed locally while `remove` is still
  *  local-only (no DELETE endpoint) — persisted so hydration can filter them
  *  out of the server roster instead of resurrecting them. */
-const REMOVED_KEY = 'fenzit.removedTechnicianIds';
+const REMOVED_KEY = "fenzit.removedTechnicianIds";
 
 /**
  * How long a locally committed `invite_` placeholder may keep being carried
@@ -89,7 +89,7 @@ function tombstone(t: Technician): void {
 function setTechnicians(next: Technician[]) {
   technicians = next;
   persist();
-  subscribers.forEach(notify => notify());
+  subscribers.forEach((notify) => notify());
 }
 
 function subscribe(callback: () => void) {
@@ -118,9 +118,14 @@ registerReset(clearTechnicians);
  * Records a new invite SMS status for one row after a successful Resend, so the
  * status line is not shown again (stale "SMS not sent") when the row remounts.
  */
-export function setTechnicianSmsStatus(id: string, smsStatus: InviteSmsStatus): void {
-  if (!technicians.some(t => t.id === id)) return;
-  setTechnicians(technicians.map(t => (t.id === id ? { ...t, smsStatus } : t)));
+export function setTechnicianSmsStatus(
+  id: string,
+  smsStatus: InviteSmsStatus
+): void {
+  if (!technicians.some((t) => t.id === id)) return;
+  setTechnicians(
+    technicians.map((t) => (t.id === id ? { ...t, smsStatus } : t))
+  );
 }
 
 /**
@@ -138,8 +143,8 @@ function toTechnician(row: ProfileTechnician): Technician {
     name: row.name,
     countryCode: row.countryCode,
     phone: row.phoneNumber,
-    status: row.status === 'active' ? 'active' : 'offline',
-    isInvited: row.status === 'invited',
+    status: row.status === "active" ? "active" : "offline",
+    isInvited: row.status === "invited",
     invitedAt: row.createdAt,
     skillIds: row.skillIds,
     avatarUrl: row.avatarUrl ?? null,
@@ -171,20 +176,20 @@ function toTechnician(row: ProfileTechnician): Technician {
  *    of the list while its roster row is still in flight.
  */
 export function hydrateTechnicianRoster(roster: ProfileTechnician[]): void {
-  const rosterPhones = new Set(roster.map(row => row.phoneNumber));
+  const rosterPhones = new Set(roster.map((row) => row.phoneNumber));
   const pendingInvites = technicians.filter(
-    t =>
-      t.id.startsWith('invite_') &&
+    (t) =>
+      t.id.startsWith("invite_") &&
       !rosterPhones.has(t.phone) &&
-      Date.now() - Date.parse(t.invitedAt) < PENDING_INVITE_TTL_MS,
+      Date.now() - Date.parse(t.invitedAt) < PENDING_INVITE_TTL_MS
   );
   setTechnicians([
     ...pendingInvites,
     ...roster
       .filter(
-        row =>
+        (row) =>
           !removedIds.has(`id:${row.id}`) &&
-          !removedIds.has(`phone:${row.phoneNumber}`),
+          !removedIds.has(`phone:${row.phoneNumber}`)
       )
       .map(toTechnician),
   ]);
@@ -193,52 +198,55 @@ export function hydrateTechnicianRoster(roster: ProfileTechnician[]): void {
 export function useTechnicians() {
   const list = useSyncExternalStore(subscribe, getSnapshot);
 
-  const add = useCallback(async (input: NewTechnicianInput): Promise<Technician> => {
-    // The backend only ever returns `{ invite_id }` — never the full
-    // record — so the local Technician is built from what we already have
-    // (name, phone, skillIds) plus that id. Rejects with `ApiError` on
-    // failure; the caller (AddTechnicianSheet) is responsible for catching
-    // it and showing the message.
-    //
-    // ⚠️ `invite_id` identifies the INVITE, not necessarily the eventual
-    // technician/user record — the API reference gives no guarantee they're
-    // the same value. Namespaced with `invite_` so it can never collide
-    // with a real server-issued technician id. This placeholder row is
-    // short-lived: the next profile load runs `hydrateTechnicianRoster`,
-    // which swaps it for the real record from the roster (see that function
-    // for the in-flight-invite carve-out).
-    // Capture the reset epoch before the await: a concurrent request's 401
-    // can tear the session down (runAllResets → clearTechnicians) while the
-    // invite is in flight. The response below then must not repopulate the
-    // just-cleared store — or its MMKV copy — with the previous session's
-    // technician (see services/resetRegistry.ts).
-    const epochAtStart = currentResetEpoch();
-    const { inviteId, smsStatus } = await technicianService.invite({
-      countryCode: DIAL_CODE,
-      phoneNumber: input.phone.trim(),
-      name: input.name.trim(),
-      skillIds: input.skillIds,
-      ...(input.managerId ? { managerId: input.managerId } : {}),
-    });
-    const technician: Technician = {
-      id: `invite_${inviteId}`,
-      name: input.name.trim(),
-      countryCode: DIAL_CODE,
-      phone: input.phone.trim(),
-      status: 'offline', // invited; flips to 'active' once they install the app
-      isInvited: true,
-      invitedAt: new Date().toISOString(),
-      skillIds: input.skillIds,
-      // Unknown or missing `sms_status` → null, so no status line shows.
-      smsStatus: parseInviteSmsStatus(smsStatus),
-    };
-    // The invite itself did succeed server-side, so the return value is
-    // still valid for the caller — only the local write is skipped.
-    if (currentResetEpoch() === epochAtStart) {
-      setTechnicians([technician, ...technicians]);
-    }
-    return technician;
-  }, []);
+  const add = useCallback(
+    async (input: NewTechnicianInput): Promise<Technician> => {
+      // The backend only ever returns `{ invite_id }` — never the full
+      // record — so the local Technician is built from what we already have
+      // (name, phone, skillIds) plus that id. Rejects with `ApiError` on
+      // failure; the caller (AddTechnicianSheet) is responsible for catching
+      // it and showing the message.
+      //
+      // ⚠️ `invite_id` identifies the INVITE, not necessarily the eventual
+      // technician/user record — the API reference gives no guarantee they're
+      // the same value. Namespaced with `invite_` so it can never collide
+      // with a real server-issued technician id. This placeholder row is
+      // short-lived: the next profile load runs `hydrateTechnicianRoster`,
+      // which swaps it for the real record from the roster (see that function
+      // for the in-flight-invite carve-out).
+      // Capture the reset epoch before the await: a concurrent request's 401
+      // can tear the session down (runAllResets → clearTechnicians) while the
+      // invite is in flight. The response below then must not repopulate the
+      // just-cleared store — or its MMKV copy — with the previous session's
+      // technician (see services/resetRegistry.ts).
+      const epochAtStart = currentResetEpoch();
+      const { inviteId, smsStatus } = await technicianService.invite({
+        countryCode: DIAL_CODE,
+        phoneNumber: input.phone.trim(),
+        name: input.name.trim(),
+        skillIds: input.skillIds,
+        ...(input.managerId ? { managerId: input.managerId } : {}),
+      });
+      const technician: Technician = {
+        id: `invite_${inviteId}`,
+        name: input.name.trim(),
+        countryCode: DIAL_CODE,
+        phone: input.phone.trim(),
+        status: "offline", // invited; flips to 'active' once they install the app
+        isInvited: true,
+        invitedAt: new Date().toISOString(),
+        skillIds: input.skillIds,
+        // Unknown or missing `sms_status` → null, so no status line shows.
+        smsStatus: parseInviteSmsStatus(smsStatus),
+      };
+      // The invite itself did succeed server-side, so the return value is
+      // still valid for the caller — only the local write is skipped.
+      if (currentResetEpoch() === epochAtStart) {
+        setTechnicians([technician, ...technicians]);
+      }
+      return technician;
+    },
+    []
+  );
 
   const remove = useCallback((id: string) => {
     // INTEGRATION POINT: replace with `await technicianService.remove(id)`.
@@ -246,10 +254,10 @@ export function useTechnicians() {
     // the row (by id AND phone) so `hydrateTechnicianRoster` filters it out
     // of the server roster instead of resurrecting it on the next profile
     // load.
-    const victim = technicians.find(t => t.id === id);
+    const victim = technicians.find((t) => t.id === id);
     if (victim) {
       tombstone(victim);
-      setTechnicians(technicians.filter(t => t.id !== id));
+      setTechnicians(technicians.filter((t) => t.id !== id));
     }
   }, []);
 
@@ -269,8 +277,8 @@ export function useTechnicians() {
     technicians: list,
     hasTechnicians: list.length > 0,
     count: list.length,
-    activeCount: list.filter(t => t.status === 'active').length,
-    offlineCount: list.filter(t => t.status === 'offline').length,
+    activeCount: list.filter((t) => t.status === "active").length,
+    offlineCount: list.filter((t) => t.status === "offline").length,
     add,
     remove,
     refresh,

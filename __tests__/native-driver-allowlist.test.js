@@ -10,20 +10,20 @@
  * src/, forcing a conscious choice: build it on the pinned factories
  * (update the allowlist here) or extend the jest.setup.js patch.
  */
-const fs = require('fs');
-const path = require('path');
+const fs = require("fs");
+const path = require("path");
 
-const SRC = path.join(__dirname, '..', 'src');
+const SRC = path.join(__dirname, "..", "src");
 
 // Every file allowed to carry `useNativeDriver: true`, with its occurrence
 // count — all of them route through the pinned timing/spring/decay factories.
 const ALLOWED = {
-  'src/components/ui/Button.tsx': 2,
-  'src/components/ui/Card.tsx': 1,
-  'src/components/ui/IconButton.tsx': 1,
-  'src/components/ui/Skeleton.tsx': 3,
-  'src/features/attendance/home/SetupPending.tsx': 1,
-  'src/features/attendance/offices/PickerCentrePin.tsx': 2,
+  "src/components/ui/Button.tsx": 2,
+  "src/components/ui/Card.tsx": 1,
+  "src/components/ui/IconButton.tsx": 1,
+  "src/components/ui/Skeleton.tsx": 3,
+  "src/features/attendance/home/SetupPending.tsx": 1,
+  "src/features/attendance/offices/PickerCentrePin.tsx": 2,
 };
 
 function collectFiles(dir, out = []) {
@@ -38,40 +38,46 @@ function collectFiles(dir, out = []) {
 /** Count matches on code lines only — a commented-out call site is not one. */
 function countNativeDriverTrue(file) {
   const code = fs
-    .readFileSync(file, 'utf8')
-    .split('\n')
+    .readFileSync(file, "utf8")
+    .split("\n")
     .filter((line) => {
       const t = line.trim();
-      return !t.startsWith('//') && !t.startsWith('*');
+      return !t.startsWith("//") && !t.startsWith("*");
     })
-    .join('\n');
+    .join("\n");
   return (code.match(/useNativeDriver:\s*true/g) ?? []).length;
 }
 
-describe('native-driver animation allowlist', () => {
-  it('keeps every useNativeDriver: true on the pinned-factory allowlist', () => {
+describe("native-driver animation allowlist", () => {
+  it("keeps every useNativeDriver: true on the pinned-factory allowlist", () => {
     const actual = {};
     for (const file of collectFiles(SRC)) {
       const count = countNativeDriverTrue(file);
       if (count > 0) {
-        actual[path.relative(path.join(__dirname, '..'), file).split(path.sep).join('/')] =
-          count;
+        actual[
+          path
+            .relative(path.join(__dirname, ".."), file)
+            .split(path.sep)
+            .join("/")
+        ] = count;
       }
     }
     expect(actual).toEqual(ALLOWED);
   });
 });
 
-describe('Animated pin (jest.setup.js)', () => {
-  it('completes native-driver animations instantly with the end value applied', () => {
-    const { Animated } = require('react-native');
+describe("Animated pin (jest.setup.js)", () => {
+  it("completes native-driver animations instantly with the end value applied", () => {
+    const { Animated } = require("react-native");
     const value = new Animated.Value(0);
     let result;
-    Animated.timing(value, { toValue: 1, duration: 300, useNativeDriver: true }).start(
-      ({ finished }) => {
-        result = finished;
-      },
-    );
+    Animated.timing(value, {
+      toValue: 1,
+      duration: 300,
+      useNativeDriver: true,
+    }).start(({ finished }) => {
+      result = finished;
+    });
     // Synchronous completion proves the patch is active: without it this
     // animation schedules RAF frames and the crash class returns under load.
     expect(value.__getValue()).toBe(1);

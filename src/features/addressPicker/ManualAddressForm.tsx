@@ -14,11 +14,11 @@
  * value would be silently discarded is worse than no input — users can type
  * the pincode into the address line if they want it recorded.
  */
-import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { ArrowLeft } from 'lucide-react-native';
-import { Button, Input } from '../../components/ui';
-import { colors, spacing, touch, typography } from '../../theme';
+import { useState } from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { ArrowLeft } from "lucide-react-native";
+import { Button, Input } from "../../components/ui";
+import { colors, spacing, touch, typography } from "../../theme";
 
 export type ManualAddressEntry = {
   addressLine: string;
@@ -34,8 +34,8 @@ type Props = {
 };
 
 export function ManualAddressForm({ onBack, onUse }: Props) {
-  const [addressLine, setAddressLine] = useState('');
-  const [city, setCity] = useState('');
+  const [addressLine, setAddressLine] = useState("");
+  const [city, setCity] = useState("");
 
   const canUse = addressLine.trim().length > 0;
 
@@ -56,7 +56,8 @@ export function ManualAddressForm({ onBack, onUse }: Props) {
         hitSlop={8}
         accessibilityRole="button"
         accessibilityLabel="Back to address search"
-        style={styles.backButton}>
+        style={styles.backButton}
+      >
         <ArrowLeft size={18} color={colors.textMuted} strokeWidth={2} />
         <Text style={styles.backText}>Back to search</Text>
       </Pressable>
@@ -83,7 +84,8 @@ export function ManualAddressForm({ onBack, onUse }: Props) {
         size="lg"
         fullWidth
         disabled={!canUse}
-        onPress={handleUse}>
+        onPress={handleUse}
+      >
         Use this address
       </Button>
     </View>
@@ -96,11 +98,11 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.s6,
   },
   backButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s1,
     minHeight: touch.min,
-    alignSelf: 'flex-start',
+    alignSelf: "flex-start",
   },
   backText: {
     ...typography.bodyStrong,

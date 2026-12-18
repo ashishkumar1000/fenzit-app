@@ -17,7 +17,7 @@
  * Optional on the owning types so a backend older than 24-5 fails hidden
  * (no buttons, no note) rather than pretending a decision exists.
  */
-export type DecisionReason = 'higher_manager' | 'unresolved' | 'not_pending';
+export type DecisionReason = "higher_manager" | "unresolved" | "not_pending";
 
 export interface DecisionView {
   canDecide: boolean;

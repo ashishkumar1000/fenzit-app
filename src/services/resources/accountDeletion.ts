@@ -11,7 +11,7 @@
  *
  * Rejects with `ApiError` on failure (via apiClient's response interceptor).
  */
-import { apiClient } from '../api/apiClient';
+import { apiClient } from "../api/apiClient";
 
 export interface RequestAccountDeletionResponse {
   /** Human confirmation — the same review message the web flow returns. */
@@ -21,7 +21,7 @@ export interface RequestAccountDeletionResponse {
 /** `POST /account-deletion/requests/me` — requires the sign-in token. */
 async function requestAccountDeletion(): Promise<RequestAccountDeletionResponse> {
   const res = await apiClient.post<RequestAccountDeletionResponse>(
-    '/account-deletion/requests/me',
+    "/account-deletion/requests/me"
   );
   return res.data;
 }

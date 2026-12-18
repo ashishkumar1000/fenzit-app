@@ -33,13 +33,22 @@
  * Content stays mounted while the sheet is closed, matching the old Modal
  * behaviour; children must tolerate being mounted while hidden.
  */
-import React, { useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import { TrueSheet, type TrueSheetProps } from '@lodev09/react-native-true-sheet';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { X } from 'lucide-react-native';
-import { IconButton } from './IconButton';
-import { colors, radius, spacing, typography } from '../../theme';
+import React, {
+  useEffect,
+  useRef,
+  useState,
+  type ReactElement,
+  type ReactNode,
+} from "react";
+import { StyleSheet, Text, View } from "react-native";
+import {
+  TrueSheet,
+  type TrueSheetProps,
+} from "@lodev09/react-native-true-sheet";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { X } from "lucide-react-native";
+import { IconButton } from "./IconButton";
+import { colors, radius, spacing, typography } from "../../theme";
 
 export type SheetProps = {
   /** true presents the native sheet, false dismisses it. */
@@ -54,7 +63,7 @@ export type SheetProps = {
   /** Sheet heights as screen fractions or keywords. Default `['auto']`
    *  (content-sized — right for short forms). A scrollable form that must
    *  keep its submit button pinned passes a fixed fraction, e.g. `[0.85]`. */
-  detents?: TrueSheetProps['detents'];
+  detents?: TrueSheetProps["detents"];
   /** Lets the content's `ScrollView` hand off drags to the sheet. Only set
    *  it when `children` actually contains a `ScrollView`. */
   scrollable?: boolean;
@@ -97,7 +106,7 @@ export function Sheet({
   title,
   subtitle,
   onDidPresent,
-  detents = ['auto'],
+  detents = ["auto"],
   scrollable = false,
   dismissible = true,
   onBackStep,
@@ -190,7 +199,9 @@ export function Sheet({
           : undefined
       }
       scrollable={scrollable}
-      scrollableOptions={scrollable ? { scrollingExpandsSheet: false } : undefined}
+      scrollableOptions={
+        scrollable ? { scrollingExpandsSheet: false } : undefined
+      }
       cornerRadius={radius.xl}
       backgroundColor={colors.surfaceCard}
       grabber={grabber}
@@ -207,18 +218,27 @@ export function Sheet({
       footer={
         footer ? (
           <View
-            onLayout={e => setFooterHeight(e.nativeEvent.layout.height)}
+            onLayout={(e) => setFooterHeight(e.nativeEvent.layout.height)}
             style={[
               styles.footerSlot,
               { paddingBottom: Math.max(insets.bottom, spacing.s2) },
-            ]}>
+            ]}
+          >
             {footer}
           </View>
         ) : (
           footer
         )
-      }>
-      <View style={[styles.content, footer && !scrollable ? { paddingBottom: spacing.s4 + footerPadding } : null]}>
+      }
+    >
+      <View
+        style={[
+          styles.content,
+          footer && !scrollable
+            ? { paddingBottom: spacing.s4 + footerPadding }
+            : null,
+        ]}
+      >
         <View style={styles.header}>
           <View style={styles.headerText}>
             <Text style={styles.title}>{title}</Text>
@@ -247,9 +267,9 @@ const styles = StyleSheet.create({
     gap: spacing.s4,
   },
   header: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "flex-start",
+    justifyContent: "space-between",
     gap: spacing.s3,
   },
   headerText: {

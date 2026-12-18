@@ -7,15 +7,15 @@
  * branch must BYPASS the reachability guard (a guard-consult there would
  * strand the owner's notification when the seam happens to be off).
  */
-jest.mock('@react-navigation/native', () => ({
+jest.mock("@react-navigation/native", () => ({
   useFocusEffect: jest.fn(),
 }));
 
-jest.mock('../auth/useAuth', () => ({
-  useAuth: () => ({ session: { role: 'company_admin', tenantId: 't1' } }),
+jest.mock("../auth/useAuth", () => ({
+  useAuth: () => ({ session: { role: "company_admin", tenantId: "t1" } }),
 }));
 
-jest.mock('./useNotifications', () => ({
+jest.mock("./useNotifications", () => ({
   useNotifications: jest.fn(),
   loadNotifications: jest.fn(),
   loadUnreadCount: jest.fn(),
@@ -24,25 +24,26 @@ jest.mock('./useNotifications', () => ({
   markNotificationRead: jest.fn(),
 }));
 
-jest.mock('./useJobTemplateCache', () => ({
+jest.mock("./useJobTemplateCache", () => ({
   useJobTemplateCache: () => ({ getTemplate: () => null, updateTrigger: 0 }),
 }));
 
-jest.mock('../../services/attendanceAccessEvents', () => ({
-  ...jest.requireActual('../../services/attendanceAccessEvents'),
+jest.mock("../../services/attendanceAccessEvents", () => ({
+  ...jest.requireActual("../../services/attendanceAccessEvents"),
   isAttendanceReachable: jest.fn(),
 }));
 
-import type ReactTestRenderer from 'react-test-renderer';
-import { act, create } from 'react-test-renderer';
-import { Pressable } from 'react-native';
-import { useFocusEffect } from '@react-navigation/native';
-import NotificationsScreen from './NotificationsScreen';
-import { markNotificationRead } from './useNotifications';
-import { isAttendanceReachable } from '../../services/attendanceAccessEvents';
-import type { ApiNotification } from '../../services';
+import type ReactTestRenderer from "react-test-renderer";
+import { act, create } from "react-test-renderer";
+import { Pressable } from "react-native";
+import { useFocusEffect } from "@react-navigation/native";
+import NotificationsScreen from "./NotificationsScreen";
+import { markNotificationRead } from "./useNotifications";
+import { isAttendanceReachable } from "../../services/attendanceAccessEvents";
+import type { ApiNotification } from "../../services";
 
-const useNotificationsMock = require('./useNotifications').useNotifications as jest.Mock;
+const useNotificationsMock = require("./useNotifications")
+  .useNotifications as jest.Mock;
 const isReachableMock = isAttendanceReachable as jest.Mock;
 const markReadMock = markNotificationRead as jest.Mock;
 
@@ -50,14 +51,14 @@ const markReadMock = markNotificationRead as jest.Mock;
  *  `dashboard` (the 19-4 registry). */
 function dashboardRow(): ApiNotification {
   return {
-    id: 'n-dash-1',
+    id: "n-dash-1",
     jobId: null,
-    eventType: 'attendance.reminder_not_checked_in',
-    entityType: 'attendance',
-    entityId: 'o1',
-    payload: { notCheckedInCount: 2, officeName: 'Andheri West' },
+    eventType: "attendance.reminder_not_checked_in",
+    entityType: "attendance",
+    entityId: "o1",
+    payload: { notCheckedInCount: 2, officeName: "Andheri West" },
     readAt: null,
-    createdAt: '2026-09-29T12:00:00Z',
+    createdAt: "2026-09-29T12:00:00Z",
   } as unknown as ApiNotification;
 }
 
@@ -84,37 +85,38 @@ function renderScreen() {
       <NotificationsScreen
         navigation={navigation as never}
         route={{} as never}
-      />,
+      />
     );
   });
   return { navigation, renderer };
 }
 
-describe('the owner dashboard tap (19-4 mirror card)', () => {
+describe("the owner dashboard tap (19-4 mirror card)", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     (useFocusEffect as jest.Mock).mockImplementation(() => undefined);
   });
 
-  it('marks the row read and navigates to AttendanceDashboard', () => {
+  it("marks the row read and navigates to AttendanceDashboard", () => {
     mockStore([dashboardRow()]);
     const { navigation, renderer } = renderScreen();
 
     const cardNode = renderer.root.findAll(
-      n => typeof n.props?.onPress === 'function' &&
-        String(n.props?.accessibilityLabel ?? '').includes('Not checked in'),
+      (n) =>
+        typeof n.props?.onPress === "function" &&
+        String(n.props?.accessibilityLabel ?? "").includes("Not checked in")
     );
     expect(cardNode.length).toBeGreaterThan(0);
     act(() => {
       cardNode[0].props.onPress();
     });
 
-    expect(markReadMock).toHaveBeenCalledWith('n-dash-1');
+    expect(markReadMock).toHaveBeenCalledWith("n-dash-1");
     // The OWNER-stack route — NOT the technician tabs delegate form.
-    expect(navigation.navigate).toHaveBeenCalledWith('AttendanceDashboard');
+    expect(navigation.navigate).toHaveBeenCalledWith("AttendanceDashboard");
   });
 
-  it('BYPASSES the reachability guard (the branch never consults the seam)', () => {
+  it("BYPASSES the reachability guard (the branch never consults the seam)", () => {
     // The negative: even with the seam OFF, the owner card still lands —
     // the dashboard route is registered for owners without the tab.
     isReachableMock.mockReturnValue(false);
@@ -122,15 +124,16 @@ describe('the owner dashboard tap (19-4 mirror card)', () => {
     const { navigation, renderer } = renderScreen();
 
     const cardNode = renderer.root.findAll(
-      n => typeof n.props?.onPress === 'function' &&
-        String(n.props?.accessibilityLabel ?? '').includes('Not checked in'),
+      (n) =>
+        typeof n.props?.onPress === "function" &&
+        String(n.props?.accessibilityLabel ?? "").includes("Not checked in")
     );
     act(() => {
       cardNode[0].props.onPress();
     });
 
     expect(isReachableMock).not.toHaveBeenCalled();
-    expect(markReadMock).toHaveBeenCalledWith('n-dash-1');
-    expect(navigation.navigate).toHaveBeenCalledWith('AttendanceDashboard');
+    expect(markReadMock).toHaveBeenCalledWith("n-dash-1");
+    expect(navigation.navigate).toHaveBeenCalledWith("AttendanceDashboard");
   });
 });

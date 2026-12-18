@@ -7,10 +7,10 @@
  * stance: boundary counts (1 vs many, singular never "1 requests") and the
  * exact routing.
  */
-import type ReactTestRenderer from 'react-test-renderer';
-import { act, create } from 'react-test-renderer';
-import { Text } from 'react-native';
-import { LeaveReviewBanner } from './LeaveReviewBanner';
+import type ReactTestRenderer from "react-test-renderer";
+import { act, create } from "react-test-renderer";
+import { Text } from "react-native";
+import { LeaveReviewBanner } from "./LeaveReviewBanner";
 
 let lastRenderer: ReactTestRenderer.ReactTestRenderer | null = null;
 
@@ -35,57 +35,71 @@ afterEach(() => {
   }
 });
 
-it('renders the count line and the pending-action line — the superseded strip anatomy is gone', () => {
+it("renders the count line and the pending-action line — the superseded strip anatomy is gone", () => {
   const root = renderBanner(2, jest.fn());
   expect(
-    root.findAll(n => n.type === Text && n.props.children === '2 leave requests'),
+    root.findAll(
+      (n) => n.type === Text && n.props.children === "2 leave requests"
+    )
   ).toHaveLength(1);
   expect(
-    root.findAll(n => n.type === Text && n.props.children === 'Action pending approval'),
+    root.findAll(
+      (n) => n.type === Text && n.props.children === "Action pending approval"
+    )
   ).toHaveLength(1);
   // The old pointer row's label renders nowhere.
   expect(
-    root.findAll(n => n.type === Text && n.props.children === 'Leave requests to review'),
+    root.findAll(
+      (n) => n.type === Text && n.props.children === "Leave requests to review"
+    )
   ).toHaveLength(0);
 });
 
 it('the count line is correct in the many case: "3 leave requests"', () => {
   const root = renderBanner(3, jest.fn());
   expect(
-    root.findAll(n => n.type === Text && n.props.children === '3 leave requests'),
+    root.findAll(
+      (n) => n.type === Text && n.props.children === "3 leave requests"
+    )
   ).toHaveLength(1);
 });
 
 it('the count line is correct in the ONE case: singular, never "1 leave requests"', () => {
   const root = renderBanner(1, jest.fn());
   expect(
-    root.findAll(n => n.type === Text && n.props.children === '1 leave request'),
+    root.findAll(
+      (n) => n.type === Text && n.props.children === "1 leave request"
+    )
   ).toHaveLength(1);
   expect(
-    root.findAll(n => n.type === Text && n.props.children === '1 leave requests'),
+    root.findAll(
+      (n) => n.type === Text && n.props.children === "1 leave requests"
+    )
   ).toHaveLength(0);
 });
 
-it('the Review button is the SOLE press target and files exactly one routing call', () => {
+it("the Review button is the SOLE press target and files exactly one routing call", () => {
   const onPress = jest.fn();
   const root = renderBanner(2, onPress);
   // The card itself is NOT a press target (the superseded strip was one
   // whole-row pressable): walking up from the count line meets no onPress
   // before the banner's own root (which merely receives the callback).
   const title = root.find(
-    n => n.type === Text && n.props.children === '2 leave requests',
+    (n) => n.type === Text && n.props.children === "2 leave requests"
   );
   let node = title.parent;
   while (node != null && node !== root) {
-    expect(typeof node.props.onPress).not.toBe('function');
+    expect(typeof node.props.onPress).not.toBe("function");
     node = node.parent;
   }
   // The Review button — the house pressable walk-up from its label Text
   // (the composite Pressable is mirrored by host Views in RTR; only the
   // composite carries onPress).
-  const review = root.find(n => n.type === Text && n.props.children === 'Review');
+  const review = root.find(
+    (n) => n.type === Text && n.props.children === "Review"
+  );
   let pressable = review.parent;
-  while (pressable != null && typeof pressable.props.onPress !== 'function') {
+  while (pressable != null && typeof pressable.props.onPress !== "function") {
     pressable = pressable.parent;
   }
   expect(pressable).not.toBeNull();

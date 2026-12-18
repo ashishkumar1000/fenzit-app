@@ -18,13 +18,13 @@
  *
  * Presentational: the parent owns the option list and the selection.
  */
-import { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Check, ChevronRight, Search } from 'lucide-react-native';
-import { Input } from '../../../components/ui';
-import { colors, palette, radius, spacing, typography } from '../../../theme';
-import { SkillIcon } from '../../skills';
-import type { Skill } from '../../../services';
+import { useMemo, useState } from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Check, ChevronRight, Search } from "lucide-react-native";
+import { Input } from "../../../components/ui";
+import { colors, palette, radius, spacing, typography } from "../../../theme";
+import { SkillIcon } from "../../skills";
+import type { Skill } from "../../../services";
 
 const COLUMNS = 3;
 const GAP = spacing.s3;
@@ -40,9 +40,15 @@ type Props = {
   onBrowseAll: () => void;
 };
 
-export function SkillPicker({ title, options, value, onChange, onBrowseAll }: Props) {
+export function SkillPicker({
+  title,
+  options,
+  value,
+  onChange,
+  onBrowseAll,
+}: Props) {
   const [rowWidth, setRowWidth] = useState(0);
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState("");
 
   // 0 until the first layout pass — tiles render at natural width for that
   // one frame, which is invisible in practice.
@@ -65,15 +71,15 @@ export function SkillPicker({ title, options, value, onChange, onBrowseAll }: Pr
   const visibleSkills = useMemo(() => {
     if (trimmedQuery) {
       return options.filter(
-        skill =>
+        (skill) =>
           skill.is_fallback === true ||
           skill.name.toLowerCase().includes(trimmedQuery) ||
-          skill.description.toLowerCase().includes(trimmedQuery),
+          skill.description.toLowerCase().includes(trimmedQuery)
       );
     }
     const base = options.slice(0, VISIBLE_TILES);
-    if (value && !base.some(skill => skill.id === value)) {
-      const selected = options.find(skill => skill.id === value);
+    if (value && !base.some((skill) => skill.id === value)) {
+      const selected = options.find((skill) => skill.id === value);
       if (selected) return [selected, ...base].slice(0, VISIBLE_TILES);
     }
     return base;
@@ -94,7 +100,8 @@ export function SkillPicker({ title, options, value, onChange, onBrowseAll }: Pr
           accessibilityRole="button"
           accessibilityLabel="Browse all skills"
           onPress={onBrowseAll}
-          style={styles.browseRow}>
+          style={styles.browseRow}
+        >
           <Text style={styles.browseText}>Browse all</Text>
           <ChevronRight size={16} strokeWidth={2} color={colors.primary} />
         </Pressable>
@@ -104,13 +111,16 @@ export function SkillPicker({ title, options, value, onChange, onBrowseAll }: Pr
         value={query}
         onChangeText={setQuery}
         placeholder="Search skills"
-        leadingIcon={<Search size={18} color={colors.textMuted} strokeWidth={2} />}
+        leadingIcon={
+          <Search size={18} color={colors.textMuted} strokeWidth={2} />
+        }
       />
 
       <View
         style={styles.grid}
-        onLayout={e => setRowWidth(e.nativeEvent.layout.width)}>
-        {visibleSkills.map(option => {
+        onLayout={(e) => setRowWidth(e.nativeEvent.layout.width)}
+      >
+        {visibleSkills.map((option) => {
           const isSelected = option.id === value;
 
           return (
@@ -124,12 +134,14 @@ export function SkillPicker({ title, options, value, onChange, onBrowseAll }: Pr
                 styles.tile,
                 tileWidth ? { width: tileWidth } : null,
                 isSelected && styles.tileSelected,
-              ]}>
+              ]}
+            >
               <View
                 style={[
                   styles.iconChip,
                   isSelected ? styles.iconChipSelected : null,
-                ]}>
+                ]}
+              >
                 <SkillIcon
                   name={option.icon}
                   size={22}
@@ -139,7 +151,8 @@ export function SkillPicker({ title, options, value, onChange, onBrowseAll }: Pr
               </View>
               <Text
                 numberOfLines={2}
-                style={[styles.label, isSelected && styles.labelSelected]}>
+                style={[styles.label, isSelected && styles.labelSelected]}
+              >
                 {option.name}
               </Text>
               {isSelected ? (
@@ -156,7 +169,12 @@ export function SkillPicker({ title, options, value, onChange, onBrowseAll }: Pr
             accessibilityRole="button"
             accessibilityLabel={`More skills — ${moreCount} more available`}
             onPress={onBrowseAll}
-            style={[styles.tile, styles.tileMore, tileWidth ? { width: tileWidth } : null]}>
+            style={[
+              styles.tile,
+              styles.tileMore,
+              tileWidth ? { width: tileWidth } : null,
+            ]}
+          >
             <Text style={styles.moreCount}>+{moreCount}</Text>
             <Text numberOfLines={2} style={styles.moreLabel}>
               More skills
@@ -165,7 +183,8 @@ export function SkillPicker({ title, options, value, onChange, onBrowseAll }: Pr
         ) : null}
       </View>
 
-      {trimmedQuery && !visibleSkills.some(skill => skill.is_fallback !== true) ? (
+      {trimmedQuery &&
+      !visibleSkills.some((skill) => skill.is_fallback !== true) ? (
         <Text style={styles.noMatch}>No skills match "{query.trim()}"</Text>
       ) : null}
     </View>
@@ -174,14 +193,14 @@ export function SkillPicker({ title, options, value, onChange, onBrowseAll }: Pr
 
 const styles = StyleSheet.create({
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     marginBottom: spacing.s3,
   },
   headerLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s3,
   },
   title: {
@@ -206,8 +225,8 @@ const styles = StyleSheet.create({
     color: colors.textBody,
   },
   browseRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 2,
   },
   browseText: {
@@ -215,16 +234,16 @@ const styles = StyleSheet.create({
     color: colors.primary,
   },
   grid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+    flexDirection: "row",
+    flexWrap: "wrap",
     gap: GAP,
     marginTop: spacing.s3,
   },
   tile: {
     // Comfortably past the 44px touch minimum.
     minHeight: 84,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     gap: spacing.s1,
     paddingHorizontal: spacing.s2,
     paddingVertical: spacing.s3,
@@ -249,27 +268,27 @@ const styles = StyleSheet.create({
     height: 40,
     borderRadius: radius.md,
     backgroundColor: colors.surfaceSunken,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   iconChipSelected: {
     backgroundColor: palette.blue100,
   },
   checkBadge: {
-    position: 'absolute',
+    position: "absolute",
     top: spacing.s1 + 2,
     right: spacing.s1 + 2,
     width: 18,
     height: 18,
     borderRadius: 9,
     backgroundColor: colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   label: {
     ...typography.label,
     color: colors.textBody,
-    textAlign: 'center',
+    textAlign: "center",
   },
   labelSelected: {
     ...typography.labelStrong,
@@ -282,7 +301,7 @@ const styles = StyleSheet.create({
   moreLabel: {
     ...typography.label,
     color: colors.textMuted,
-    textAlign: 'center',
+    textAlign: "center",
   },
   noMatch: {
     ...typography.bodySm,

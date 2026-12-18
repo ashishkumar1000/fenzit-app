@@ -9,20 +9,20 @@
  * fake timers pinned to a fixed epoch. `clear()` (exposed by the hook)
  * resets the module-level store between tests.
  */
-import React from 'react';
-import { act, create, type ReactTestRenderer } from 'react-test-renderer';
+import React from "react";
+import { act, create, type ReactTestRenderer } from "react-test-renderer";
 
-jest.mock('../src/services', () => ({
+jest.mock("../src/services", () => ({
   reportService: {
     listReports: jest.fn(),
     createReport: jest.fn(),
     getReportStatus: jest.fn(),
     retryReport: jest.fn(),
   },
-  TECHNICIAN_JOB_ACTIVITY_TYPE: 'technician_job_activity',
+  TECHNICIAN_JOB_ACTIVITY_TYPE: "technician_job_activity",
 }));
 
-jest.mock('../src/utils/idempotency', () => ({
+jest.mock("../src/utils/idempotency", () => ({
   generateIdempotencyKey: jest.fn(),
 }));
 
@@ -32,11 +32,11 @@ import {
   loadReports,
   retryReportRequest,
   useReports,
-} from '../src/features/reports/useReports';
-import { generateIdempotencyKey } from '../src/utils/idempotency';
-import { reportService } from '../src/services';
-import type { CreateReportRequest, ReportListItem } from '../src/services';
-import { FOCUS_REFRESH_TTL_MS } from '../src/constants';
+} from "../src/features/reports/useReports";
+import { generateIdempotencyKey } from "../src/utils/idempotency";
+import { reportService } from "../src/services";
+import type { CreateReportRequest, ReportListItem } from "../src/services";
+import { FOCUS_REFRESH_TTL_MS } from "../src/constants";
 
 const listReports = reportService.listReports as jest.Mock;
 const createReport = reportService.createReport as jest.Mock;
@@ -49,15 +49,15 @@ const TTL = FOCUS_REFRESH_TTL_MS;
 const POLL_MS = 5_000;
 
 const makeRow = (overrides: Partial<ReportListItem> = {}): ReportListItem => ({
-  id: 'r-1',
-  reportType: 'technician_job_activity',
-  range: { startDate: '2026-09-01', endDate: '2026-09-07' },
+  id: "r-1",
+  reportType: "technician_job_activity",
+  range: { startDate: "2026-09-01", endDate: "2026-09-07" },
   technicianCount: null,
   officeCount: null,
-  status: 'ready',
+  status: "ready",
   errorCode: null,
-  createdAt: '2026-09-08T06:05:00.000Z',
-  completedAt: '2026-09-08T06:06:00.000Z',
+  createdAt: "2026-09-08T06:05:00.000Z",
+  completedAt: "2026-09-08T06:06:00.000Z",
   ...overrides,
 });
 
@@ -68,13 +68,17 @@ const page = (rows: ReportListItem[]) => ({
 });
 
 const body: CreateReportRequest = {
-  reportType: 'technician_job_activity',
-  startDate: '2026-09-01',
-  endDate: '2026-09-07',
+  reportType: "technician_job_activity",
+  startDate: "2026-09-01",
+  endDate: "2026-09-07",
   technicianIds: null,
 };
 
-const createRes = { id: 'r-1', status: 'queued' as const, createdAt: '2026-09-08T06:05:00.000Z' };
+const createRes = {
+  id: "r-1",
+  status: "queued" as const,
+  createdAt: "2026-09-08T06:05:00.000Z",
+};
 
 let probe: ReturnType<typeof useReports> | null = null;
 let instance: ReactTestRenderer | null = null;
@@ -123,7 +127,7 @@ beforeEach(async () => {
   // store's `reports`.
   listReports.mockResolvedValue(page([makeRow()]));
   createReport.mockResolvedValue(createRes);
-  idempotencyKey.mockReturnValue('idem-key');
+  idempotencyKey.mockReturnValue("idem-key");
 });
 
 afterEach(async () => {
@@ -145,11 +149,11 @@ afterEach(async () => {
   }
 });
 
-describe('list loading', () => {
-  it('starts the first load on mount with an empty list', async () => {
+describe("list loading", () => {
+  it("starts the first load on mount with an empty list", async () => {
     let resolve1!: (p: ReturnType<typeof page>) => void;
     listReports.mockImplementationOnce(
-      () => new Promise<ReturnType<typeof page>>(res => (resolve1 = res)),
+      () => new Promise<ReturnType<typeof page>>((res) => (resolve1 = res))
     );
     await act(async () => {
       instance = create(React.createElement(Probe));
@@ -159,44 +163,44 @@ describe('list loading', () => {
     expect(listReports).toHaveBeenCalledTimes(1);
   });
 
-  it('resolves into rows, stamps hasLoaded and the throttle window', async () => {
-    listReports.mockResolvedValueOnce(page([makeRow({ id: 'r-2' })]));
+  it("resolves into rows, stamps hasLoaded and the throttle window", async () => {
+    listReports.mockResolvedValueOnce(page([makeRow({ id: "r-2" })]));
     await mountProbeAt(T0);
-    expect(probe?.reports).toEqual([makeRow({ id: 'r-2' })]);
+    expect(probe?.reports).toEqual([makeRow({ id: "r-2" })]);
     expect(probe?.isLoading).toBe(false);
     expect(probe?.hasLoaded).toBe(true);
   });
 
-  it('a failed first load sets the error but still marks hasLoaded', async () => {
+  it("a failed first load sets the error but still marks hasLoaded", async () => {
     listReports.mockRejectedValueOnce({
       status: 500,
-      code: 'INTERNAL',
-      message: 'Network request failed',
+      code: "INTERNAL",
+      message: "Network request failed",
     });
     await mountProbeAt(T0);
     expect(probe?.reports).toEqual([]);
-    expect(probe?.error).toBe('Network request failed');
+    expect(probe?.error).toBe("Network request failed");
     expect(probe?.hasLoaded).toBe(true);
     expect(probe?.isLoading).toBe(false);
   });
 
-  it('a failed refresh retains the stale rows and explains the staleness', async () => {
+  it("a failed refresh retains the stale rows and explains the staleness", async () => {
     await mountProbeAt(T0);
     expect(probe?.reports).toEqual([makeRow()]);
 
-    listReports.mockRejectedValueOnce(new TypeError('Network request failed'));
+    listReports.mockRejectedValueOnce(new TypeError("Network request failed"));
     await run(() => loadReports({ force: true }));
     expect(probe?.reports).toEqual([makeRow()]); // stale rows stay rendered
-    expect(probe?.error).toBe('Network request failed');
+    expect(probe?.error).toBe("Network request failed");
     expect(probe?.isLoading).toBe(false);
 
     // A rejection with no message at all gets the generic copy.
     listReports.mockRejectedValueOnce(undefined);
     await run(() => loadReports({ force: true }));
-    expect(probe?.error).toBe('Something went wrong');
+    expect(probe?.error).toBe("Something went wrong");
   });
 
-  it('clearReports resets the store to the pre-login state', async () => {
+  it("clearReports resets the store to the pre-login state", async () => {
     await mountProbeAt(T0);
     expect(probe?.reports).toEqual([makeRow()]);
 
@@ -205,7 +209,7 @@ describe('list loading', () => {
     // pre-login snapshot this test pins (on a real logout the gate unmounts
     // the screen before any refetch could land).
     listReports.mockImplementation(
-      () => new Promise<ReturnType<typeof page>>(() => {}),
+      () => new Promise<ReturnType<typeof page>>(() => {})
     );
     await run(() => clearReports());
 
@@ -217,7 +221,7 @@ describe('list loading', () => {
   });
 });
 
-describe('focus refresh throttling', () => {
+describe("focus refresh throttling", () => {
   it(`skips an unforced load within ${TTL / 1000}s of the last success, reloads after`, async () => {
     await mountProbeAt(T0);
     expect(listReports).toHaveBeenCalledTimes(1);
@@ -233,7 +237,7 @@ describe('focus refresh throttling', () => {
     expect(listReports).toHaveBeenCalledTimes(2);
   });
 
-  it('force bypasses the throttle', async () => {
+  it("force bypasses the throttle", async () => {
     await mountProbeAt(T0);
 
     jest.setSystemTime(T0 + 1_000); // inside the window
@@ -242,11 +246,11 @@ describe('focus refresh throttling', () => {
   });
 });
 
-describe('in-flight deduplication', () => {
-  it('joins the in-flight load instead of issuing a second request', async () => {
+describe("in-flight deduplication", () => {
+  it("joins the in-flight load instead of issuing a second request", async () => {
     let resolve1!: (p: ReturnType<typeof page>) => void;
     listReports.mockImplementationOnce(
-      () => new Promise<ReturnType<typeof page>>(res => (resolve1 = res)),
+      () => new Promise<ReturnType<typeof page>>((res) => (resolve1 = res))
     );
     await act(async () => {
       instance = create(React.createElement(Probe));
@@ -266,11 +270,11 @@ describe('in-flight deduplication', () => {
     expect(probe?.hasLoaded).toBe(true);
   });
 
-  it('a forced call issues its own request; a late stale response does not overwrite it', async () => {
+  it("a forced call issues its own request; a late stale response does not overwrite it", async () => {
     // Load #1 starts pre-mutation; it settles LAST.
     let resolve1!: (p: ReturnType<typeof page>) => void;
     listReports.mockImplementationOnce(
-      () => new Promise<ReturnType<typeof page>>(res => (resolve1 = res)),
+      () => new Promise<ReturnType<typeof page>>((res) => (resolve1 = res))
     );
     await act(async () => {
       instance = create(React.createElement(Probe));
@@ -279,7 +283,7 @@ describe('in-flight deduplication', () => {
     // The forced call starts a SECOND request instead of joining load #1.
     let resolve2!: (p: ReturnType<typeof page>) => void;
     listReports.mockImplementationOnce(
-      () => new Promise<ReturnType<typeof page>>(res => (resolve2 = res)),
+      () => new Promise<ReturnType<typeof page>>((res) => (resolve2 = res))
     );
     let forced!: Promise<void>;
     await act(async () => {
@@ -288,41 +292,39 @@ describe('in-flight deduplication', () => {
     expect(listReports).toHaveBeenCalledTimes(2);
 
     await act(async () => {
-      resolve2(page([makeRow({ id: 'r-2' })]));
+      resolve2(page([makeRow({ id: "r-2" })]));
       await forced;
     });
-    expect(probe?.reports.map(r => r.id)).toEqual(['r-2']);
+    expect(probe?.reports.map((r) => r.id)).toEqual(["r-2"]);
 
     // Load #1 settling late must not overwrite the newer state.
     await act(async () => {
-      resolve1(page([makeRow({ id: 'stale' })]));
+      resolve1(page([makeRow({ id: "stale" })]));
     });
-    expect(probe?.reports.map(r => r.id)).toEqual(['r-2']);
+    expect(probe?.reports.map((r) => r.id)).toEqual(["r-2"]);
   });
 });
 
-describe('createReportRequest', () => {
-  it('posts with a FRESH key per call and force-refetches the list', async () => {
+describe("createReportRequest", () => {
+  it("posts with a FRESH key per call and force-refetches the list", async () => {
     await mountProbeAt(T0);
     expect(listReports).toHaveBeenCalledTimes(1);
 
-    idempotencyKey
-      .mockReturnValueOnce('key-1')
-      .mockReturnValueOnce('key-2');
+    idempotencyKey.mockReturnValueOnce("key-1").mockReturnValueOnce("key-2");
 
     await run(() => createReportRequest(body));
     await run(() => createReportRequest(body));
 
-    expect(createReport).toHaveBeenNthCalledWith(1, body, 'key-1');
-    expect(createReport).toHaveBeenNthCalledWith(2, body, 'key-2');
+    expect(createReport).toHaveBeenNthCalledWith(1, body, "key-1");
+    expect(createReport).toHaveBeenNthCalledWith(2, body, "key-2");
     // The post-submit refetch is forced — it lands inside the throttle window.
     expect(listReports).toHaveBeenCalledTimes(3);
   });
 
-  it('flags isSubmitting while the POST is in flight and clears it on success', async () => {
+  it("flags isSubmitting while the POST is in flight and clears it on success", async () => {
     let resolve1!: (r: typeof createRes) => void;
     createReport.mockImplementationOnce(
-      () => new Promise<typeof createRes>(res => (resolve1 = res)),
+      () => new Promise<typeof createRes>((res) => (resolve1 = res))
     );
     await mountProbeAt(T0);
 
@@ -340,24 +342,25 @@ describe('createReportRequest', () => {
     expect(probe?.isSubmitting).toBe(false);
   });
 
-  it('maps an ApiError rejection into submitError and rethrows', async () => {
+  it("maps an ApiError rejection into submitError and rethrows", async () => {
     const apiErr = {
       status: 429,
-      code: 'REPORT_IN_FLIGHT_LIMIT',
-      message: 'You have a report generating. Wait for it to finish before creating another.',
+      code: "REPORT_IN_FLIGHT_LIMIT",
+      message:
+        "You have a report generating. Wait for it to finish before creating another.",
     };
     await mountProbeAt(T0);
 
     createReport.mockRejectedValueOnce(apiErr);
     let caught: unknown = null;
     await run(async () => {
-      await createReportRequest(body).catch(e => {
+      await createReportRequest(body).catch((e) => {
         caught = e;
       });
     });
     expect(caught).toEqual(apiErr);
     expect(probe?.submitError).toBe(
-      'You have a report generating. Wait for it to finish before creating another.',
+      "You have a report generating. Wait for it to finish before creating another."
     );
     expect(probe?.isSubmitting).toBe(false);
 
@@ -365,42 +368,42 @@ describe('createReportRequest', () => {
     createReport.mockRejectedValueOnce(undefined);
     let caught2: unknown = null;
     await run(async () => {
-      await createReportRequest(body).catch(e => {
+      await createReportRequest(body).catch((e) => {
         caught2 = e;
       });
     });
     expect(caught2).toBeUndefined();
-    expect(probe?.submitError).toBe('Something went wrong. Try again.');
+    expect(probe?.submitError).toBe("Something went wrong. Try again.");
   });
 });
 
-describe('retryReportRequest', () => {
-  it('posts the retry with a fresh key and force-refetches the list', async () => {
+describe("retryReportRequest", () => {
+  it("posts the retry with a fresh key and force-refetches the list", async () => {
     await mountProbeAt(T0);
     expect(listReports).toHaveBeenCalledTimes(1);
-    idempotencyKey.mockReturnValueOnce('retry-key');
+    idempotencyKey.mockReturnValueOnce("retry-key");
 
-    await run(() => retryReportRequest('r-1'));
+    await run(() => retryReportRequest("r-1"));
 
-    expect(retryReport).toHaveBeenCalledWith('r-1', 'retry-key');
+    expect(retryReport).toHaveBeenCalledWith("r-1", "retry-key");
     expect(probe?.retryingId).toBeNull(); // cleared on success
     expect(probe?.retryError).toBeNull();
     // The post-retry refetch is forced — the row flips to "Queued" at once.
     expect(listReports).toHaveBeenCalledTimes(2);
   });
 
-  it('sets retryingId while the retry POST is in flight', async () => {
+  it("sets retryingId while the retry POST is in flight", async () => {
     let resolve1!: (r: typeof createRes) => void;
     retryReport.mockImplementationOnce(
-      () => new Promise<typeof createRes>(res => (resolve1 = res)),
+      () => new Promise<typeof createRes>((res) => (resolve1 = res))
     );
     await mountProbeAt(T0);
 
     let pending!: Promise<void>;
     await act(async () => {
-      pending = retryReportRequest('r-1');
+      pending = retryReportRequest("r-1");
     });
-    expect(probe?.retryingId).toBe('r-1');
+    expect(probe?.retryingId).toBe("r-1");
 
     await act(async () => {
       resolve1(createRes);
@@ -409,53 +412,53 @@ describe('retryReportRequest', () => {
     expect(probe?.retryingId).toBeNull();
   });
 
-  it('maps an ApiError rejection into retryError and rethrows', async () => {
+  it("maps an ApiError rejection into retryError and rethrows", async () => {
     const apiErr = {
       status: 409,
-      code: 'REPORT_NOT_RETRYABLE',
-      message: 'Only a failed report can be retried',
+      code: "REPORT_NOT_RETRYABLE",
+      message: "Only a failed report can be retried",
     };
     await mountProbeAt(T0);
 
     retryReport.mockRejectedValueOnce(apiErr);
     let caught: unknown = null;
     await run(async () => {
-      await retryReportRequest('r-1').catch(e => {
+      await retryReportRequest("r-1").catch((e) => {
         caught = e;
       });
     });
     expect(caught).toEqual(apiErr);
-    expect(probe?.retryError).toBe('Only a failed report can be retried');
+    expect(probe?.retryError).toBe("Only a failed report can be retried");
     expect(probe?.retryingId).toBeNull();
 
     // A rejection with no message at all gets the generic copy.
     retryReport.mockRejectedValueOnce(undefined);
     await run(async () => {
-      await retryReportRequest('r-1').catch(() => {});
+      await retryReportRequest("r-1").catch(() => {});
     });
-    expect(probe?.retryError).toBe('Could not retry. Try again.');
+    expect(probe?.retryError).toBe("Could not retry. Try again.");
   });
 
-  it('clears the previous retryError when the next attempt starts', async () => {
+  it("clears the previous retryError when the next attempt starts", async () => {
     await mountProbeAt(T0);
 
-    retryReport.mockRejectedValueOnce(new Error('down'));
+    retryReport.mockRejectedValueOnce(new Error("down"));
     // The store rethrows the rejection — swallow it here (the failure itself
     // is asserted via the banner below).
-    await run(() => retryReportRequest('r-1').catch(() => {}));
-    expect(probe?.retryError).toBe('down');
+    await run(() => retryReportRequest("r-1").catch(() => {}));
+    expect(probe?.retryError).toBe("down");
 
     // The second attempt starts clean — the stale banner must not outlive it.
     let resolve2!: (r: typeof createRes) => void;
     retryReport.mockImplementationOnce(
-      () => new Promise<typeof createRes>(res => (resolve2 = res)),
+      () => new Promise<typeof createRes>((res) => (resolve2 = res))
     );
     let pending!: Promise<void>;
     await act(async () => {
-      pending = retryReportRequest('r-1');
+      pending = retryReportRequest("r-1");
     });
     expect(probe?.retryError).toBeNull();
-    expect(probe?.retryingId).toBe('r-1');
+    expect(probe?.retryingId).toBe("r-1");
 
     await act(async () => {
       resolve2(createRes);
@@ -465,9 +468,9 @@ describe('retryReportRequest', () => {
   });
 });
 
-describe('polling', () => {
-  it('refetches every 5s while a row is queued, not before the interval', async () => {
-    listReports.mockResolvedValue(page([makeRow({ status: 'queued' })]));
+describe("polling", () => {
+  it("refetches every 5s while a row is queued, not before the interval", async () => {
+    listReports.mockResolvedValue(page([makeRow({ status: "queued" })]));
     await mountProbeAt(T0);
     expect(listReports).toHaveBeenCalledTimes(1);
 
@@ -484,8 +487,8 @@ describe('polling', () => {
     expect(listReports).toHaveBeenCalledTimes(2);
   });
 
-  it('also polls while a row is generating', async () => {
-    listReports.mockResolvedValue(page([makeRow({ status: 'generating' })]));
+  it("also polls while a row is generating", async () => {
+    listReports.mockResolvedValue(page([makeRow({ status: "generating" })]));
     await mountProbeAt(T0);
     expect(listReports).toHaveBeenCalledTimes(1);
 
@@ -495,8 +498,8 @@ describe('polling', () => {
     expect(listReports).toHaveBeenCalledTimes(2);
   });
 
-  it('does not arm the poll when every row is settled', async () => {
-    listReports.mockResolvedValue(page([makeRow({ status: 'ready' })]));
+  it("does not arm the poll when every row is settled", async () => {
+    listReports.mockResolvedValue(page([makeRow({ status: "ready" })]));
     await mountProbeAt(T0);
     expect(listReports).toHaveBeenCalledTimes(1);
 

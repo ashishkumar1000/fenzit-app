@@ -7,9 +7,9 @@
  * A stamped template has no optional steps — the effective chain is simply
  * the template's steps in order.
  */
-import type { JobDetail, WorkflowTemplateStep } from '../../services';
+import type { JobDetail, WorkflowTemplateStep } from "../../services";
 
-export type StepState = 'done' | 'next' | 'locked';
+export type StepState = "done" | "next" | "locked";
 
 export interface StepView {
   step: string; // The template step's key
@@ -22,12 +22,18 @@ export interface StepView {
 
 export type StepperJob = Pick<
   JobDetail,
-  'workflowTemplate' | 'currentStepIndex' | 'status'
+  "workflowTemplate" | "currentStepIndex" | "status"
 >;
 
 /** The `step_<name>` activity entry's timestamp for a step, if logged. */
-function loggedAt(log: Array<{ eventType: string; createdAt: string }>, stepKey: string): string | null {
-  return log.find(entry => entry.eventType === `step_${stepKey}`)?.createdAt ?? null;
+function loggedAt(
+  log: Array<{ eventType: string; createdAt: string }>,
+  stepKey: string
+): string | null {
+  return (
+    log.find((entry) => entry.eventType === `step_${stepKey}`)?.createdAt ??
+    null
+  );
 }
 
 /**
@@ -40,19 +46,22 @@ function loggedAt(log: Array<{ eventType: string; createdAt: string }>, stepKey:
  *
  * A missing template or null currentStepIndex renders safely: nothing done, steps[0] is 'next'.
  */
-export function buildStepper(job: StepperJob, log: Array<{ eventType: string; createdAt: string }>): StepView[] {
+export function buildStepper(
+  job: StepperJob,
+  log: Array<{ eventType: string; createdAt: string }>
+): StepView[] {
   const steps = job.workflowTemplate?.steps ?? [];
   const curIdx = job.currentStepIndex ?? -1;
-  const terminal = job.status === 'completed' || job.status === 'cancelled';
+  const terminal = job.status === "completed" || job.status === "cancelled";
 
   return steps.map((step: WorkflowTemplateStep, index: number) => {
     let state: StepState;
     if (index <= curIdx) {
-      state = 'done';
+      state = "done";
     } else if (!terminal && index === curIdx + 1) {
-      state = 'next';
+      state = "next";
     } else {
-      state = 'locked';
+      state = "locked";
     }
 
     return {

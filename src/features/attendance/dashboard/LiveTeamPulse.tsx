@@ -9,14 +9,14 @@
  * Status chips ride the app's own families: leave blue, success green,
  * danger red, warning amber, neutral grey — one vocabulary.
  */
-import { StyleSheet, Text, View } from 'react-native';
-import { Avatar, Card } from '../../../components/ui';
-import { colors, palette, radius, spacing, typography } from '../../../theme';
-import type { DashboardEmployeeStat } from '../../../services';
+import { StyleSheet, Text, View } from "react-native";
+import { Avatar, Card } from "../../../components/ui";
+import { colors, palette, radius, spacing, typography } from "../../../theme";
+import type { DashboardEmployeeStat } from "../../../services";
 
 /** The chip's tint family per status — [bg, fg, dot]. */
 const CHIP_TINTS: Record<
-  DashboardEmployeeStat['status'],
+  DashboardEmployeeStat["status"],
   [string, string, string]
 > = {
   on_leave: [palette.blue50, palette.blue700, palette.blue500],
@@ -26,18 +26,18 @@ const CHIP_TINTS: Record<
   not_checked_in: [palette.gray100, palette.gray600, palette.gray400],
 };
 
-const CHIP_LABELS: Record<DashboardEmployeeStat['status'], string> = {
-  on_leave: 'On leave',
-  checked_in: 'Checked in',
-  late: 'Late',
-  short_day: 'Short day',
-  not_checked_in: 'Not checked in',
+const CHIP_LABELS: Record<DashboardEmployeeStat["status"], string> = {
+  on_leave: "On leave",
+  checked_in: "Checked in",
+  late: "Late",
+  short_day: "Short day",
+  not_checked_in: "Not checked in",
 };
 
 /** The chip's label — a late row folds its minutes in ("Late · 20m"),
  *  so the anomaly and its size read in one tag (owner ruling 2026-10-24). */
 function chipLabel(row: DashboardEmployeeStat): string {
-  if (row.status === 'late' && row.lateMinutes != null) {
+  if (row.status === "late" && row.lateMinutes != null) {
     return `Late · ${row.lateMinutes}m`;
   }
   return CHIP_LABELS[row.status];
@@ -48,10 +48,10 @@ function chipLabel(row: DashboardEmployeeStat): string {
  *  otherwise flip per phone — review 2026-11-13). */
 function formatTime(iso: string): string {
   const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '';
+  if (Number.isNaN(d.getTime())) return "";
   return d
-    .toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
-    .replace(/(am|pm)/gi, m => m.toUpperCase());
+    .toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })
+    .replace(/(am|pm)/gi, (m) => m.toUpperCase());
 }
 
 /** 170 -> "2h 50m"; 65 -> "1h 5m". */
@@ -65,30 +65,33 @@ function humanDuration(minutes: number): string {
  *  the BE now carries (how late, how long worked, when they left, which
  *  half of the day the leave covers). */
 function detailFor(row: DashboardEmployeeStat): string | null {
-  const out = row.checkoutAt !== null ? `out ${formatTime(row.checkoutAt)}` : null;
+  const out =
+    row.checkoutAt !== null ? `out ${formatTime(row.checkoutAt)}` : null;
   switch (row.status) {
-    case 'late':
+    case "late":
       return out;
-    case 'checked_in':
+    case "checked_in":
       if (row.checkoutAt === null) {
-        return row.checkInAt !== null ? `Since ${formatTime(row.checkInAt)}` : null;
+        return row.checkInAt !== null
+          ? `Since ${formatTime(row.checkInAt)}`
+          : null;
       }
       return [
         row.workedMinutes != null ? humanDuration(row.workedMinutes) : null,
         out,
       ]
         .filter(Boolean)
-        .join(' · ');
-    case 'short_day':
+        .join(" · ");
+    case "short_day":
       return row.workedMinutes != null
         ? `Worked ${humanDuration(row.workedMinutes)}`
         : null;
-    case 'on_leave':
-      return row.leavePart === 'first_half'
-        ? 'First half'
-        : row.leavePart === 'second_half'
-          ? 'Second half'
-          : 'Full day';
+    case "on_leave":
+      return row.leavePart === "first_half"
+        ? "First half"
+        : row.leavePart === "second_half"
+          ? "Second half"
+          : "Full day";
     default:
       return null;
   }
@@ -130,10 +133,15 @@ export function LiveTeamPulse({ employees, onOpenEmployee }: Props) {
             interactive
             onPress={() => onOpenEmployee(row)}
             accessibilityRole="button"
-            accessibilityLabel={`${a11yName}, ${CHIP_LABELS[row.status]}${detail ? `, ${detail}` : ''}. Tap for the month view.`}
-            style={styles.rowCard}>
+            accessibilityLabel={`${a11yName}, ${CHIP_LABELS[row.status]}${detail ? `, ${detail}` : ""}. Tap for the month view.`}
+            style={styles.rowCard}
+          >
             <View style={styles.row}>
-              <Avatar name={row.employeeName} uri={row.avatarUrl ?? null} size="lg" />
+              <Avatar
+                name={row.employeeName}
+                uri={row.avatarUrl ?? null}
+                size="lg"
+              />
               <View style={styles.rowText}>
                 <Text style={styles.rowName} numberOfLines={1}>
                   {row.employeeName}
@@ -164,13 +172,15 @@ export function LiveTeamPulse({ employees, onOpenEmployee }: Props) {
                   <View
                     style={[
                       styles.detailTag,
-                      row.status === 'late' && styles.detailTagWarn,
-                    ]}>
+                      row.status === "late" && styles.detailTagWarn,
+                    ]}
+                  >
                     <Text
                       style={[
                         styles.detailTagText,
-                        row.status === 'late' && styles.detailTagTextWarn,
-                      ]}>
+                        row.status === "late" && styles.detailTagTextWarn,
+                      ]}
+                    >
                       {detailText}
                     </Text>
                   </View>
@@ -180,21 +190,20 @@ export function LiveTeamPulse({ employees, onOpenEmployee }: Props) {
           </Card>
         );
       })}
-
     </Card>
   );
 }
 
 const styles = StyleSheet.create({
   head: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     marginBottom: spacing.s3,
   },
   titleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
   },
   pulseDot: {
@@ -215,8 +224,8 @@ const styles = StyleSheet.create({
     marginBottom: spacing.s2,
   },
   row: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s3,
   },
   rowText: {
@@ -226,12 +235,12 @@ const styles = StyleSheet.create({
   },
   rowName: {
     ...typography.body,
-    fontWeight: '600',
+    fontWeight: "600",
     color: colors.textStrong,
   },
   officeLine: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s1,
   },
   rowOffice: {
@@ -250,7 +259,7 @@ const styles = StyleSheet.create({
     color: palette.gray600,
   },
   detailTag: {
-    alignSelf: 'flex-end',
+    alignSelf: "flex-end",
     backgroundColor: palette.gray100,
     borderRadius: radius.sm,
     paddingHorizontal: spacing.s2,
@@ -267,12 +276,12 @@ const styles = StyleSheet.create({
     color: palette.amber700,
   },
   rowStatus: {
-    alignItems: 'flex-end',
+    alignItems: "flex-end",
     gap: spacing.s1,
   },
   chip: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s1,
     borderRadius: radius.pill,
     paddingHorizontal: spacing.s2,

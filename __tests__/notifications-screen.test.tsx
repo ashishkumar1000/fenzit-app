@@ -7,14 +7,14 @@
  * (load + mutation), and the empty state's "Go to jobs" CTA. The store
  * module is mocked with plain fixtures, so nothing here touches the network.
  */
-import React from 'react';
-import ReactTestRenderer, { act } from 'react-test-renderer';
-import { Text } from 'react-native';
+import React from "react";
+import ReactTestRenderer, { act } from "react-test-renderer";
+import { Text } from "react-native";
 
 const mockNavigation = { navigate: jest.fn(), goBack: jest.fn() };
 
-jest.mock('@react-navigation/native', () => {
-  const { useEffect } = require('react');
+jest.mock("@react-navigation/native", () => {
+  const { useEffect } = require("react");
   return {
     useFocusEffect: (cb: () => void) => useEffect(() => cb(), [cb]),
   };
@@ -40,12 +40,12 @@ const mockMarkAllNotificationsRead = jest.fn();
 // the screen's `?? 'company_admin'` bootstrap fallback — so every pre-existing
 // (owner-behaviour) assertion keeps meaning exactly what it meant before
 // the generalization.
-let mockSession: { role: 'company_admin' | 'employee' } | null = null;
-jest.mock('../src/features/auth/useAuth', () => ({
+let mockSession: { role: "company_admin" | "employee" } | null = null;
+jest.mock("../src/features/auth/useAuth", () => ({
   useAuth: () => ({ session: mockSession }),
 }));
 
-jest.mock('../src/features/notifications/useNotifications', () => ({
+jest.mock("../src/features/notifications/useNotifications", () => ({
   // The screen reads the store through the hook...
   useNotifications: () => ({
     ...mockStore,
@@ -58,15 +58,18 @@ jest.mock('../src/features/notifications/useNotifications', () => ({
   }),
   // ...and drives it through the module-level loaders on focus.
   loadNotifications: (...args: unknown[]) => mockLoadNotifications(...args),
-  loadMoreNotifications: (...args: unknown[]) => mockLoadMoreNotifications(...args),
-  markNotificationRead: (...args: unknown[]) => mockMarkNotificationRead(...args),
-  markAllNotificationsRead: (...args: unknown[]) => mockMarkAllNotificationsRead(...args),
+  loadMoreNotifications: (...args: unknown[]) =>
+    mockLoadMoreNotifications(...args),
+  markNotificationRead: (...args: unknown[]) =>
+    mockMarkNotificationRead(...args),
+  markAllNotificationsRead: (...args: unknown[]) =>
+    mockMarkAllNotificationsRead(...args),
 }));
 
 /** The jobIds the screen last handed the template cache (Epic 12 guard). */
 let mockTemplateJobIds: readonly unknown[] = [];
 
-jest.mock('../src/features/notifications/useJobTemplateCache', () => ({
+jest.mock("../src/features/notifications/useJobTemplateCache", () => ({
   // Story 4.5: cards derive stages/labels from the job's workflow template.
   // The real hook fetches jobService.getById per job — stub it so the screen
   // gets a template without any network. The fixture mirrors the standard
@@ -75,47 +78,96 @@ jest.mock('../src/features/notifications/useJobTemplateCache', () => ({
   useJobTemplateCache: (jobIds: readonly unknown[]) => {
     mockTemplateJobIds = jobIds;
     return {
-    getTemplate: () => [
-      { key: 'on_my_way', label: 'On my way', requiresPhoto: false, requiresSignature: false, requiresLocation: false, setsStatus: null, advancesOn: null },
-      { key: 'arrived', label: 'Arrived', requiresPhoto: false, requiresSignature: false, requiresLocation: false, setsStatus: null, advancesOn: null },
-      { key: 'in_progress', label: 'In progress', requiresPhoto: false, requiresSignature: false, requiresLocation: false, setsStatus: 'in_progress', advancesOn: null },
-      { key: 'signature_captured', label: 'Signature captured', requiresPhoto: false, requiresSignature: false, requiresLocation: false, setsStatus: null, advancesOn: null },
-      { key: 'completed', label: 'Completed', requiresPhoto: false, requiresSignature: false, requiresLocation: false, setsStatus: 'completed', advancesOn: null },
-    ],
-    updateTrigger: 0,
+      getTemplate: () => [
+        {
+          key: "on_my_way",
+          label: "On my way",
+          requiresPhoto: false,
+          requiresSignature: false,
+          requiresLocation: false,
+          setsStatus: null,
+          advancesOn: null,
+        },
+        {
+          key: "arrived",
+          label: "Arrived",
+          requiresPhoto: false,
+          requiresSignature: false,
+          requiresLocation: false,
+          setsStatus: null,
+          advancesOn: null,
+        },
+        {
+          key: "in_progress",
+          label: "In progress",
+          requiresPhoto: false,
+          requiresSignature: false,
+          requiresLocation: false,
+          setsStatus: "in_progress",
+          advancesOn: null,
+        },
+        {
+          key: "signature_captured",
+          label: "Signature captured",
+          requiresPhoto: false,
+          requiresSignature: false,
+          requiresLocation: false,
+          setsStatus: null,
+          advancesOn: null,
+        },
+        {
+          key: "completed",
+          label: "Completed",
+          requiresPhoto: false,
+          requiresSignature: false,
+          requiresLocation: false,
+          setsStatus: "completed",
+          advancesOn: null,
+        },
+      ],
+      updateTrigger: 0,
     };
   },
 }));
 
-import NotificationsScreen from '../src/features/notifications/NotificationsScreen';
-import { NotificationCard } from '../src/features/notifications/components/NotificationCard';
-import { NotificationFilterBar } from '../src/features/notifications/components/NotificationFilterBar';
-import { ReportNotificationCard } from '../src/features/notifications/components/ReportNotificationCard';
-import { GenericNotificationCard } from '../src/features/notifications/components/GenericNotificationCard';
-import { Avatar, Button, InlineError } from '../src/components/ui';
-import type { ApiNotification } from '../src/services';
-import type { NotificationCardData } from '../src/features/notifications/notificationCardModel';
-import type { ReportNotificationCardData } from '../src/features/notifications/reportNotificationModel';
+import NotificationsScreen from "../src/features/notifications/NotificationsScreen";
+import { NotificationCard } from "../src/features/notifications/components/NotificationCard";
+import { NotificationFilterBar } from "../src/features/notifications/components/NotificationFilterBar";
+import { ReportNotificationCard } from "../src/features/notifications/components/ReportNotificationCard";
+import { GenericNotificationCard } from "../src/features/notifications/components/GenericNotificationCard";
+import { Avatar, Button, InlineError } from "../src/components/ui";
+import type { ApiNotification } from "../src/services";
+import type { NotificationCardData } from "../src/features/notifications/notificationCardModel";
+import type { ReportNotificationCardData } from "../src/features/notifications/reportNotificationModel";
 
 const Screen = NotificationsScreen as unknown as React.FC<{
   navigation: typeof mockNavigation;
 }>;
 
-function makeNotification(id: string, overrides: Partial<ApiNotification> = {}): ApiNotification {
+function makeNotification(
+  id: string,
+  overrides: Partial<ApiNotification> = {}
+): ApiNotification {
   return {
     id,
     jobId: `job-${id}`,
-    eventType: 'on_my_way',
+    eventType: "on_my_way",
     entityType: null,
     entityId: null,
-    payload: { job_number: 'JB-2026-0042', step: 'on_my_way', technician_name: 'Priya' },
+    payload: {
+      job_number: "JB-2026-0042",
+      step: "on_my_way",
+      technician_name: "Priya",
+    },
     readAt: null,
-    createdAt: '2026-09-09T11:59:30Z', // <1min before NOW-ish → "Just now"
+    createdAt: "2026-09-09T11:59:30Z", // <1min before NOW-ish → "Just now"
     ...overrides,
   };
 }
 
-function emptyStore(overrides: Partial<typeof mockStore> = {}): typeof mockStore {
+function emptyStore(
+  overrides: Partial<typeof mockStore> = {}
+): typeof mockStore {
   return {
     items: [],
     isLoading: false,
@@ -131,7 +183,7 @@ async function mountScreen(): Promise<ReactTestRenderer.ReactTestRenderer> {
   let renderer!: ReactTestRenderer.ReactTestRenderer;
   await act(async () => {
     renderer = ReactTestRenderer.create(
-      React.createElement(Screen, { navigation: mockNavigation }),
+      React.createElement(Screen, { navigation: mockNavigation })
     );
   });
   return renderer;
@@ -141,7 +193,7 @@ async function mountScreen(): Promise<ReactTestRenderer.ReactTestRenderer> {
 function markAllButton(renderer: ReactTestRenderer.ReactTestRenderer) {
   const match = renderer.root
     .findAllByType(Button)
-    .find(b => b.props.children === 'Mark all as read');
+    .find((b) => b.props.children === "Mark all as read");
   if (!match) throw new Error('"Mark all as read" button not rendered');
   return match;
 }
@@ -159,30 +211,40 @@ afterEach(() => {
 
 // --- Deep-link contract (the story's core AC) ---------------------------------
 
-it('tapping a card navigates to that job\'s JobDetail AND marks it read', async () => {
-  mockStore = emptyStore({ items: [makeNotification('n1')] });
+it("tapping a card navigates to that job's JobDetail AND marks it read", async () => {
+  mockStore = emptyStore({ items: [makeNotification("n1")] });
   const renderer = await mountScreen();
 
   await act(async () => {
-    renderer.root.findByType(NotificationCard).props.onPress(
-      renderer.root.findByType(NotificationCard).props.card,
-    );
+    renderer.root
+      .findByType(NotificationCard)
+      .props.onPress(renderer.root.findByType(NotificationCard).props.card);
   });
 
-  expect(mockNavigation.navigate).toHaveBeenCalledWith('JobDetail', { jobId: 'job-n1' });
-  expect(mockMarkNotificationRead).toHaveBeenCalledWith('n1');
+  expect(mockNavigation.navigate).toHaveBeenCalledWith("JobDetail", {
+    jobId: "job-n1",
+  });
+  expect(mockMarkNotificationRead).toHaveBeenCalledWith("n1");
 });
 
-it('tapping a card marks ALL of that job\'s unread events read', async () => {
+it("tapping a card marks ALL of that job's unread events read", async () => {
   mockStore = emptyStore({
     items: [
-      makeNotification('n1', {
-        jobId: 'job-shared',
-        payload: { job_number: 'JB-2026-0042', step: 'in_progress', technician_name: 'Priya' },
+      makeNotification("n1", {
+        jobId: "job-shared",
+        payload: {
+          job_number: "JB-2026-0042",
+          step: "in_progress",
+          technician_name: "Priya",
+        },
       }),
-      makeNotification('n2', {
-        jobId: 'job-shared',
-        payload: { job_number: 'JB-2026-0042', step: 'on_my_way', technician_name: 'Priya' },
+      makeNotification("n2", {
+        jobId: "job-shared",
+        payload: {
+          job_number: "JB-2026-0042",
+          step: "on_my_way",
+          technician_name: "Priya",
+        },
       }),
     ],
   });
@@ -193,24 +255,26 @@ it('tapping a card marks ALL of that job\'s unread events read', async () => {
     card.props.onPress(card.props.card);
   });
 
-  expect(mockMarkNotificationRead).toHaveBeenCalledWith('n1');
-  expect(mockMarkNotificationRead).toHaveBeenCalledWith('n2');
+  expect(mockMarkNotificationRead).toHaveBeenCalledWith("n1");
+  expect(mockMarkNotificationRead).toHaveBeenCalledWith("n2");
 });
 
 it('the card\'s "View Job" footer button runs the same navigate-first contract', async () => {
-  mockStore = emptyStore({ items: [makeNotification('n1')] });
+  mockStore = emptyStore({ items: [makeNotification("n1")] });
   const renderer = await mountScreen();
 
   const viewJob = renderer.root
     .findAllByType(Button)
-    .find(b => b.props.children === 'View Job');
+    .find((b) => b.props.children === "View Job");
   expect(viewJob).toBeDefined();
   await act(async () => {
     viewJob?.props.onPress();
   });
 
-  expect(mockNavigation.navigate).toHaveBeenCalledWith('JobDetail', { jobId: 'job-n1' });
-  expect(mockMarkNotificationRead).toHaveBeenCalledWith('n1');
+  expect(mockNavigation.navigate).toHaveBeenCalledWith("JobDetail", {
+    jobId: "job-n1",
+  });
+  expect(mockMarkNotificationRead).toHaveBeenCalledWith("n1");
 });
 
 // --- Header action --------------------------------------------------------------
@@ -219,13 +283,13 @@ it('"Mark all as read" is disabled with no rows and enabled with rows', async ()
   const empty = await mountScreen();
   expect(markAllButton(empty).props.disabled).toBe(true);
 
-  mockStore = emptyStore({ items: [makeNotification('n1')] });
+  mockStore = emptyStore({ items: [makeNotification("n1")] });
   const withRows = await mountScreen();
   expect(markAllButton(withRows).props.disabled).toBe(false);
 });
 
 it('pressing "Mark all as read" invokes the store mutation', async () => {
-  mockStore = emptyStore({ items: [makeNotification('n1')] });
+  mockStore = emptyStore({ items: [makeNotification("n1")] });
   const renderer = await mountScreen();
 
   await act(async () => {
@@ -236,16 +300,18 @@ it('pressing "Mark all as read" invokes the store mutation', async () => {
 
 // --- Error views ----------------------------------------------------------------
 
-it('a failed load with no data shows the non-dismissible banner + Retry', async () => {
-  mockStore = emptyStore({ error: 'Network offline' });
+it("a failed load with no data shows the non-dismissible banner + Retry", async () => {
+  mockStore = emptyStore({ error: "Network offline" });
   const renderer = await mountScreen();
 
   const text = renderer.root.findAllByType(InlineError);
   expect(text).toHaveLength(1);
-  expect(text[0].props.message).toBe('Network offline');
+  expect(text[0].props.message).toBe("Network offline");
   expect(text[0].props.onDismiss).toBeUndefined(); // Retry is the way out
 
-  const retry = renderer.root.findAllByType(Button).find(b => b.props.children === 'Retry');
+  const retry = renderer.root
+    .findAllByType(Button)
+    .find((b) => b.props.children === "Retry");
   expect(retry).toBeDefined();
   await act(async () => {
     retry?.props.onPress();
@@ -253,8 +319,11 @@ it('a failed load with no data shows the non-dismissible banner + Retry', async 
   expect(mockRefresh).toHaveBeenCalledTimes(1);
 });
 
-it('a failed refresh with rows on screen keeps the rows behind a dismissible banner', async () => {
-  mockStore = emptyStore({ items: [makeNotification('n1')], error: 'Still offline' });
+it("a failed refresh with rows on screen keeps the rows behind a dismissible banner", async () => {
+  mockStore = emptyStore({
+    items: [makeNotification("n1")],
+    error: "Still offline",
+  });
   const renderer = await mountScreen();
 
   expect(renderer.root.findAllByType(InlineError)).toHaveLength(1);
@@ -267,32 +336,34 @@ it('a failed refresh with rows on screen keeps the rows behind a dismissible ban
   expect(renderer.root.findByType(NotificationCard)).toBeDefined(); // still kept
 });
 
-it('a failed mutation surfaces its own banner (the list itself looks normal)', async () => {
+it("a failed mutation surfaces its own banner (the list itself looks normal)", async () => {
   mockStore = emptyStore({
-    items: [makeNotification('n1')],
-    mutationError: 'Could not save',
+    items: [makeNotification("n1")],
+    mutationError: "Could not save",
   });
   const renderer = await mountScreen();
 
   const banners = renderer.root.findAllByType(InlineError);
   expect(banners).toHaveLength(1); // the mutation error, not a list error
-  expect(banners[0].props.message).toBe('Could not save');
+  expect(banners[0].props.message).toBe("Could not save");
 });
 
 // --- Empty state ----------------------------------------------------------------
 
-it('the owner empty state has no action button (notifications come in many types, no single destination)', async () => {
+it("the owner empty state has no action button (notifications come in many types, no single destination)", async () => {
   const renderer = await mountScreen();
 
   expect(
-    renderer.root.findAllByType(Button).some(b => b.props.children === 'Go to jobs'),
+    renderer.root
+      .findAllByType(Button)
+      .some((b) => b.props.children === "Go to jobs")
   ).toBe(false);
   expect(mockNavigation.navigate).not.toHaveBeenCalled();
 });
 
 // --- Focus behaviour ------------------------------------------------------------
 
-it('refetches the list and the badge on focus, unforced (the store throttles)', async () => {
+it("refetches the list and the badge on focus, unforced (the store throttles)", async () => {
   await mountScreen();
   expect(mockLoadNotifications).toHaveBeenCalledTimes(1);
   expect(mockLoadNotifications).toHaveBeenCalledWith();
@@ -301,27 +372,27 @@ it('refetches the list and the badge on focus, unforced (the store throttles)', 
 
 // --- NotificationCard ------------------------------------------------------------
 
-describe('NotificationCard', () => {
+describe("NotificationCard", () => {
   it('announces "Technician · JobNumber" with the step label and unread prefix', () => {
-    mockStore = emptyStore({ items: [makeNotification('n1')] });
+    mockStore = emptyStore({ items: [makeNotification("n1")] });
     let renderer!: ReactTestRenderer.ReactTestRenderer;
     act(() => {
       renderer = ReactTestRenderer.create(
-        React.createElement(Screen, { navigation: mockNavigation }),
+        React.createElement(Screen, { navigation: mockNavigation })
       );
     });
     const label = renderer.root.findByType(NotificationCard).props.card;
     // The card derives its copy through the model — asserted via the grouped
     // data the screen hands it (title/step rendering is the model's tests).
-    expect(label.jobNumber).toBe('JB-2026-0042');
-    expect(label.technicianName).toBe('Priya');
-    expect(label.currentStep).toBe('on_my_way');
+    expect(label.jobNumber).toBe("JB-2026-0042");
+    expect(label.technicianName).toBe("Priya");
+    expect(label.currentStep).toBe("on_my_way");
     expect(label.isUnread).toBe(true);
   });
 
-  it('a read event produces a read card (no unread announcement data)', async () => {
+  it("a read event produces a read card (no unread announcement data)", async () => {
     mockStore = emptyStore({
-      items: [makeNotification('n1', { readAt: '2026-09-09T11:00:00Z' })],
+      items: [makeNotification("n1", { readAt: "2026-09-09T11:00:00Z" })],
     });
     const renderer = await mountScreen();
     const card = renderer.root.findByType(NotificationCard).props
@@ -333,25 +404,27 @@ describe('NotificationCard', () => {
   // The old NotificationRow tests pinned the RENDERED label; these keep that
   // pin — model-data assertions above would pass even if the component
   // rendered a raw step key or dropped the unread prefix.
-  it('the rendered label carries the unread prefix, title and step label', async () => {
-    mockStore = emptyStore({ items: [makeNotification('n1')] });
+  it("the rendered label carries the unread prefix, title and step label", async () => {
+    mockStore = emptyStore({ items: [makeNotification("n1")] });
     const renderer = await mountScreen();
     const label = renderer.root
       .findByType(NotificationCard)
-      .findByProps({ accessibilityRole: 'button' }).props
+      .findByProps({ accessibilityRole: "button" }).props
       .accessibilityLabel as string;
-    expect(label).toContain('Unread. ');
-    expect(label).toContain('Priya · JB-2026-0042');
-    expect(label).toContain('ON MY WAY'); // uppercased in JS, not textTransform
+    expect(label).toContain("Unread. ");
+    expect(label).toContain("Priya · JB-2026-0042");
+    expect(label).toContain("ON MY WAY"); // uppercased in JS, not textTransform
   });
 
-  it('a drifted payload renders the generic copy and no avatar', async () => {
-    mockStore = emptyStore({ items: [makeNotification('n1', { payload: {} })] });
+  it("a drifted payload renders the generic copy and no avatar", async () => {
+    mockStore = emptyStore({
+      items: [makeNotification("n1", { payload: {} })],
+    });
     const renderer = await mountScreen();
     const card = renderer.root.findByType(NotificationCard);
-    const label = card.findByProps({ accessibilityRole: 'button' }).props
+    const label = card.findByProps({ accessibilityRole: "button" }).props
       .accessibilityLabel as string;
-    expect(label).toContain('Job status updated');
+    expect(label).toContain("Job status updated");
     // No name, no avatar — a blank initials circle would read as a bug.
     expect(card.findAllByType(Avatar)).toHaveLength(0);
   });
@@ -359,18 +432,26 @@ describe('NotificationCard', () => {
 
 // --- Filter chips -----------------------------------------------------------------
 
-describe('filter chips', () => {
+describe("filter chips", () => {
   async function mountWithActiveAndCompleted() {
     mockStore = emptyStore({
       items: [
-        makeNotification('n1', {
-          jobId: 'job-done',
-          payload: { job_number: 'JB-2026-0005', step: 'completed', technician_name: 'Ashish' },
-          readAt: '2026-09-09T11:00:00Z',
+        makeNotification("n1", {
+          jobId: "job-done",
+          payload: {
+            job_number: "JB-2026-0005",
+            step: "completed",
+            technician_name: "Ashish",
+          },
+          readAt: "2026-09-09T11:00:00Z",
         }),
-        makeNotification('n2', {
-          jobId: 'job-active',
-          payload: { job_number: 'JB-2026-0007', step: 'in_progress', technician_name: 'Dinesh' },
+        makeNotification("n2", {
+          jobId: "job-active",
+          payload: {
+            job_number: "JB-2026-0007",
+            step: "in_progress",
+            technician_name: "Dinesh",
+          },
         }),
       ],
     });
@@ -382,37 +463,43 @@ describe('filter chips', () => {
     expect(renderer.root.findAllByType(NotificationCard)).toHaveLength(2);
 
     await act(async () => {
-      renderer.root.findByType(NotificationFilterBar).props.onChange('completed');
+      renderer.root
+        .findByType(NotificationFilterBar)
+        .props.onChange("completed");
     });
     const completedCards = renderer.root.findAllByType(NotificationCard);
     expect(completedCards).toHaveLength(1);
-    expect(completedCards[0].props.card.jobId).toBe('job-done');
+    expect(completedCards[0].props.card.jobId).toBe("job-done");
 
     await act(async () => {
-      renderer.root.findByType(NotificationFilterBar).props.onChange('active');
+      renderer.root.findByType(NotificationFilterBar).props.onChange("active");
     });
     const activeCards = renderer.root.findAllByType(NotificationCard);
     expect(activeCards).toHaveLength(1);
-    expect(activeCards[0].props.card.jobId).toBe('job-active');
+    expect(activeCards[0].props.card.jobId).toBe("job-active");
   });
 
   it('an empty filter result shows the quiet line, not the "no notifications yet" state', async () => {
-    mockStore = emptyStore({ items: [makeNotification('n1')] }); // an active job
+    mockStore = emptyStore({ items: [makeNotification("n1")] }); // an active job
     const renderer = await mountScreen();
 
     await act(async () => {
-      renderer.root.findByType(NotificationFilterBar).props.onChange('completed');
+      renderer.root
+        .findByType(NotificationFilterBar)
+        .props.onChange("completed");
     });
     expect(renderer.root.findAllByType(NotificationCard)).toHaveLength(0);
-    const text = renderer.root.findAllByType(Text).map(t => t.props.children);
-    expect(text).toContain('No finished jobs yet.');
+    const text = renderer.root.findAllByType(Text).map((t) => t.props.children);
+    expect(text).toContain("No finished jobs yet.");
     // The real empty state (with its CTA) is NOT shown — rows exist.
     expect(
-      renderer.root.findAllByType(Button).find(b => b.props.children === 'Go to jobs'),
+      renderer.root
+        .findAllByType(Button)
+        .find((b) => b.props.children === "Go to jobs")
     ).toBeUndefined();
   });
 
-  it('chip labels carry the loaded counts', async () => {
+  it("chip labels carry the loaded counts", async () => {
     const renderer = await mountWithActiveAndCompleted();
     const bar = renderer.root.findByType(NotificationFilterBar);
     expect(bar.props.counts).toEqual({ all: 2, active: 1, completed: 1 });
@@ -424,11 +511,11 @@ describe('filter chips', () => {
     // less than the rows on screen.
     mockStore = emptyStore({
       items: [
-        makeNotification('w1', {
-          eventType: 'job.submitted',
-          payload: { job_number: 'JB-2026-0099', customer_name: 'Ravi' },
+        makeNotification("w1", {
+          eventType: "job.submitted",
+          payload: { job_number: "JB-2026-0099", customer_name: "Ravi" },
         }),
-        makeNotification('w2', { eventType: 'on_my_way' }),
+        makeNotification("w2", { eventType: "on_my_way" }),
       ],
     });
     const renderer = await mountScreen();
@@ -436,21 +523,27 @@ describe('filter chips', () => {
     expect(bar.props.counts.all).toBe(2);
   });
 
-  it('a drifted card counts as active — and the chips agree with the filter', async () => {
-    mockStore = emptyStore({ items: [makeNotification('n1', { payload: {} })] });
+  it("a drifted card counts as active — and the chips agree with the filter", async () => {
+    mockStore = emptyStore({
+      items: [makeNotification("n1", { payload: {} })],
+    });
     const renderer = await mountScreen();
 
-    expect(renderer.root.findByType(NotificationFilterBar).props.counts).toEqual({
+    expect(
+      renderer.root.findByType(NotificationFilterBar).props.counts
+    ).toEqual({
       all: 1,
       active: 1,
       completed: 0,
     });
     await act(async () => {
-      renderer.root.findByType(NotificationFilterBar).props.onChange('active');
+      renderer.root.findByType(NotificationFilterBar).props.onChange("active");
     });
     expect(renderer.root.findAllByType(NotificationCard)).toHaveLength(1);
     await act(async () => {
-      renderer.root.findByType(NotificationFilterBar).props.onChange('completed');
+      renderer.root
+        .findByType(NotificationFilterBar)
+        .props.onChange("completed");
     });
     expect(renderer.root.findAllByType(NotificationCard)).toHaveLength(0);
   });
@@ -458,34 +551,34 @@ describe('filter chips', () => {
 
 // --- Report notifications (Epic 12) ----------------------------------------------
 
-describe('report notifications', () => {
+describe("report notifications", () => {
   /** The report worker's row shape — jobId NULL, payload has no job fields. */
   function makeReportNotification(
     id: string,
-    overrides: Partial<ApiNotification> = {},
+    overrides: Partial<ApiNotification> = {}
   ): ApiNotification {
     return {
       id,
       jobId: null,
-      eventType: 'report_ready',
+      eventType: "report_ready",
       entityType: null,
       entityId: null,
       payload: {
-        reportId: 'report-1',
-        reportType: 'technician_job_activity',
-        reportLabel: 'Technician Job Report',
-        status: 'ready',
+        reportId: "report-1",
+        reportType: "technician_job_activity",
+        reportLabel: "Technician Job Report",
+        status: "ready",
         errorCode: null,
       },
       readAt: null,
-      createdAt: '2026-09-09T12:00:00Z', // newer than the job fixture → merged first
+      createdAt: "2026-09-09T12:00:00Z", // newer than the job fixture → merged first
       ...overrides,
     };
   }
 
   function mountWithJobAndReport(): Promise<ReactTestRenderer.ReactTestRenderer> {
     mockStore = emptyStore({
-      items: [makeNotification('n1'), makeReportNotification('r1')],
+      items: [makeNotification("n1"), makeReportNotification("r1")],
     });
     return mountScreen();
   }
@@ -494,8 +587,8 @@ describe('report notifications', () => {
   function jobCardOf(renderer: ReactTestRenderer.ReactTestRenderer) {
     const job = renderer.root
       .findAllByType(NotificationCard)
-      .find(c => c.props.card.kind !== 'report');
-    if (!job) throw new Error('job card not rendered');
+      .find((c) => c.props.card.kind !== "report");
+    if (!job) throw new Error("job card not rendered");
     return job;
   }
 
@@ -504,40 +597,48 @@ describe('report notifications', () => {
 
     const report = renderer.root.findByType(ReportNotificationCard);
     const reportCard = report.props.card as ReportNotificationCardData;
-    expect(reportCard.title).toBe('Report ready');
-    expect(reportCard.key).toBe('r1');
-    expect(jobCardOf(renderer).props.card.jobId).toBe('job-n1');
+    expect(reportCard.title).toBe("Report ready");
+    expect(reportCard.key).toBe("r1");
+    expect(jobCardOf(renderer).props.card.jobId).toBe("job-n1");
 
     // Each kind keeps its own footer verb — a report card's "View Job" would
     // be a dead end (job_id NULL), a job card has no report to open.
     expect(
-      renderer.root.findAllByType(Button).find(b => b.props.children === 'View report'),
+      renderer.root
+        .findAllByType(Button)
+        .find((b) => b.props.children === "View report")
     ).toBeDefined();
     expect(
-      renderer.root.findAllByType(Button).find(b => b.props.children === 'View Job'),
+      renderer.root
+        .findAllByType(Button)
+        .find((b) => b.props.children === "View Job")
     ).toBeDefined();
   });
 
   it('the "All" count includes report cards on top of the job cards', async () => {
     const renderer = await mountWithJobAndReport();
-    expect(renderer.root.findByType(NotificationFilterBar).props.counts).toEqual({
+    expect(
+      renderer.root.findByType(NotificationFilterBar).props.counts
+    ).toEqual({
       all: 2, // 1 job card + 1 report card
       active: 1,
       completed: 0,
     });
   });
 
-  it('the Active and Completed chips hide the report card — it never enters a job bucket', async () => {
+  it("the Active and Completed chips hide the report card — it never enters a job bucket", async () => {
     const renderer = await mountWithJobAndReport();
 
     await act(async () => {
-      renderer.root.findByType(NotificationFilterBar).props.onChange('completed');
+      renderer.root
+        .findByType(NotificationFilterBar)
+        .props.onChange("completed");
     });
     expect(renderer.root.findAllByType(ReportNotificationCard)).toHaveLength(0);
     expect(renderer.root.findAllByType(NotificationCard)).toHaveLength(0); // the job is active
 
     await act(async () => {
-      renderer.root.findByType(NotificationFilterBar).props.onChange('active');
+      renderer.root.findByType(NotificationFilterBar).props.onChange("active");
     });
     expect(renderer.root.findAllByType(ReportNotificationCard)).toHaveLength(0);
     expect(renderer.root.findAllByType(NotificationCard)).toHaveLength(1); // the job only
@@ -548,35 +649,35 @@ describe('report notifications', () => {
 
     const viewReport = renderer.root
       .findAllByType(Button)
-      .find(b => b.props.children === 'View report');
+      .find((b) => b.props.children === "View report");
     expect(viewReport).toBeDefined();
     await act(async () => {
       viewReport?.props.onPress();
     });
 
-    expect(mockNavigation.navigate).toHaveBeenCalledWith('Reports');
+    expect(mockNavigation.navigate).toHaveBeenCalledWith("Reports");
     expect(mockNavigation.navigate).not.toHaveBeenCalledWith(
-      'JobDetail',
-      expect.anything(),
+      "JobDetail",
+      expect.anything()
     );
-    expect(mockMarkNotificationRead).toHaveBeenCalledWith('r1');
+    expect(mockMarkNotificationRead).toHaveBeenCalledWith("r1");
   });
 
-  it('tapping the report card\'s body runs the same navigate-first contract', async () => {
+  it("tapping the report card's body runs the same navigate-first contract", async () => {
     const renderer = await mountWithJobAndReport();
 
     const pressable = renderer.root
       .findByType(ReportNotificationCard)
-      .findByProps({ accessibilityRole: 'button' });
+      .findByProps({ accessibilityRole: "button" });
     await act(async () => {
       pressable.props.onPress();
     });
 
-    expect(mockNavigation.navigate).toHaveBeenCalledWith('Reports');
-    expect(mockMarkNotificationRead).toHaveBeenCalledWith('r1');
+    expect(mockNavigation.navigate).toHaveBeenCalledWith("Reports");
+    expect(mockMarkNotificationRead).toHaveBeenCalledWith("r1");
   });
 
-  it('tapping a job card still deep-links to JobDetail (regression guard)', async () => {
+  it("tapping a job card still deep-links to JobDetail (regression guard)", async () => {
     const renderer = await mountWithJobAndReport();
 
     const job = jobCardOf(renderer);
@@ -584,15 +685,17 @@ describe('report notifications', () => {
       job.props.onPress(job.props.card);
     });
 
-    expect(mockNavigation.navigate).toHaveBeenCalledWith('JobDetail', { jobId: 'job-n1' });
-    expect(mockNavigation.navigate).not.toHaveBeenCalledWith('Reports');
+    expect(mockNavigation.navigate).toHaveBeenCalledWith("JobDetail", {
+      jobId: "job-n1",
+    });
+    expect(mockNavigation.navigate).not.toHaveBeenCalledWith("Reports");
   });
 
-  it('report notifications never reach the template cache as lookup targets', async () => {
+  it("report notifications never reach the template cache as lookup targets", async () => {
     await mountWithJobAndReport();
     // The screen derives jobIds itself — the report's jobId null must not
     // ride along (the hook fetches jobService.getById per id).
-    expect(mockTemplateJobIds).toEqual(['job-n1']);
+    expect(mockTemplateJobIds).toEqual(["job-n1"]);
   });
 });
 
@@ -602,13 +705,13 @@ describe('report notifications', () => {
 // report rows degraded to generic, and an owner-only empty-state CTA. One
 // inbox, never a second.
 
-describe('technician role routing', () => {
+describe("technician role routing", () => {
   beforeEach(() => {
-    mockSession = { role: 'employee' };
+    mockSession = { role: "employee" };
   });
 
-  it('tapping a job card navigates to TechJobDetail (never JobDetail)', async () => {
-    mockStore = emptyStore({ items: [makeNotification('n1')] });
+  it("tapping a job card navigates to TechJobDetail (never JobDetail)", async () => {
+    mockStore = emptyStore({ items: [makeNotification("n1")] });
     const renderer = await mountScreen();
 
     await act(async () => {
@@ -616,37 +719,60 @@ describe('technician role routing', () => {
       card.props.onPress(card.props.card);
     });
 
-    expect(mockNavigation.navigate).toHaveBeenCalledWith('TechJobDetail', { jobId: 'job-n1' });
-    expect(mockNavigation.navigate).not.toHaveBeenCalledWith('JobDetail', expect.anything());
-    expect(mockMarkNotificationRead).toHaveBeenCalledWith('n1');
+    expect(mockNavigation.navigate).toHaveBeenCalledWith("TechJobDetail", {
+      jobId: "job-n1",
+    });
+    expect(mockNavigation.navigate).not.toHaveBeenCalledWith(
+      "JobDetail",
+      expect.anything()
+    );
+    expect(mockMarkNotificationRead).toHaveBeenCalledWith("n1");
   });
 
-  it('a report row renders the inert generic card — reports are owner-only', async () => {
-    mockStore = emptyStore({ items: [makeNotification('r1', { jobId: null, eventType: 'report_ready', payload: { status: 'ready', reportLabel: 'Technician Job Report' } })] });
+  it("a report row renders the inert generic card — reports are owner-only", async () => {
+    mockStore = emptyStore({
+      items: [
+        makeNotification("r1", {
+          jobId: null,
+          eventType: "report_ready",
+          payload: { status: "ready", reportLabel: "Technician Job Report" },
+        }),
+      ],
+    });
     const renderer = await mountScreen();
 
-    expect(renderer.root.findByType(GenericNotificationCard).props.card.title).toBe(
-      'Report ready',
-    );
+    expect(
+      renderer.root.findByType(GenericNotificationCard).props.card.title
+    ).toBe("Report ready");
     expect(renderer.root.findAllByType(ReportNotificationCard)).toHaveLength(0);
     // No View report button — tapping can never reach the Reports screen.
     expect(
-      renderer.root.findAllByType(Button).find(b => b.props.children === 'View report'),
+      renderer.root
+        .findAllByType(Button)
+        .find((b) => b.props.children === "View report")
     ).toBeUndefined();
   });
 
-  it('an unknown event type renders the inert generic card for both roles', async () => {
+  it("an unknown event type renders the inert generic card for both roles", async () => {
     mockStore = emptyStore({
-      items: [makeNotification('g1', { jobId: null, eventType: 'leave_approved', payload: { message: 'Approved by your owner' } })],
+      items: [
+        makeNotification("g1", {
+          jobId: null,
+          eventType: "leave_approved",
+          payload: { message: "Approved by your owner" },
+        }),
+      ],
     });
     const renderer = await mountScreen();
 
     const card = renderer.root.findByType(GenericNotificationCard).props.card;
-    expect(card.title).toBe('Leave approved');
-    expect(card.message).toBe('Approved by your owner');
+    expect(card.title).toBe("Leave approved");
+    expect(card.message).toBe("Approved by your owner");
     // The generic card takes no onPress — inert by construction.
     expect(
-      renderer.root.findByType(GenericNotificationCard).findAllByProps({ accessibilityRole: 'button' }),
+      renderer.root
+        .findByType(GenericNotificationCard)
+        .findAllByProps({ accessibilityRole: "button" })
     ).toHaveLength(0);
   });
 
@@ -654,9 +780,11 @@ describe('technician role routing', () => {
     const renderer = await mountScreen();
 
     expect(
-      renderer.root.findAllByType(Button).find(b => b.props.children === 'Go to jobs'),
+      renderer.root
+        .findAllByType(Button)
+        .find((b) => b.props.children === "Go to jobs")
     ).toBeUndefined();
-    const text = renderer.root.findAllByType(Text).map(t => t.props.children);
-    expect(text).toContain('Updates for you will show up here.');
+    const text = renderer.root.findAllByType(Text).map((t) => t.props.children);
+    expect(text).toContain("Updates for you will show up here.");
   });
 });

@@ -10,10 +10,10 @@
  * screen readers. Same recipe as `OfficeCardBackdrop`: measure the card, draw
  * to fit, clip to the card's rounded corners.
  */
-import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
-import Svg, { Circle, Rect } from 'react-native-svg';
-import { colors, radius, spacing } from '../../../theme';
+import { useState } from "react";
+import { StyleSheet, View } from "react-native";
+import Svg, { Circle, Rect } from "react-native-svg";
+import { colors, radius, spacing } from "../../../theme";
 
 const COLUMNS = 7; // Mon..Sun, left to right
 const ROWS = 2;
@@ -32,8 +32,9 @@ export default function WeeklyOffCardBackdrop() {
       pointerEvents="none"
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      onLayout={e => setSize(e.nativeEvent.layout)}
-      style={styles.clip}>
+      onLayout={(e) => setSize(e.nativeEvent.layout)}
+      style={styles.clip}
+    >
       {width > 0 && height > 0 ? (
         <Svg style={StyleSheet.absoluteFill} width={width} height={height}>
           {Array.from({ length: ROWS }).map((_, row) =>
@@ -65,7 +66,7 @@ export default function WeeklyOffCardBackdrop() {
                   fillOpacity={fade}
                 />
               );
-            }),
+            })
           )}
         </Svg>
       ) : null}
@@ -76,12 +77,12 @@ export default function WeeklyOffCardBackdrop() {
 const styles = StyleSheet.create({
   // Clip to the card's rounded corners so nothing spills past the border.
   clip: {
-    position: 'absolute',
+    position: "absolute",
     top: 0,
     left: 0,
     right: 0,
     bottom: 0,
     borderRadius: radius.lg,
-    overflow: 'hidden',
+    overflow: "hidden",
   },
 });

@@ -48,8 +48,8 @@
  *   // later, e.g. in a useEffect cleanup:
  *   cancel();
  */
-import type { AxiosRequestConfig } from 'axios';
-import { apiClient } from './apiClient';
+import type { AxiosRequestConfig } from "axios";
+import { apiClient } from "./apiClient";
 
 /** Query-string params for `.list()` — e.g. `{ status: 'active', page: 2 }`, or `{ ids: ['a', 'b'] }` for repeated keys. */
 export interface ListParams {
@@ -64,7 +64,7 @@ export interface ListParams {
  */
 function resourcePath(path: string, id: string | number): string {
   const raw = String(id);
-  if (raw.trim() === '') {
+  if (raw.trim() === "") {
     throw new Error(`ApiService: empty id passed for resource "${path}"`);
   }
   return `${path}/${encodeURIComponent(raw)}`;
@@ -125,8 +125,16 @@ export class ApiService<T, TCreate = Partial<T>, TUpdate = Partial<T>> {
    * @param id - Resource identifier.
    * @param data - Fields to update (shape = `TUpdate`).
    */
-  async update(id: string | number, data: TUpdate, config?: AxiosRequestConfig): Promise<T> {
-    const res = await this.client.patch<T>(resourcePath(this.path, id), data, config);
+  async update(
+    id: string | number,
+    data: TUpdate,
+    config?: AxiosRequestConfig
+  ): Promise<T> {
+    const res = await this.client.patch<T>(
+      resourcePath(this.path, id),
+      data,
+      config
+    );
     return res.data;
   }
 
@@ -134,11 +142,13 @@ export class ApiService<T, TCreate = Partial<T>, TUpdate = Partial<T>> {
    * DELETE `{path}/{id}` — remove a record.
    * @param id - Resource identifier.
    */
-  async remove(id: string | number, config?: AxiosRequestConfig): Promise<void> {
+  async remove(
+    id: string | number,
+    config?: AxiosRequestConfig
+  ): Promise<void> {
     await this.client.delete(resourcePath(this.path, id), config);
   }
 }
-
 
 /**
  * Creates an `AbortController` + `signal` pair for cancelling an in-flight

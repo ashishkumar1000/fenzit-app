@@ -4,70 +4,161 @@
  * CALLER, never inside the service, so a retry mints a fresh one and Epic 4
  * can replay a queued confirm with its stored key).
  */
-jest.mock('./../api/apiClient', () => ({
+jest.mock("./../api/apiClient", () => ({
   apiClient: {
     post: jest.fn().mockResolvedValue({ data: {} }),
   },
 }));
 
-import { apiClient } from '../api/apiClient';
-import { attachmentService } from './attachments';
+import { apiClient } from "../api/apiClient";
+import { attachmentService } from "./attachments";
 
 const post = apiClient.post as jest.Mock;
 
 const PRESIGN = {
-  presignedPutUrl: 'https://r2.example.com/put?sig=1',
-  uploadId: 'upload-1',
-  key: 'tenants/t1/jobs/j1/photo-1.jpg',
-  expiresAt: '2026-09-05T00:15:00.000Z',
+  presignedPutUrl: "https://r2.example.com/put?sig=1",
+  uploadId: "upload-1",
+  key: "tenants/t1/jobs/j1/photo-1.jpg",
+  expiresAt: "2026-09-05T00:15:00.000Z",
 };
 
-const CONFIRMED = { id: 'att-1', type: 'photo', createdAt: '2026-09-05T00:01:00.000Z' };
+const CONFIRMED = {
+  id: "att-1",
+  type: "photo",
+  createdAt: "2026-09-05T00:01:00.000Z",
+};
 
-describe('attachmentService.requestUpload', () => {
-  it('posts the presign body with the X-Idempotency-Key header', async () => {
+describe("attachmentService.requestUpload", () => {
+  it("posts the presign body with the X-Idempotency-Key header", async () => {
     post.mockResolvedValueOnce({ data: PRESIGN });
     const returned = await attachmentService.requestUpload(
-      'job-1',
-      { filename: 'photo-1.jpg', mimeType: 'image/jpeg', attachmentType: 'photo' },
-      '11111111-2222-4333-8444-555555555555',
+      "job-1",
+      {
+        filename: "photo-1.jpg",
+        mimeType: "image/jpeg",
+        attachmentType: "photo",
+      },
+      "11111111-2222-4333-8444-555555555555"
     );
     expect(returned).toBe(PRESIGN);
     expect(post).toHaveBeenCalledWith(
-      '/jobs/job-1/attachments',
-      { filename: 'photo-1.jpg', mimeType: 'image/jpeg', attachmentType: 'photo' },
-      { headers: { 'X-Idempotency-Key': '11111111-2222-4333-8444-555555555555' } },
+      "/jobs/job-1/attachments",
+      {
+        filename: "photo-1.jpg",
+        mimeType: "image/jpeg",
+        attachmentType: "photo",
+      },
+      {
+        headers: {
+          "X-Idempotency-Key": "11111111-2222-4333-8444-555555555555",
+        },
+      }
     );
   });
 
-  it('accepts the signature attachment type', async () => {
+  it("accepts the signature attachment type", async () => {
     await attachmentService.requestUpload(
-      'job-1',
-      { filename: 'sig.png', mimeType: 'image/png', attachmentType: 'signature' },
-      '22222222-3333-4444-8555-666666666666',
+      "job-1",
+      {
+        filename: "sig.png",
+        mimeType: "image/png",
+        attachmentType: "signature",
+      },
+      "22222222-3333-4444-8555-666666666666"
     );
     expect(post).toHaveBeenCalledWith(
-      '/jobs/job-1/attachments',
-      { filename: 'sig.png', mimeType: 'image/png', attachmentType: 'signature' },
-      { headers: { 'X-Idempotency-Key': '22222222-3333-4444-8555-666666666666' } },
+      "/jobs/job-1/attachments",
+      {
+        filename: "sig.png",
+        mimeType: "image/png",
+        attachmentType: "signature",
+      },
+      {
+        headers: {
+          "X-Idempotency-Key": "22222222-3333-4444-8555-666666666666",
+        },
+      }
     );
   });
 });
 
-describe('attachmentService.confirmUpload', () => {
-  it('posts sizeBytes to the confirm endpoint with the X-Idempotency-Key header', async () => {
+describe("attachmentService.confirmUpload", () => {
+  it("posts sizeBytes to the confirm endpoint with the X-Idempotency-Key header", async () => {
     post.mockResolvedValueOnce({ data: CONFIRMED });
     const returned = await attachmentService.confirmUpload(
-      'job-1',
-      'upload-1',
+      "job-1",
+      "upload-1",
       2048,
-      '33333333-4444-5555-8666-777777777777',
+      "33333333-4444-5555-8666-777777777777"
     );
     expect(returned).toBe(CONFIRMED);
     expect(post).toHaveBeenCalledWith(
-      '/jobs/job-1/attachments/upload-1/confirm',
+      "/jobs/job-1/attachments/upload-1/confirm",
       { sizeBytes: 2048 },
-      { headers: { 'X-Idempotency-Key': '33333333-4444-5555-8666-777777777777' } },
+      {
+        headers: {
+          "X-Idempotency-Key": "33333333-4444-5555-8666-777777777777",
+        },
+      }
     );
+  });
+});
+
+describe("attachmentService.reportPhoto", () => {
+  const REPORT = {
+    id: "rep-1",
+    attachmentId: "att-1",
+    reason: "harassment",
+    status: "open",
+    createdAt: "2026-09-05T00:02:00.000Z",
+  };
+
+  it("POSTs the report without a note when none is supplied (or it is empty)", async () => {
+    post.mockResolvedValueOnce({ data: REPORT });
+
+    await expect(
+      attachmentService.reportPhoto("job-1", "att-1", "harassment")
+    ).resolves.toBe(REPORT);
+    expect(post).toHaveBeenLastCalledWith(
+      "/jobs/job-1/attachments/att-1/report",
+      { reason: "harassment" }
+    );
+    expect(post.mock.calls[0][1]).not.toHaveProperty("note");
+
+    post.mockResolvedValueOnce({ data: REPORT });
+    await attachmentService.reportPhoto("job-1", "att-1", "harassment", "");
+    expect(post).toHaveBeenLastCalledWith(
+      "/jobs/job-1/attachments/att-1/report",
+      { reason: "harassment" }
+    );
+  });
+
+  it("includes the optional note when provided", async () => {
+    post.mockResolvedValueOnce({ data: REPORT });
+
+    await attachmentService.reportPhoto(
+      "job-1",
+      "att-1",
+      "harassment",
+      "Comments on the photo"
+    );
+
+    expect(post).toHaveBeenCalledWith("/jobs/job-1/attachments/att-1/report", {
+      reason: "harassment",
+      note: "Comments on the photo",
+    });
+  });
+
+  it("propagates a 403/422 failure unchanged", async () => {
+    const err = {
+      status: 403,
+      code: "FORBIDDEN",
+      message: "Technician not assigned",
+    };
+    post.mockRejectedValueOnce(err);
+
+    await expect(
+      attachmentService.reportPhoto("job-1", "att-1", "spam")
+    ).rejects.toBe(err);
   });
 });

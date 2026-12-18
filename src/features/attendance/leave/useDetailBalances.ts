@@ -8,9 +8,9 @@
  * refreshed view in without changing `employeeId` — found on device:
  * the sheet kept the pre-write figure).
  */
-import { useEffect, useRef, useState } from 'react';
-import { attendanceLeaveService } from '../../../services';
-import type { LeaveBalanceView } from '../../../services/resources/attendanceLeave';
+import { useEffect, useRef, useState } from "react";
+import { attendanceLeaveService } from "../../../services";
+import type { LeaveBalanceView } from "../../../services/resources/attendanceLeave";
 
 export function useDetailBalances(employeeId: string | null, refreshKey = 0) {
   const seq = useRef(0);
@@ -49,7 +49,7 @@ export function useDetailBalances(employeeId: string | null, refreshKey = 0) {
     setError(null);
     attendanceLeaveService
       .getEmployeeBalances(employeeId)
-      .then(rows => {
+      .then((rows) => {
         if (!mounted.current || requestSeq !== seq.current) return;
         setBalances(rows);
         setError(null);

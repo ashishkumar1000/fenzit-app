@@ -23,9 +23,13 @@
  * requested here so callers can't forget it. The gallery path uses the
  * system Photo Picker on modern Android and needs no storage permission.
  */
-import { Alert, PermissionsAndroid, Platform } from 'react-native';
-import { launchCamera, launchImageLibrary, type Asset } from 'react-native-image-picker';
-import type { PickedFile } from './useAttachmentUpload';
+import { Alert, PermissionsAndroid, Platform } from "react-native";
+import {
+  launchCamera,
+  launchImageLibrary,
+  type Asset,
+} from "react-native-image-picker";
+import type { PickedFile } from "./useAttachmentUpload";
 
 /** The attachment contract's photo cap (server-enforced at 5 too). */
 export const MAX_PHOTOS = 5;
@@ -48,13 +52,14 @@ export const MAX_DIMENSION = 2048;
 export const PHOTO_QUALITY = 0.8;
 
 /** Mimes the backend accepts for attachments (HEIC passes untranscoded). */
-const ALLOWED_MIMES = ['image/jpeg', 'image/png', 'image/heic'];
+const ALLOWED_MIMES = ["image/jpeg", "image/png", "image/heic"];
 
 /** The inline copy for a rejected asset (spec §15) — shared with PhotoSection. */
-export const VALIDATION_MESSAGE = 'Only JPG, PNG or HEIC up to 10 MB';
+export const VALIDATION_MESSAGE = "Only JPG, PNG or HEIC up to 10 MB";
 
 /** The Android denial copy (AC 1). */
-export const CAMERA_PERMISSION_MESSAGE = 'Camera permission is needed to take photos';
+export const CAMERA_PERMISSION_MESSAGE =
+  "Camera permission is needed to take photos";
 
 /**
  * Pure validator: null when the asset may upload, else the inline copy.
@@ -62,7 +67,10 @@ export const CAMERA_PERMISSION_MESSAGE = 'Camera permission is needed to take ph
  * measures the authoritative size at PUT time, so the client never blocks
  * on a value it doesn't have.
  */
-export function validateAsset(asset: { mimeType: string; fileSize: number }): string | null {
+export function validateAsset(asset: {
+  mimeType: string;
+  fileSize: number;
+}): string | null {
   if (!ALLOWED_MIMES.includes(asset.mimeType)) return VALIDATION_MESSAGE;
   if (asset.fileSize > MAX_BYTES) return VALIDATION_MESSAGE;
   return null;
@@ -90,21 +98,27 @@ export type PickOutcome = {
 export function showPhotoSourceAlert(
   remaining: number,
   onPicked: (outcome: PickOutcome) => void,
-  options: PickOptions = {},
+  options: PickOptions = {}
 ): void {
   const maxDimension = options.maxDimension ?? MAX_DIMENSION;
-  Alert.alert('Add photo', undefined, [
+  Alert.alert("Add photo", undefined, [
     {
-      text: 'Take photo',
+      text: "Take photo",
       onPress: () =>
-        options.onTakePhoto ? options.onTakePhoto() : void takePhoto(onPicked, maxDimension),
+        options.onTakePhoto
+          ? options.onTakePhoto()
+          : void takePhoto(onPicked, maxDimension),
     },
     {
-      text: 'Choose from gallery',
+      text: "Choose from gallery",
       onPress: () =>
-        void pickFromGallery(Math.min(remaining, MAX_PHOTOS), onPicked, maxDimension),
+        void pickFromGallery(
+          Math.min(remaining, MAX_PHOTOS),
+          onPicked,
+          maxDimension
+        ),
     },
-    { text: 'Cancel', style: 'cancel' },
+    { text: "Cancel", style: "cancel" },
   ]);
 }
 
@@ -115,16 +129,19 @@ export function showPhotoSourceAlert(
 export async function takePhoto(
   onPicked: (outcome: PickOutcome) => void,
   maxDimension: number,
-  cameraType?: 'front' | 'back',
+  cameraType?: "front" | "back"
 ): Promise<void> {
   try {
-    if (Platform.OS === 'android') {
-      const granted = await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.CAMERA, {
-        title: 'Camera permission',
-        message: CAMERA_PERMISSION_MESSAGE,
-        buttonPositive: 'Allow',
-        buttonNegative: 'Cancel',
-      });
+    if (Platform.OS === "android") {
+      const granted = await PermissionsAndroid.request(
+        PermissionsAndroid.PERMISSIONS.CAMERA,
+        {
+          title: "Camera permission",
+          message: CAMERA_PERMISSION_MESSAGE,
+          buttonPositive: "Allow",
+          buttonNegative: "Cancel",
+        }
+      );
       if (granted !== PermissionsAndroid.RESULTS.GRANTED) {
         onPicked({ files: [], error: CAMERA_PERMISSION_MESSAGE });
         return;
@@ -132,19 +149,22 @@ export async function takePhoto(
     }
     const res = await launchCamera(
       {
-        mediaType: 'photo',
+        mediaType: "photo",
         quality: PHOTO_QUALITY,
         maxWidth: maxDimension,
         maxHeight: maxDimension,
         saveToPhotos: false,
         ...(cameraType ? { cameraType } : {}),
       },
-      undefined,
+      undefined
     );
     // Mirrors the gallery check: a denial or camera_unavailable otherwise
     // normalizes to { files: [] } with no error — a silent dead tap.
     if (res.errorCode) {
-      onPicked({ files: [], error: res.errorMessage ?? 'Could not open the camera' });
+      onPicked({
+        files: [],
+        error: res.errorMessage ?? "Could not open the camera",
+      });
       return;
     }
     onPicked(normalize(res.assets));
@@ -157,23 +177,26 @@ export async function takePhoto(
 async function pickFromGallery(
   selectionLimit: number,
   onPicked: (outcome: PickOutcome) => void,
-  maxDimension: number,
+  maxDimension: number
 ): Promise<void> {
   try {
     // Same resize/quality options as the camera path — the gallery path is
     // the one that used to upload uncompressed originals (up to 10 MB).
     const res = await launchImageLibrary(
       {
-        mediaType: 'photo',
+        mediaType: "photo",
         quality: PHOTO_QUALITY,
         maxWidth: maxDimension,
         maxHeight: maxDimension,
         selectionLimit,
       },
-      undefined,
+      undefined
     );
     if (res.errorCode) {
-      onPicked({ files: [], error: res.errorMessage ?? 'Could not open the gallery' });
+      onPicked({
+        files: [],
+        error: res.errorMessage ?? "Could not open the gallery",
+      });
       return;
     }
     onPicked(normalize(res.assets));
@@ -188,8 +211,8 @@ function normalize(assets: Asset[] | undefined): PickOutcome {
     return { files: [] }; // user cancelled — not an error
   }
   const files = assets
-    .filter(a => a.uri)
-    .map(a => {
+    .filter((a) => a.uri)
+    .map((a) => {
       const filename = a.fileName ?? defaultName(a.uri!);
       return {
         fileUri: a.uri!,
@@ -203,11 +226,11 @@ function normalize(assets: Asset[] | undefined): PickOutcome {
 
 /** `photo-1730000000000.jpg` — a camera shot with no fileName from the picker. */
 function defaultName(uri: string): string {
-  return `photo-${Date.now()}${extensionOf(uri) ?? '.jpg'}`;
+  return `photo-${Date.now()}${extensionOf(uri) ?? ".jpg"}`;
 }
 
 function extensionOf(name: string): string | null {
-  const dot = name.lastIndexOf('.');
+  const dot = name.lastIndexOf(".");
   return dot >= 0 ? name.slice(dot) : null;
 }
 
@@ -221,8 +244,8 @@ function extensionOf(name: string): string | null {
  * the picker supplies `image/heif`.
  */
 function canonicalMime(mime: string): string {
-  if (mime === 'image/jpg') return 'image/jpeg';
-  if (mime === 'image/heif') return 'image/heic';
+  if (mime === "image/jpg") return "image/jpeg";
+  if (mime === "image/heif") return "image/heic";
   return mime;
 }
 
@@ -234,17 +257,17 @@ function canonicalMime(mime: string): string {
  * deterministically 422s at presign.
  */
 function mimeFromName(name: string): string {
-  const ext = (extensionOf(name) ?? '').toLowerCase();
+  const ext = (extensionOf(name) ?? "").toLowerCase();
   switch (ext) {
-    case '.jpg':
-    case '.jpeg':
-      return 'image/jpeg';
-    case '.png':
-      return 'image/png';
-    case '.heic':
-    case '.heif':
-      return 'image/heic';
+    case ".jpg":
+    case ".jpeg":
+      return "image/jpeg";
+    case ".png":
+      return "image/png";
+    case ".heic":
+    case ".heif":
+      return "image/heic";
     default:
-      return 'application/octet-stream';
+      return "application/octet-stream";
   }
 }

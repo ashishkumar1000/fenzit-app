@@ -16,10 +16,10 @@
  * answers 200 for a last-cause employee_cancel — then the apply). No
  * separate Retry button: the confirm never disables on an error.
  */
-import { StyleSheet, Text, View } from 'react-native';
-import { Button, InlineError } from '../../../components/ui';
-import { colors, radius, spacing, typography } from '../../../theme';
-import { dayMonthLabel } from './dayDetailModel';
+import { StyleSheet, Text, View } from "react-native";
+import { Button, InlineError } from "../../../components/ui";
+import { colors, radius, spacing, typography } from "../../../theme";
+import { dayMonthLabel } from "./dayDetailModel";
 
 export function ConvertStage(input: {
   workDate: string;
@@ -37,7 +37,8 @@ export function ConvertStage(input: {
     <View style={styles.block}>
       <View
         style={styles.copyCard}
-        accessibilityLabel={`Convert to full day. Your half-day request will be cancelled, and a new full-day request will be sent for ${dayMonthLabel(workDate)}. Your owner needs to approve it again. Your reason stays the same.`}>
+        accessibilityLabel={`Convert to full day. Your half-day request will be cancelled, and a new full-day request will be sent for ${dayMonthLabel(workDate)}. Your owner needs to approve it again. Your reason stays the same.`}
+      >
         <Text style={styles.copyTitle}>Convert to full day</Text>
         <Text style={styles.copyBody}>
           Your half-day request will be cancelled, and a new full-day request
@@ -55,10 +56,17 @@ export function ConvertStage(input: {
         onPress={onConfirm}
         loading={submitting}
         disabled={submitting}
-        accessibilityState={{ disabled: submitting }}>
+        accessibilityState={{ disabled: submitting }}
+      >
         Cancel and send new request
       </Button>
-      <Button variant="ghost" size="lg" fullWidth onPress={onBack} disabled={submitting}>
+      <Button
+        variant="ghost"
+        size="lg"
+        fullWidth
+        onPress={onBack}
+        disabled={submitting}
+      >
         Keep half day
       </Button>
     </View>

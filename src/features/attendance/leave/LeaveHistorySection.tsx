@@ -20,25 +20,31 @@
  * and a load failure keeps the whole chrome so the error keeps its
  * context and the apply door survives.
  */
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import {
   AccessibilityInfo,
   ActivityIndicator,
   StyleSheet,
   View,
-} from 'react-native';
-import { Button, InlineError, Skeleton } from '../../../components/ui';
-import { colors, spacing } from '../../../theme';
-import { attendanceLeaveService } from '../../../services';
-import type { ApiError } from '../../../services/api/apiError';
-import type { LeaveRequestRow } from '../../../services/resources/attendanceLeave';
-import { LeaveRequestRow as LeaveRequestRowView } from './LeaveRequestRow';
+} from "react-native";
+import { Button, InlineError, Skeleton } from "../../../components/ui";
+import { colors, spacing } from "../../../theme";
+import { attendanceLeaveService } from "../../../services";
+import type { ApiError } from "../../../services/api/apiError";
+import type { LeaveRequestRow } from "../../../services/resources/attendanceLeave";
+import { LeaveRequestRow as LeaveRequestRowView } from "./LeaveRequestRow";
 import {
   LeaveDetailSheet,
   type LeaveDetailActionState,
-} from './LeaveDetailSheet';
-import { classifyLeaveWriteFailure } from './ownerLeaveModel';
-import { useMyLeaveHistory } from './useMyLeaveHistory';
+} from "./LeaveDetailSheet";
+import { classifyLeaveWriteFailure } from "./ownerLeaveModel";
+import { useMyLeaveHistory } from "./useMyLeaveHistory";
 
 export function LeaveHistorySection({
   head = null,
@@ -53,7 +59,7 @@ export function LeaveHistorySection({
   const [detail, setDetail] = useState<LeaveRequestRow | null>(null);
   // The cancel write's state (17-7 D4) — the sheet never calls the API.
   const [actionState, setActionState] = useState<LeaveDetailActionState>({
-    kind: 'idle',
+    kind: "idle",
   });
   const writeLatch = useRef(false);
   const mounted = useRef(true);
@@ -67,35 +73,35 @@ export function LeaveHistorySection({
   const runCancel = useCallback(() => {
     if (detail == null || writeLatch.current) return; // double-tap no-op
     writeLatch.current = true;
-    setActionState({ kind: 'submitting', action: 'cancel' });
+    setActionState({ kind: "submitting", action: "cancel" });
     attendanceLeaveService
       .cancelLeave(detail.id)
-      .then(view => {
+      .then((view) => {
         if (!mounted.current) return;
         // Own-retry answers 200 here too (BE D7) — one success path. The
         // row replaces in place, then the first page refetches (cursor
         // reset — the employee-side list semantics, spec D4).
-        AccessibilityInfo.announceForAccessibility('Leave cancelled');
+        AccessibilityInfo.announceForAccessibility("Leave cancelled");
         history.applyWriteView(view);
         history.reload();
         // The stage morphs back to the REFRESHED detail view (the write
         // response is authoritative — the optional split arrays are never
         // read unconditionally).
         setDetail(view);
-        setActionState({ kind: 'idle' });
+        setActionState({ kind: "idle" });
       })
       .catch((err: ApiError) => {
         if (!mounted.current) return;
-        const failure = classifyLeaveWriteFailure(err, 'cancel');
-        if (failure.kind === 'already-handled') {
+        const failure = classifyLeaveWriteFailure(err, "cancel");
+        if (failure.kind === "already-handled") {
           // No auto-close timer — the notice reads; OK closes the WHOLE
           // sheet, and the list refetches the row's truth.
-          setActionState({ kind: 'handled' });
+          setActionState({ kind: "handled" });
           history.reload();
           return;
         }
         // offline | failed — both carry the verbatim message.
-        setActionState({ kind: 'error', message: failure.message });
+        setActionState({ kind: "error", message: failure.message });
       })
       .finally(() => {
         writeLatch.current = false;
@@ -103,11 +109,11 @@ export function LeaveHistorySection({
   }, [detail, history]);
 
   const onLoadMore = () => {
-    void history.loadMore().then(count => {
+    void history.loadMore().then((count) => {
       if (count > 0) {
         // The Accessibility Floor: Load more announces the appended count.
         AccessibilityInfo.announceForAccessibility(
-          `${count} more requests loaded`,
+          `${count} more requests loaded`
         );
       }
     });
@@ -137,7 +143,7 @@ export function LeaveHistorySection({
           in the upcoming posture it is the only apply entry. */}
       {applyRow}
 
-      {history.items.map(request => (
+      {history.items.map((request) => (
         <LeaveRequestRowView
           key={request.id}
           request={request}
@@ -148,7 +154,10 @@ export function LeaveHistorySection({
       {!settledEmpty && history.loadingFirst && history.items.length === 0 ? (
         // First load: a history-shaped shimmer, labelled (the 19-5 idiom);
         // the load-more append below keeps its inline spinner.
-        <View accessibilityLabel="Loading attendance" style={styles.skeletonRow}>
+        <View
+          accessibilityLabel="Loading attendance"
+          style={styles.skeletonRow}
+        >
           <Skeleton rows={2} height={56} />
         </View>
       ) : null}
@@ -171,16 +180,16 @@ export function LeaveHistorySection({
         readOnly
         actionState={actionState}
         onClose={() => {
-          if (actionState.kind === 'submitting') return; // latch mid-write
+          if (actionState.kind === "submitting") return; // latch mid-write
           setDetail(null);
-          setActionState({ kind: 'idle' });
+          setActionState({ kind: "idle" });
         }}
         onApprove={() => undefined}
         onReject={() => undefined}
         onCancelRequest={runCancel}
         onDismissHandled={() => {
           setDetail(null);
-          setActionState({ kind: 'idle' });
+          setActionState({ kind: "idle" });
         }}
       />
     </View>
@@ -196,6 +205,6 @@ const styles = StyleSheet.create({
   },
   spinnerRow: {
     paddingVertical: spacing.s2,
-    alignItems: 'center',
+    alignItems: "center",
   },
 });

@@ -16,40 +16,43 @@
  * which only the enable ladder needs) so the REAL deviceLocation helpers
  * run underneath the hook.
  */
-jest.mock('react-native', () => ({
+jest.mock("react-native", () => ({
   Linking: { openSettings: jest.fn(), sendIntent: jest.fn() },
-  Platform: { OS: 'android' },
+  Platform: { OS: "android" },
 }));
 
-jest.mock('react-native-nitro-geolocation', () => ({
+jest.mock("react-native-nitro-geolocation", () => ({
   __esModule: true,
-  requestPermission: jest.fn(async () => 'granted'),
+  requestPermission: jest.fn(async () => "granted"),
   getCurrentPosition: jest.fn(),
-  checkPermission: jest.fn(async () => 'granted'),
+  checkPermission: jest.fn(async () => "granted"),
   hasServicesEnabled: jest.fn(async () => true),
-  requestLocationSettings: jest.fn(
-    async () => ({ locationServicesEnabled: true }),
-  ),
+  requestLocationSettings: jest.fn(async () => ({
+    locationServicesEnabled: true,
+  })),
 }));
 
-jest.mock('../../technicianApp/geolocation', () => ({
+jest.mock("../../technicianApp/geolocation", () => ({
   requestLocationPermission: jest.fn(),
   getCurrentPosition: jest.fn(),
 }));
 
-import { Linking } from 'react-native';
-import { hasServicesEnabled, requestLocationSettings } from 'react-native-nitro-geolocation';
+import { Linking } from "react-native";
+import {
+  hasServicesEnabled,
+  requestLocationSettings,
+} from "react-native-nitro-geolocation";
 import {
   getCurrentPosition,
   requestLocationPermission,
-} from '../../technicianApp/geolocation';
+} from "../../technicianApp/geolocation";
 import {
   LOCATE_DENIED_MESSAGE,
   LOCATE_FAILED_MESSAGE,
   LOCATE_SERVICES_OFF_MESSAGE,
   LOCATE_TIMEOUT_MESSAGE,
   useLocateMe,
-} from './useLocateMe';
+} from "./useLocateMe";
 
 const requestPermissionMock = requestLocationPermission as jest.Mock;
 const getCurrentPositionMock = getCurrentPosition as jest.Mock;
@@ -63,8 +66,8 @@ function Probe() {
   return null;
 }
 
-import type ReactTestRenderer from 'react-test-renderer';
-import { act, create } from 'react-test-renderer';
+import type ReactTestRenderer from "react-test-renderer";
+import { act, create } from "react-test-renderer";
 
 function renderProbe() {
   let renderer!: ReactTestRenderer.ReactTestRenderer;
@@ -94,9 +97,9 @@ beforeEach(() => {
   renderProbe();
 });
 
-describe('the happy path', () => {
-  it('requests a FRESH fix and resolves the coordinates', async () => {
-    requestPermissionMock.mockResolvedValueOnce({ status: 'granted' });
+describe("the happy path", () => {
+  it("requests a FRESH fix and resolves the coordinates", async () => {
+    requestPermissionMock.mockResolvedValueOnce({ status: "granted" });
     getCurrentPositionMock.mockResolvedValueOnce({
       latitude: 19.1364,
       longitude: 72.8296,
@@ -113,21 +116,21 @@ describe('the happy path', () => {
   });
 });
 
-describe('permission denial', () => {
-  it('maps a denial to the denied message and no fix attempt', async () => {
-    requestPermissionMock.mockResolvedValueOnce({ status: 'denied' });
+describe("permission denial", () => {
+  it("maps a denial to the denied message and no fix attempt", async () => {
+    requestPermissionMock.mockResolvedValueOnce({ status: "denied" });
 
     const result = await locateAndFlush();
 
     expect(result).toBeNull();
     expect(getCurrentPositionMock).not.toHaveBeenCalled();
-    expect(probe.error).toBe('denied');
+    expect(probe.error).toBe("denied");
     expect(probe.errorMessage).toBe(LOCATE_DENIED_MESSAGE);
     expect(probe.canOpenSettings).toBe(false);
   });
 
-  it('offers the Settings deep-link only after a SECOND denial', async () => {
-    requestPermissionMock.mockResolvedValue({ status: 'denied' });
+  it("offers the Settings deep-link only after a SECOND denial", async () => {
+    requestPermissionMock.mockResolvedValue({ status: "denied" });
 
     await locateAndFlush();
     expect(probe.canOpenSettings).toBe(false);
@@ -136,15 +139,19 @@ describe('permission denial', () => {
     expect(probe.canOpenSettings).toBe(true);
   });
 
-  it('a grant after denials resets neither the flag nor the copy incorrectly', async () => {
-    requestPermissionMock.mockResolvedValueOnce({ status: 'denied' });
-    requestPermissionMock.mockResolvedValueOnce({ status: 'denied' });
+  it("a grant after denials resets neither the flag nor the copy incorrectly", async () => {
+    requestPermissionMock.mockResolvedValueOnce({ status: "denied" });
+    requestPermissionMock.mockResolvedValueOnce({ status: "denied" });
     await locateAndFlush();
     await locateAndFlush();
     expect(probe.canOpenSettings).toBe(true);
 
-    requestPermissionMock.mockResolvedValueOnce({ status: 'granted' });
-    getCurrentPositionMock.mockResolvedValueOnce({ latitude: 1, longitude: 2, accuracy: 5 });
+    requestPermissionMock.mockResolvedValueOnce({ status: "granted" });
+    getCurrentPositionMock.mockResolvedValueOnce({
+      latitude: 1,
+      longitude: 2,
+      accuracy: 5,
+    });
     const result = await locateAndFlush();
 
     expect(result).toEqual({ latitude: 1, longitude: 2 });
@@ -152,8 +159,8 @@ describe('permission denial', () => {
     expect(probe.errorMessage).toBeNull();
   });
 
-  it('clearError resets the copy; openSettings delegates to Linking', async () => {
-    requestPermissionMock.mockResolvedValueOnce({ status: 'denied' });
+  it("clearError resets the copy; openSettings delegates to Linking", async () => {
+    requestPermissionMock.mockResolvedValueOnce({ status: "denied" });
     await locateAndFlush();
     expect(probe.errorMessage).toBe(LOCATE_DENIED_MESSAGE);
 
@@ -169,100 +176,114 @@ describe('permission denial', () => {
   });
 });
 
-describe('fix failures', () => {
-  it('maps a timeout error message to the distinct timeout copy', async () => {
-    requestPermissionMock.mockResolvedValueOnce({ status: 'granted' });
-    getCurrentPositionMock.mockRejectedValueOnce(new Error('Location request timed out'));
+describe("fix failures", () => {
+  it("maps a timeout error message to the distinct timeout copy", async () => {
+    requestPermissionMock.mockResolvedValueOnce({ status: "granted" });
+    getCurrentPositionMock.mockRejectedValueOnce(
+      new Error("Location request timed out")
+    );
 
     const result = await locateAndFlush();
 
     expect(result).toBeNull();
-    expect(probe.error).toBe('timeout');
+    expect(probe.error).toBe("timeout");
     expect(probe.errorMessage).toBe(LOCATE_TIMEOUT_MESSAGE);
   });
 
-  it('maps any other fix failure to the generic failure copy', async () => {
-    requestPermissionMock.mockResolvedValueOnce({ status: 'granted' });
-    getCurrentPositionMock.mockRejectedValueOnce(new Error('Location services unavailable'));
+  it("maps any other fix failure to the generic failure copy", async () => {
+    requestPermissionMock.mockResolvedValueOnce({ status: "granted" });
+    getCurrentPositionMock.mockRejectedValueOnce(
+      new Error("Location services unavailable")
+    );
 
     const result = await locateAndFlush();
 
     expect(result).toBeNull();
-    expect(probe.error).toBe('failed');
+    expect(probe.error).toBe("failed");
     expect(probe.errorMessage).toBe(LOCATE_FAILED_MESSAGE);
   });
 });
 
-describe('services-off probe (the named-cause state, 2026-10-17)', () => {
-  it('services OFF → servicesOff state with the EXACT matrix copy; the permission ask and capture NEVER run', async () => {
+describe("services-off probe (the named-cause state, 2026-10-17)", () => {
+  it("services OFF → servicesOff state with the EXACT matrix copy; the permission ask and capture NEVER run", async () => {
     servicesMock.mockResolvedValueOnce(false);
 
     const result = await locateAndFlush();
 
     expect(result).toBeNull();
-    expect(probe.errorKind).toBe('servicesOff');
-    expect(probe.error).toBe('servicesOff');
+    expect(probe.errorKind).toBe("servicesOff");
+    expect(probe.error).toBe("servicesOff");
     expect(probe.errorMessage).toBe(
-      'Location services are turned off on your device. Turn them on to place the pin.',
+      "Location services are turned off on your device. Turn them on to place the pin."
     );
     expect(probe.errorMessage).toBe(LOCATE_SERVICES_OFF_MESSAGE);
     expect(requestPermissionMock).not.toHaveBeenCalled();
     expect(getCurrentPositionMock).not.toHaveBeenCalled();
   });
 
-  it('the services probe beats the permission ask (probe-first ordering)', async () => {
-    requestPermissionMock.mockResolvedValueOnce({ status: 'granted' });
-    getCurrentPositionMock.mockResolvedValueOnce({ latitude: 1, longitude: 2, accuracy: 5 });
+  it("the services probe beats the permission ask (probe-first ordering)", async () => {
+    requestPermissionMock.mockResolvedValueOnce({ status: "granted" });
+    getCurrentPositionMock.mockResolvedValueOnce({
+      latitude: 1,
+      longitude: 2,
+      accuracy: 5,
+    });
 
     await locateAndFlush();
 
     expect(servicesMock).toHaveBeenCalled();
     expect(requestPermissionMock).toHaveBeenCalled();
     expect(servicesMock.mock.invocationCallOrder[0]).toBeLessThan(
-      requestPermissionMock.mock.invocationCallOrder[0],
+      requestPermissionMock.mock.invocationCallOrder[0]
     );
   });
 
   it('mid-capture flip: a code-2 fix failure with services re-probed OFF lands in servicesOff, never "failed"', async () => {
     servicesMock.mockResolvedValueOnce(true); // the start-of-locate probe
-    requestPermissionMock.mockResolvedValueOnce({ status: 'granted' });
+    requestPermissionMock.mockResolvedValueOnce({ status: "granted" });
     getCurrentPositionMock.mockRejectedValueOnce(
-      Object.assign(new Error('Location services unavailable'), { code: 2 }),
+      Object.assign(new Error("Location services unavailable"), { code: 2 })
     );
     servicesMock.mockResolvedValueOnce(false); // the re-probe after the failure
 
     const result = await locateAndFlush();
 
     expect(result).toBeNull();
-    expect(probe.errorKind).toBe('servicesOff');
+    expect(probe.errorKind).toBe("servicesOff");
     expect(probe.errorMessage).toBe(LOCATE_SERVICES_OFF_MESSAGE);
   });
 
-  it('a code-1 (permission) capture failure counts as a denial — the Settings deep-link still opens after the second one', async () => {
-    requestPermissionMock.mockResolvedValueOnce({ status: 'granted' });
+  it("a code-1 (permission) capture failure counts as a denial — the Settings deep-link still opens after the second one", async () => {
+    requestPermissionMock.mockResolvedValueOnce({ status: "granted" });
     getCurrentPositionMock.mockRejectedValueOnce(
-      Object.assign(new Error('Location permission denied'), { code: 1 }),
+      Object.assign(new Error("Location permission denied"), { code: 1 })
     );
     await locateAndFlush();
-    expect(probe.errorKind).toBe('denied');
+    expect(probe.errorKind).toBe("denied");
     expect(probe.errorMessage).toBe(LOCATE_DENIED_MESSAGE);
     expect(probe.canOpenSettings).toBe(false);
 
-    requestPermissionMock.mockResolvedValueOnce({ status: 'granted' });
+    requestPermissionMock.mockResolvedValueOnce({ status: "granted" });
     getCurrentPositionMock.mockRejectedValueOnce(
-      Object.assign(new Error('Location permission denied'), { code: 1 }),
+      Object.assign(new Error("Location permission denied"), { code: 1 })
     );
     await locateAndFlush();
     expect(probe.canOpenSettings).toBe(true);
   });
 
-  it('a successful locate clears a PRIOR error at start (timeout → success leaves no stale copy)', async () => {
-    requestPermissionMock.mockResolvedValue({ status: 'granted' });
-    getCurrentPositionMock.mockRejectedValueOnce(new Error('Location request timed out'));
+  it("a successful locate clears a PRIOR error at start (timeout → success leaves no stale copy)", async () => {
+    requestPermissionMock.mockResolvedValue({ status: "granted" });
+    getCurrentPositionMock.mockRejectedValueOnce(
+      new Error("Location request timed out")
+    );
     await locateAndFlush();
-    expect(probe.errorKind).toBe('timeout');
+    expect(probe.errorKind).toBe("timeout");
 
-    getCurrentPositionMock.mockResolvedValueOnce({ latitude: 3, longitude: 4, accuracy: 6 });
+    getCurrentPositionMock.mockResolvedValueOnce({
+      latitude: 3,
+      longitude: 4,
+      accuracy: 6,
+    });
     const result = await locateAndFlush();
 
     expect(result).toEqual({ latitude: 3, longitude: 4 });
@@ -272,11 +293,11 @@ describe('services-off probe (the named-cause state, 2026-10-17)', () => {
   });
 });
 
-describe('enableServices / refreshServices — the recovery loop', () => {
-  it('enableServices: dialog success clears the services-off state and resolves true', async () => {
+describe("enableServices / refreshServices — the recovery loop", () => {
+  it("enableServices: dialog success clears the services-off state and resolves true", async () => {
     servicesMock.mockResolvedValueOnce(false);
     await locateAndFlush();
-    expect(probe.errorKind).toBe('servicesOff');
+    expect(probe.errorKind).toBe("servicesOff");
 
     dialogMock.mockResolvedValueOnce({ locationServicesEnabled: true });
     let enabled: boolean | null = null;
@@ -289,7 +310,7 @@ describe('enableServices / refreshServices — the recovery loop', () => {
     expect(probe.errorMessage).toBeNull();
   });
 
-  it('enableServices: dialog dismissed → resolves false and the services-off copy STAYS', async () => {
+  it("enableServices: dialog dismissed → resolves false and the services-off copy STAYS", async () => {
     servicesMock.mockResolvedValueOnce(false);
     await locateAndFlush();
 
@@ -300,14 +321,14 @@ describe('enableServices / refreshServices — the recovery loop', () => {
     });
 
     expect(enabled).toBe(false);
-    expect(probe.errorKind).toBe('servicesOff');
+    expect(probe.errorKind).toBe("servicesOff");
     expect(probe.errorMessage).toBe(LOCATE_SERVICES_OFF_MESSAGE);
   });
 
-  it('refreshServices: services return → servicesOff clears', async () => {
+  it("refreshServices: services return → servicesOff clears", async () => {
     servicesMock.mockResolvedValueOnce(false);
     await locateAndFlush();
-    expect(probe.errorKind).toBe('servicesOff');
+    expect(probe.errorKind).toBe("servicesOff");
 
     servicesMock.mockResolvedValueOnce(true);
     let enabled: boolean | null = null;
@@ -319,10 +340,10 @@ describe('enableServices / refreshServices — the recovery loop', () => {
     expect(probe.errorKind).toBeNull();
   });
 
-  it('refreshServices: services go off → servicesOff appears; a NON-services error (denied) is left alone while services stay healthy', async () => {
-    requestPermissionMock.mockResolvedValueOnce({ status: 'denied' });
+  it("refreshServices: services go off → servicesOff appears; a NON-services error (denied) is left alone while services stay healthy", async () => {
+    requestPermissionMock.mockResolvedValueOnce({ status: "denied" });
     await locateAndFlush();
-    expect(probe.errorKind).toBe('denied');
+    expect(probe.errorKind).toBe("denied");
 
     servicesMock.mockResolvedValueOnce(true);
     let enabled: boolean | null = null;
@@ -330,14 +351,14 @@ describe('enableServices / refreshServices — the recovery loop', () => {
       enabled = await probe.refreshServices();
     });
     expect(enabled).toBe(true);
-    expect(probe.errorKind).toBe('denied');
+    expect(probe.errorKind).toBe("denied");
 
     servicesMock.mockResolvedValueOnce(false);
     await act(async () => {
       enabled = await probe.refreshServices();
     });
     expect(enabled).toBe(false);
-    expect(probe.errorKind).toBe('servicesOff');
+    expect(probe.errorKind).toBe("servicesOff");
     expect(probe.errorMessage).toBe(LOCATE_SERVICES_OFF_MESSAGE);
   });
 });

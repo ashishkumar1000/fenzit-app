@@ -7,9 +7,9 @@
  * carries `accessibilityLabel`). Multi-field sections keep their per-field
  * labels — the eyebrow names the group (e.g. "Date & time" over Date/Time).
  */
-import { StyleSheet, View } from 'react-native';
-import { colors, spacing } from '../../theme';
-import { Eyebrow } from './Eyebrow';
+import { StyleSheet, View } from "react-native";
+import { colors, spacing } from "../../theme";
+import { Eyebrow } from "./Eyebrow";
 
 export type SectionHeadProps = {
   title: string;

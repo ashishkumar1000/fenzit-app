@@ -13,29 +13,29 @@
  * cleared on failure. // EPIC4: NetInfo gate — Epic 4 swaps the post-failure
  * copy for a pre-flight reachability check.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { useNavigation, useRoute } from '@react-navigation/native';
-import type { RouteProp } from '@react-navigation/native';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useCallback, useEffect, useRef, useState } from "react";
+import { StyleSheet, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useNavigation, useRoute } from "@react-navigation/native";
+import type { RouteProp } from "@react-navigation/native";
+import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import SignatureView, {
   type SignatureViewRef,
-} from 'react-native-signature-canvas';
-import { Button, Card, IconButton } from '../../components/ui';
-import type { WorkflowTemplateStep } from '../../services/resources/jobs';
-import { ChevronLeft } from 'lucide-react-native';
-import { colors, fontSize, leading, spacing, typography } from '../../theme';
-import type { TechnicianRootStackParamList } from '../../navigation/types';
-import { useSignatureSave } from './useSignatureSave';
+} from "react-native-signature-canvas";
+import { Button, Card, IconButton } from "../../components/ui";
+import type { WorkflowTemplateStep } from "../../services/resources/jobs";
+import { ChevronLeft } from "lucide-react-native";
+import { colors, fontSize, leading, spacing, typography } from "../../theme";
+import type { TechnicianRootStackParamList } from "../../navigation/types";
+import { useSignatureSave } from "./useSignatureSave";
 
 /** The library ships its own footer buttons — ours replace them. */
-const HIDE_PAD_FOOTER = '.m-signature-pad--footer { display: none; }';
+const HIDE_PAD_FOOTER = ".m-signature-pad--footer { display: none; }";
 
 type Navigation = NativeStackScreenProps<
   TechnicianRootStackParamList,
-  'Signature'
->['navigation'];
+  "Signature"
+>["navigation"];
 
 /** SignatureScreen props — all required for proper template-driven capture. */
 interface ScreenParams {
@@ -47,8 +47,9 @@ interface ScreenParams {
 export default function SignatureScreen() {
   const navigation = useNavigation<Navigation>();
   // Route-params guard: no params → nothing to sign; leave immediately.
-  const params =
-    useRoute<RouteProp<TechnicianRootStackParamList, 'Signature'>>().params as ScreenParams | undefined;
+  const params = useRoute<
+    RouteProp<TechnicianRootStackParamList, "Signature">
+  >().params as ScreenParams | undefined;
   const jobId = params?.jobId;
   const stepKey = params?.stepKey;
   const steps = params?.steps;
@@ -60,7 +61,7 @@ export default function SignatureScreen() {
     if (navigation.canGoBack()) {
       navigation.goBack();
     } else {
-      navigation.navigate('TechnicianTabs');
+      navigation.navigate("TechnicianTabs");
     }
   }, [navigation]);
 
@@ -87,13 +88,14 @@ export default function SignatureScreen() {
   if (!jobId) return null;
 
   return (
-    <SafeAreaView style={styles.root} edges={['top']}>
+    <SafeAreaView style={styles.root} edges={["top"]}>
       <View style={styles.header}>
         <IconButton
           variant="ghost"
           size="md"
           label="Go back"
-          onPress={goBackSafely}>
+          onPress={goBackSafely}
+        >
           <ChevronLeft size={22} color={colors.textStrong} strokeWidth={2} />
         </IconButton>
         <Text style={styles.title}>Customer signature</Text>
@@ -143,7 +145,8 @@ export default function SignatureScreen() {
             variant="secondary"
             size="md"
             onPress={onClear}
-            style={styles.footerButton}>
+            style={styles.footerButton}
+          >
             Clear
           </Button>
           <Button
@@ -152,7 +155,8 @@ export default function SignatureScreen() {
             disabled={!hasStroke}
             loading={busy}
             onPress={onSave}
-            style={styles.footerButton}>
+            style={styles.footerButton}
+          >
             Save signature
           </Button>
         </View>
@@ -170,8 +174,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surfacePage,
   },
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     paddingHorizontal: spacing.s4,
     paddingVertical: spacing.s2,
     borderBottomWidth: 1,
@@ -186,7 +190,7 @@ const styles = StyleSheet.create({
     lineHeight: Math.round(fontSize.xl * leading.tight),
     color: colors.textStrong,
     flex: 1,
-    textAlign: 'center',
+    textAlign: "center",
   },
   headerSpacer: {
     width: 40,
@@ -203,7 +207,7 @@ const styles = StyleSheet.create({
   padCard: {
     flex: 1,
     minHeight: 320,
-    overflow: 'hidden',
+    overflow: "hidden",
   },
   padContainer: {
     flex: 1,
@@ -213,30 +217,30 @@ const styles = StyleSheet.create({
   },
   // The dashed sign-here baseline sits at 70% of the pad height.
   baseline: {
-    position: 'absolute',
+    position: "absolute",
     left: 0,
     right: 0,
-    top: '70%',
+    top: "70%",
     borderTopWidth: 1,
     borderTopColor: colors.borderDefault,
-    borderStyle: 'dashed',
+    borderStyle: "dashed",
   },
   baselineLabel: {
     ...typography.caption,
     color: colors.textDisabled,
-    position: 'absolute',
+    position: "absolute",
     left: 0,
     right: 0,
-    top: '70%',
+    top: "70%",
     marginTop: spacing.s1,
-    textAlign: 'center',
+    textAlign: "center",
   },
   errorLine: {
     ...typography.bodySm,
     color: colors.danger,
   },
   footerRow: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: spacing.s3,
   },
   footerButton: {

@@ -2,21 +2,21 @@
  * Display formatters for customer fields. Kept out of the components so the
  * list row and the screen's search filter share one definition of "location".
  */
-import type { Customer } from './types';
+import type { Customer } from "./types";
 
 const MONTHS = [
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'May',
-  'Jun',
-  'Jul',
-  'Aug',
-  'Sep',
-  'Oct',
-  'Nov',
-  'Dec',
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
 ];
 
 /**
@@ -28,14 +28,14 @@ const MONTHS = [
  * doesn't carry the list row's job stats.
  */
 export function customerLocation(
-  customer: Pick<Customer, 'city' | 'address'>,
+  customer: Pick<Customer, "city" | "address">
 ): string {
-  return [customer.city, customer.address].filter(Boolean).join(' · ');
+  return [customer.city, customer.address].filter(Boolean).join(" · ");
 }
 
 /** `+91 6765644658` — dial code and number, single space between. */
 export function customerPhone(
-  customer: Pick<Customer, 'countryCode' | 'phoneNumber'>,
+  customer: Pick<Customer, "countryCode" | "phoneNumber">
 ): string {
   return `${customer.countryCode} ${customer.phoneNumber}`;
 }
@@ -52,22 +52,22 @@ export function customerPhone(
  */
 export function filterCustomers(
   customers: Customer[],
-  query: string,
+  query: string
 ): Customer[] {
   const q = query.trim().toLowerCase();
   if (!q) return customers;
-  const digits = q.replace(/\D/g, '');
+  const digits = q.replace(/\D/g, "");
   return customers.filter(
-    c =>
+    (c) =>
       c.name.toLowerCase().includes(q) ||
-      (digits.length > 0 && c.phoneNumber.includes(digits)),
+      (digits.length > 0 && c.phoneNumber.includes(digits))
   );
 }
 
 /** `No jobs` / `1 job` / `4 jobs`. */
 export function jobCountLabel(count: number): string {
-  if (count === 0) return 'No jobs';
-  return `${count} ${count === 1 ? 'job' : 'jobs'}`;
+  if (count === 0) return "No jobs";
+  return `${count} ${count === 1 ? "job" : "jobs"}`;
 }
 
 /**
@@ -104,7 +104,7 @@ export function sortCustomersByRecency(customers: Customer[]): Customer[] {
  */
 export function formatShortDate(iso: string): string {
   const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return '';
+  if (Number.isNaN(d.getTime())) return "";
   const year = String(d.getFullYear()).slice(-2);
   return `${d.getDate()} ${MONTHS[d.getMonth()]} ${year}`;
 }

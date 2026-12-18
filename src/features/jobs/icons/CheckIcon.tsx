@@ -2,11 +2,11 @@
 // gently bowed upstroke that pools with ink at the elbow and lifts off in a
 // chisel tip, so the mark reads as hand-confirmed rather than typed; shaped by
 // Phosphor's hand-tuned bold/fill checks and WhatsApp's filled "confirmed" tick.
-import { Svg, Path } from 'react-native-svg';
+import { Svg, Path } from "react-native-svg";
 
 export function CheckIcon({
   size = 24,
-  color = '#111827',
+  color = "#111827",
   strokeWidth = 2,
 }: {
   size?: number;

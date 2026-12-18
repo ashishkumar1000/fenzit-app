@@ -30,25 +30,25 @@
  * returning from a pushed screen needs none (the sheet, not a route,
  * does the writes).
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { colors, spacing } from '../../../theme';
-import type { RootStackParamList } from '../../../navigation/types';
-import ScreenHeader from '../offices/ScreenHeader';
-import {
-  RealMonthPane,
-  type RealMonthReport,
-} from '../calendar/RealMonthPane';
-import { DayStatusLegend } from '../calendar/DayStatusLegend';
-import { DayDetailSheet } from '../calendar/DayDetailSheet';
-import { shiftYearMonth } from '../monthly/monthlyModel';
-import { useCanWrite } from '../../auth';
-import { correctDay } from '../../../services/resources/attendanceCorrections';
-import type { CorrectionWriteBody } from '../../../services/resources/attendanceCorrections';
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { StyleSheet, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import type { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { colors, spacing } from "../../../theme";
+import type { RootStackParamList } from "../../../navigation/types";
+import ScreenHeader from "../offices/ScreenHeader";
+import { RealMonthPane, type RealMonthReport } from "../calendar/RealMonthPane";
+import { DayStatusLegend } from "../calendar/DayStatusLegend";
+import { DayDetailSheet } from "../calendar/DayDetailSheet";
+import { shiftYearMonth } from "../monthly/monthlyModel";
+import { useCanWrite } from "../../auth";
+import { correctDay } from "../../../services/resources/attendanceCorrections";
+import type { CorrectionWriteBody } from "../../../services/resources/attendanceCorrections";
 
-type Props = NativeStackScreenProps<RootStackParamList, 'AttendanceEmployeeMonth'>;
+type Props = NativeStackScreenProps<
+  RootStackParamList,
+  "AttendanceEmployeeMonth"
+>;
 
 /**
  * D6's pair normalization: `focusDate` is trusted only when it is a
@@ -57,22 +57,28 @@ type Props = NativeStackScreenProps<RootStackParamList, 'AttendanceEmployeeMonth
  */
 function normalizeFocusDate(
   yearMonth: string,
-  focusDate: string | null,
+  focusDate: string | null
 ): string | null {
   if (focusDate === null) return null;
-  if (/^\d{4}-\d{2}-\d{2}$/.test(focusDate) && focusDate.slice(0, 7) === yearMonth) {
+  if (
+    /^\d{4}-\d{2}-\d{2}$/.test(focusDate) &&
+    focusDate.slice(0, 7) === yearMonth
+  ) {
     return focusDate;
   }
   return null;
 }
 
-export default function AttendanceEmployeeMonthScreen({ route, navigation }: Props) {
+export default function AttendanceEmployeeMonthScreen({
+  route,
+  navigation,
+}: Props) {
   // Back that works from anywhere (the AttendanceHome goBackSafely idiom).
   const goBackSafely = useCallback(() => {
     if (navigation.canGoBack()) {
       navigation.goBack();
     } else {
-      navigation.navigate('MainTabs');
+      navigation.navigate("MainTabs");
     }
   }, [navigation]);
 
@@ -86,13 +92,13 @@ export default function AttendanceEmployeeMonthScreen({ route, navigation }: Pro
   const rawFocusDate = route.params.focusDate ?? null;
   const focusDate = useMemo(
     () => normalizeFocusDate(route.params.yearMonth, rawFocusDate),
-    [route.params.yearMonth, rawFocusDate],
+    [route.params.yearMonth, rawFocusDate]
   );
   const mismatched = rawFocusDate !== null && focusDate === null;
   useEffect(() => {
     if (mismatched) {
       console.warn(
-        `[AttendanceEmployeeMonth] focusDate ${rawFocusDate} does not belong to yearMonth ${route.params.yearMonth} → treated as absent`,
+        `[AttendanceEmployeeMonth] focusDate ${rawFocusDate} does not belong to yearMonth ${route.params.yearMonth} → treated as absent`
       );
     }
     // Params are read once on mount (the route never re-fires them).
@@ -132,7 +138,7 @@ export default function AttendanceEmployeeMonthScreen({ route, navigation }: Pro
       userPickedRef.current = true;
       setPickedDay(workDate);
     },
-    [report?.loading],
+    [report?.loading]
   );
 
   // The host's › bound from the pane's wire today — disabled-until-known,
@@ -142,13 +148,15 @@ export default function AttendanceEmployeeMonthScreen({ route, navigation }: Pro
   const nextDisabled = today === null || yearMonth === today.slice(0, 7);
 
   return (
-    <SafeAreaView style={styles.root} edges={['top']}>
+    <SafeAreaView style={styles.root} edges={["top"]}>
       <ScreenHeader title={employeeName} onBack={goBackSafely} />
 
       <RealMonthPane
         employeeId={employeeId}
         yearMonth={yearMonth}
-        onShiftMonth={delta => setYearMonth(current => shiftYearMonth(current, delta))}
+        onShiftMonth={(delta) =>
+          setYearMonth((current) => shiftYearMonth(current, delta))
+        }
         onPickDay={handlePickDay}
         onData={setReport}
         nextDisabled={nextDisabled}
@@ -165,11 +173,11 @@ export default function AttendanceEmployeeMonthScreen({ route, navigation }: Pro
         workDate={pickedDay}
         day={
           pickedDay !== null && report
-            ? report.days.get(pickedDay) ?? null
+            ? (report.days.get(pickedDay) ?? null)
             : null
         }
         today={report?.today ?? null}
-        scope={{ kind: 'owner', employeeId }}
+        scope={{ kind: "owner", employeeId }}
         onClose={() => setPickedDay(null)}
         readOnly={!canWrite}
         onCorrect={

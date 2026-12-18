@@ -38,7 +38,7 @@
  * function shared by both envelopes (the owner rows and the me payload) —
  * FR-11's one-aggregation parity extends to the FE's trust rule.
  */
-import { apiClient } from '../api/apiClient';
+import { apiClient } from "../api/apiClient";
 
 /** The nine FR-25 summary answers — the wire's key set, verbatim. The six
  *  counts are non-negative integers; `daysWorked`/`leave`/
@@ -79,15 +79,15 @@ const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 /** The six integer counts vs the three decimal credits. */
 const INT_FIELDS = [
-  'halfDays',
-  'lateCount',
-  'weeklyOffs',
-  'holidays',
-  'absent',
-  'checkoutMissing',
+  "halfDays",
+  "lateCount",
+  "weeklyOffs",
+  "holidays",
+  "absent",
+  "checkoutMissing",
 ] as const;
 
-const DECIMAL_FIELDS = ['daysWorked', 'leave', 'workedOnHoliday'] as const;
+const DECIMAL_FIELDS = ["daysWorked", "leave", "workedOnHoliday"] as const;
 
 const fail = (detail: string): never => {
   throw new Error(`monthly: ${detail}`);
@@ -95,32 +95,34 @@ const fail = (detail: string): never => {
 
 /** A non-negative integer — the only shape a count may take. */
 function nonNegativeInt(value: unknown, field: string): number {
-  if (typeof value !== 'number' || !Number.isInteger(value) || value < 0) {
-    fail(`summary.${field} is not a non-negative integer ${JSON.stringify(value)}`);
+  if (typeof value !== "number" || !Number.isInteger(value) || value < 0) {
+    fail(
+      `summary.${field} is not a non-negative integer ${JSON.stringify(value)}`
+    );
   }
   return value as number;
 }
 
 /** A non-negative finite number — the decimal credit shape (17.5 legal). */
 function nonNegativeDecimal(value: unknown, field: string): number {
-  if (
-    typeof value !== 'number' ||
-    !Number.isFinite(value) ||
-    value < 0
-  ) {
-    fail(`summary.${field} is not a non-negative finite number ${JSON.stringify(value)}`);
+  if (typeof value !== "number" || !Number.isFinite(value) || value < 0) {
+    fail(
+      `summary.${field} is not a non-negative finite number ${JSON.stringify(value)}`
+    );
   }
   return value as number;
 }
 
 function isObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null;
+  return typeof value === "object" && value !== null;
 }
 
 /** `YYYY-MM-DD` regex check — the wire's only date vocabulary. */
 function isoDate(value: unknown, field: string): string {
-  if (typeof value !== 'string' || !ISO_DATE.test(value)) {
-    fail(`the ${field} echo is missing or malformed ${JSON.stringify(value ?? null)}`);
+  if (typeof value !== "string" || !ISO_DATE.test(value)) {
+    fail(
+      `the ${field} echo is missing or malformed ${JSON.stringify(value ?? null)}`
+    );
   }
   return value as string;
 }
@@ -134,7 +136,7 @@ function isoDate(value: unknown, field: string): string {
  */
 export function normalizeSummary(raw: unknown): MonthlyEmployeeSummary {
   if (!isObject(raw)) {
-    fail('a summary is not an object');
+    fail("a summary is not an object");
   }
   const record = raw as Record<string, unknown>;
   const summary = {} as MonthlyEmployeeSummary;
@@ -151,31 +153,34 @@ export function normalizeSummary(raw: unknown): MonthlyEmployeeSummary {
  *  with the rest of the fetch. */
 function normalizeEmployeeRow(raw: unknown): EmployeeMonthlyRow {
   if (!isObject(raw)) {
-    fail('an employees row is not an object');
+    fail("an employees row is not an object");
   }
   const record = raw as Record<string, unknown>;
-  if (typeof record.employeeId !== 'string' || record.employeeId.length === 0) {
-    fail('an employees row is missing its employeeId');
+  if (typeof record.employeeId !== "string" || record.employeeId.length === 0) {
+    fail("an employees row is missing its employeeId");
   }
-  if (typeof record.employeeName !== 'string' || record.employeeName.length === 0) {
-    fail('an employees row is missing its employeeName');
+  if (
+    typeof record.employeeName !== "string" ||
+    record.employeeName.length === 0
+  ) {
+    fail("an employees row is missing its employeeName");
   }
   if (
     record.officeId !== null &&
-    (typeof record.officeId !== 'string' || record.officeId.length === 0)
+    (typeof record.officeId !== "string" || record.officeId.length === 0)
   ) {
-    fail('an employees row carries a malformed officeId');
+    fail("an employees row carries a malformed officeId");
   }
   if (
     record.officeName !== null &&
-    (typeof record.officeName !== 'string' || record.officeName.length === 0)
+    (typeof record.officeName !== "string" || record.officeName.length === 0)
   ) {
-    fail('an employees row carries a malformed officeName');
+    fail("an employees row carries a malformed officeName");
   }
   return {
     employeeId: record.employeeId as string,
     employeeName: record.employeeName as string,
-    avatarUrl: typeof record.avatarUrl === 'string' ? record.avatarUrl : null,
+    avatarUrl: typeof record.avatarUrl === "string" ? record.avatarUrl : null,
     officeId: record.officeId as string | null,
     officeName: record.officeName as string | null,
     summary: normalizeSummary(record.summary),
@@ -185,16 +190,16 @@ function normalizeEmployeeRow(raw: unknown): EmployeeMonthlyRow {
 /** Fail-closed the whole envelope (fetch-level rule). */
 export function normalizeMonthly(raw: unknown): AttendanceMonthlyData {
   if (!isObject(raw)) {
-    fail('the response is not an object');
+    fail("the response is not an object");
   }
   const record = raw as Record<string, unknown>;
   if (!Array.isArray(record.employees)) {
-    fail('`employees` is not a list');
+    fail("`employees` is not a list");
   }
   return {
-    from: isoDate(record.from, 'from'),
-    to: isoDate(record.to, 'to'),
-    today: isoDate(record.today, 'today'),
+    from: isoDate(record.from, "from"),
+    to: isoDate(record.to, "to"),
+    today: isoDate(record.today, "today"),
     employees: (record.employees as unknown[]).map(normalizeEmployeeRow),
   };
 }
@@ -206,15 +211,15 @@ export function normalizeMonthly(raw: unknown): AttendanceMonthlyData {
 export async function fetchMonthly(
   from: string,
   to: string,
-  officeId?: string,
+  officeId?: string
 ): Promise<AttendanceMonthlyData> {
   const params: { from: string; to: string; officeId?: string } = { from, to };
   if (officeId !== undefined) {
     params.officeId = officeId;
   }
   const res = await apiClient.get<AttendanceMonthlyData>(
-    '/attendance/monthly',
-    { params },
+    "/attendance/monthly",
+    { params }
   );
   return normalizeMonthly(res.data);
 }
@@ -240,40 +245,50 @@ export interface MeMonthlyData {
  *  a non-empty name; the summary through the ONE shared validator. */
 export function normalizeMyMonthly(raw: unknown): MeMonthlyData {
   if (!isObject(raw)) {
-    fail('the response is not an object');
+    fail("the response is not an object");
   }
   const record = raw as Record<string, unknown>;
   if (!Array.isArray(record.weeklyOffs)) {
-    fail('`weeklyOffs` is not a list');
+    fail("`weeklyOffs` is not a list");
   }
   const weeklyOffs = (record.weeklyOffs as unknown[])
-    .map(day => {
-      if (typeof day !== 'number' || !Number.isInteger(day) || day < 1 || day > 7) {
-        fail(`a weekly off is not an integer 1..7 ${JSON.stringify(day ?? null)}`);
+    .map((day) => {
+      if (
+        typeof day !== "number" ||
+        !Number.isInteger(day) ||
+        day < 1 ||
+        day > 7
+      ) {
+        fail(
+          `a weekly off is not an integer 1..7 ${JSON.stringify(day ?? null)}`
+        );
       }
       return day as number;
     })
     .sort((a, b) => a - b);
   if (!Array.isArray(record.upcomingHolidays)) {
-    fail('`upcomingHolidays` is not a list');
+    fail("`upcomingHolidays` is not a list");
   }
-  const upcomingHolidays = (record.upcomingHolidays as unknown[]).map(row => {
+  const upcomingHolidays = (record.upcomingHolidays as unknown[]).map((row) => {
     if (!isObject(row)) {
-      fail('an upcomingHolidays row is not an object');
+      fail("an upcomingHolidays row is not an object");
     }
     const holiday = row as Record<string, unknown>;
-    if (typeof holiday.holidayName !== 'string' || holiday.holidayName.length === 0) {
-      fail('an upcomingHolidays row is missing its holidayName');
+    if (
+      typeof holiday.holidayName !== "string" ||
+      holiday.holidayName.length === 0
+    ) {
+      fail("an upcomingHolidays row is missing its holidayName");
     }
     return {
-      holidayDate: isoDate(holiday.holidayDate, 'holidayDate'),
+      holidayDate: isoDate(holiday.holidayDate, "holidayDate"),
       holidayName: holiday.holidayName as string,
     };
   });
   return {
-    from: isoDate(record.from, 'from'),
-    to: isoDate(record.to, 'to'),
-    today: isoDate(record.today, 'today'),
+    from: isoDate(record.from, "from"),
+    to: isoDate(record.to, "to"),
+    today: isoDate(record.today, "today"),
     summary: normalizeSummary(record.summary),
     weeklyOffs,
     upcomingHolidays,
@@ -285,9 +300,9 @@ export function normalizeMyMonthly(raw: unknown): MeMonthlyData {
  *  ONLY — no employeeId key may ever exist here (the JWT is the key). */
 export async function fetchMyMonthly(
   from: string,
-  to: string,
+  to: string
 ): Promise<MeMonthlyData> {
-  const res = await apiClient.get<MeMonthlyData>('/attendance/me/monthly', {
+  const res = await apiClient.get<MeMonthlyData>("/attendance/me/monthly", {
     params: { from, to },
   });
   return normalizeMyMonthly(res.data);

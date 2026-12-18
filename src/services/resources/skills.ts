@@ -15,7 +15,7 @@
  * POST/DELETE inheritance stays for now (the endpoints 404 since the tenant
  * skills CRUD was dropped in Story 4.2); their removal is Story 5.4's.
  */
-import { ApiService } from '../api/ApiService';
+import { ApiService } from "../api/ApiService";
 
 /**
  * A catalog skill — exactly what `GET /skills` returns. `name` is the display
@@ -51,17 +51,17 @@ const SKILLS_SHAPE_ERROR = "Couldn't load skills. Please try again.";
 /** `skills` must be an array of rows, each carrying string id/name/description/icon. */
 function isSkillRows(value: unknown): value is Skill[] {
   const hasString = (row: Record<string, unknown>, key: string) =>
-    typeof row[key] === 'string';
+    typeof row[key] === "string";
   return (
     Array.isArray(value) &&
     value.every(
-      row =>
-        typeof row === 'object' &&
+      (row) =>
+        typeof row === "object" &&
         row !== null &&
-        hasString(row as Record<string, unknown>, 'id') &&
-        hasString(row as Record<string, unknown>, 'name') &&
-        hasString(row as Record<string, unknown>, 'description') &&
-        hasString(row as Record<string, unknown>, 'icon'),
+        hasString(row as Record<string, unknown>, "id") &&
+        hasString(row as Record<string, unknown>, "name") &&
+        hasString(row as Record<string, unknown>, "description") &&
+        hasString(row as Record<string, unknown>, "icon")
     )
   );
 }
@@ -86,4 +86,4 @@ class SkillService extends ApiService<Skill, NewSkillInput> {
 }
 
 /** Singleton client for the `skills` resource — import this, not the class. */
-export const skillService = new SkillService('skills');
+export const skillService = new SkillService("skills");

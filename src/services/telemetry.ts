@@ -18,18 +18,18 @@
  * (exception-handler chaining is disabled in firebase.json per the plan —
  * never re-chain it here).
  */
-import { getApp } from '@react-native-firebase/app';
+import { getApp } from "@react-native-firebase/app";
 import {
   getAnalytics,
   logEvent as fbLogEvent,
   setUserProperty,
-} from '@react-native-firebase/analytics';
+} from "@react-native-firebase/analytics";
 import {
   getCrashlytics,
   log as crumb,
   recordError,
   setAttribute,
-} from '@react-native-firebase/crashlytics';
+} from "@react-native-firebase/crashlytics";
 
 /** Analytics param values — the subset Firebase accepts and we send. */
 type TelemetryParamValue = string | number | boolean;
@@ -44,18 +44,18 @@ const MAX_PARAM_VALUE_LENGTH = 100;
  * them here instead and keep the good ones.
  */
 function sanitizeParams(
-  params: Record<string, TelemetryParamValue> | undefined,
+  params: Record<string, TelemetryParamValue> | undefined
 ): Record<string, string | number> | undefined {
   if (!params) return undefined;
   const clean: Record<string, string | number> = {};
   for (const [key, value] of Object.entries(params)) {
     if (value === null || value === undefined) continue;
-    if (typeof value === 'number' && Number.isFinite(value)) {
+    if (typeof value === "number" && Number.isFinite(value)) {
       clean[key] = value;
-    } else if (typeof value === 'string' && value.length > 0) {
+    } else if (typeof value === "string" && value.length > 0) {
       clean[key] = value.slice(0, MAX_PARAM_VALUE_LENGTH);
-    } else if (typeof value === 'boolean') {
-      clean[key] = value ? 'true' : 'false';
+    } else if (typeof value === "boolean") {
+      clean[key] = value ? "true" : "false";
     }
   }
   return Object.keys(clean).length > 0 ? clean : undefined;
@@ -78,8 +78,8 @@ function guard(what: string, run: () => unknown): void {
     const result = run();
     if (
       result !== null &&
-      typeof result === 'object' &&
-      typeof (result as Promise<unknown>).catch === 'function'
+      typeof result === "object" &&
+      typeof (result as Promise<unknown>).catch === "function"
     ) {
       (result as Promise<unknown>).catch((err: unknown) => warn(what, err));
     }
@@ -94,15 +94,18 @@ function guard(what: string, run: () => unknown): void {
  */
 export function logEvent(
   name: string,
-  params?: Record<string, TelemetryParamValue>,
+  params?: Record<string, TelemetryParamValue>
 ): void {
   const eventName = name.slice(0, MAX_EVENT_NAME_LENGTH);
   const clean = sanitizeParams(params);
   guard(`logEvent(${eventName})`, () =>
-    fbLogEvent(getAnalytics(getApp()), eventName, clean),
+    fbLogEvent(getAnalytics(getApp()), eventName, clean)
   );
   guard(`breadcrumb(${eventName})`, () =>
-    crumb(getCrashlytics(), clean ? `${eventName} ${JSON.stringify(clean)}` : eventName),
+    crumb(
+      getCrashlytics(),
+      clean ? `${eventName} ${JSON.stringify(clean)}` : eventName
+    )
   );
 }
 
@@ -113,11 +116,11 @@ export function logEvent(
  * A `null` role clears it (logout). Never throws.
  */
 export function setTelemetryRole(role: string | null): void {
-  guard('analytics role', () => {
-    void setUserProperty(getAnalytics(getApp()), 'role', role ?? 'unknown');
+  guard("analytics role", () => {
+    void setUserProperty(getAnalytics(getApp()), "role", role ?? "unknown");
   });
-  guard('crashlytics role', () => {
-    void setAttribute(getCrashlytics(), 'role', role ?? 'unknown');
+  guard("crashlytics role", () => {
+    void setAttribute(getCrashlytics(), "role", role ?? "unknown");
   });
 }
 
@@ -133,7 +136,7 @@ export function clearTelemetryRole(): void {
  * JS errors are reported by Crashlytics' own handler. Never throws.
  */
 export function recordCrash(error: Error): void {
-  guard('crashlytics error', () => {
+  guard("crashlytics error", () => {
     recordError(getCrashlytics(), error);
   });
 }

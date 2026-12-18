@@ -6,8 +6,8 @@
  *
  * Purely presentational — the screen owns the fetch and the header.
  */
-import { useCallback, useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useMemo, useState } from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import {
   Calendar,
   ChevronDown,
@@ -16,32 +16,33 @@ import {
   MapPin,
   Navigation,
   PenLine,
-} from 'lucide-react-native';
-import { Button, Card } from '../../../components/ui';
-import { AttachmentViewer, type ViewerItem } from '../../../components/AttachmentViewer';
-import { colors, radius, spacing, touch, typography } from '../../../theme';
-import type { JobDetail } from '../../../services';
-import { openMaps } from '../../../utils/linking';
-import { PersonRow } from '../../jobDetail/components/PersonRow';
-import { ActivityTimeline } from '../../jobDetail/components/ActivityTimeline';
-import { jobSiteCoords } from '../../jobDetail/locationMetadata';
-import { formatPhone } from '../../profile';
+} from "lucide-react-native";
+import { Button, Card } from "../../../components/ui";
 import {
-  formatTimeLabel,
-} from '../../jobs/format';
-import { buildStepper } from '../stepperModel';
-import { WorkflowStepper } from './WorkflowStepper';
-import { SignatureTile } from './SignatureTile';
-import { PhotoSection } from './PhotoSection';
+  AttachmentViewer,
+  type ViewerItem,
+} from "../../../components/AttachmentViewer";
+import { colors, radius, spacing, touch, typography } from "../../../theme";
+import type { JobDetail } from "../../../services";
+import { openMaps } from "../../../utils/linking";
+import { PersonRow } from "../../jobDetail/components/PersonRow";
+import { ActivityTimeline } from "../../jobDetail/components/ActivityTimeline";
+import { jobSiteCoords } from "../../jobDetail/locationMetadata";
+import { formatPhone } from "../../profile";
+import { formatTimeLabel } from "../../jobs/format";
+import { buildStepper } from "../stepperModel";
+import { WorkflowStepper } from "./WorkflowStepper";
+import { SignatureTile } from "./SignatureTile";
+import { PhotoSection } from "./PhotoSection";
 
 /** "12 Aug 2026" — the date line's format (spec §0). Unparseable input → raw. */
 function dateLine(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
-  return date.toLocaleDateString('en-IN', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
+  return date.toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
   });
 }
 
@@ -78,31 +79,37 @@ export function TechJobDetailContent({
   // 9-1 — the open viewer session. Captured ONCE per open (items + the
   // tapped index) so a refetch while open can't remount the pager mid-swipe;
   // the flicker guard lives in AttachmentViewer itself.
-  const [viewer, setViewer] = useState<{ items: ViewerItem[]; initialIndex: number } | null>(null);
+  const [viewer, setViewer] = useState<{
+    items: ViewerItem[];
+    initialIndex: number;
+  } | null>(null);
   // Stable close callback — a fresh arrow every render defeats
   // memo(ActiveViewer) (code review 2026-09-14).
   const closeViewer = useCallback(() => setViewer(null), []);
 
-  const isTerminal = detail.status === 'completed' || detail.status === 'cancelled';
+  const isTerminal =
+    detail.status === "completed" || detail.status === "cancelled";
   const steps = buildStepper(detail, detail.activityLog);
-  const doneCount = steps.filter(s => s.state === 'done').length;
-  const photos = detail.attachments.filter(a => a.type === 'photo');
+  const doneCount = steps.filter((s) => s.state === "done").length;
+  const photos = detail.attachments.filter((a) => a.type === "photo");
   // Attachments are ordered oldest-first (api-contracts §1); the re-captured
   // signature is the newest — display the LAST one (server last-write-wins).
   const signature =
-    detail.attachments.filter(a => a.type === 'signature').slice(-1)[0] ?? null;
+    detail.attachments.filter((a) => a.type === "signature").slice(-1)[0] ??
+    null;
   const showSignature = Boolean(
-    detail.workflowTemplate?.steps?.some(s => s.requiresSignature) && !isTerminal,
+    detail.workflowTemplate?.steps?.some((s) => s.requiresSignature) &&
+    !isTerminal
   );
 
   // 9-1 — the viewer list: viewable photos (null URLs excluded — there is
   // nothing to show) followed by the captured signature page, in tile order.
   const viewerItems = useMemo<ViewerItem[]>(() => {
     const items: ViewerItem[] = photos
-      .filter(p => p.url)
-      .map(p => ({ id: p.id, kind: 'photo', url: p.url as string }));
+      .filter((p) => p.url)
+      .map((p) => ({ id: p.id, kind: "photo", url: p.url as string }));
     if (showSignature && signature?.url) {
-      items.push({ id: signature.id, kind: 'signature', url: signature.url });
+      items.push({ id: signature.id, kind: "signature", url: signature.url });
     }
     return items;
   }, [photos, signature, showSignature]);
@@ -118,12 +125,12 @@ export function TechJobDetailContent({
   // resolved Places line (when there is one) is the street line to show.
   const streetLine =
     detail.customer.formattedAddress ??
-    [customerAddress, customerCity].filter(Boolean).join(', ');
+    [customerAddress, customerCity].filter(Boolean).join(", ");
   // `formattedAddress` already ends with the city — only the free-text
   // fallback needs it appended as a separate query part.
   const mapsQueryCity =
     detail.customer.formattedAddress != null ? null : customerCity;
-  const skillLabel = detail.skill?.name || 'Service';
+  const skillLabel = detail.skill?.name || "Service";
 
   return (
     <>
@@ -133,15 +140,21 @@ export function TechJobDetailContent({
           when complete. Epic 22 — a pending/rejected job never entered the
           workflow (the owner hasn't approved it), so the chain is hidden
           until approval rather than drawn empty. */}
-      {detail.status !== 'pending_approval' && detail.status !== 'rejected' ? (
+      {detail.status !== "pending_approval" && detail.status !== "rejected" ? (
         <Card padding="md" style={styles.cardGap}>
           <View style={styles.progressRow}>
             <Text style={styles.progressLabel}>Progress</Text>
             <Text style={styles.progressCount}>
-              {detail.status === 'completed' ? 'Done' : `${doneCount} of ${steps.length}`}
+              {detail.status === "completed"
+                ? "Done"
+                : `${doneCount} of ${steps.length}`}
             </Text>
           </View>
-          <WorkflowStepper steps={steps} onAdvance={onAdvance} pendingStep={pendingStep} />
+          <WorkflowStepper
+            steps={steps}
+            onAdvance={onAdvance}
+            pendingStep={pendingStep}
+          />
         </Card>
       ) : null}
 
@@ -164,15 +177,16 @@ export function TechJobDetailContent({
             accessibilityLabel="Open in maps"
             onPress={() =>
               void openMaps(
-                detail.customer.formattedAddress ?? customerAddress ?? '',
+                detail.customer.formattedAddress ?? customerAddress ?? "",
                 mapsQueryCity ?? undefined,
                 {
                   latitude: detail.customer.latitude,
                   longitude: detail.customer.longitude,
-                },
+                }
               )
             }
-            style={styles.mapsRow}>
+            style={styles.mapsRow}
+          >
             <MapPin size={15} color={colors.primary} strokeWidth={2} />
             <View style={styles.mapsTextWrap}>
               {detail.customer.addressDetails ? (
@@ -255,16 +269,22 @@ export function TechJobDetailContent({
             // remounts the tile, clearing any failed state from the old URL.
             <>
               <SignatureTile
-                key={signature.url ?? 'none'}
+                key={signature.url ?? "none"}
                 attachment={signature}
-                onView={() => setViewer({ items: viewerItems, initialIndex: viewerItems.length - 1 })}
+                onView={() =>
+                  setViewer({
+                    items: viewerItems,
+                    initialIndex: viewerItems.length - 1,
+                  })
+                }
               />
               {onRecaptureSignature && canAct ? (
                 <Button
                   variant="ghost"
                   size="sm"
                   onPress={onRecaptureSignature}
-                  style={styles.recaptureRow}>
+                  style={styles.recaptureRow}
+                >
                   Re-capture
                 </Button>
               ) : null}
@@ -287,9 +307,10 @@ export function TechJobDetailContent({
         <Pressable
           accessibilityRole="button"
           accessibilityState={{ expanded: isHistoryOpen }}
-          accessibilityLabel={isHistoryOpen ? 'Hide history' : 'Show history'}
-          onPress={() => setIsHistoryOpen(open => !open)}
-          style={styles.historyRow}>
+          accessibilityLabel={isHistoryOpen ? "Hide history" : "Show history"}
+          onPress={() => setIsHistoryOpen((open) => !open)}
+          style={styles.historyRow}
+        >
           <Text style={styles.sectionTitle}>History</Text>
           {isHistoryOpen ? (
             <ChevronUp size={20} color={colors.textMuted} strokeWidth={2} />
@@ -297,7 +318,13 @@ export function TechJobDetailContent({
             <ChevronDown size={20} color={colors.textMuted} strokeWidth={2} />
           )}
         </Pressable>
-        {isHistoryOpen ? <ActivityTimeline entries={detail.activityLog} workflowTemplate={detail.workflowTemplate} jobSite={jobSiteCoords(detail.customer)} /> : null}
+        {isHistoryOpen ? (
+          <ActivityTimeline
+            entries={detail.activityLog}
+            workflowTemplate={detail.workflowTemplate}
+            jobSite={jobSiteCoords(detail.customer)}
+          />
+        ) : null}
       </Card>
 
       {/* 9-1 — the full-screen gallery over everything above. Mounts only
@@ -317,9 +344,9 @@ const styles = StyleSheet.create({
     gap: spacing.s2,
   },
   progressRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     marginBottom: spacing.s2,
   },
   progressLabel: {
@@ -338,8 +365,8 @@ const styles = StyleSheet.create({
     marginBottom: spacing.s2,
   },
   mapsRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
     minHeight: touch.min,
     marginTop: spacing.s1,
@@ -359,8 +386,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   metaRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
   },
   metaText: {
@@ -396,10 +423,10 @@ const styles = StyleSheet.create({
     height: 96,
     borderRadius: radius.md,
     borderWidth: 1.5,
-    borderStyle: 'dashed',
+    borderStyle: "dashed",
     borderColor: colors.borderDefault,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     gap: spacing.s1,
   },
   signaturePlaceholderText: {
@@ -408,13 +435,13 @@ const styles = StyleSheet.create({
   },
   // The Re-capture affordance under the captured signature tile (AC 6).
   recaptureRow: {
-    alignSelf: 'flex-end',
+    alignSelf: "flex-end",
     marginTop: spacing.s1,
   },
   historyRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     minHeight: touch.min,
   },
 });

@@ -11,14 +11,14 @@
  * straight through; otherwise the dialog is raised and the write waits
  * for the explicit confirm. The screen keeps only the two call sites.
  */
-import { useCallback, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import { CalendarDays } from 'lucide-react-native';
-import { ConfirmDialog } from '../../../components/ui';
-import { colors, typography } from '../../../theme';
-import { formatLongDate } from '../../../utils';
-import type { WeeklyOffView } from '../../../services';
-import { describeDaysOff } from './weeklyOffModel';
+import { useCallback, useState } from "react";
+import { StyleSheet, Text, View } from "react-native";
+import { CalendarDays } from "lucide-react-native";
+import { ConfirmDialog } from "../../../components/ui";
+import { colors, typography } from "../../../theme";
+import { formatLongDate } from "../../../utils";
+import type { WeeklyOffView } from "../../../services";
+import { describeDaysOff } from "./weeklyOffModel";
 
 type UseReplaceConfirmOptions = {
   supersededHops: WeeklyOffView[];
@@ -92,7 +92,7 @@ export function WeeklyOffReplaceConfirm({
       title="Remove upcoming changes?"
       message={
         <>
-          Your new plan starts from{' '}
+          Your new plan starts from{" "}
           <Text style={styles.strong}>{formatLongDate(date)}</Text>. These
           upcoming changes will be removed:
         </>
@@ -120,8 +120,8 @@ const styles = StyleSheet.create({
     color: colors.textStrong,
   },
   value: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 6,
   },
   valueText: {

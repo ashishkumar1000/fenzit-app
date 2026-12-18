@@ -17,20 +17,27 @@
  * `SegmentedControl` — that's what keeps the raised/active visual language
  * unambiguous when both rows sit on the same screen.
  */
-import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
-import { colors, fontSize, radius, spacing, touch, weight } from '../../../theme';
-import type { JobFilter } from '../types';
+import { Pressable, ScrollView, StyleSheet, Text } from "react-native";
+import {
+  colors,
+  fontSize,
+  radius,
+  spacing,
+  touch,
+  weight,
+} from "../../../theme";
+import type { JobFilter } from "../types";
 
 /** Chip values are API status enums; `all` sends no status param. */
 const JOB_FILTERS: { value: JobFilter; label: string }[] = [
-  { value: 'all', label: 'All' },
-  { value: 'scheduled', label: 'Scheduled' },
-  { value: 'in_progress', label: 'In progress' },
-  { value: 'completed', label: 'Done' },
-  { value: 'cancelled', label: 'Cancelled' },
+  { value: "all", label: "All" },
+  { value: "scheduled", label: "Scheduled" },
+  { value: "in_progress", label: "In progress" },
+  { value: "completed", label: "Done" },
+  { value: "cancelled", label: "Cancelled" },
   // Epic 22 — the History bar's Rejected chip. Never shown under Today
   // (callers pass TODAY_FILTERS there; the day scope excludes rejected).
-  { value: 'rejected', label: 'Rejected' },
+  { value: "rejected", label: "Rejected" },
 ];
 
 type Props = {
@@ -48,13 +55,16 @@ type Props = {
 };
 
 export function StatusFilterBar({ value, onChange, filters }: Props) {
-  const shown = filters ? JOB_FILTERS.filter(f => filters.includes(f.value)) : JOB_FILTERS;
+  const shown = filters
+    ? JOB_FILTERS.filter((f) => filters.includes(f.value))
+    : JOB_FILTERS;
   return (
     <ScrollView
       horizontal
       showsHorizontalScrollIndicator={false}
-      contentContainerStyle={styles.row}>
-      {shown.map(filter => {
+      contentContainerStyle={styles.row}
+    >
+      {shown.map((filter) => {
         const active = filter.value === value;
         return (
           <Pressable
@@ -66,7 +76,8 @@ export function StatusFilterBar({ value, onChange, filters }: Props) {
               styles.chip,
               active ? styles.chipActive : null,
               pressed ? styles.chipPressed : null,
-            ]}>
+            ]}
+          >
             <Text style={[styles.label, active ? styles.labelActive : null]}>
               {filter.label}
             </Text>
@@ -91,8 +102,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.borderDefault,
     backgroundColor: colors.surfaceCard,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   chipActive: {
     // Soft tint, not solid primary: this row filters the result set, it

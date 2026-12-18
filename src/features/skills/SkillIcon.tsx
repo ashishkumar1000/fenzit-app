@@ -17,16 +17,16 @@
  * the bundle cost is accepted. Revisit only if bundle size becomes a
  * measured problem.
  */
-import * as LucideIcons from 'lucide-react-native';
-import { Wrench } from 'lucide-react-native';
-import type { LucideIcon } from 'lucide-react-native';
+import * as LucideIcons from "lucide-react-native";
+import { Wrench } from "lucide-react-native";
+import type { LucideIcon } from "lucide-react-native";
 
 /** 'shower-head' → 'ShowerHead', 'cctv' → 'Cctv' — lucide's export naming. */
 function toPascalCase(kebab: string): string {
   return kebab
-    .split('-')
-    .map(part => part.charAt(0).toUpperCase() + part.slice(1))
-    .join('');
+    .split("-")
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join("");
 }
 
 type Props = {
@@ -38,7 +38,10 @@ type Props = {
 };
 
 export function SkillIcon({ name, ...glyphProps }: Props) {
-  const lookup = LucideIcons as unknown as Record<string, LucideIcon | undefined>;
+  const lookup = LucideIcons as unknown as Record<
+    string,
+    LucideIcon | undefined
+  >;
   const Glyph = lookup[toPascalCase(name)] ?? Wrench;
   return <Glyph {...glyphProps} />;
 }

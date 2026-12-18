@@ -5,10 +5,10 @@
  * stores null). Confirm hands `{ reason }` to the screen's decision
  * handler; the sheet owns nothing but its form state.
  */
-import { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
-import { Button, InlineError, Input, Sheet } from '../../../components/ui';
-import { colors, spacing } from '../../../theme';
+import { useEffect, useState } from "react";
+import { StyleSheet, View } from "react-native";
+import { Button, InlineError, Input, Sheet } from "../../../components/ui";
+import { colors, spacing } from "../../../theme";
 
 type Props = {
   visible: boolean;
@@ -33,15 +33,15 @@ export function RejectJobSheet({
   onClose,
   onConfirm,
 }: Props) {
-  const [reason, setReason] = useState('');
+  const [reason, setReason] = useState("");
 
   // A fresh form every open — a previously typed reason must not survive
   // into a later rejection of a different job.
   useEffect(() => {
-    if (visible) setReason('');
+    if (visible) setReason("");
   }, [visible]);
 
-  const who = employeeName?.trim() || 'The employee';
+  const who = employeeName?.trim() || "The employee";
 
   return (
     <Sheet
@@ -55,7 +55,8 @@ export function RejectJobSheet({
         jobNumber
           ? `${who} created ${jobNumber}. A reason is optional — they'll see it on the job.`
           : "A reason is optional — they'll see it on the job."
-      }>
+      }
+    >
       <View style={styles.body}>
         <Input
           label="Reason (optional)"
@@ -78,7 +79,8 @@ export function RejectJobSheet({
           size="md"
           labelColor={colors.status.rejected.fg}
           disabled={submitting}
-          onPress={() => onConfirm(reason.trim())}>
+          onPress={() => onConfirm(reason.trim())}
+        >
           Reject job
         </Button>
       </View>

@@ -13,14 +13,14 @@
  * The counts are over the LOADED pages only (client-side filter) — they
  * grow as the user pages in more history; no extra request backs them.
  */
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { colors, radius, spacing, touch, typography } from '../../../theme';
-import type { NotificationFilter } from '../notificationCardModel';
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { colors, radius, spacing, touch, typography } from "../../../theme";
+import type { NotificationFilter } from "../notificationCardModel";
 
 const FILTERS: { value: NotificationFilter; label: string }[] = [
-  { value: 'all', label: 'All' },
-  { value: 'active', label: 'Ongoing' },
-  { value: 'completed', label: 'Finished' },
+  { value: "all", label: "All" },
+  { value: "active", label: "Ongoing" },
+  { value: "completed", label: "Finished" },
 ];
 
 type Props = {
@@ -33,7 +33,7 @@ type Props = {
 export function NotificationFilterBar({ value, onChange, counts }: Props) {
   return (
     <View style={styles.row}>
-      {FILTERS.map(filter => {
+      {FILTERS.map((filter) => {
         const active = filter.value === value;
         return (
           <Pressable
@@ -41,13 +41,14 @@ export function NotificationFilterBar({ value, onChange, counts }: Props) {
             accessibilityRole="button"
             accessibilityState={{ selected: active }}
             // The counts are per-JOB cards, not raw notifications — say so.
-            accessibilityLabel={`${filter.label}, ${counts[filter.value]} ${counts[filter.value] === 1 ? 'job' : 'jobs'}`}
+            accessibilityLabel={`${filter.label}, ${counts[filter.value]} ${counts[filter.value] === 1 ? "job" : "jobs"}`}
             onPress={() => onChange(filter.value)}
             style={({ pressed }) => [
               styles.chip,
               active ? styles.chipActive : null,
               pressed ? styles.chipPressed : null,
-            ]}>
+            ]}
+          >
             <Text style={[styles.label, active ? styles.labelActive : null]}>
               {filter.label} ({counts[filter.value]})
             </Text>
@@ -63,8 +64,8 @@ const styles = StyleSheet.create({
     // Wrapping row (not a scroll view — see the header comment): vertical
     // padding keeps the pills clear of the header's bottom border; the
     // horizontal padding aligns the first chip with the cards.
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+    flexDirection: "row",
+    flexWrap: "wrap",
     gap: spacing.s2,
     paddingHorizontal: spacing.s4,
     paddingVertical: spacing.s2,
@@ -77,8 +78,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.borderDefault,
     backgroundColor: colors.surfaceCard,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   chipActive: {
     backgroundColor: colors.primarySoft,
@@ -89,7 +90,7 @@ const styles = StyleSheet.create({
   },
   label: {
     ...typography.bodySm,
-    fontWeight: '600',
+    fontWeight: "600",
     color: colors.textBody,
   },
   labelActive: {

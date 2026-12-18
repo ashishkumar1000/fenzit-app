@@ -26,13 +26,13 @@
  * separate, deliberate change since it affects loading/error state in
  * the UI.
  */
-import { ApiService } from '../api/ApiService';
+import { ApiService } from "../api/ApiService";
 import type {
   InviteTechnicianRequest,
   InviteTechnicianResponse,
   NewTechnicianInput,
   Technician,
-} from '../../features/technicians/types';
+} from "../../features/technicians/types";
 
 class TechnicianService extends ApiService<Technician, NewTechnicianInput> {
   /**
@@ -49,12 +49,17 @@ class TechnicianService extends ApiService<Technician, NewTechnicianInput> {
    * create at this service's own root path. Hence a literal path here
    * instead of `${this.path}/invite`.
    */
-  async invite(input: InviteTechnicianRequest): Promise<InviteTechnicianResponse> {
-    const res = await this.client.post<{ invite_id: string; sms_status?: string | null }>(
-      '/auth/invite',
-      input,
-    );
-    return { inviteId: res.data.invite_id, smsStatus: res.data.sms_status ?? null };
+  async invite(
+    input: InviteTechnicianRequest
+  ): Promise<InviteTechnicianResponse> {
+    const res = await this.client.post<{
+      invite_id: string;
+      sms_status?: string | null;
+    }>("/auth/invite", input);
+    return {
+      inviteId: res.data.invite_id,
+      smsStatus: res.data.sms_status ?? null,
+    };
   }
 
   /**
@@ -64,11 +69,11 @@ class TechnicianService extends ApiService<Technician, NewTechnicianInput> {
    */
   async resendInviteSms(membershipUserId: string): Promise<string | null> {
     const res = await this.client.post<{ sms_status?: string | null }>(
-      `/auth/invite/${encodeURIComponent(membershipUserId)}/resend-sms`,
+      `/auth/invite/${encodeURIComponent(membershipUserId)}/resend-sms`
     );
     return res.data.sms_status ?? null;
   }
 }
 
 /** Singleton client for the `technicians` resource — import this, not the class. */
-export const technicianService = new TechnicianService('technicians');
+export const technicianService = new TechnicianService("technicians");

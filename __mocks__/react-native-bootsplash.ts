@@ -5,8 +5,8 @@
  * is faked: useHideAnimation's static container/logo props and its animate
  * callback (the real hook calls it once the splash is ready to animate).
  */
-import React from 'react';
-import type { UseHideAnimation } from 'react-native-bootsplash';
+import React from "react";
+import type { UseHideAnimation } from "react-native-bootsplash";
 
 export const hide = (): Promise<void> => Promise.resolve();
 export const isVisible = (): boolean => false;

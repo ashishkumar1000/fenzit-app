@@ -23,33 +23,63 @@
  * mocked), but the tiles' icon content is not asserted — only selection
  * state is.
  */
-import type ReactTestRenderer from 'react-test-renderer';
-import React from 'react';
-import { act, create } from 'react-test-renderer';
-import { Text, TextInput } from 'react-native';
-import { SkillPicker } from './SkillPicker';
-import type { Skill } from '../../../services';
+import type ReactTestRenderer from "react-test-renderer";
+import React from "react";
+import { act, create } from "react-test-renderer";
+import { Text, TextInput } from "react-native";
+import { SkillPicker } from "./SkillPicker";
+import type { Skill } from "../../../services";
 
 const SKILLS: Skill[] = [
-  { id: 'sk-plumb', name: 'Plumbing', description: 'Pipe work', icon: 'droplets' },
-  { id: 'sk-elec', name: 'Electrical', description: 'Wiring work', icon: 'cable' },
-  { id: 'sk-pest', name: 'Pest Control', description: 'Pests', icon: 'bug' },
+  {
+    id: "sk-plumb",
+    name: "Plumbing",
+    description: "Pipe work",
+    icon: "droplets",
+  },
+  {
+    id: "sk-elec",
+    name: "Electrical",
+    description: "Wiring work",
+    icon: "cable",
+  },
+  { id: "sk-pest", name: "Pest Control", description: "Pests", icon: "bug" },
 ];
 
 /** Seven rows so the two-tile cap and the "+N more" tile both engage. */
 const SEVEN: Skill[] = [
   ...SKILLS,
-  { id: 'sk-ac', name: 'AC Service', description: 'Cooling', icon: 'snowflake' },
-  { id: 'sk-clean', name: 'Deep Cleaning', description: 'Full home', icon: 'sparkles' },
-  { id: 'sk-leak', name: 'Leak Detection', description: 'Hidden pipe leaks', icon: 'gauge' },
-  { id: 'sk-paint', name: 'Painting', description: 'Walls and ceilings', icon: 'paint-roller' },
+  {
+    id: "sk-ac",
+    name: "AC Service",
+    description: "Cooling",
+    icon: "snowflake",
+  },
+  {
+    id: "sk-clean",
+    name: "Deep Cleaning",
+    description: "Full home",
+    icon: "sparkles",
+  },
+  {
+    id: "sk-leak",
+    name: "Leak Detection",
+    description: "Hidden pipe leaks",
+    icon: "gauge",
+  },
+  {
+    id: "sk-paint",
+    name: "Painting",
+    description: "Walls and ceilings",
+    icon: "paint-roller",
+  },
 ];
 
 function renderPicker(
   value: string | null,
   onChange: (id: string) => void,
   onBrowseAll: () => void = () => {},
-  options: Skill[] = SKILLS,
+  options: Skill[] = SKILLS
 ) {
   let renderer!: ReactTestRenderer.ReactTestRenderer;
   act(() => {
@@ -59,7 +89,7 @@ function renderPicker(
         value={value}
         onChange={onChange}
         onBrowseAll={onBrowseAll}
-      />,
+      />
     );
   });
   return renderer.root;
@@ -73,33 +103,33 @@ function renderPicker(
  */
 function tiles(root: ReactTestRenderer.ReactTestInstance) {
   return root
-    .findAllByProps({ accessibilityRole: 'button' })
+    .findAllByProps({ accessibilityRole: "button" })
     .filter(
-      t =>
-        typeof t.props.onPress === 'function' &&
-        t.props.accessibilityState !== undefined,
+      (t) =>
+        typeof t.props.onPress === "function" &&
+        t.props.accessibilityState !== undefined
     );
 }
 
 /** Joins a Text node's children — JSX interpolation yields arrays. */
 function nodeText(children: unknown): string {
-  if (typeof children === 'string' || typeof children === 'number')
+  if (typeof children === "string" || typeof children === "number")
     return String(children);
-  if (Array.isArray(children)) return children.map(nodeText).join('');
-  return '';
+  if (Array.isArray(children)) return children.map(nodeText).join("");
+  return "";
 }
 
 function tileLabels(root: ReactTestRenderer.ReactTestInstance) {
-  return root.findAllByType(Text).map(t => nodeText(t.props.children));
+  return root.findAllByType(Text).map((t) => nodeText(t.props.children));
 }
 
 function hasText(root: ReactTestRenderer.ReactTestInstance, text: string) {
-  return tileLabels(root).some(label => label === text);
+  return tileLabels(root).some((label) => label === text);
 }
 
 function typeIntoSearch(
   root: ReactTestRenderer.ReactTestInstance,
-  text: string,
+  text: string
 ) {
   const input = root.findAllByType(TextInput)[0];
   act(() => {
@@ -109,7 +139,7 @@ function typeIntoSearch(
 
 function pressLabelled(
   root: ReactTestRenderer.ReactTestInstance,
-  label: string,
+  label: string
 ) {
   const target = root.findAllByProps({ accessibilityLabel: label })[0];
   act(() => {
@@ -117,27 +147,27 @@ function pressLabelled(
   });
 }
 
-it('renders the seeded catalog tiles, label only', () => {
+it("renders the seeded catalog tiles, label only", () => {
   const root = renderPicker(null, () => {});
   const labels = tileLabels(root);
-  expect(labels).toContain('Plumbing');
-  expect(labels).toContain('Electrical');
+  expect(labels).toContain("Plumbing");
+  expect(labels).toContain("Electrical");
   // The idle grid caps at two tiles — Pest Control sits behind the "+N
   // more" tile.
-  expect(labels).not.toContain('Pest Control');
-  expect(labels).toContain('+1');
-  expect(labels).toContain('More skills');
+  expect(labels).not.toContain("Pest Control");
+  expect(labels).toContain("+1");
+  expect(labels).toContain("More skills");
 });
 
-it('marks the selected skill via accessibilityState', () => {
-  const root = renderPicker('sk-elec', () => {});
-  expect(tiles(root).map(t => t.props.accessibilityState)).toEqual([
+it("marks the selected skill via accessibilityState", () => {
+  const root = renderPicker("sk-elec", () => {});
+  expect(tiles(root).map((t) => t.props.accessibilityState)).toEqual([
     { selected: false },
     { selected: true },
   ]);
 });
 
-it('fires onChange with the tapped skill id', () => {
+it("fires onChange with the tapped skill id", () => {
   const onChange = jest.fn();
   const root = renderPicker(null, onChange);
   const t = tiles(root);
@@ -145,22 +175,22 @@ it('fires onChange with the tapped skill id', () => {
     t[1].props.onPress();
   });
   expect(onChange).toHaveBeenCalledTimes(1);
-  expect(onChange).toHaveBeenCalledWith('sk-elec');
+  expect(onChange).toHaveBeenCalledWith("sk-elec");
 });
 
 // --- Redesign (2026-09-20): header, search, capped grid ----------------------
 
-it('shows the catalog count chip and fires onBrowseAll from the Browse all link', () => {
+it("shows the catalog count chip and fires onBrowseAll from the Browse all link", () => {
   const onBrowseAll = jest.fn();
   const root = renderPicker(null, () => {}, onBrowseAll);
 
-  expect(hasText(root, '3 available')).toBe(true);
+  expect(hasText(root, "3 available")).toBe(true);
 
-  pressLabelled(root, 'Browse all skills');
+  pressLabelled(root, "Browse all skills");
   expect(onBrowseAll).toHaveBeenCalledTimes(1);
 });
 
-it('renders the optional section title inline before the count chip', () => {
+it("renders the optional section title inline before the count chip", () => {
   let renderer!: ReactTestRenderer.ReactTestRenderer;
   act(() => {
     renderer = create(
@@ -170,12 +200,12 @@ it('renders the optional section title inline before the count chip', () => {
         value={null}
         onChange={() => {}}
         onBrowseAll={() => {}}
-      />,
+      />
     );
   });
 
-  expect(hasText(renderer.root, 'Skill')).toBe(true);
-  expect(hasText(renderer.root, '3 available')).toBe(true);
+  expect(hasText(renderer.root, "Skill")).toBe(true);
+  expect(hasText(renderer.root, "3 available")).toBe(true);
 });
 
 it('caps the idle grid at two tiles and routes the rest through the "+N More skills" tile', () => {
@@ -185,84 +215,109 @@ it('caps the idle grid at two tiles and routes the rest through the "+N More ski
   const labels = tileLabels(root);
   // Seed order holds: the two earliest rows only — Pest Control onward are
   // catalog rows 3-7 and must NOT leak onto the idle grid.
-  expect(labels).toContain('Plumbing');
-  expect(labels).toContain('Electrical');
-  expect(labels).not.toContain('Pest Control');
-  expect(labels).not.toContain('Leak Detection');
-  expect(labels).not.toContain('Painting');
-  expect(labels).toContain('+5');
-  expect(labels).toContain('More skills');
+  expect(labels).toContain("Plumbing");
+  expect(labels).toContain("Electrical");
+  expect(labels).not.toContain("Pest Control");
+  expect(labels).not.toContain("Leak Detection");
+  expect(labels).not.toContain("Painting");
+  expect(labels).toContain("+5");
+  expect(labels).toContain("More skills");
 
-  pressLabelled(root, 'More skills — 5 more available');
+  pressLabelled(root, "More skills — 5 more available");
   expect(onBrowseAll).toHaveBeenCalledTimes(1);
 });
 
 it('shows no "+N more" tile while a search is active', () => {
-  const root = renderPicker(null, () => {}, () => {}, SEVEN);
-  typeIntoSearch(root, 'leak');
-  expect(tileLabels(root)).not.toContain('More skills');
-  expect(tileLabels(root)).toContain('Leak Detection');
-});
-
-it('searches the whole catalog, not just the idle tiles', () => {
-  const root = renderPicker(null, () => {}, () => {}, SEVEN);
-  typeIntoSearch(root, 'paint');
-  const labels = tileLabels(root);
-  expect(labels).toContain('Painting');
-  expect(labels).not.toContain('Plumbing');
-});
-
-it('matches on descriptions too, and says so when nothing fits', () => {
-  const root = renderPicker(null, () => {}, () => {}, SEVEN);
-
-  typeIntoSearch(root, 'hidden');
-  expect(tileLabels(root)).toContain('Leak Detection');
-
-  typeIntoSearch(root, 'zzz-no-such-skill');
-  expect(tileLabels(root)).not.toContain('Plumbing');
-  expect(tileLabels(root).some(label => label.includes('No skills match'))).toBe(
-    true,
+  const root = renderPicker(
+    null,
+    () => {},
+    () => {},
+    SEVEN
   );
+  typeIntoSearch(root, "leak");
+  expect(tileLabels(root)).not.toContain("More skills");
+  expect(tileLabels(root)).toContain("Leak Detection");
+});
+
+it("searches the whole catalog, not just the idle tiles", () => {
+  const root = renderPicker(
+    null,
+    () => {},
+    () => {},
+    SEVEN
+  );
+  typeIntoSearch(root, "paint");
+  const labels = tileLabels(root);
+  expect(labels).toContain("Painting");
+  expect(labels).not.toContain("Plumbing");
+});
+
+it("matches on descriptions too, and says so when nothing fits", () => {
+  const root = renderPicker(
+    null,
+    () => {},
+    () => {},
+    SEVEN
+  );
+
+  typeIntoSearch(root, "hidden");
+  expect(tileLabels(root)).toContain("Leak Detection");
+
+  typeIntoSearch(root, "zzz-no-such-skill");
+  expect(tileLabels(root)).not.toContain("Plumbing");
+  expect(
+    tileLabels(root).some((label) => label.includes("No skills match"))
+  ).toBe(true);
 });
 
 // --- Selection × grid cap × search -------------------------------------------
 
-it('pins a selection made beyond the first two onto the idle grid', () => {
+it("pins a selection made beyond the first two onto the idle grid", () => {
   // Chosen via "Browse all" or a search, the selection would otherwise be
   // invisible on the default surface — the section would show no answer to
   // "what skill is this job?".
-  const root = renderPicker('sk-paint', () => {}, () => {}, SEVEN);
+  const root = renderPicker(
+    "sk-paint",
+    () => {},
+    () => {},
+    SEVEN
+  );
   const labels = tileLabels(root);
 
-  expect(labels).toContain('Painting');
-  expect(labels).not.toContain('Electrical'); // the displaced second tile
+  expect(labels).toContain("Painting");
+  expect(labels).not.toContain("Electrical"); // the displaced second tile
   expect(
-    tiles(root).find(t => t.props.accessibilityState.selected),
+    tiles(root).find((t) => t.props.accessibilityState.selected)
   ).toBeDefined();
   // Still exactly two tiles — the pin replaces, never adds a third.
   expect(tiles(root)).toHaveLength(2);
 });
 
-it('re-fires onChange with the same id when the selected row is tapped', () => {
+it("re-fires onChange with the same id when the selected row is tapped", () => {
   // Tapping the current selection must stay a plain id change — the parent
   // (handleSkillChange) owns the no-op, not the picker.
   const onChange = jest.fn();
-  const root = renderPicker('sk-elec', onChange);
-  const selected = tiles(root).find(t => t.props.accessibilityState.selected);
+  const root = renderPicker("sk-elec", onChange);
+  const selected = tiles(root).find((t) => t.props.accessibilityState.selected);
 
   act(() => {
     selected?.props.onPress();
   });
   expect(onChange).toHaveBeenCalledTimes(1);
-  expect(onChange).toHaveBeenCalledWith('sk-elec');
+  expect(onChange).toHaveBeenCalledWith("sk-elec");
 });
 
-it('keeps the selection visible when a search matches it', () => {
-  const root = renderPicker('sk-leak', () => {}, () => {}, SEVEN);
-  typeIntoSearch(root, 'leak');
+it("keeps the selection visible when a search matches it", () => {
+  const root = renderPicker(
+    "sk-leak",
+    () => {},
+    () => {},
+    SEVEN
+  );
+  typeIntoSearch(root, "leak");
 
-  expect(tileLabels(root)).toContain('Leak Detection');
+  expect(tileLabels(root)).toContain("Leak Detection");
   expect(
-    tiles(root).find(t => t.props.accessibilityState.selected),
+    tiles(root).find((t) => t.props.accessibilityState.selected)
   ).toBeDefined();
 });

@@ -11,16 +11,16 @@
  * The native white F (from useHideAnimation) is rendered last and cross-fades
  * into the colored mark for a movement-free handoff.
  */
-import { StatusBar, StyleSheet, useWindowDimensions, View } from 'react-native';
-import Animated, { useAnimatedStyle } from 'react-native-reanimated';
-import { palette, spacing } from '../../theme';
-import { CARD } from './constants';
-import { useSplashAnimation } from './useSplashAnimation';
-import { BrandBackdrop } from './components/BrandBackdrop';
-import { GlowHalo } from './components/GlowHalo';
-import { LogoCard } from './components/LogoCard';
-import { Wordmark } from './components/Wordmark';
-import { Tagline } from './components/Tagline';
+import { StatusBar, StyleSheet, useWindowDimensions, View } from "react-native";
+import Animated, { useAnimatedStyle } from "react-native-reanimated";
+import { palette, spacing } from "../../theme";
+import { CARD } from "./constants";
+import { useSplashAnimation } from "./useSplashAnimation";
+import { BrandBackdrop } from "./components/BrandBackdrop";
+import { GlowHalo } from "./components/GlowHalo";
+import { LogoCard } from "./components/LogoCard";
+import { Wordmark } from "./components/Wordmark";
+import { Tagline } from "./components/Tagline";
 
 type Props = {
   onAnimationEnd: () => void;
@@ -37,7 +37,10 @@ function AnimatedBootSplash({ onAnimationEnd }: Props) {
   const whiteFStyle = useAnimatedStyle(() => ({ opacity: s.whiteF.value }));
 
   return (
-    <Animated.View {...s.container} style={[s.container.style, styles.scene, sceneStyle]}>
+    <Animated.View
+      {...s.container}
+      style={[s.container.style, styles.scene, sceneStyle]}
+    >
       {/* RN 0.87 removed translucent/backgroundColor — the boot scene fills
           edge-to-edge on its own. */}
       <StatusBar barStyle="light-content" />
@@ -56,7 +59,8 @@ function AnimatedBootSplash({ onAnimationEnd }: Props) {
       {/* Wordmark + tagline, just below the card */}
       <View
         pointerEvents="none"
-        style={[styles.textWrap, { top: height / 2 + CARD / 2 + spacing.s6 }]}>
+        style={[styles.textWrap, { top: height / 2 + CARD / 2 + spacing.s6 }]}
+      >
         <Wordmark />
         <Tagline />
       </View>
@@ -72,10 +76,10 @@ const styles = StyleSheet.create({
     backgroundColor: palette.blue600,
   },
   textWrap: {
-    position: 'absolute',
+    position: "absolute",
     left: 0,
     right: 0,
-    alignItems: 'center',
+    alignItems: "center",
   },
 });
 

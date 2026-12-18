@@ -5,14 +5,14 @@
  * Each `saveOverride`/`removeOverride` re-fetches the list so the row
  * state matches the BE — matches `OfficesScreen`'s save-then-refresh flow.
  */
-import { useCallback, useRef, useState } from 'react';
-import { useFocusEffect } from '@react-navigation/native';
-import { weeklyOffsService } from '../../../services';
+import { useCallback, useRef, useState } from "react";
+import { useFocusEffect } from "@react-navigation/native";
+import { weeklyOffsService } from "../../../services";
 import type {
   ApiError,
   SetWeeklyOffRequest,
   WeeklyOffOverrideResponse,
-} from '../../../services';
+} from "../../../services";
 
 export interface UseWeeklyOffOverridesResult {
   overrides: WeeklyOffOverrideResponse[];
@@ -22,7 +22,7 @@ export interface UseWeeklyOffOverridesResult {
   refresh: () => Promise<void>;
   saveOverride: (
     employeeId: string,
-    input: SetWeeklyOffRequest,
+    input: SetWeeklyOffRequest
   ) => Promise<WeeklyOffOverrideResponse>;
   removeOverride: (employeeId: string, effectiveFrom?: string) => Promise<void>;
   isSaving: boolean;
@@ -72,13 +72,13 @@ export function useWeeklyOffOverrides(): UseWeeklyOffOverridesResult {
   useFocusEffect(
     useCallback(() => {
       void fetchList();
-    }, [fetchList]),
+    }, [fetchList])
   );
 
   const saveOverride = useCallback(
     async (
       employeeId: string,
-      input: SetWeeklyOffRequest,
+      input: SetWeeklyOffRequest
     ): Promise<WeeklyOffOverrideResponse> => {
       setIsSaving(true);
       setSaveError(null);
@@ -97,7 +97,7 @@ export function useWeeklyOffOverrides(): UseWeeklyOffOverridesResult {
         setIsSaving(false);
       }
     },
-    [fetchList],
+    [fetchList]
   );
 
   const removeOverride = useCallback(
@@ -116,7 +116,7 @@ export function useWeeklyOffOverrides(): UseWeeklyOffOverridesResult {
         setIsSaving(false);
       }
     },
-    [fetchList],
+    [fetchList]
   );
 
   const clearSaveError = useCallback(() => setSaveError(null), []);

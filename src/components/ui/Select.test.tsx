@@ -6,17 +6,17 @@
  * are absent. `sheetTitle` also names the collapsed trigger for screen
  * readers when `label` is absent.
  */
-import type ReactTestRenderer from 'react-test-renderer';
-import React from 'react';
-import { act, create } from 'react-test-renderer';
-import { Modal, Text } from 'react-native';
-import { FloatingLabel } from './FloatingLabel';
-import { Select } from './Select';
+import type ReactTestRenderer from "react-test-renderer";
+import React from "react";
+import { act, create } from "react-test-renderer";
+import { Modal, Text } from "react-native";
+import { FloatingLabel } from "./FloatingLabel";
+import { Select } from "./Select";
 
 const baseProps = {
-  value: 'a',
+  value: "a",
   onChange: () => {},
-  options: ['a', 'b'],
+  options: ["a", "b"],
 };
 
 function renderSelect(props: Parameters<typeof Select>[0]) {
@@ -29,73 +29,71 @@ function renderSelect(props: Parameters<typeof Select>[0]) {
 
 /** The collapsed trigger's accessible name — the only one on the tree. */
 function triggerAccessibilityLabel(
-  renderer: ReactTestRenderer.ReactTestRenderer,
+  renderer: ReactTestRenderer.ReactTestRenderer
 ): string {
-  return renderer.root.findByProps({ accessibilityRole: 'button' }).props
+  return renderer.root.findByProps({ accessibilityRole: "button" }).props
     .accessibilityLabel;
 }
 
 /** Opens the options sheet and returns the Text strings inside it. */
 function openSheetAndGetTexts(
-  renderer: ReactTestRenderer.ReactTestRenderer,
+  renderer: ReactTestRenderer.ReactTestRenderer
 ): string[] {
   act(() => {
-    renderer.root
-      .findByProps({ accessibilityRole: 'button' })
-      .props.onPress();
+    renderer.root.findByProps({ accessibilityRole: "button" }).props.onPress();
   });
   // Scoped to the sheet's Modal — the closed field behind it also renders
   // the selected value, which must not leak into the title assertions.
   return renderer.root
     .findByType(Modal)
     .findAllByType(Text)
-    .flatMap(t =>
-      typeof t.props.children === 'string' ? [t.props.children] : [],
+    .flatMap((t) =>
+      typeof t.props.children === "string" ? [t.props.children] : []
     );
 }
 
-it('uses sheetTitle for the options sheet when the field has no visible label', () => {
+it("uses sheetTitle for the options sheet when the field has no visible label", () => {
   const renderer = renderSelect({
     ...baseProps,
-    sheetTitle: 'Pick a customer',
-    placeholder: 'Choose customer…',
+    sheetTitle: "Pick a customer",
+    placeholder: "Choose customer…",
   });
   const texts = openSheetAndGetTexts(renderer);
 
-  expect(texts).toContain('Pick a customer');
-  expect(texts).not.toContain('Customer');
+  expect(texts).toContain("Pick a customer");
+  expect(texts).not.toContain("Customer");
 });
 
-it('names the collapsed trigger with sheetTitle when label is absent', () => {
+it("names the collapsed trigger with sheetTitle when label is absent", () => {
   const renderer = renderSelect({
     ...baseProps,
-    sheetTitle: 'Customer',
-    placeholder: 'Choose customer…',
+    sheetTitle: "Customer",
+    placeholder: "Choose customer…",
   });
 
-  expect(triggerAccessibilityLabel(renderer)).toBe('Customer');
+  expect(triggerAccessibilityLabel(renderer)).toBe("Customer");
 });
 
-it('falls back to label for the sheet title and notches it into the field', () => {
+it("falls back to label for the sheet title and notches it into the field", () => {
   const renderer = renderSelect({
     ...baseProps,
-    label: 'Customer',
-    placeholder: 'Choose customer…',
+    label: "Customer",
+    placeholder: "Choose customer…",
   });
 
   // The label names the field before the sheet opens — in the border, the
   // app-wide field pattern.
-  expect(renderer.root.findByType(FloatingLabel).props.label).toBe('Customer');
+  expect(renderer.root.findByType(FloatingLabel).props.label).toBe("Customer");
 
   // …and titles the sheet once it does.
-  expect(openSheetAndGetTexts(renderer)).toContain('Customer');
+  expect(openSheetAndGetTexts(renderer)).toContain("Customer");
 });
 
-it('still stacks the label when a caller opts out', () => {
+it("still stacks the label when a caller opts out", () => {
   const renderer = renderSelect({
     ...baseProps,
-    label: 'Customer',
-    placeholder: 'Choose customer…',
+    label: "Customer",
+    placeholder: "Choose customer…",
     floatingLabel: false,
   });
 
@@ -103,37 +101,37 @@ it('still stacks the label when a caller opts out', () => {
   expect(
     renderer.root
       .findAllByType(Text)
-      .some(t => [t.props.children].flat().join('') === 'Customer'),
+      .some((t) => [t.props.children].flat().join("") === "Customer")
   ).toBe(true);
 });
 
-it('prefers sheetTitle over label for the sheet when both are set', () => {
+it("prefers sheetTitle over label for the sheet when both are set", () => {
   const renderer = renderSelect({
     ...baseProps,
-    label: 'Customer',
-    sheetTitle: 'Pick a customer',
-    placeholder: 'Choose customer…',
+    label: "Customer",
+    sheetTitle: "Pick a customer",
+    placeholder: "Choose customer…",
   });
 
-  expect(openSheetAndGetTexts(renderer)).toContain('Pick a customer');
+  expect(openSheetAndGetTexts(renderer)).toContain("Pick a customer");
 });
 
-it('leaves the sheet untitled when neither sheetTitle nor label is set', () => {
+it("leaves the sheet untitled when neither sheetTitle nor label is set", () => {
   const renderer = renderSelect({
     ...baseProps,
-    placeholder: 'Choose customer…',
+    placeholder: "Choose customer…",
   });
   const texts = openSheetAndGetTexts(renderer);
 
   // Only the two option rows — no title row.
-  expect(texts).toEqual(['a', 'b']);
+  expect(texts).toEqual(["a", "b"]);
 });
 
-it('falls back through sheetTitle to placeholder for the trigger name', () => {
+it("falls back through sheetTitle to placeholder for the trigger name", () => {
   const renderer = renderSelect({
     ...baseProps,
-    placeholder: 'Choose customer…',
+    placeholder: "Choose customer…",
   });
 
-  expect(triggerAccessibilityLabel(renderer)).toBe('Choose customer…');
+  expect(triggerAccessibilityLabel(renderer)).toBe("Choose customer…");
 });

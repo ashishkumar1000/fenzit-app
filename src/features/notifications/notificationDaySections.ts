@@ -21,9 +21,10 @@
  *
  * Pure: no React, no network, injectable `now`.
  */
-import { daysOverdue } from '../../utils';
+import { daysOverdue } from "../../utils";
 
-export type NotificationDaySectionKey = 'today' | 'yesterday' | 'week' | 'earlier';
+export type NotificationDaySectionKey =
+  "today" | "yesterday" | "week" | "earlier";
 
 export interface NotificationDaySection<T> {
   key: NotificationDaySectionKey;
@@ -33,23 +34,26 @@ export interface NotificationDaySection<T> {
 }
 
 /** The headings in display order — also the filter's own vocabulary. */
-export const NOTIFICATION_DAY_TITLES: Record<NotificationDaySectionKey, string> = {
-  today: 'Today',
-  yesterday: 'Yesterday',
-  week: 'Earlier this week',
-  earlier: 'Earlier',
+export const NOTIFICATION_DAY_TITLES: Record<
+  NotificationDaySectionKey,
+  string
+> = {
+  today: "Today",
+  yesterday: "Yesterday",
+  week: "Earlier this week",
+  earlier: "Earlier",
 };
 
 /** Which bucket an instant belongs in, relative to `now`. */
 export function notificationDayBucket(
   iso: string,
-  now: Date = new Date(),
+  now: Date = new Date()
 ): NotificationDaySectionKey {
   const days = daysOverdue(iso, now.toISOString());
-  if (days <= 0) return 'today';
-  if (days === 1) return 'yesterday';
-  if (days <= 6) return 'week';
-  return 'earlier';
+  if (days <= 0) return "today";
+  if (days === 1) return "yesterday";
+  if (days <= 6) return "week";
+  return "earlier";
 }
 
 /**
@@ -61,7 +65,7 @@ export function notificationDayBucket(
  */
 export function groupCardsByDay<T extends { latestCreatedAt: string }>(
   cards: T[],
-  now: Date = new Date(),
+  now: Date = new Date()
 ): NotificationDaySection<T>[] {
   const buckets = new Map<NotificationDaySectionKey, T[]>();
   for (const card of cards) {
@@ -70,8 +74,13 @@ export function groupCardsByDay<T extends { latestCreatedAt: string }>(
     if (rows) rows.push(card);
     else buckets.set(key, [card]);
   }
-  const order: NotificationDaySectionKey[] = ['today', 'yesterday', 'week', 'earlier'];
-  return order.flatMap(key => {
+  const order: NotificationDaySectionKey[] = [
+    "today",
+    "yesterday",
+    "week",
+    "earlier",
+  ];
+  return order.flatMap((key) => {
     const data = buckets.get(key);
     return data ? [{ key, title: NOTIFICATION_DAY_TITLES[key], data }] : [];
   });

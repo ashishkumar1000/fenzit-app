@@ -9,14 +9,14 @@
  * month render disabled — the day-statuses read never grades a future
  * month (the old ›'s clamp, kept).
  */
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
-import { colors, radius, spacing, typography } from '../../../theme';
-import { deviceThisMonth, monthAbbr, shiftYearMonth } from './monthlyModel';
+import { useEffect, useMemo, useRef, useState } from "react";
+import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
+import { colors, radius, spacing, typography } from "../../../theme";
+import { deviceThisMonth, monthAbbr, shiftYearMonth } from "./monthlyModel";
 
 const CHIP_W = 72;
 const CHIP_GAP = spacing.s2;
-const START_MONTH = '2025-01';
+const START_MONTH = "2025-01";
 const EXTEND_BY = 12;
 
 /** 'YYYY-MM' list, inclusive. */
@@ -25,7 +25,7 @@ function monthRange(start: string, end: string): string[] {
   let [y, m] = [Number(start.slice(0, 4)), Number(start.slice(5, 7))];
   const [ey, em] = [Number(end.slice(0, 4)), Number(end.slice(5, 7))];
   while (y < ey || (y === ey && m <= em)) {
-    out.push(`${y}-${String(m).padStart(2, '0')}`);
+    out.push(`${y}-${String(m).padStart(2, "0")}`);
     m += 1;
     if (m > 12) {
       m = 1;
@@ -50,7 +50,7 @@ type Props = {
 };
 
 export function MonthChipStrip({ value, disabled = false, onSelect }: Props) {
-  const [endMonth, setEndMonth] = useState('2027-12');
+  const [endMonth, setEndMonth] = useState("2027-12");
   const months = useMemo(() => monthRange(START_MONTH, endMonth), [endMonth]);
   const listRef = useRef<FlatList<string>>(null);
   const scrolledFor = useRef<string | null>(null);
@@ -117,13 +117,15 @@ export function MonthChipStrip({ value, disabled = false, onSelect }: Props) {
                 styles.chip,
                 selected && styles.chipSelected,
                 (disabled || isFuture) && styles.chipDisabled,
-              ]}>
+              ]}
+            >
               <Text
                 style={[
                   styles.chipText,
                   selected && styles.chipTextSelected,
                   (disabled || isFuture) && styles.chipTextDisabled,
-                ]}>
+                ]}
+              >
                 {monthAbbr(ym)}
               </Text>
             </Pressable>
@@ -136,16 +138,16 @@ export function MonthChipStrip({ value, disabled = false, onSelect }: Props) {
 
 const styles = StyleSheet.create({
   row: {
-    flexDirection: 'row',
-    alignItems: 'stretch',
+    flexDirection: "row",
+    alignItems: "stretch",
     gap: spacing.s2,
   },
   yearTag: {
     width: 44,
     borderRadius: radius.sm,
     backgroundColor: colors.textStrong,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   yearTagText: {
     ...typography.labelStrong,
@@ -159,8 +161,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.borderDefault,
     backgroundColor: colors.surfaceCard,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     paddingVertical: spacing.s3,
   },
   chipSelected: {

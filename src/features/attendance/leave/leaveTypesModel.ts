@@ -13,32 +13,33 @@
  * change alone. Pure functions only: no React, no network, no `new
  * Date()` (AD-7 — everything here is date-string-free anyway).
  */
-import type { ApiError } from '../../../services/api/apiError';
+import type { ApiError } from "../../../services/api/apiError";
 import type {
   LeaveTypePatch,
   LeaveTypeView,
-} from '../../../services/resources/attendanceLeave';
+} from "../../../services/resources/attendanceLeave";
 
 /** The catalog's stable display order — the chips' order (web TYPE_ORDER);
  *  legacy remnants (code null) sort after the fixed four in list order. */
-const CODE_ORDER = ['earned', 'sick', 'bereavement', 'comp_off'] as const;
+const CODE_ORDER = ["earned", "sick", "bereavement", "comp_off"] as const;
 
 function codeRank(code: string | null): number {
-  const rank = (CODE_ORDER as readonly string[]).indexOf(code ?? '');
+  const rank = (CODE_ORDER as readonly string[]).indexOf(code ?? "");
   return rank === -1 ? CODE_ORDER.length : rank;
 }
 
 /** The chips' order: fixed four by CODE_ORDER, then any legacy rows. */
 export function orderLeaveTypes(rows: LeaveTypeView[]): LeaveTypeView[] {
   return [...rows].sort(
-    (a, b) => codeRank(a.code) - codeRank(b.code) || a.name.localeCompare(b.name),
+    (a, b) =>
+      codeRank(a.code) - codeRank(b.code) || a.name.localeCompare(b.name)
   );
 }
 
 /** "N configured" counts the editable rows only — a legacy remnant is not
  *  something the owner configured (web's split). */
 export function configuredCount(rows: LeaveTypeView[]): number {
-  return rows.filter(row => row.configurable).length;
+  return rows.filter((row) => row.configurable).length;
 }
 
 // --- Chip sub-label --------------------------------------------------------
@@ -55,14 +56,14 @@ function trimNum(n: number): string {
  * "Off". (`accrualMode: null` = remnant — falls back to the bare name.)
  */
 export function chipSubLabel(type: LeaveTypeView): string {
-  const state = type.enabled ? 'Active' : 'Off';
-  if (type.accrualMode === 'monthly') {
+  const state = type.enabled ? "Active" : "Off";
+  if (type.accrualMode === "monthly") {
     return `${trimNum(type.accrualDays * 12)} d / yr · ${state}`;
   }
-  if (type.accrualMode === 'annual') {
+  if (type.accrualMode === "annual") {
     return `${trimNum(type.accrualDays)} d / yr · ${state}`;
   }
-  if (type.accrualMode === 'none') {
+  if (type.accrualMode === "none") {
     return `As earned · ${state}`;
   }
   return state;
@@ -70,10 +71,10 @@ export function chipSubLabel(type: LeaveTypeView): string {
 
 /** The header's mode chip (web MODE_CHIP) — "Legacy" for a null mode. */
 export function modeChipLabel(type: LeaveTypeView): string {
-  if (type.accrualMode === 'monthly') return 'Monthly accrual';
-  if (type.accrualMode === 'annual') return 'Annual grant';
-  if (type.accrualMode === 'none') return 'Event basis';
-  return 'Legacy';
+  if (type.accrualMode === "monthly") return "Monthly accrual";
+  if (type.accrualMode === "annual") return "Annual grant";
+  if (type.accrualMode === "none") return "Event basis";
+  return "Legacy";
 }
 
 // --- The edit draft --------------------------------------------------------
@@ -101,13 +102,15 @@ export function draftFromType(type: LeaveTypeView): LeaveTypeDraft {
 /** The rate block renders for monthly AND annual types (web's `hasRate`);
  *  comp-off and remnants show the no-rate note instead. */
 export function hasRate(type: LeaveTypeView): boolean {
-  return type.accrualMode === 'monthly' || type.accrualMode === 'annual';
+  return type.accrualMode === "monthly" || type.accrualMode === "annual";
 }
 
 /** The rate input's validity: 0–366, at most 2 decimals (the BE's PATCH
  *  contract; anything else blocks Save while the type is awake). */
 export function daysOk(daysText: string): boolean {
-  return /^\d{1,3}(\.\d{1,2})?$/.test(daysText.trim()) && Number(daysText) <= 366;
+  return (
+    /^\d{1,3}(\.\d{1,2})?$/.test(daysText.trim()) && Number(daysText) <= 366
+  );
 }
 
 /** The stepper's ±0.5 nudge, clamped to 0–366. A half-typed value ("12.")
@@ -131,7 +134,11 @@ export function annualConversion(daysText: string): string | null {
  * is never dirty on its own (it must not block a disable-only save).
  */
 export function typeDirty(type: LeaveTypeView, draft: LeaveTypeDraft): boolean {
-  if (hasRate(type) && daysOk(draft.days) && Number(draft.days) !== type.accrualDays) {
+  if (
+    hasRate(type) &&
+    daysOk(draft.days) &&
+    Number(draft.days) !== type.accrualDays
+  ) {
     return true;
   }
   return (
@@ -149,17 +156,25 @@ export function typeDirty(type: LeaveTypeView, draft: LeaveTypeDraft): boolean {
  * save. The carry/over fields never ship for a non-monthly type (the BE
  * 422s them); the rate ships only when valid.
  */
-export function patchBody(type: LeaveTypeView, draft: LeaveTypeDraft): LeaveTypePatch {
+export function patchBody(
+  type: LeaveTypeView,
+  draft: LeaveTypeDraft
+): LeaveTypePatch {
   const body: LeaveTypePatch = {};
   if (draft.enabled !== type.enabled) {
     body.enabled = draft.enabled;
   }
   if (!draft.enabled) return body; // asleep: the hold — nothing else posts
-  if (hasRate(type) && daysOk(draft.days) && Number(draft.days) !== type.accrualDays) {
+  if (
+    hasRate(type) &&
+    daysOk(draft.days) &&
+    Number(draft.days) !== type.accrualDays
+  ) {
     body.accrualDays = Number(draft.days);
   }
-  if (type.accrualMode === 'monthly') {
-    if (draft.carryForward !== type.carryForward) body.carryForward = draft.carryForward;
+  if (type.accrualMode === "monthly") {
+    if (draft.carryForward !== type.carryForward)
+      body.carryForward = draft.carryForward;
     if (draft.allowOverBalance !== type.allowOverBalance) {
       body.allowOverBalance = draft.allowOverBalance;
     }
@@ -172,28 +187,29 @@ export function patchBody(type: LeaveTypeView, draft: LeaveTypeDraft): LeaveType
 
 export const TYPE_SAVE_OFFLINE_MESSAGE =
   "You're offline. Saving the rules needs a working connection.";
-export const TYPE_SAVE_GENERIC_MESSAGE = 'Something went wrong. Please try again.';
+export const TYPE_SAVE_GENERIC_MESSAGE =
+  "Something went wrong. Please try again.";
 
 export type TypeSaveFailure =
   /** The unmount cancel — the pane ignores it silently (apiError's
    *  CANCELLED contract: the app's own doing, never an error). */
-  | { kind: 'cancelled' }
-  | { kind: 'offline'; message: string }
+  | { kind: "cancelled" }
+  | { kind: "offline"; message: string }
   /** 403/404 — the row is gone or no longer editable for this viewer; the
    *  pane shows the line AND refetches the catalog so the editor re-seats
    *  (a vanished type must not keep a stale card open). */
-  | { kind: 'gone'; message: string }
+  | { kind: "gone"; message: string }
   /** Any other failure — `ApiError.message` verbatim (the BE's 409
    *  LEAVE_TYPE_NOT_CONFIGURABLE copy arrives here). */
-  | { kind: 'failed'; message: string };
+  | { kind: "failed"; message: string };
 
 export function classifyTypeSaveFailure(err: ApiError): TypeSaveFailure {
-  if (err.code === 'CANCELLED') return { kind: 'cancelled' };
-  if (err.code === 'NETWORK_ERROR' || err.code === 'TIMEOUT') {
-    return { kind: 'offline', message: TYPE_SAVE_OFFLINE_MESSAGE };
+  if (err.code === "CANCELLED") return { kind: "cancelled" };
+  if (err.code === "NETWORK_ERROR" || err.code === "TIMEOUT") {
+    return { kind: "offline", message: TYPE_SAVE_OFFLINE_MESSAGE };
   }
   if (err.status === 403 || err.status === 404) {
-    return { kind: 'gone', message: err.message || TYPE_SAVE_GENERIC_MESSAGE };
+    return { kind: "gone", message: err.message || TYPE_SAVE_GENERIC_MESSAGE };
   }
-  return { kind: 'failed', message: err.message || TYPE_SAVE_GENERIC_MESSAGE };
+  return { kind: "failed", message: err.message || TYPE_SAVE_GENERIC_MESSAGE };
 }

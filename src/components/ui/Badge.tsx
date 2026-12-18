@@ -11,12 +11,18 @@
  * Pending approval / Rejected / Cancelled (+ neutral/Draft). Don't invent
  * synonyms.
  */
-import { type ReactNode } from 'react';
-import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
-import { colors, radius, fontSize, weight, type StatusKey } from '../../theme';
+import { type ReactNode } from "react";
+import {
+  StyleSheet,
+  Text,
+  View,
+  type StyleProp,
+  type ViewStyle,
+} from "react-native";
+import { colors, radius, fontSize, weight, type StatusKey } from "../../theme";
 
-type Tone = 'soft' | 'solid';
-type Size = 'sm' | 'md';
+type Tone = "soft" | "solid";
+type Size = "sm" | "md";
 
 export type BadgeProps = {
   children: ReactNode;
@@ -31,28 +37,31 @@ export type BadgeProps = {
   style?: StyleProp<ViewStyle>;
 };
 
-const sizeStyles: Record<Size, { fontSize: number; paddingV: number; paddingH: number; dot: number }> = {
-  sm: { fontSize: fontSize['2xs'], paddingV: 2, paddingH: 8, dot: 6 },
+const sizeStyles: Record<
+  Size,
+  { fontSize: number; paddingV: number; paddingH: number; dot: number }
+> = {
+  sm: { fontSize: fontSize["2xs"], paddingV: 2, paddingH: 8, dot: 6 },
   md: { fontSize: fontSize.xs, paddingV: 3, paddingH: 10, dot: 7 },
 };
 
 export function Badge({
   children,
-  status = 'neutral',
-  tone = 'soft',
+  status = "neutral",
+  tone = "soft",
   dot = false,
   icon,
-  size = 'md',
+  size = "md",
   wrap = false,
   style,
 }: BadgeProps) {
   const c = colors.status[status];
   const s = sizeStyles[size];
-  const solid = tone === 'solid';
+  const solid = tone === "solid";
 
   const textColor = solid ? colors.textOnColor : c.fg;
   const backgroundColor = solid ? c.solid : c.bg;
-  const borderColor = solid ? 'transparent' : c.border;
+  const borderColor = solid ? "transparent" : c.border;
   const dotColor = solid ? colors.textOnColor : c.solid;
 
   return (
@@ -67,7 +76,8 @@ export function Badge({
         },
         wrap && styles.wrapBase,
         style,
-      ]}>
+      ]}
+    >
       {dot ? (
         <View
           style={{
@@ -85,7 +95,8 @@ export function Badge({
           styles.label,
           wrap && styles.wrapLabel,
           { fontSize: s.fontSize, color: textColor },
-        ]}>
+        ]}
+      >
         {children}
       </Text>
     </View>
@@ -94,9 +105,9 @@ export function Badge({
 
 const styles = StyleSheet.create({
   base: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    alignSelf: 'flex-start',
+    flexDirection: "row",
+    alignItems: "center",
+    alignSelf: "flex-start",
     gap: 6,
     borderWidth: 1,
     borderRadius: radius.pill,
@@ -108,8 +119,8 @@ const styles = StyleSheet.create({
   // Wrap mode: the chip takes the full row width and the label may use
   // several lines, so long copy is never cut off.
   wrapBase: {
-    alignSelf: 'stretch',
-    alignItems: 'flex-start',
+    alignSelf: "stretch",
+    alignItems: "flex-start",
     borderRadius: radius.md,
   },
   wrapLabel: {

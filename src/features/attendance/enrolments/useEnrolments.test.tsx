@@ -15,11 +15,11 @@
  * access state WITHOUT identity fields (`EnrolmentWriteState`); mocking a
  * full row here once let a nameless-ghost bug ship (found live on device).
  */
-jest.mock('@react-navigation/native', () => ({
+jest.mock("@react-navigation/native", () => ({
   useFocusEffect: jest.fn(),
 }));
 
-jest.mock('../../../services', () => ({
+jest.mock("../../../services", () => ({
   enrolmentsService: {
     list: jest.fn(),
     enable: jest.fn(),
@@ -28,12 +28,12 @@ jest.mock('../../../services', () => ({
   },
 }));
 
-import type ReactTestRenderer from 'react-test-renderer';
-import { act, create } from 'react-test-renderer';
-import { useFocusEffect } from '@react-navigation/native';
-import { enrolmentsService } from '../../../services';
-import type { EnrolmentOverview, EnrolmentWriteState } from '../../../services';
-import { useEnrolments } from './useEnrolments';
+import type ReactTestRenderer from "react-test-renderer";
+import { act, create } from "react-test-renderer";
+import { useFocusEffect } from "@react-navigation/native";
+import { enrolmentsService } from "../../../services";
+import type { EnrolmentOverview, EnrolmentWriteState } from "../../../services";
+import { useEnrolments } from "./useEnrolments";
 
 const list = enrolmentsService.list as jest.Mock;
 const enable = enrolmentsService.enable as jest.Mock;
@@ -41,53 +41,49 @@ const reassign = enrolmentsService.reassign as jest.Mock;
 const disable = enrolmentsService.disable as jest.Mock;
 const useFocusEffectMock = useFocusEffect as jest.Mock;
 
-const TODAY = '2026-09-28';
+const TODAY = "2026-09-28";
 
 function row(overrides: Partial<EnrolmentOverview> = {}): EnrolmentOverview {
   return {
-    employeeId: 'e1',
-    employeeName: 'Priya',
-    phone: '+919000000000',
+    employeeId: "e1",
+    employeeName: "Priya",
+    phone: "+919000000000",
     attendanceEnabled: false,
-    attendanceAccess: 'none',
+    attendanceAccess: "none",
     attendanceStartDate: null,
     enabledAt: null,
     onboardedAt: null,
     officeId: null,
     officeName: null,
-    memberStatus: 'active',
+    memberStatus: "active",
     ...overrides,
   };
 }
 
 function writeState(
-  overrides: Partial<EnrolmentWriteState> = {},
+  overrides: Partial<EnrolmentWriteState> = {}
 ): EnrolmentWriteState {
   return {
     attendanceEnabled: true,
-    attendanceAccess: 'active',
+    attendanceAccess: "active",
     attendanceStartDate: null,
-    enabledAt: '2026-09-28T10:00:00Z',
+    enabledAt: "2026-09-28T10:00:00Z",
     onboardedAt: null,
-    officeId: 'o1',
-    officeName: 'HQ',
+    officeId: "o1",
+    officeName: "HQ",
     ...overrides,
   };
 }
 
 const PRIYA = row();
 const RAMESH = row({
-  employeeId: 'e2',
-  employeeName: 'Ramesh',
-  phone: '+919000000001',
+  employeeId: "e2",
+  employeeName: "Ramesh",
+  phone: "+919000000001",
 });
 
 let probe: ReturnType<typeof useEnrolments>;
-function Probe({
-  options,
-}: {
-  options?: Parameters<typeof useEnrolments>[0];
-}) {
+function Probe({ options }: { options?: Parameters<typeof useEnrolments>[0] }) {
   probe = useEnrolments(options ?? { today: TODAY });
   return null;
 }
@@ -125,8 +121,8 @@ beforeEach(() => {
   jest.resetAllMocks();
 });
 
-describe('tri-state contract (the useOffices shape)', () => {
-  it('starts in the first-load state: loading, nothing loaded, empty roster', () => {
+describe("tri-state contract (the useOffices shape)", () => {
+  it("starts in the first-load state: loading, nothing loaded, empty roster", () => {
     renderProbe();
     expect(probe.isLoading).toBe(true);
     expect(probe.hasLoaded).toBe(false);
@@ -134,7 +130,7 @@ describe('tri-state contract (the useOffices shape)', () => {
     expect(probe.error).toBeNull();
   });
 
-  it('a settled focus fetch fills the roster and clears loading', async () => {
+  it("a settled focus fetch fills the roster and clears loading", async () => {
     list.mockResolvedValue([PRIYA, RAMESH]);
     renderProbe();
     await focusAndFlush();
@@ -142,11 +138,11 @@ describe('tri-state contract (the useOffices shape)', () => {
     expect(list).toHaveBeenCalledTimes(1);
     expect(probe.isLoading).toBe(false);
     expect(probe.hasLoaded).toBe(true);
-    expect(probe.roster.map((r) => r.employeeId)).toEqual(['e1', 'e2']);
+    expect(probe.roster.map((r) => r.employeeId)).toEqual(["e1", "e2"]);
   });
 
-  it('a first-load failure surfaces the error with hasLoaded false (retry state)', async () => {
-    list.mockRejectedValue({ status: 500, code: 'SERVER_ERROR' });
+  it("a first-load failure surfaces the error with hasLoaded false (retry state)", async () => {
+    list.mockRejectedValue({ status: 500, code: "SERVER_ERROR" });
     renderProbe();
     await focusAndFlush();
 
@@ -156,20 +152,20 @@ describe('tri-state contract (the useOffices shape)', () => {
     expect(probe.roster).toEqual([]);
   });
 
-  it('a REFRESH failure over loaded rows keeps the rows (stale-banner state)', async () => {
+  it("a REFRESH failure over loaded rows keeps the rows (stale-banner state)", async () => {
     list.mockResolvedValue([PRIYA]);
     renderProbe();
     await focusAndFlush();
 
-    list.mockRejectedValueOnce({ status: 0, code: 'NETWORK_ERROR' });
+    list.mockRejectedValueOnce({ status: 0, code: "NETWORK_ERROR" });
     await focusAndFlush();
 
-    expect(probe.error?.code).toBe('NETWORK_ERROR');
+    expect(probe.error?.code).toBe("NETWORK_ERROR");
     expect(probe.hasLoaded).toBe(true);
-    expect(probe.roster.map((r) => r.employeeId)).toEqual(['e1']);
+    expect(probe.roster.map((r) => r.employeeId)).toEqual(["e1"]);
   });
 
-  it('every focus refetches (returning from a pushed screen shows the truth)', async () => {
+  it("every focus refetches (returning from a pushed screen shows the truth)", async () => {
     list.mockResolvedValue([PRIYA]);
     renderProbe();
     await focusAndFlush();
@@ -179,40 +175,44 @@ describe('tri-state contract (the useOffices shape)', () => {
   });
 });
 
-describe('enable — toggle-on', () => {
-  it('merges the returned ACCESS STATE into the row by the called employeeId (BE returns no identity fields)', async () => {
+describe("enable — toggle-on", () => {
+  it("merges the returned ACCESS STATE into the row by the called employeeId (BE returns no identity fields)", async () => {
     list.mockResolvedValue([PRIYA]);
     enable.mockResolvedValue(
-      writeState({ attendanceStartDate: '2026-09-28', officeId: 'o1', officeName: 'HQ' }),
+      writeState({
+        attendanceStartDate: "2026-09-28",
+        officeId: "o1",
+        officeName: "HQ",
+      })
     );
     renderProbe();
     await focusAndFlush();
 
     let committed = false;
     await act(async () => {
-      committed = await probe.enable('e1', 'o1');
+      committed = await probe.enable("e1", "o1");
     });
 
-    expect(enable).toHaveBeenCalledWith('e1', 'o1', undefined);
+    expect(enable).toHaveBeenCalledWith("e1", "o1", undefined);
     expect(committed).toBe(true);
     // The row UPDATED in place — no nameless ghost appended.
     expect(probe.roster).toHaveLength(1);
     expect(probe.roster[0]).toMatchObject({
-      employeeId: 'e1',
-      employeeName: 'Priya',
+      employeeId: "e1",
+      employeeName: "Priya",
       phone: PRIYA.phone,
       // The gate-relevant raw truth merged in (start date + office)…
-      attendanceStartDate: '2026-09-28',
-      officeId: 'o1',
-      officeName: 'HQ',
+      attendanceStartDate: "2026-09-28",
+      officeId: "o1",
+      officeName: "HQ",
       // …alongside the (module-flag) fields the BE returned.
       attendanceEnabled: true,
-      attendanceAccess: 'active',
+      attendanceAccess: "active",
     });
-    expect(probe.rowError('e1')).toBeNull();
+    expect(probe.rowError("e1")).toBeNull();
   });
 
-  it('an enable for an employee no longer on the roster falls back to a refetch (no ghost row)', async () => {
+  it("an enable for an employee no longer on the roster falls back to a refetch (no ghost row)", async () => {
     // Initial roster has Priya; a focus refetch while the PUT is in flight
     // (e.g. she was removed elsewhere) drops her — the merge must not
     // append her write state as a nameless ghost, it must refetch.
@@ -228,133 +228,132 @@ describe('enable — toggle-on', () => {
     await focusAndFlush();
 
     await act(async () => {
-      await probe.enable('e1', 'o1');
+      await probe.enable("e1", "o1");
       await flush(); // the fallback refetch is fire-and-forget
     });
 
     expect(list).toHaveBeenCalledTimes(3);
-    expect(probe.roster.map((r) => r.employeeId)).toEqual(['e1']);
+    expect(probe.roster.map((r) => r.employeeId)).toEqual(["e1"]);
   });
 
-  it('404 EMPLOYEE_NOT_FOUND records the row error AND refetches the roster (row gone)', async () => {
+  it("404 EMPLOYEE_NOT_FOUND records the row error AND refetches the roster (row gone)", async () => {
     list.mockResolvedValueOnce([PRIYA]);
     list.mockResolvedValueOnce([]); // the refetched roster without the row
     enable.mockRejectedValueOnce({
       status: 404,
-      code: 'ATTENDANCE_EMPLOYEE_NOT_FOUND',
+      code: "ATTENDANCE_EMPLOYEE_NOT_FOUND",
     });
     renderProbe();
     await focusAndFlush();
 
     await act(async () => {
-      await probe.enable('e1', 'o1');
+      await probe.enable("e1", "o1");
     });
 
     expect(enable).toHaveBeenCalledTimes(1);
     expect(list).toHaveBeenCalledTimes(2); // initial + the 404 refetch
     expect(probe.roster).toEqual([]);
-    expect(probe.rowError('e1')?.code).toBe('ATTENDANCE_EMPLOYEE_NOT_FOUND');
-    expect(probe.isRowPending('e1')).toBe(false);
+    expect(probe.rowError("e1")?.code).toBe("ATTENDANCE_EMPLOYEE_NOT_FOUND");
+    expect(probe.isRowPending("e1")).toBe(false);
   });
 
-  it('409 OFFICE_ARCHIVED records the row error and notifies the host (offices refetch)', async () => {
+  it("409 OFFICE_ARCHIVED records the row error and notifies the host (offices refetch)", async () => {
     const onOfficeArchived = jest.fn();
     list.mockResolvedValue([PRIYA]);
     enable.mockRejectedValue({
       status: 409,
-      code: 'ATTENDANCE_OFFICE_ARCHIVED',
+      code: "ATTENDANCE_OFFICE_ARCHIVED",
     });
     renderProbe({ today: TODAY, onOfficeArchived });
     await focusAndFlush();
 
     await act(async () => {
-      await probe.enable('e1', 'o1');
+      await probe.enable("e1", "o1");
     });
 
-    expect(probe.rowError('e1')?.code).toBe('ATTENDANCE_OFFICE_ARCHIVED');
+    expect(probe.rowError("e1")?.code).toBe("ATTENDANCE_OFFICE_ARCHIVED");
     expect(onOfficeArchived).toHaveBeenCalledTimes(1);
     expect(list).toHaveBeenCalledTimes(1); // no roster refetch for this branch
     expect(probe.roster[0].attendanceEnabled).toBe(false); // reverted-by-truth
   });
 
-  it('any other failure records the row error and leaves roster + host alone', async () => {
+  it("any other failure records the row error and leaves roster + host alone", async () => {
     const onOfficeArchived = jest.fn();
     list.mockResolvedValue([PRIYA]);
-    enable.mockRejectedValue({ status: 500, code: 'SERVER_ERROR' });
+    enable.mockRejectedValue({ status: 500, code: "SERVER_ERROR" });
     renderProbe({ today: TODAY, onOfficeArchived });
     await focusAndFlush();
 
     await act(async () => {
-      await probe.enable('e1', 'o1');
+      await probe.enable("e1", "o1");
     });
 
-    expect(probe.rowError('e1')?.status).toBe(500);
+    expect(probe.rowError("e1")?.status).toBe(500);
     expect(onOfficeArchived).not.toHaveBeenCalled();
     expect(list).toHaveBeenCalledTimes(1);
   });
 });
 
-describe('disable — toggle-off', () => {
-  it('merges the returned post-disable state (identity preserved)', async () => {
+describe("disable — toggle-off", () => {
+  it("merges the returned post-disable state (identity preserved)", async () => {
     list.mockResolvedValue([
-      row({ attendanceEnabled: true, officeId: 'o1', officeName: 'HQ' }),
+      row({ attendanceEnabled: true, officeId: "o1", officeName: "HQ" }),
     ]);
     disable.mockResolvedValue(
       writeState({
         attendanceEnabled: false,
-        attendanceAccess: 'history_only',
+        attendanceAccess: "history_only",
         officeId: null,
         officeName: null,
-      }),
+      })
     );
     renderProbe();
     await focusAndFlush();
 
     let committed = false;
     await act(async () => {
-      committed = await probe.disable('e1');
+      committed = await probe.disable("e1");
     });
 
-    expect(disable).toHaveBeenCalledWith('e1');
+    expect(disable).toHaveBeenCalledWith("e1");
     expect(committed).toBe(true);
     expect(probe.roster).toHaveLength(1);
     expect(probe.roster[0]).toMatchObject({
-      employeeId: 'e1',
-      employeeName: 'Priya',
+      employeeId: "e1",
+      employeeName: "Priya",
       attendanceEnabled: false,
-      attendanceAccess: 'history_only',
+      attendanceAccess: "history_only",
       officeId: null,
       officeName: null,
     });
   });
 
-  it('a failure records the row error and keeps the pre-write row', async () => {
+  it("a failure records the row error and keeps the pre-write row", async () => {
     list.mockResolvedValue([
-      row({ attendanceEnabled: true, officeId: 'o1', officeName: 'HQ' }),
+      row({ attendanceEnabled: true, officeId: "o1", officeName: "HQ" }),
     ]);
     disable.mockRejectedValue({
       status: 404,
-      code: 'ATTENDANCE_EMPLOYEE_NOT_FOUND',
+      code: "ATTENDANCE_EMPLOYEE_NOT_FOUND",
     });
     renderProbe();
     await focusAndFlush();
 
     await act(async () => {
-      await probe.disable('e1');
+      await probe.disable("e1");
     });
 
-    expect(probe.rowError('e1')?.status).toBe(404);
+    expect(probe.rowError("e1")?.status).toBe(404);
     // The 404 ALSO refetches — the row is gone server-side.
     expect(list).toHaveBeenCalledTimes(2);
   });
 });
 
-describe('per-row latch', () => {
-  it('a second call while a write is in flight does NOT fire a second PUT', async () => {
+describe("per-row latch", () => {
+  it("a second call while a write is in flight does NOT fire a second PUT", async () => {
     let release!: (v: EnrolmentWriteState) => void;
     enable.mockImplementation(
-      () =>
-        new Promise<EnrolmentWriteState>((resolve) => (release = resolve)),
+      () => new Promise<EnrolmentWriteState>((resolve) => (release = resolve))
     );
     list.mockResolvedValue([PRIYA]);
     renderProbe();
@@ -362,8 +361,8 @@ describe('per-row latch', () => {
 
     let secondResult: boolean | null = null;
     await act(async () => {
-      const first = probe.enable('e1', 'o1');
-      const second = probe.enable('e1', 'o1').then((v) => {
+      const first = probe.enable("e1", "o1");
+      const second = probe.enable("e1", "o1").then((v) => {
         secondResult = v; // the double-tap race loses
       });
       release(writeState({}));
@@ -374,14 +373,14 @@ describe('per-row latch', () => {
     expect(enable).toHaveBeenCalledTimes(1);
   });
 
-  it('the latch is PER-ROW — another employee toggles freely in parallel', async () => {
+  it("the latch is PER-ROW — another employee toggles freely in parallel", async () => {
     let releaseFirst!: (v: EnrolmentWriteState) => void;
     enable
       .mockImplementationOnce(
         () =>
           new Promise<EnrolmentWriteState>(
-            (resolve) => (releaseFirst = resolve),
-          ),
+            (resolve) => (releaseFirst = resolve)
+          )
       )
       .mockResolvedValueOnce(writeState({}));
     list.mockResolvedValue([PRIYA, RAMESH]);
@@ -389,181 +388,214 @@ describe('per-row latch', () => {
     await focusAndFlush();
 
     await act(async () => {
-      const priya = probe.enable('e1', 'o1');
-      const ramesh = probe.enable('e2', 'o1'); // different row — must fire
+      const priya = probe.enable("e1", "o1");
+      const ramesh = probe.enable("e2", "o1"); // different row — must fire
       releaseFirst(writeState({}));
       await Promise.all([priya, ramesh]);
     });
 
     expect(enable).toHaveBeenCalledTimes(2);
-    expect(enable).toHaveBeenCalledWith('e2', 'o1', undefined);
+    expect(enable).toHaveBeenCalledWith("e2", "o1", undefined);
     // Both merges landed on their own rows (identity preserved).
-    expect(probe.roster.map((r) => r.employeeName)).toEqual(['Priya', 'Ramesh']);
+    expect(probe.roster.map((r) => r.employeeName)).toEqual([
+      "Priya",
+      "Ramesh",
+    ]);
     expect(probe.roster.every((r) => r.attendanceEnabled)).toBe(true);
   });
 });
 
-describe('row errors', () => {
-  it('a row error is cleared by the NEXT write to that row', async () => {
+describe("row errors", () => {
+  it("a row error is cleared by the NEXT write to that row", async () => {
     list.mockResolvedValue([PRIYA]);
     enable
-      .mockRejectedValueOnce({ status: 500, code: 'SERVER_ERROR' })
-      .mockResolvedValueOnce(writeState({ attendanceStartDate: TODAY, officeId: 'o1', officeName: 'HQ' }));
+      .mockRejectedValueOnce({ status: 500, code: "SERVER_ERROR" })
+      .mockResolvedValueOnce(
+        writeState({
+          attendanceStartDate: TODAY,
+          officeId: "o1",
+          officeName: "HQ",
+        })
+      );
     renderProbe();
     await focusAndFlush();
 
     await act(async () => {
-      await probe.enable('e1', 'o1');
+      await probe.enable("e1", "o1");
     });
-    expect(probe.rowError('e1')?.status).toBe(500);
+    expect(probe.rowError("e1")?.status).toBe(500);
 
     await act(async () => {
-      await probe.enable('e1', 'o1');
+      await probe.enable("e1", "o1");
     });
-    expect(probe.rowError('e1')).toBeNull();
+    expect(probe.rowError("e1")).toBeNull();
     expect(enable).toHaveBeenCalledTimes(2);
   });
 
-  it('rows hold independent errors — one row failing never mutes another', async () => {
+  it("rows hold independent errors — one row failing never mutes another", async () => {
     list.mockResolvedValue([PRIYA, RAMESH]);
-    enable.mockRejectedValueOnce({ status: 409, code: 'ATTENDANCE_OFFICE_ARCHIVED' });
+    enable.mockRejectedValueOnce({
+      status: 409,
+      code: "ATTENDANCE_OFFICE_ARCHIVED",
+    });
     enable.mockResolvedValueOnce(writeState({}));
     renderProbe();
     await focusAndFlush();
 
     await act(async () => {
-      await probe.enable('e1', 'o1');
-      await probe.enable('e2', 'o1');
+      await probe.enable("e1", "o1");
+      await probe.enable("e2", "o1");
     });
 
-    expect(probe.rowError('e1')?.code).toBe('ATTENDANCE_OFFICE_ARCHIVED');
-    expect(probe.rowError('e2')).toBeNull();
+    expect(probe.rowError("e1")?.code).toBe("ATTENDANCE_OFFICE_ARCHIVED");
+    expect(probe.rowError("e2")).toBeNull();
   });
 });
 
-describe('enable — the 15-9 start date', () => {
-  it('a picked future date rides on the PUT; an undefined pick omits the param (server-default today)', async () => {
+describe("enable — the 15-9 start date", () => {
+  it("a picked future date rides on the PUT; an undefined pick omits the param (server-default today)", async () => {
     list.mockResolvedValue([PRIYA]);
-    enable.mockResolvedValue(writeState({ attendanceStartDate: '2026-11-01' }));
+    enable.mockResolvedValue(writeState({ attendanceStartDate: "2026-11-01" }));
     renderProbe();
     await focusAndFlush();
 
     await act(async () => {
-      await probe.enable('e1', 'o1', '2026-11-01');
-      await probe.enable('e1', 'o1', undefined);
+      await probe.enable("e1", "o1", "2026-11-01");
+      await probe.enable("e1", "o1", undefined);
     });
 
-    expect(enable).toHaveBeenNthCalledWith(1, 'e1', 'o1', '2026-11-01');
-    expect(enable).toHaveBeenNthCalledWith(2, 'e1', 'o1', undefined);
+    expect(enable).toHaveBeenNthCalledWith(1, "e1", "o1", "2026-11-01");
+    expect(enable).toHaveBeenNthCalledWith(2, "e1", "o1", undefined);
   });
 });
 
-describe('reassign — FR-6 with an explicit effective date (15-9)', () => {
+describe("reassign — FR-6 with an explicit effective date (15-9)", () => {
   const COVERING = row({
     attendanceStartDate: TODAY,
-    officeId: 'o1',
-    officeName: 'HQ',
+    officeId: "o1",
+    officeName: "HQ",
   });
 
-  it('merges the post-write state and records a SCHEDULED MOVE for a future effectiveFrom', async () => {
+  it("merges the post-write state and records a SCHEDULED MOVE for a future effectiveFrom", async () => {
     list.mockResolvedValue([COVERING]);
     // A future move's write response still carries the CURRENT covering
     // office (the view cannot see the future) — that is why the note exists.
-    reassign.mockResolvedValue(writeState({ attendanceStartDate: TODAY, officeId: 'o1', officeName: 'HQ' }));
+    reassign.mockResolvedValue(
+      writeState({
+        attendanceStartDate: TODAY,
+        officeId: "o1",
+        officeName: "HQ",
+      })
+    );
     renderProbe();
     await focusAndFlush();
 
     let committed = false;
     await act(async () => {
-      committed = await probe.reassign('e1', 'o2', '2026-11-01');
+      committed = await probe.reassign("e1", "o2", "2026-11-01");
     });
 
-    expect(reassign).toHaveBeenCalledWith('e1', 'o2', '2026-11-01');
+    expect(reassign).toHaveBeenCalledWith("e1", "o2", "2026-11-01");
     expect(committed).toBe(true);
-    expect(probe.scheduledMove('e1')).toEqual({
-      officeId: 'o2',
-      effectiveFrom: '2026-11-01',
+    expect(probe.scheduledMove("e1")).toEqual({
+      officeId: "o2",
+      effectiveFrom: "2026-11-01",
     });
   });
 
-  it('a today-dated reassign records NO move (row truth updates from the merge)', async () => {
+  it("a today-dated reassign records NO move (row truth updates from the merge)", async () => {
     list.mockResolvedValue([COVERING]);
-    reassign.mockResolvedValue(writeState({ attendanceStartDate: TODAY, officeId: 'o2', officeName: 'Branch' }));
+    reassign.mockResolvedValue(
+      writeState({
+        attendanceStartDate: TODAY,
+        officeId: "o2",
+        officeName: "Branch",
+      })
+    );
     renderProbe();
     await focusAndFlush();
 
     await act(async () => {
-      await probe.reassign('e1', 'o2', TODAY);
+      await probe.reassign("e1", "o2", TODAY);
     });
 
-    expect(probe.scheduledMove('e1')).toBeNull();
-    expect(probe.roster[0]).toMatchObject({ officeId: 'o2', officeName: 'Branch' });
+    expect(probe.scheduledMove("e1")).toBeNull();
+    expect(probe.roster[0]).toMatchObject({
+      officeId: "o2",
+      officeName: "Branch",
+    });
   });
 
-  it('the move clears once a refetch shows its office covering today (it took effect)', async () => {
+  it("the move clears once a refetch shows its office covering today (it took effect)", async () => {
     list.mockResolvedValueOnce([COVERING]);
-    reassign.mockResolvedValue(writeState({ attendanceStartDate: TODAY, officeId: 'o1' }));
+    reassign.mockResolvedValue(
+      writeState({ attendanceStartDate: TODAY, officeId: "o1" })
+    );
     renderProbe();
     await focusAndFlush();
     await act(async () => {
-      await probe.reassign('e1', 'o2', '2026-11-01');
+      await probe.reassign("e1", "o2", "2026-11-01");
     });
-    expect(probe.scheduledMove('e1')).not.toBeNull();
+    expect(probe.scheduledMove("e1")).not.toBeNull();
 
     // The move date has passed; the next focus refetch shows office o2
     // covering today — the note is now redundant (the row says it itself).
     list.mockResolvedValue([
-      row({ attendanceStartDate: TODAY, officeId: 'o2', officeName: 'Branch' }),
+      row({ attendanceStartDate: TODAY, officeId: "o2", officeName: "Branch" }),
     ]);
     await focusAndFlush();
-    expect(probe.scheduledMove('e1')).toBeNull();
+    expect(probe.scheduledMove("e1")).toBeNull();
   });
 
-  it('a later enable or disable supersedes the move', async () => {
+  it("a later enable or disable supersedes the move", async () => {
     list.mockResolvedValue([COVERING]);
-    reassign.mockResolvedValue(writeState({ attendanceStartDate: TODAY, officeId: 'o1' }));
+    reassign.mockResolvedValue(
+      writeState({ attendanceStartDate: TODAY, officeId: "o1" })
+    );
     enable.mockResolvedValue(writeState({ attendanceStartDate: TODAY }));
     renderProbe();
     await focusAndFlush();
 
     await act(async () => {
-      await probe.reassign('e1', 'o2', '2026-11-01');
+      await probe.reassign("e1", "o2", "2026-11-01");
     });
-    expect(probe.scheduledMove('e1')).not.toBeNull();
+    expect(probe.scheduledMove("e1")).not.toBeNull();
 
     await act(async () => {
-      await probe.enable('e1', 'o2');
+      await probe.enable("e1", "o2");
     });
-    expect(probe.scheduledMove('e1')).toBeNull();
+    expect(probe.scheduledMove("e1")).toBeNull();
 
     await act(async () => {
-      await probe.reassign('e1', 'o2', '2026-11-01');
+      await probe.reassign("e1", "o2", "2026-11-01");
     });
-    expect(probe.scheduledMove('e1')).not.toBeNull();
+    expect(probe.scheduledMove("e1")).not.toBeNull();
 
     await act(async () => {
-      await probe.disable('e1');
+      await probe.disable("e1");
     });
-    expect(probe.scheduledMove('e1')).toBeNull();
+    expect(probe.scheduledMove("e1")).toBeNull();
   });
 
-  it('422 ASSIGNMENT_NOT_ENROLLED records the row error AND refetches (the enrolment moved under the write)', async () => {
+  it("422 ASSIGNMENT_NOT_ENROLLED records the row error AND refetches (the enrolment moved under the write)", async () => {
     list.mockResolvedValueOnce([COVERING]);
     list.mockResolvedValueOnce([]);
     reassign.mockRejectedValueOnce({
       status: 422,
-      code: 'ATTENDANCE_ASSIGNMENT_NOT_ENROLLED',
+      code: "ATTENDANCE_ASSIGNMENT_NOT_ENROLLED",
     });
     renderProbe();
     await focusAndFlush();
 
     await act(async () => {
-      await probe.reassign('e1', 'o2', TODAY);
+      await probe.reassign("e1", "o2", TODAY);
     });
 
     expect(list).toHaveBeenCalledTimes(2);
-    expect(probe.rowError('e1')?.code).toBe('ATTENDANCE_ASSIGNMENT_NOT_ENROLLED');
-    expect(probe.isRowPending('e1')).toBe(false);
-    expect(probe.scheduledMove('e1')).toBeNull();
+    expect(probe.rowError("e1")?.code).toBe(
+      "ATTENDANCE_ASSIGNMENT_NOT_ENROLLED"
+    );
+    expect(probe.isRowPending("e1")).toBe(false);
+    expect(probe.scheduledMove("e1")).toBeNull();
   });
 });

@@ -3,15 +3,15 @@
  * Offices screen (user-approved sample design, 2026-09-28), with live
  * counts per segment.
  */
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { colors, radius, spacing, typography } from '../../../theme';
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { colors, radius, spacing, typography } from "../../../theme";
 
-export type OfficeSegment = 'all' | 'active' | 'archived';
+export type OfficeSegment = "all" | "active" | "archived";
 
 const SEGMENTS: ReadonlyArray<{ key: OfficeSegment; label: string }> = [
-  { key: 'all', label: 'All' },
-  { key: 'active', label: 'Active' },
-  { key: 'archived', label: 'Archived' },
+  { key: "all", label: "All" },
+  { key: "active", label: "Active" },
+  { key: "archived", label: "Archived" },
 ];
 
 type Props = {
@@ -31,12 +31,13 @@ export function OfficeSegmentTabs({
     <View
       style={styles.tabs}
       accessibilityRole="tablist"
-      accessibilityLabel="Filter offices">
+      accessibilityLabel="Filter offices"
+    >
       {SEGMENTS.map(({ key, label }) => {
         const count =
-          key === 'all'
+          key === "all"
             ? activeCount + archivedCount
-            : key === 'active'
+            : key === "active"
               ? activeCount
               : archivedCount;
         const selected = segment === key;
@@ -47,7 +48,8 @@ export function OfficeSegmentTabs({
             accessibilityLabel={`Show ${label.toLowerCase()} offices (${count})`}
             accessibilityState={{ selected }}
             onPress={() => onSelect(key)}
-            style={[styles.tab, selected && styles.tabSelected]}>
+            style={[styles.tab, selected && styles.tabSelected]}
+          >
             <Text style={[styles.tabText, selected && styles.tabTextSelected]}>
               {label} ({count})
             </Text>
@@ -60,7 +62,7 @@ export function OfficeSegmentTabs({
 
 const styles = StyleSheet.create({
   tabs: {
-    flexDirection: 'row',
+    flexDirection: "row",
     backgroundColor: colors.surfaceSunken,
     borderRadius: radius.lg,
     padding: 3,
@@ -69,8 +71,8 @@ const styles = StyleSheet.create({
   tab: {
     flex: 1,
     minHeight: 36,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     borderRadius: radius.md,
   },
   tabSelected: {
@@ -78,7 +80,7 @@ const styles = StyleSheet.create({
   },
   tabText: {
     ...typography.bodySm,
-    fontWeight: '600',
+    fontWeight: "600",
     color: colors.textMuted,
   },
   tabTextSelected: {

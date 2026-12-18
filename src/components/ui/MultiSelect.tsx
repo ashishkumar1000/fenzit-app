@@ -5,7 +5,7 @@
  *
  * options: array of { value, label } or plain strings — same shape as Select.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useState } from "react";
 import {
   FlatList,
   Keyboard,
@@ -17,13 +17,24 @@ import {
   View,
   type StyleProp,
   type ViewStyle,
-} from 'react-native';
-import { Check, Search } from 'lucide-react-native';
-import { colors, radius, shadow, spacing, touch, typography } from '../../theme';
-import { FloatingLabel } from './FloatingLabel';
-import { Input } from './Input';
+} from "react-native";
+import { Check, Search } from "lucide-react-native";
+import {
+  colors,
+  radius,
+  shadow,
+  spacing,
+  touch,
+  typography,
+} from "../../theme";
+import { FloatingLabel } from "./FloatingLabel";
+import { Input } from "./Input";
 
-type Option = { value: string; label: string; /** Stays visible while searching (e.g. "Others"). */ pinned?: boolean };
+type Option = {
+  value: string;
+  label: string;
+  /** Stays visible while searching (e.g. "Others"). */ pinned?: boolean;
+};
 /** Space kept clear at the top of the screen (status bar and a margin) while the keyboard is open. */
 const SHEET_TOP_CLEARANCE = 56;
 type RawOption = string | Option;
@@ -47,7 +58,7 @@ export type MultiSelectProps = {
 };
 
 const normalize = (o: RawOption): Option =>
-  typeof o === 'string' ? { value: o, label: o } : o;
+  typeof o === "string" ? { value: o, label: o } : o;
 
 function Chevron() {
   return (
@@ -63,15 +74,15 @@ export function MultiSelect({
   value,
   onChange,
   options,
-  placeholder = 'Select…',
+  placeholder = "Select…",
   floatingLabel = true,
-  helper = '',
+  helper = "",
   disabled = false,
   style,
   searchable = false,
 }: MultiSelectProps) {
   const [open, setOpen] = useState(false);
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState("");
   // The picker is a separate Modal window on Android, so the keyboard does not
   // push it up on its own. While it is searchable and the keyboard is open,
   // lift the sheet by the keyboard's height so the search box and Done stay visible.
@@ -85,10 +96,12 @@ export function MultiSelect({
     : undefined;
   useEffect(() => {
     if (!searchable) return;
-    const show = Keyboard.addListener('keyboardDidShow', e =>
-      setKeyboardHeight(e.endCoordinates.height),
+    const show = Keyboard.addListener("keyboardDidShow", (e) =>
+      setKeyboardHeight(e.endCoordinates.height)
     );
-    const hide = Keyboard.addListener('keyboardDidHide', () => setKeyboardHeight(0));
+    const hide = Keyboard.addListener("keyboardDidHide", () =>
+      setKeyboardHeight(0)
+    );
     return () => {
       show.remove();
       hide.remove();
@@ -99,7 +112,9 @@ export function MultiSelect({
   // instead of crashing the whole screen on `.includes` of undefined.
   const selectedValues = value ?? [];
   const opts = options.map(normalize);
-  const selectedLabels = opts.filter(o => selectedValues.includes(o.value)).map(o => o.label);
+  const selectedLabels = opts
+    .filter((o) => selectedValues.includes(o.value))
+    .map((o) => o.label);
 
   const summary =
     selectedLabels.length === 0
@@ -111,15 +126,17 @@ export function MultiSelect({
   const trimmedQuery = query.trim().toLowerCase();
   const visibleOpts =
     searchable && trimmedQuery
-      ? opts.filter(o => o.pinned || o.label.toLowerCase().includes(trimmedQuery))
+      ? opts.filter(
+          (o) => o.pinned || o.label.toLowerCase().includes(trimmedQuery)
+        )
       : opts;
   const hasSearchMatch = opts.some(
-    o => !o.pinned && o.label.toLowerCase().includes(trimmedQuery),
+    (o) => !o.pinned && o.label.toLowerCase().includes(trimmedQuery)
   );
 
   const closeSheet = () => {
     setOpen(false);
-    setQuery('');
+    setQuery("");
   };
 
   const noMatchNode =
@@ -130,15 +147,16 @@ export function MultiSelect({
   const toggle = (optionValue: string) => {
     onChange(
       selectedValues.includes(optionValue)
-        ? selectedValues.filter(v => v !== optionValue)
-        : [...selectedValues, optionValue],
+        ? selectedValues.filter((v) => v !== optionValue)
+        : [...selectedValues, optionValue]
     );
   };
 
   return (
-
     <View style={[styles.wrap, style]}>
-      {label && !floatingLabel ? <Text style={styles.label}>{label}</Text> : null}
+      {label && !floatingLabel ? (
+        <Text style={styles.label}>{label}</Text>
+      ) : null}
 
       <Pressable
         accessibilityRole="button"
@@ -148,11 +166,20 @@ export function MultiSelect({
         style={[
           styles.field,
           floatingLabel && label ? styles.fieldLarge : null,
-          { backgroundColor: disabled ? colors.surfaceSunken : colors.surfaceCard },
-        ]}>
+          {
+            backgroundColor: disabled
+              ? colors.surfaceSunken
+              : colors.surfaceCard,
+          },
+        ]}
+      >
         <Text
           numberOfLines={1}
-          style={[styles.valueText, selectedLabels.length === 0 && styles.placeholderText]}>
+          style={[
+            styles.valueText,
+            selectedLabels.length === 0 && styles.placeholderText,
+          ]}
+        >
           {summary}
         </Text>
         <Chevron />
@@ -171,15 +198,19 @@ export function MultiSelect({
         visible={open}
         transparent
         animationType="fade"
-        onRequestClose={closeSheet}>
+        onRequestClose={closeSheet}
+      >
         <Pressable style={styles.backdrop} onPress={closeSheet}>
           <Pressable
             style={[
               styles.sheet,
               { marginBottom: keyboardHeight },
-              sheetMaxHeight !== undefined ? { maxHeight: sheetMaxHeight } : null,
+              sheetMaxHeight !== undefined
+                ? { maxHeight: sheetMaxHeight }
+                : null,
             ]}
-            onPress={e => e.stopPropagation()}>
+            onPress={(e) => e.stopPropagation()}
+          >
             {label ? <Text style={styles.sheetTitle}>{label}</Text> : null}
             {searchable ? (
               <View style={styles.searchWrap}>
@@ -188,7 +219,13 @@ export function MultiSelect({
                   value={query}
                   onChangeText={setQuery}
                   autoCorrect={false}
-                  leadingIcon={<Search size={18} color={colors.textMuted} strokeWidth={2} />}
+                  leadingIcon={
+                    <Search
+                      size={18}
+                      color={colors.textMuted}
+                      strokeWidth={2}
+                    />
+                  }
                 />
               </View>
             ) : null}
@@ -196,7 +233,7 @@ export function MultiSelect({
               data={visibleOpts}
               keyboardShouldPersistTaps="handled"
               ListHeaderComponent={noMatchNode}
-              keyExtractor={o => o.value}
+              keyExtractor={(o) => o.value}
               renderItem={({ item }) => {
                 const isSelected = selectedValues.includes(item.value);
                 return (
@@ -205,13 +242,28 @@ export function MultiSelect({
                     style={styles.optionRow}
                     accessibilityRole="checkbox"
                     accessibilityLabel={item.label}
-                    accessibilityState={{ checked: isSelected }}>
-                    <View style={[styles.checkbox, isSelected && styles.checkboxChecked]}>
+                    accessibilityState={{ checked: isSelected }}
+                  >
+                    <View
+                      style={[
+                        styles.checkbox,
+                        isSelected && styles.checkboxChecked,
+                      ]}
+                    >
                       {isSelected ? (
-                        <Check size={14} color={colors.onPrimary} strokeWidth={3} />
+                        <Check
+                          size={14}
+                          color={colors.onPrimary}
+                          strokeWidth={3}
+                        />
                       ) : null}
                     </View>
-                    <Text style={[styles.optionText, isSelected && styles.optionTextSelected]}>
+                    <Text
+                      style={[
+                        styles.optionText,
+                        isSelected && styles.optionTextSelected,
+                      ]}
+                    >
                       {item.label}
                     </Text>
                   </Pressable>
@@ -229,12 +281,12 @@ export function MultiSelect({
 }
 
 const styles = StyleSheet.create({
-  wrap: { gap: 6, width: '100%' },
+  wrap: { gap: 6, width: "100%" },
   label: { ...typography.label, color: colors.textStrong },
   field: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     height: touch.comfort,
     paddingHorizontal: 14,
     borderWidth: 1,
@@ -248,28 +300,33 @@ const styles = StyleSheet.create({
   placeholderText: { color: colors.textMuted },
   helper: { ...typography.caption, color: colors.textMuted },
 
-  chevron: { width: 14, height: 14, alignItems: 'center', justifyContent: 'center' },
+  chevron: {
+    width: 14,
+    height: 14,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   chevronBarLeft: {
-    position: 'absolute',
+    position: "absolute",
     width: 9,
     height: 2,
     borderRadius: 1,
     backgroundColor: colors.textMuted,
-    transform: [{ translateX: -3 }, { rotate: '45deg' }],
+    transform: [{ translateX: -3 }, { rotate: "45deg" }],
   },
   chevronBarRight: {
-    position: 'absolute',
+    position: "absolute",
     width: 9,
     height: 2,
     borderRadius: 1,
     backgroundColor: colors.textMuted,
-    transform: [{ translateX: 3 }, { rotate: '-45deg' }],
+    transform: [{ translateX: 3 }, { rotate: "-45deg" }],
   },
 
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(17,24,39,0.4)',
-    justifyContent: 'flex-end',
+    backgroundColor: "rgba(17,24,39,0.4)",
+    justifyContent: "flex-end",
   },
   sheet: {
     backgroundColor: colors.surfaceCard,
@@ -278,7 +335,7 @@ const styles = StyleSheet.create({
     paddingTop: spacing.s4,
     paddingBottom: spacing.s8,
     paddingHorizontal: spacing.s4,
-    maxHeight: '70%',
+    maxHeight: "70%",
     ...shadow.sheet,
   },
   sheetTitle: {
@@ -293,8 +350,8 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.s3,
   },
   optionRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s3,
     minHeight: touch.comfort,
     borderBottomWidth: 1,
@@ -306,26 +363,26 @@ const styles = StyleSheet.create({
     borderRadius: radius.sm,
     borderWidth: 1.5,
     borderColor: colors.borderDefault,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   checkboxChecked: {
     backgroundColor: colors.primary,
     borderColor: colors.primary,
   },
   optionText: { ...typography.body, color: colors.textBody },
-  optionTextSelected: { color: colors.primary, fontWeight: '600' },
+  optionTextSelected: { color: colors.primary, fontWeight: "600" },
   doneButton: {
     marginTop: spacing.s3,
     height: touch.comfort,
     borderRadius: radius.md,
     backgroundColor: colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   doneButtonText: {
     ...typography.body,
     color: colors.onPrimary,
-    fontWeight: '600',
+    fontWeight: "600",
   },
 });

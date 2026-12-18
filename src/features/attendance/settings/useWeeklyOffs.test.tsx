@@ -4,23 +4,23 @@
  * Mirrors `useOffices.test.tsx`'s latest-wins guard pattern so a slow
  * earlier refetch can't clobber a newer one.
  */
-jest.mock('@react-navigation/native', () => ({
+jest.mock("@react-navigation/native", () => ({
   useFocusEffect: jest.fn(),
 }));
 
-jest.mock('../../../services', () => ({
+jest.mock("../../../services", () => ({
   weeklyOffsService: {
     getDefault: jest.fn(),
     setDefault: jest.fn(),
   },
 }));
 
-import type ReactTestRenderer from 'react-test-renderer';
-import { act, create } from 'react-test-renderer';
-import { useFocusEffect } from '@react-navigation/native';
-import { weeklyOffsService } from '../../../services';
-import type { WeeklyOffDefaultResponse } from '../../../services';
-import { useWeeklyOffs } from './useWeeklyOffs';
+import type ReactTestRenderer from "react-test-renderer";
+import { act, create } from "react-test-renderer";
+import { useFocusEffect } from "@react-navigation/native";
+import { weeklyOffsService } from "../../../services";
+import type { WeeklyOffDefaultResponse } from "../../../services";
+import { useWeeklyOffs } from "./useWeeklyOffs";
 
 const svc = weeklyOffsService as unknown as {
   getDefault: jest.Mock;
@@ -70,21 +70,18 @@ beforeEach(() => {
 });
 
 function apiError() {
-  return { status: 500, code: 'INTERNAL', message: 'boom', details: null };
+  return { status: 500, code: "INTERNAL", message: "boom", details: null };
 }
 function view(days: number[], validFrom: string) {
   return { days, validFrom, validTo: null };
 }
 
-describe('initial fetch', () => {
-  it('focus fires the GET and exposes default/next/history', async () => {
+describe("initial fetch", () => {
+  it("focus fires the GET and exposes default/next/history", async () => {
     const payload = {
-      default: view([7], '2026-09-27'),
-      next: view([6, 7], '2026-09-28'),
-      history: [
-        view([7], '2026-09-27'),
-        view([6, 7], '2026-09-28'),
-      ],
+      default: view([7], "2026-09-27"),
+      next: view([6, 7], "2026-09-28"),
+      history: [view([7], "2026-09-27"), view([6, 7], "2026-09-28")],
     };
     svc.getDefault.mockResolvedValueOnce(payload);
     renderProbe();
@@ -98,8 +95,12 @@ describe('initial fetch', () => {
     expect(probe.error).toBeNull();
   });
 
-  it('surfaces an ApiError WITHOUT clearing the previous rows', async () => {
-    svc.getDefault.mockResolvedValueOnce({ default: view([7], '2026-09-27'), next: null, history: [] });
+  it("surfaces an ApiError WITHOUT clearing the previous rows", async () => {
+    svc.getDefault.mockResolvedValueOnce({
+      default: view([7], "2026-09-27"),
+      next: null,
+      history: [],
+    });
     renderProbe();
     await focusAndFlush();
 
@@ -108,11 +109,11 @@ describe('initial fetch', () => {
     await focusAndFlush();
 
     expect(probe.error).toBe(err);
-    expect(probe.defaultView).toEqual(view([7], '2026-09-27'));
+    expect(probe.defaultView).toEqual(view([7], "2026-09-27"));
     expect(probe.isLoading).toBe(false);
   });
 
-  it('a FIRST-fetch rejection leaves hasLoaded=false', async () => {
+  it("a FIRST-fetch rejection leaves hasLoaded=false", async () => {
     svc.getDefault.mockRejectedValueOnce(apiError());
     renderProbe();
     await focusAndFlush();
@@ -123,9 +124,13 @@ describe('initial fetch', () => {
   });
 });
 
-describe('focus refresh', () => {
-  it('every focus refetches', async () => {
-    svc.getDefault.mockResolvedValue({ default: null, next: null, history: [] });
+describe("focus refresh", () => {
+  it("every focus refetches", async () => {
+    svc.getDefault.mockResolvedValue({
+      default: null,
+      next: null,
+      history: [],
+    });
     renderProbe();
     await focusAndFlush();
     await focusAndFlush();
@@ -133,8 +138,12 @@ describe('focus refresh', () => {
     expect(svc.getDefault).toHaveBeenCalledTimes(3);
   });
 
-  it('refresh() forces another GET', async () => {
-    svc.getDefault.mockResolvedValue({ default: null, next: null, history: [] });
+  it("refresh() forces another GET", async () => {
+    svc.getDefault.mockResolvedValue({
+      default: null,
+      next: null,
+      history: [],
+    });
     renderProbe();
     await focusAndFlush();
 
@@ -147,9 +156,13 @@ describe('focus refresh', () => {
   });
 });
 
-describe('saveDefault', () => {
-  it('on success: PUT fires, the GET re-fetch canonicalises the rows, isSaving flips back, saveError stays null', async () => {
-    svc.getDefault.mockResolvedValueOnce({ default: null, next: null, history: [] });
+describe("saveDefault", () => {
+  it("on success: PUT fires, the GET re-fetch canonicalises the rows, isSaving flips back, saveError stays null", async () => {
+    svc.getDefault.mockResolvedValueOnce({
+      default: null,
+      next: null,
+      history: [],
+    });
     renderProbe();
     await focusAndFlush();
 
@@ -157,20 +170,20 @@ describe('saveDefault', () => {
     // P5): the re-fetched GET is what the hook keeps, so a stale in-flight
     // focus GET can never overwrite what was just saved.
     const saved = {
-      default: view([1, 7], '2026-09-27'),
+      default: view([1, 7], "2026-09-27"),
       next: null,
-      history: [view([1, 7], '2026-09-27')],
+      history: [view([1, 7], "2026-09-27")],
     };
     svc.setDefault.mockResolvedValueOnce(saved);
     svc.getDefault.mockResolvedValueOnce(saved);
 
     await act(async () => {
-      await probe.saveDefault({ days: [1, 7], effectiveFrom: '2026-09-27' });
+      await probe.saveDefault({ days: [1, 7], effectiveFrom: "2026-09-27" });
     });
 
     expect(svc.setDefault).toHaveBeenCalledWith({
       days: [1, 7],
-      effectiveFrom: '2026-09-27',
+      effectiveFrom: "2026-09-27",
     });
     // Focus GET + the save's own re-fetch.
     expect(svc.getDefault).toHaveBeenCalledTimes(2);
@@ -179,15 +192,19 @@ describe('saveDefault', () => {
     expect(probe.saveError).toBeNull();
   });
 
-  it('on success with a FAILED re-fetch, the PUT echo is seeded and the save is not masked as failed', async () => {
-    svc.getDefault.mockResolvedValueOnce({ default: null, next: null, history: [] });
+  it("on success with a FAILED re-fetch, the PUT echo is seeded and the save is not masked as failed", async () => {
+    svc.getDefault.mockResolvedValueOnce({
+      default: null,
+      next: null,
+      history: [],
+    });
     renderProbe();
     await focusAndFlush();
 
     const saved = {
-      default: view([2], '2026-09-27'),
+      default: view([2], "2026-09-27"),
       next: null,
-      history: [view([2], '2026-09-27')],
+      history: [view([2], "2026-09-27")],
     };
     svc.setDefault.mockResolvedValueOnce(saved);
     svc.getDefault.mockRejectedValueOnce(apiError());
@@ -213,28 +230,37 @@ describe('saveDefault', () => {
     expect(probe.isSaving).toBe(false);
   });
 
-  it('on failure: saveError surfaces, the hook rethrows, isSaving flips back, rows stay', async () => {
-    svc.getDefault.mockResolvedValueOnce({ default: view([7], '2026-09-27'), next: null, history: [] });
+  it("on failure: saveError surfaces, the hook rethrows, isSaving flips back, rows stay", async () => {
+    svc.getDefault.mockResolvedValueOnce({
+      default: view([7], "2026-09-27"),
+      next: null,
+      history: [],
+    });
     renderProbe();
     await focusAndFlush();
 
-    const err = { status: 422, code: 'VALIDATION_ERROR', message: 'bad', details: null };
+    const err = {
+      status: 422,
+      code: "VALIDATION_ERROR",
+      message: "bad",
+      details: null,
+    };
     svc.setDefault.mockRejectedValueOnce(err);
 
     await act(async () => {
       await expect(
-        probe.saveDefault({ days: [1, 2, 3, 4, 5, 6, 7] }),
+        probe.saveDefault({ days: [1, 2, 3, 4, 5, 6, 7] })
       ).rejects.toBe(err);
     });
 
     expect(probe.saveError).toBe(err);
     expect(probe.isSaving).toBe(false);
     // Rows are NOT cleared on a failed save — the form stays populated.
-    expect(probe.defaultView).toEqual(view([7], '2026-09-27'));
+    expect(probe.defaultView).toEqual(view([7], "2026-09-27"));
   });
 });
 
-describe('SWR snapshot primer', () => {
+describe("SWR snapshot primer", () => {
   // Fresh module state helper: the snapshot is module-scoped, so these tests
   // write their own payloads and never rely on earlier tests' rows — except
   // the last one, which pins the hasLoadedRef guard AGAINST a snapshot that
@@ -247,7 +273,7 @@ describe('SWR snapshot primer', () => {
     };
   }
 
-  it('paints the just-saved rows on another instance refocus before its GET resolves', async () => {
+  it("paints the just-saved rows on another instance refocus before its GET resolves", async () => {
     // The real sequence: the wizard (instance 2) loads its stale view, the
     // editor (instance 1) then saves — the save's re-fetch writes the
     // module snapshot — and the wizard's next focus paints the saved rows
@@ -270,11 +296,11 @@ describe('SWR snapshot primer', () => {
     await focusAndFlush();
     expect(probe.defaultView).toBeNull();
 
-    const saved = savedResponse([7], '2027-03-07');
+    const saved = savedResponse([7], "2027-03-07");
     svc.setDefault.mockResolvedValueOnce(saved);
     svc.getDefault.mockResolvedValueOnce(saved);
     await act(async () => {
-      await editor.saveDefault({ days: [7], effectiveFrom: '2027-03-07' });
+      await editor.saveDefault({ days: [7], effectiveFrom: "2027-03-07" });
     });
 
     // The wizard's next focus: the GET is still pending, but the just-saved
@@ -282,19 +308,22 @@ describe('SWR snapshot primer', () => {
     // probe is the global `probe`: its render is the newest.)
     let resolveGet!: (v: unknown) => void;
     svc.getDefault.mockImplementationOnce(
-      () => new Promise((resolve) => { resolveGet = resolve; }),
+      () =>
+        new Promise((resolve) => {
+          resolveGet = resolve;
+        })
     );
     fireFocus();
-    expect(probe.defaultView).toEqual(view([7], '2027-03-07'));
+    expect(probe.defaultView).toEqual(view([7], "2027-03-07"));
 
     await act(async () => {
       resolveGet(saved);
       await flush();
     });
-    expect(probe.defaultView).toEqual(view([7], '2027-03-07'));
+    expect(probe.defaultView).toEqual(view([7], "2027-03-07"));
   });
 
-  it('the post-save ECHO fallback primes the snapshot too', async () => {
+  it("the post-save ECHO fallback primes the snapshot too", async () => {
     svc.getDefault.mockResolvedValueOnce({
       default: null,
       next: null,
@@ -315,26 +344,29 @@ describe('SWR snapshot primer', () => {
 
     // The save's canonical re-fetch FAILS: the echo is seeded AND is the
     // freshest known truth, so the refocus paints it.
-    const echo = savedResponse([2], '2027-03-07');
+    const echo = savedResponse([2], "2027-03-07");
     svc.setDefault.mockResolvedValueOnce(echo);
     svc.getDefault.mockRejectedValueOnce(apiError());
     await act(async () => {
-      await editor.saveDefault({ days: [2], effectiveFrom: '2027-03-07' });
+      await editor.saveDefault({ days: [2], effectiveFrom: "2027-03-07" });
     });
 
     let resolveGet!: (v: unknown) => void;
     svc.getDefault.mockImplementationOnce(
-      () => new Promise((resolve) => { resolveGet = resolve; }),
+      () =>
+        new Promise((resolve) => {
+          resolveGet = resolve;
+        })
     );
     fireFocus();
-    expect(probe.defaultView).toEqual(view([2], '2027-03-07'));
+    expect(probe.defaultView).toEqual(view([2], "2027-03-07"));
     await act(async () => {
       resolveGet(echo);
       await flush();
     });
   });
 
-  it('a snapshot older than the TTL does not prime', async () => {
+  it("a snapshot older than the TTL does not prime", async () => {
     // The editor loads, then saves — writing the snapshot at real time T.
     svc.getDefault.mockResolvedValueOnce({
       default: null,
@@ -344,11 +376,11 @@ describe('SWR snapshot primer', () => {
     const editorRenderer = renderProbe();
     const editor = probe;
     await focusAndFlush();
-    const saved = savedResponse([7], '2027-03-07');
+    const saved = savedResponse([7], "2027-03-07");
     svc.setDefault.mockResolvedValueOnce(saved);
     svc.getDefault.mockResolvedValueOnce(saved);
     await act(async () => {
-      await editor.saveDefault({ days: [7], effectiveFrom: '2027-03-07' });
+      await editor.saveDefault({ days: [7], effectiveFrom: "2027-03-07" });
     });
 
     // The editor unmounts, then 31 seconds pass: the snapshot is past the
@@ -374,7 +406,10 @@ describe('SWR snapshot primer', () => {
       // snapshot.
       let resolveGet!: (v: unknown) => void;
       svc.getDefault.mockImplementationOnce(
-        () => new Promise((resolve) => { resolveGet = resolve; }),
+        () =>
+          new Promise((resolve) => {
+            resolveGet = resolve;
+          })
       );
       fireFocus();
       expect(probe.defaultView).toBeNull();
@@ -388,36 +423,42 @@ describe('SWR snapshot primer', () => {
     }
   });
 
-  it('a FIRST fetch never primes, even when a snapshot exists', async () => {
+  it("a FIRST fetch never primes, even when a snapshot exists", async () => {
     // Runs after the tests above, so a snapshot is guaranteed to exist —
     // the hasLoadedRef guard is what keeps the first fetch honest, not the
     // snapshot's absence.
     let resolveGet!: (v: unknown) => void;
     svc.getDefault.mockImplementationOnce(
-      () => new Promise((resolve) => { resolveGet = resolve; }),
+      () =>
+        new Promise((resolve) => {
+          resolveGet = resolve;
+        })
     );
     renderProbe();
     fireFocus();
     expect(probe.hasLoaded).toBe(false);
     expect(probe.defaultView).toBeNull();
     await act(async () => {
-      resolveGet(savedResponse([3], '2027-03-07'));
+      resolveGet(savedResponse([3], "2027-03-07"));
       await flush();
     });
-    expect(probe.defaultView).toEqual(view([3], '2027-03-07'));
+    expect(probe.defaultView).toEqual(view([3], "2027-03-07"));
   });
 });
 
-describe('latest-wins guard', () => {
-  it('a slow earlier refetch does not overwrite a newer one', async () => {
+describe("latest-wins guard", () => {
+  it("a slow earlier refetch does not overwrite a newer one", async () => {
     let resolveFirst!: (v: unknown) => void;
     svc.getDefault.mockImplementationOnce(
-      () => new Promise((resolve) => { resolveFirst = resolve; }),
+      () =>
+        new Promise((resolve) => {
+          resolveFirst = resolve;
+        })
     );
     svc.getDefault.mockResolvedValueOnce({
-      default: view([2], '2026-09-27'),
+      default: view([2], "2026-09-27"),
       next: null,
-      history: [view([2], '2026-09-27')],
+      history: [view([2], "2026-09-27")],
     });
     renderProbe();
 
@@ -426,17 +467,17 @@ describe('latest-wins guard', () => {
     await act(async () => {
       await flush();
     });
-    expect(probe.defaultView).toEqual(view([2], '2026-09-27'));
+    expect(probe.defaultView).toEqual(view([2], "2026-09-27"));
 
     await act(async () => {
       resolveFirst({
-        default: view([3], '2026-09-27'),
+        default: view([3], "2026-09-27"),
         next: null,
-        history: [view([3], '2026-09-27')],
+        history: [view([3], "2026-09-27")],
       });
       await flush();
     });
     // The newer rows win.
-    expect(probe.defaultView).toEqual(view([2], '2026-09-27'));
+    expect(probe.defaultView).toEqual(view([2], "2026-09-27"));
   });
 });

@@ -11,18 +11,18 @@
  * "waiting" row below is the actionable part: it deep-links the Jobs tab's
  * Pending segment, where the approve/reject decision lives.
  */
-import { StyleSheet, Text, Pressable, View } from 'react-native';
-import { Card, Skeleton } from '../../../components/ui';
-import { ChevronRight } from 'lucide-react-native';
-import { colors, radius, spacing, typography } from '../../../theme';
-import type { OwnerReportSummary } from '../../../services';
+import { StyleSheet, Text, Pressable, View } from "react-native";
+import { Card, Skeleton } from "../../../components/ui";
+import { ChevronRight } from "lucide-react-native";
+import { colors, radius, spacing, typography } from "../../../theme";
+import type { OwnerReportSummary } from "../../../services";
 import {
   ApprovedPattern,
   AutoPattern,
   CreatedPattern,
   OwnerPattern,
-} from './TilePatterns';
-import type { ReactNode } from 'react';
+} from "./TilePatterns";
+import type { ReactNode } from "react";
 
 type TileSpec = {
   value: number;
@@ -40,16 +40,28 @@ type TileSpec = {
   patternTop?: number;
 };
 
-function Tile({ value, label, caption, bg, border, fg, pattern, patternTop }: TileSpec) {
+function Tile({
+  value,
+  label,
+  caption,
+  bg,
+  border,
+  fg,
+  pattern,
+  patternTop,
+}: TileSpec) {
   return (
     <View
       style={[styles.tile, { backgroundColor: bg, borderColor: border }]}
       accessible
-      accessibilityLabel={`${label}: ${value}, ${caption}`}>
-
+      accessibilityLabel={`${label}: ${value}, ${caption}`}
+    >
       {/* The watermark lives behind the content; the content's own stacking
           order (later siblings) keeps the number on top. */}
-      <View style={[styles.patternWrap, patternTop ? { top: patternTop } : null]} pointerEvents="none">
+      <View
+        style={[styles.patternWrap, patternTop ? { top: patternTop } : null]}
+        pointerEvents="none"
+      >
         {pattern}
       </View>
       <View style={styles.tileLabelRow}>
@@ -99,12 +111,18 @@ export function EmployeeJobsStrip({
       return (
         <Card padding="md" style={styles.card}>
           <View style={styles.errorRow}>
-            <Text style={styles.errorText}>Couldn't load the jobs summary.</Text>
+            <Text style={styles.errorText}>
+              Couldn't load the jobs summary.
+            </Text>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Retry loading the jobs summary"
               onPress={onRetry}
-              style={({ pressed }) => [styles.retryBtn, pressed && styles.pendingPressed]}>
+              style={({ pressed }) => [
+                styles.retryBtn,
+                pressed && styles.pendingPressed,
+              ]}
+            >
               <Text style={styles.retryText}>Retry</Text>
             </Pressable>
           </View>
@@ -123,8 +141,8 @@ export function EmployeeJobsStrip({
   const tiles: TileSpec[] = [
     {
       value: headline.employeeCreated,
-      label: 'Created',
-      caption: 'Total',
+      label: "Created",
+      caption: "Total",
       bg: colors.primarySoft,
       border: colors.primarySoft,
       fg: colors.primary,
@@ -132,8 +150,8 @@ export function EmployeeJobsStrip({
     },
     {
       value: headline.employeeApproved,
-      label: 'Approved',
-      caption: 'Active',
+      label: "Approved",
+      caption: "Active",
       bg: done.bg,
       border: done.border,
       fg: done.fg,
@@ -144,8 +162,8 @@ export function EmployeeJobsStrip({
     },
     {
       value: headline.employeeAutoApproved,
-      label: 'Auto',
-      caption: 'Verified',
+      label: "Auto",
+      caption: "Verified",
       bg: done.bg,
       border: done.border,
       fg: done.fg,
@@ -153,8 +171,8 @@ export function EmployeeJobsStrip({
     },
     {
       value: headline.ownerCreated,
-      label: 'By you',
-      caption: 'Managed',
+      label: "By you",
+      caption: "Managed",
       bg: neutral.bg,
       border: neutral.border,
       fg: neutral.fg,
@@ -174,21 +192,29 @@ export function EmployeeJobsStrip({
       </View>
       <View style={styles.divider} />
       <View style={styles.statRow}>
-        {tiles.map(t => (
+        {tiles.map((t) => (
           <Tile key={t.label} {...t} />
         ))}
       </View>
       {pending > 0 ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`${pending} ${pending === 1 ? 'job' : 'jobs'} waiting for your approval`}
+          accessibilityLabel={`${pending} ${pending === 1 ? "job" : "jobs"} waiting for your approval`}
           onPress={onPressPending}
-          style={({ pressed }) => [styles.pendingRow, pressed && styles.pendingPressed]}>
+          style={({ pressed }) => [
+            styles.pendingRow,
+            pressed && styles.pendingPressed,
+          ]}
+        >
           <View style={styles.pendingChip}>
             <Text style={styles.pendingChipText}>{pending} waiting</Text>
           </View>
           <Text style={styles.pendingLabel}>Review now</Text>
-          <ChevronRight size={16} color={colors.status.pendingApproval.fg} strokeWidth={2} />
+          <ChevronRight
+            size={16}
+            color={colors.status.pendingApproval.fg}
+            strokeWidth={2}
+          />
         </Pressable>
       ) : null}
     </Card>
@@ -200,9 +226,9 @@ const styles = StyleSheet.create({
     gap: spacing.s3,
   },
   headRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
   },
   title: {
     ...typography.bodyStrong,
@@ -223,27 +249,27 @@ const styles = StyleSheet.create({
     backgroundColor: colors.borderSubtle,
   },
   statRow: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: spacing.s2,
   },
   tile: {
     flex: 1,
-    alignItems: 'center',
+    alignItems: "center",
     gap: 2,
     borderWidth: 1,
     borderRadius: radius.lg,
     paddingHorizontal: spacing.s1,
     paddingVertical: spacing.s3,
-    overflow: 'hidden', // the watermark clips at the tile's rounded edge
+    overflow: "hidden", // the watermark clips at the tile's rounded edge
   },
   patternWrap: {
-    position: 'absolute',
+    position: "absolute",
     top: 0,
     right: 0,
   },
   tileLabelRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s1,
   },
   dot: {
@@ -257,7 +283,7 @@ const styles = StyleSheet.create({
   tileValue: {
     ...typography.title,
     color: colors.textStrong,
-    fontVariant: ['tabular-nums'],
+    fontVariant: ["tabular-nums"],
   },
   tileValueZero: {
     color: colors.textMuted,
@@ -266,8 +292,8 @@ const styles = StyleSheet.create({
     ...typography.caption,
   },
   pendingRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
     backgroundColor: colors.status.pendingApproval.bg,
     borderWidth: 1,
@@ -286,15 +312,15 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surfaceCard,
     borderRadius: radius.pill,
     minWidth: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     paddingHorizontal: spacing.s2,
     paddingVertical: 2,
   },
   pendingChipText: {
     ...typography.captionStrong,
     color: colors.status.pendingApproval.fg,
-    fontVariant: ['tabular-nums'],
+    fontVariant: ["tabular-nums"],
   },
   pendingLabel: {
     ...typography.bodyStrong,
@@ -302,8 +328,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   errorRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
   },
   errorText: {
@@ -313,7 +339,7 @@ const styles = StyleSheet.create({
   },
   retryBtn: {
     minHeight: 44,
-    justifyContent: 'center',
+    justifyContent: "center",
     paddingHorizontal: spacing.s3,
   },
   retryText: {

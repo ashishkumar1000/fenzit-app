@@ -22,13 +22,17 @@
  * within minutes, so a report scrolled out of the first page never needs
  * live updates.
  */
-import { useCallback, useEffect, useSyncExternalStore } from 'react';
-import { reportService } from '../../services';
-import type { ApiError, CreateReportRequest, ReportListItem } from '../../services';
-import { registerReset } from '../../services/resetRegistry';
-import { FOCUS_REFRESH_TTL_MS } from '../../constants';
-import { generateIdempotencyKey } from '../../utils/idempotency';
-import { REPORTS_POLL_MS } from './reportModel';
+import { useCallback, useEffect, useSyncExternalStore } from "react";
+import { reportService } from "../../services";
+import type {
+  ApiError,
+  CreateReportRequest,
+  ReportListItem,
+} from "../../services";
+import { registerReset } from "../../services/resetRegistry";
+import { FOCUS_REFRESH_TTL_MS } from "../../constants";
+import { generateIdempotencyKey } from "../../utils/idempotency";
+import { REPORTS_POLL_MS } from "./reportModel";
 
 export interface ReportsState {
   reports: ReportListItem[];
@@ -86,7 +90,7 @@ let pollFailureCount = 0;
 
 function setState(next: Partial<ReportsState>) {
   state = { ...state, ...next };
-  subscribers.forEach(notify => notify());
+  subscribers.forEach((notify) => notify());
 }
 
 function subscribe(callback: () => void) {
@@ -110,7 +114,9 @@ async function fetchReports(cursor?: string, isPolling = false): Promise<void> {
   try {
     const page = await reportService.listReports(cursor);
     if (seq !== requestSeq) return;
-    const newReports = isLoadMore ? [...state.reports, ...page.data] : page.data;
+    const newReports = isLoadMore
+      ? [...state.reports, ...page.data]
+      : page.data;
     pollFailureCount = 0; // Reset on success
     setState({
       reports: newReports,
@@ -125,7 +131,7 @@ async function fetchReports(cursor?: string, isPolling = false): Promise<void> {
       syncPaused: false,
     });
   } catch (error) {
-    console.warn('[useReports] GET /reports failed →', error);
+    console.warn("[useReports] GET /reports failed →", error);
     if (seq !== requestSeq) return;
     // Track consecutive polling failures for the "Sync paused" banner (AC 5)
     if (isPolling) {
@@ -138,7 +144,7 @@ async function fetchReports(cursor?: string, isPolling = false): Promise<void> {
       isLoading: false,
       isLoadingMore: false,
       isPolling: false,
-      error: (error as ApiError)?.message || 'Something went wrong',
+      error: (error as ApiError)?.message || "Something went wrong",
       hasLoaded: true,
       syncPaused,
     });
@@ -179,19 +185,21 @@ export function loadReports(opts: { force?: boolean } = {}): Promise<void> {
  * Rejects with `ApiError` — the screen maps the report-specific codes to
  * friendly copy.
  */
-export async function createReportRequest(body: CreateReportRequest): Promise<void> {
+export async function createReportRequest(
+  body: CreateReportRequest
+): Promise<void> {
   setState({ isSubmitting: true, submitError: null });
   try {
     await reportService.createReport(body, generateIdempotencyKey());
     setState({ isSubmitting: false });
     await loadReports({ force: true });
   } catch (error) {
-    console.warn('[useReports] POST /reports failed →', error);
+    console.warn("[useReports] POST /reports failed →", error);
     const apiError = error as ApiError;
     const submitError =
-      apiError?.code === 'REPORT_IN_FLIGHT_LIMIT'
-        ? 'You have a report generating. Wait for it to finish before creating another.'
-        : apiError?.message || 'Something went wrong. Try again.';
+      apiError?.code === "REPORT_IN_FLIGHT_LIMIT"
+        ? "You have a report generating. Wait for it to finish before creating another."
+        : apiError?.message || "Something went wrong. Try again.";
     setState({
       isSubmitting: false,
       submitError,
@@ -215,11 +223,10 @@ export async function retryReportRequest(id: string): Promise<void> {
     setState({ retryingId: null });
     await loadReports({ force: true });
   } catch (error) {
-    console.warn('[useReports] POST /reports/:id/retry failed →', error);
+    console.warn("[useReports] POST /reports/:id/retry failed →", error);
     setState({
       retryingId: null,
-      retryError:
-        (error as ApiError)?.message || 'Could not retry. Try again.',
+      retryError: (error as ApiError)?.message || "Could not retry. Try again.",
     });
     throw error;
   }
@@ -250,7 +257,7 @@ export function useReports() {
   // forced — the throttle exists for focus refreshes, and a 5 s poll IS the
   // intended cadence. Resume polling when syncPaused is manually cleared.
   const hasPending = snapshot.reports.some(
-    r => r.status === 'queued' || r.status === 'generating',
+    (r) => r.status === "queued" || r.status === "generating"
   );
   useEffect(() => {
     if (!hasPending || snapshot.syncPaused) return undefined;

@@ -22,10 +22,10 @@
  * Rejects with `ApiError` on failure (via apiClient's response interceptor);
  * callers treat every failure as log-only — push is additive.
  */
-import { apiClient } from '../api/apiClient';
+import { apiClient } from "../api/apiClient";
 
 /** The platforms the backend's `platform` check accepts. */
-export type DeviceTokenPlatform = 'android' | 'ios';
+export type DeviceTokenPlatform = "android" | "ios";
 
 /** Body of `POST /device-tokens` — all fields required. */
 export interface RegisterDeviceTokenBody {
@@ -42,7 +42,7 @@ export interface RegisterDeviceTokenBody {
  * (`last_seen_at = now()`). Idempotent: a duplicate is a server-side no-op.
  */
 async function register(body: RegisterDeviceTokenBody): Promise<void> {
-  await apiClient.post('/device-tokens', body);
+  await apiClient.post("/device-tokens", body);
 }
 
 /**

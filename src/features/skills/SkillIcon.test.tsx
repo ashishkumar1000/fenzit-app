@@ -9,7 +9,7 @@
  * pin OUR lookup logic (kebab → PascalCase, fallback on a miss) without
  * depending on lucide's internals.
  */
-jest.mock('lucide-react-native', () => ({
+jest.mock("lucide-react-native", () => ({
   AirVent: function AirVent() {
     return null;
   },
@@ -18,10 +18,10 @@ jest.mock('lucide-react-native', () => ({
   },
 }));
 
-import type ReactTestRenderer from 'react-test-renderer';
-import React from 'react';
-import { act, create } from 'react-test-renderer';
-import { SkillIcon } from './SkillIcon';
+import type ReactTestRenderer from "react-test-renderer";
+import React from "react";
+import { act, create } from "react-test-renderer";
+import { SkillIcon } from "./SkillIcon";
 
 function glyphNameOf(name: string): string | undefined {
   let renderer!: ReactTestRenderer.ReactTestRenderer;
@@ -30,16 +30,17 @@ function glyphNameOf(name: string): string | undefined {
   });
   // SkillIcon renders the resolved glyph directly, so its single child's
   // component type is the matched lucide export.
-  const child = renderer.root.children[0] as ReactTestRenderer.ReactTestInstance;
+  const child = renderer.root
+    .children[0] as ReactTestRenderer.ReactTestInstance;
   const Glyph = child.type as { name?: string };
   return Glyph.name;
 }
 
-it('resolves a kebab-case catalog icon name to its lucide component', () => {
-  expect(glyphNameOf('air-vent')).toBe('AirVent');
+it("resolves a kebab-case catalog icon name to its lucide component", () => {
+  expect(glyphNameOf("air-vent")).toBe("AirVent");
 });
 
-it('falls back to the wrench glyph when the name cannot resolve', () => {
+it("falls back to the wrench glyph when the name cannot resolve", () => {
   // A catalog row with a stale/unknown icon name must degrade, never crash.
-  expect(glyphNameOf('no-such-icon')).toBe('Wrench');
+  expect(glyphNameOf("no-such-icon")).toBe("Wrench");
 });

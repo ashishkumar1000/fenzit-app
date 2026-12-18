@@ -7,8 +7,8 @@
  * The countdown keeps its three postures (counting → expired → resending)
  * and the Retry-After override; see OtpScreen.test.tsx.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import {
   ArrowLeft,
   ArrowRight,
@@ -16,12 +16,12 @@ import {
   MessageSquareText,
   Pencil,
   RadioTower,
-} from 'lucide-react-native';
-import { Button } from '../../../components/ui';
-import { colors, radius, spacing, typography } from '../../../theme';
-import { AuthScaffold } from '../components/AuthScaffold';
-import { OtpInput } from '../components/OtpInput';
-import { DIAL_CODE, OTP_LENGTH, RESEND_SECONDS } from '../constants';
+} from "lucide-react-native";
+import { Button } from "../../../components/ui";
+import { colors, radius, spacing, typography } from "../../../theme";
+import { AuthScaffold } from "../components/AuthScaffold";
+import { OtpInput } from "../components/OtpInput";
+import { DIAL_CODE, OTP_LENGTH, RESEND_SECONDS } from "../constants";
 
 type Props = {
   /** Local 10-digit mobile number, for the "Sent to" line. */
@@ -47,12 +47,12 @@ type Props = {
 };
 
 const formatPhone = (digits: string) =>
-  `${DIAL_CODE} ${digits.replace(/(\d{5})(\d{5})/, '$1 $2')}`;
+  `${DIAL_CODE} ${digits.replace(/(\d{5})(\d{5})/, "$1 $2")}`;
 
 const mmss = (total: number) => {
   const m = Math.floor(total / 60);
   const s = total % 60;
-  return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+  return `${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`;
 };
 
 export function OtpScreen({
@@ -82,7 +82,7 @@ export function OtpScreen({
     setSeconds(from);
     if (timer.current) clearInterval(timer.current);
     timer.current = setInterval(() => {
-      setSeconds(prev => {
+      setSeconds((prev) => {
         if (resendingRef.current) return prev;
         if (prev <= 1) {
           if (timer.current) clearInterval(timer.current);
@@ -127,12 +127,14 @@ export function OtpScreen({
           <Pressable
             onPress={onChangeNumber}
             hitSlop={12}
-            accessibilityLabel="Back to mobile number">
+            accessibilityLabel="Back to mobile number"
+          >
             <ArrowLeft size={22} color={colors.textStrong} strokeWidth={2.2} />
           </Pressable>
           <Text style={styles.headerTitle}>Verify OTP</Text>
         </View>
-      }>
+      }
+    >
       <View style={styles.card}>
         <View style={styles.eyebrowRow}>
           <MessageSquareText
@@ -144,14 +146,15 @@ export function OtpScreen({
         </View>
         <Text style={styles.heading}>Enter the code</Text>
         <Text style={styles.sub}>
-          We sent a {OTP_LENGTH}-digit code to{' '}
+          We sent a {OTP_LENGTH}-digit code to{" "}
           <Text style={styles.phone}>{formatPhone(phone)}</Text>
         </Text>
 
         <Pressable
           onPress={onChangeNumber}
           hitSlop={8}
-          style={styles.changeRow}>
+          style={styles.changeRow}
+        >
           <Text style={styles.changeLink}>Change number</Text>
           <Pencil size={14} color={colors.textLink} strokeWidth={2.2} />
         </Pressable>
@@ -174,16 +177,15 @@ export function OtpScreen({
 
         <View style={styles.resendBar}>
           <Clock size={16} color={colors.textMuted} strokeWidth={2.2} />
-          <Text style={styles.resendTimer}>
-            New code in {mmss(seconds)}
-          </Text>
+          <Text style={styles.resendTimer}>New code in {mmss(seconds)}</Text>
           <Pressable onPress={handleResend} disabled={!canResend} hitSlop={8}>
             <Text
               style={[
                 styles.resendAction,
                 canResend ? styles.resendActionActive : null,
-              ]}>
-              {resending ? 'Resending…' : 'Resend SMS'}
+              ]}
+            >
+              {resending ? "Resending…" : "Resend SMS"}
             </Text>
           </Pressable>
         </View>
@@ -196,11 +198,16 @@ export function OtpScreen({
           onPress={onVerify}
           trailingIcon={
             verifying ? undefined : (
-              <ArrowRight size={20} color={colors.onPrimary} strokeWidth={2.5} />
+              <ArrowRight
+                size={20}
+                color={colors.onPrimary}
+                strokeWidth={2.5}
+              />
             )
           }
-          style={styles.cta}>
-          {verifying ? 'Verifying…' : 'Verify & Continue'}
+          style={styles.cta}
+        >
+          {verifying ? "Verifying…" : "Verify & Continue"}
         </Button>
       </View>
 
@@ -221,8 +228,8 @@ export function OtpScreen({
 
 const styles = StyleSheet.create({
   headerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s4,
   },
   headerTitle: {
@@ -230,22 +237,22 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
   },
   card: {
-    width: '100%',
+    width: "100%",
     backgroundColor: colors.surfaceCard,
     borderRadius: radius.xl,
     padding: spacing.s6,
     marginBottom: spacing.s4,
   },
   eyebrowRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
   },
   eyebrow: {
     ...typography.caption,
     color: colors.primary,
     letterSpacing: 1.1,
-    textTransform: 'uppercase',
+    textTransform: "uppercase",
   },
   heading: {
     ...typography.title,
@@ -260,25 +267,25 @@ const styles = StyleSheet.create({
   },
   phone: {
     color: colors.textStrong,
-    fontWeight: '700',
+    fontWeight: "700",
   },
   changeRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s1,
-    alignSelf: 'flex-start',
+    alignSelf: "flex-start",
     marginTop: spacing.s1,
   },
   changeLink: {
     ...typography.bodySm,
     color: colors.textLink,
-    fontWeight: '600',
+    fontWeight: "600",
   },
   fieldLabel: {
     ...typography.caption,
     color: colors.textStrong,
     letterSpacing: 1.1,
-    textTransform: 'uppercase',
+    textTransform: "uppercase",
     marginTop: spacing.s6,
   },
   otp: {
@@ -290,8 +297,8 @@ const styles = StyleSheet.create({
     marginTop: spacing.s3,
   },
   resendBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
     marginTop: spacing.s5,
     backgroundColor: colors.surfaceSunken,
@@ -307,9 +314,9 @@ const styles = StyleSheet.create({
   resendAction: {
     ...typography.caption,
     color: colors.textDisabled,
-    fontWeight: '700',
+    fontWeight: "700",
     letterSpacing: 0.8,
-    textTransform: 'uppercase',
+    textTransform: "uppercase",
   },
   resendActionActive: {
     color: colors.textLink,
@@ -318,8 +325,8 @@ const styles = StyleSheet.create({
     marginTop: spacing.s6,
   },
   helpPanel: {
-    width: '100%',
-    flexDirection: 'row',
+    width: "100%",
+    flexDirection: "row",
     gap: spacing.s4,
     backgroundColor: colors.primarySoft,
     borderRadius: radius.xl,
@@ -330,15 +337,15 @@ const styles = StyleSheet.create({
     height: 44,
     borderRadius: radius.lg,
     backgroundColor: colors.surfaceCard,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   helpText: {
     flex: 1,
   },
   helpTitle: {
     ...typography.bodySm,
-    fontWeight: '700',
+    fontWeight: "700",
     color: colors.textStrong,
   },
   helpBody: {

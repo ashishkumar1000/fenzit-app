@@ -37,10 +37,10 @@
  * legitimate re-correction — which is why the FE latches presses instead.
  * All surface as `ApiError`; this module adds no retry/recovery policy.
  */
-import { apiClient } from '../api/apiClient';
-import type { Paginated } from '../api/pagination';
-import { DAY_STATUS_LABELS, type DayStatusKey } from './attendanceDayStatus';
-import { formatOffsetInstantTime } from '../../utils/offsetInstant';
+import { apiClient } from "../api/apiClient";
+import type { Paginated } from "../api/pagination";
+import { DAY_STATUS_LABELS, type DayStatusKey } from "./attendanceDayStatus";
+import { formatOffsetInstantTime } from "../../utils/offsetInstant";
 
 /** The audit JSON value — exactly one of status XOR instants on the write
  *  path; a seeded old_value carries the day's FR-10 grade (any status key). */
@@ -82,13 +82,14 @@ export interface CorrectionsQuery {
  * same `Paginated<CorrectionEntry>` envelope.
  */
 export async function fetchCorrections(
-  query: CorrectionsQuery,
+  query: CorrectionsQuery
 ): Promise<Paginated<CorrectionEntry>> {
   const path = query.me
-    ? '/attendance/me/corrections'
-    : '/attendance/corrections';
+    ? "/attendance/me/corrections"
+    : "/attendance/corrections";
   const params: Record<string, unknown> = {};
-  if (!query.me && query.employeeId != null) params.employeeId = query.employeeId;
+  if (!query.me && query.employeeId != null)
+    params.employeeId = query.employeeId;
   if (query.workDate != null) params.workDate = query.workDate;
   if (query.cursor != null) params.cursor = query.cursor;
   if (query.limit != null) params.limit = query.limit;
@@ -108,17 +109,17 @@ export function formatCorrectionValue(value: CorrectionValue): string {
     return DAY_STATUS_LABELS[value.status];
   }
   const times = [value.checkinAt, value.checkoutAt]
-    .map(iso => formatOffsetInstantTime(iso))
+    .map((iso) => formatOffsetInstantTime(iso))
     .filter((time): time is string => time != null);
   if (times.length > 0) {
-    return `Times ${times.join(' – ')}`;
+    return `Times ${times.join(" – ")}`;
   }
-  return '—';
+  return "—";
 }
 
 /** The three statuses the write accepts (the wire's closed enum; every
  *  other DayStatusKey is an engine grade, never a correctable target). */
-export type CorrectionStatus = 'present' | 'half_day' | 'absent';
+export type CorrectionStatus = "present" | "half_day" | "absent";
 
 /**
  * The XOR write body (18-4 D6): EXACTLY one arm travels — `{ status, note }`
@@ -151,11 +152,11 @@ export interface CorrectionWriteResult {
 export async function correctDay(
   employeeId: string,
   workDate: string,
-  body: CorrectionWriteBody,
+  body: CorrectionWriteBody
 ): Promise<CorrectionWriteResult> {
   const res = await apiClient.put<CorrectionWriteResult>(
     `/attendance/corrections/${encodeURIComponent(employeeId)}/${encodeURIComponent(workDate)}`,
-    body,
+    body
   );
   return res.data;
 }

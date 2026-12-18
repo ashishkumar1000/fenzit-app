@@ -12,7 +12,7 @@
  * `customers.ts`), not an `ApiService<T>` — these aren't CRUD resources.
  * Rejects with `ApiError` on failure, same as every other resource file.
  */
-import { apiClient } from '../api/apiClient';
+import { apiClient } from "../api/apiClient";
 
 /** One row in the autosuggest dropdown. */
 export interface PlaceSuggestion {
@@ -29,14 +29,14 @@ export interface PlaceSuggestion {
 async function autosuggest(
   query: string,
   sessionToken: string,
-  signal?: AbortSignal,
+  signal?: AbortSignal
 ): Promise<PlaceSuggestion[]> {
   const res = await apiClient.get<{ suggestions: PlaceSuggestion[] }>(
-    '/places/autosuggest',
+    "/places/autosuggest",
     {
       params: { q: query, sessionToken },
       ...(signal ? { signal } : {}),
-    },
+    }
   );
   // Defensive: a malformed/missing field from the backend must not crash
   // the caller's `.map()`/`.length` access — an empty result reads the same
@@ -71,7 +71,7 @@ export interface ResolvedPlace {
 async function resolve(
   placeId: string,
   sessionToken: string,
-  signal?: AbortSignal,
+  signal?: AbortSignal
 ): Promise<ResolvedPlace> {
   // placeId comes straight from a third-party suggestion row — percent-encode
   // it so a `/` or `?` inside one can't change the path shape.
@@ -80,7 +80,7 @@ async function resolve(
     {
       params: { sessionToken },
       ...(signal ? { signal } : {}),
-    },
+    }
   );
   return res.data;
 }
@@ -111,9 +111,9 @@ export interface ReverseGeocodedAddress {
 async function reverse(
   latitude: number,
   longitude: number,
-  signal?: AbortSignal,
+  signal?: AbortSignal
 ): Promise<ReverseGeocodedAddress> {
-  const res = await apiClient.get<ReverseGeocodedAddress>('/places/reverse', {
+  const res = await apiClient.get<ReverseGeocodedAddress>("/places/reverse", {
     params: { lat: latitude, lng: longitude },
     ...(signal ? { signal } : {}),
   });

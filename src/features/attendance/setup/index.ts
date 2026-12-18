@@ -5,4 +5,4 @@
  * step components are implementation detail consumed via direct relative
  * imports (the narrow-barrel rule from the 15-6 review).
  */
-export { default as SetupWizardScreen } from './SetupWizardScreen';
+export { default as SetupWizardScreen } from "./SetupWizardScreen";

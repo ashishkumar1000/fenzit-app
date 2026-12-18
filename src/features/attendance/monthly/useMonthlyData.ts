@@ -34,11 +34,11 @@
  *    month needs no clamp (the current month is only ever reached by an
  *    explicit ›, gated on today being known).
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { fetchMonthly } from '../../../services';
-import type { AttendanceMonthlyData } from '../../../services';
-import { monthRange } from '../../../services/resources/attendanceDayStatus';
-import { deviceThisMonth, monthlyWindow, shiftYearMonth } from './monthlyModel';
+import { useCallback, useEffect, useRef, useState } from "react";
+import { fetchMonthly } from "../../../services";
+import type { AttendanceMonthlyData } from "../../../services";
+import { monthRange } from "../../../services/resources/attendanceDayStatus";
+import { deviceThisMonth, monthlyWindow, shiftYearMonth } from "./monthlyModel";
 
 /** The fixed error copy (spec copy table) — never err.message (the
  *  normalizer's throw strings are developer-shaped). */
@@ -63,12 +63,12 @@ function initialYearMonth(): string {
  *  echo re-clamps on the server's clock when it lands. */
 function windowFor(
   yearMonth: string,
-  today: string | null,
+  today: string | null
 ): { from: string; to: string } {
   if (today !== null) return monthlyWindow(yearMonth, today);
   const range = monthRange(yearMonth);
   const now = new Date();
-  const deviceToday = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  const deviceToday = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
   return range.to > deviceToday ? { from: range.from, to: deviceToday } : range;
 }
 
@@ -154,7 +154,7 @@ export function useMonthlyData() {
    *  goes through it (a useCallback cannot close over itself; the ref is
    *  assigned in an effect, and reads happen post-commit only). */
   const runLoadRef = useRef<(isParam: boolean) => Promise<void>>(
-    async () => {},
+    async () => {}
   );
 
   /** The load body; `isParam` marks a month/office switch (its skeleton
@@ -171,7 +171,7 @@ export function useMonthlyData() {
         const fetchOfficeId = officeIdRef.current;
         const { from, to } = windowFor(
           fetchYearMonth,
-          dataRef.current?.today ?? null,
+          dataRef.current?.today ?? null
         );
         const res = await fetchMonthly(from, to, fetchOfficeId ?? undefined);
         if (seq !== seqRef.current) return;
@@ -247,7 +247,7 @@ export function useMonthlyData() {
           applyOffice(
             lastGood.officeId === null
               ? null
-              : { id: lastGood.officeId, name: lastGood.officeName ?? '' },
+              : { id: lastGood.officeId, name: lastGood.officeName ?? "" }
           );
         }
         if (dataRef.current === null) {
@@ -257,7 +257,7 @@ export function useMonthlyData() {
         }
       }
     },
-    [applyOffice, applyYearMonth],
+    [applyOffice, applyYearMonth]
   );
 
   useEffect(() => {
@@ -276,7 +276,7 @@ export function useMonthlyData() {
       navigatedRef.current = true;
       void runLoad(true);
     },
-    [applyYearMonth, runLoad],
+    [applyYearMonth, runLoad]
   );
 
   /** The pick commit from the filter sheet; the sheet close is the
@@ -286,7 +286,7 @@ export function useMonthlyData() {
       applyOffice(office);
       void runLoad(true);
     },
-    [applyOffice, runLoad],
+    [applyOffice, runLoad]
   );
 
   return {

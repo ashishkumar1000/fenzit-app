@@ -28,65 +28,78 @@ import {
   StyleSheet,
   Text,
   View,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Avatar, Button, InlineError, SectionHead } from '../../../components/ui';
-import { colors, spacing, typography } from '../../../theme';
-import type { RootStackParamList, TechnicianRootStackParamList } from '../../../navigation/types';
-import ScreenHeader from '../offices/ScreenHeader';
-import { EmployeePickerSheet } from './EmployeePickerSheet';
-import { LeaveApplyFields } from './LeaveApplyFields';
-import { LeaveBalancesCard } from './LeaveBalancesCard';
-import { LeaveTypePickerSheet } from './LeaveTypePickerSheet';
-import { useApplyOnBehalf } from './useApplyOnBehalf';
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import type { NativeStackScreenProps } from "@react-navigation/native-stack";
+import {
+  Avatar,
+  Button,
+  InlineError,
+  SectionHead,
+} from "../../../components/ui";
+import { colors, spacing, typography } from "../../../theme";
+import type {
+  RootStackParamList,
+  TechnicianRootStackParamList,
+} from "../../../navigation/types";
+import ScreenHeader from "../offices/ScreenHeader";
+import { EmployeePickerSheet } from "./EmployeePickerSheet";
+import { LeaveApplyFields } from "./LeaveApplyFields";
+import { LeaveBalancesCard } from "./LeaveBalancesCard";
+import { LeaveTypePickerSheet } from "./LeaveTypePickerSheet";
+import { useApplyOnBehalf } from "./useApplyOnBehalf";
 
 type Props = NativeStackScreenProps<
   RootStackParamList & TechnicianRootStackParamList,
-  'ApplyOnBehalf'
+  "ApplyOnBehalf"
 >;
 
 export default function ApplyOnBehalfScreen({ navigation, route }: Props) {
   const form = useApplyOnBehalf({ navigation, route });
 
   return (
-    <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
+    <SafeAreaView style={styles.root} edges={["top", "bottom"]}>
       <ScreenHeader
         title="Apply on behalf"
         onBack={() => navigation.goBack()}
       />
       <KeyboardAvoidingView
         style={styles.flex}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+      >
         <ScrollView
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}>
+          showsVerticalScrollIndicator={false}
+        >
           <View style={styles.block}>
             <SectionHead title="Team member" />
             {form.employee ? (
               <View style={styles.employeeCard}>
-                <Avatar name={form.employee.employeeName} uri={form.employee.avatarUrl ?? null} size="md" />
+                <Avatar
+                  name={form.employee.employeeName}
+                  uri={form.employee.avatarUrl ?? null}
+                  size="md"
+                />
                 <View style={styles.employeeTexts}>
                   <Text style={styles.employeeName}>
                     {form.employee.employeeName}
                   </Text>
                   <Text style={styles.employeeOffice}>
-                    {form.employee.officeName ?? 'No office'}
+                    {form.employee.officeName ?? "No office"}
                   </Text>
                 </View>
                 <Button
                   variant="ghost"
                   size="sm"
                   onPress={form.reopenPicker}
-                  style={styles.changeBtn}>
+                  style={styles.changeBtn}
+                >
                   Change
                 </Button>
               </View>
             ) : (
-              <Text style={styles.pickHint}>
-                Choose who this leave is for.
-              </Text>
+              <Text style={styles.pickHint}>Choose who this leave is for.</Text>
             )}
           </View>
 
@@ -131,12 +144,13 @@ export default function ApplyOnBehalfScreen({ navigation, route }: Props) {
             disabled={!form.canSubmit}
             loading={form.submitting}
             size="lg"
-            fullWidth>
-            {form.isAdmin ? 'Approve' : 'Apply leave'}
+            fullWidth
+          >
+            {form.isAdmin ? "Approve" : "Apply leave"}
           </Button>
           <Text style={styles.footerHelper}>
             {form.isAdmin
-              ? 'This leave is recorded as approved.'
+              ? "This leave is recorded as approved."
               : "It goes to their manager's approval."}
           </Text>
         </View>
@@ -161,7 +175,7 @@ export default function ApplyOnBehalfScreen({ navigation, route }: Props) {
         onClose={form.closeTypePicker}
         options={form.leaveTypePickerOptions}
         selectedId={form.selectedTypeId}
-        onSelect={id => {
+        onSelect={(id) => {
           form.pickLeaveType(id);
           form.closeTypePicker();
         }}
@@ -186,8 +200,8 @@ const styles = StyleSheet.create({
     gap: spacing.s2,
   },
   employeeCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s3,
     backgroundColor: colors.surfaceCard,
     borderWidth: 1,
@@ -209,7 +223,7 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
   },
   changeBtn: {
-    alignSelf: 'center',
+    alignSelf: "center",
   },
   pickHint: {
     ...typography.bodySm,
@@ -225,6 +239,6 @@ const styles = StyleSheet.create({
   footerHelper: {
     ...typography.bodySm,
     color: colors.textMuted,
-    textAlign: 'center',
+    textAlign: "center",
   },
 });

@@ -13,12 +13,12 @@
  *
  * Purely presentational otherwise — the retry belongs to the screen.
  */
-import { useEffect, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import NetInfo from '@react-native-community/netinfo';
-import { CloudOff } from 'lucide-react-native';
-import { Button } from './ui';
-import { colors, radius, shadow, spacing, typography } from '../theme';
+import { useEffect, useState } from "react";
+import { StyleSheet, Text, View } from "react-native";
+import NetInfo from "@react-native-community/netinfo";
+import { CloudOff } from "lucide-react-native";
+import { Button } from "./ui";
+import { colors, radius, shadow, spacing, typography } from "../theme";
 
 export function ConnectionErrorState({
   /** The failed-load title ("We could not load today's details."). The
@@ -38,10 +38,13 @@ export function ConnectionErrorState({
     // it once. A listener update wins over the (possibly older) fetch, and
     // `isConnected === null` stays unknown rather than being called offline.
     let settled = false;
-    void NetInfo.fetch().then(state => {
-      if (!settled) setOnline(state.isConnected === null ? null : state.isConnected === true);
+    void NetInfo.fetch().then((state) => {
+      if (!settled)
+        setOnline(
+          state.isConnected === null ? null : state.isConnected === true
+        );
     });
-    const unsubscribe = NetInfo.addEventListener(state => {
+    const unsubscribe = NetInfo.addEventListener((state) => {
       settled = true;
       setOnline(state.isConnected === null ? null : state.isConnected === true);
     });
@@ -57,19 +60,20 @@ export function ConnectionErrorState({
           <CloudOff size={28} color={colors.primary} strokeWidth={2} />
         </View>
         <Text style={styles.title} accessibilityRole="header">
-          {offline ? 'No internet connection' : title}
+          {offline ? "No internet connection" : title}
         </Text>
         <Text style={styles.message}>
           {offline
-            ? 'Check your mobile data or Wi-Fi, then try again.'
-            : 'Something went wrong. Please try again in a moment.'}
+            ? "Check your mobile data or Wi-Fi, then try again."
+            : "Something went wrong. Please try again in a moment."}
         </Text>
         <Button
           variant="primary"
           size="lg"
           fullWidth
           onPress={onRetry}
-          style={styles.cta}>
+          style={styles.cta}
+        >
           Try again
         </Button>
       </View>
@@ -80,15 +84,15 @@ export function ConnectionErrorState({
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     paddingHorizontal: spacing.s4,
     backgroundColor: colors.surfacePage,
   },
   card: {
-    width: '100%',
+    width: "100%",
     maxWidth: 420,
-    alignItems: 'center',
+    alignItems: "center",
     padding: spacing.s6,
     borderRadius: radius.lg,
     borderWidth: 1,
@@ -100,8 +104,8 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: radius.stadium,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     backgroundColor: colors.primarySoft,
     marginBottom: spacing.s4,
   },
@@ -109,12 +113,12 @@ const styles = StyleSheet.create({
     ...typography.title,
     fontSize: 20,
     color: colors.textStrong,
-    textAlign: 'center',
+    textAlign: "center",
   },
   message: {
     ...typography.body,
     color: colors.textMuted,
-    textAlign: 'center',
+    textAlign: "center",
     marginTop: spacing.s2,
     maxWidth: 300,
   },

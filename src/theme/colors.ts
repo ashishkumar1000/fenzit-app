@@ -12,65 +12,65 @@
 // ---- Raw scales ----
 export const palette = {
   // Primary (Fenzit Blue · "in progress")
-  blue50: '#EFF4FE',
-  blue100: '#DBE6FD',
-  blue200: '#BFD0FB',
-  blue300: '#93B0F7',
-  blue400: '#5E84F0',
-  blue500: '#3568E5',
-  blue600: '#1A56DB', // brand primary
-  blue700: '#1645B2',
-  blue800: '#163C92',
-  blue900: '#163576',
+  blue50: "#EFF4FE",
+  blue100: "#DBE6FD",
+  blue200: "#BFD0FB",
+  blue300: "#93B0F7",
+  blue400: "#5E84F0",
+  blue500: "#3568E5",
+  blue600: "#1A56DB", // brand primary
+  blue700: "#1645B2",
+  blue800: "#163C92",
+  blue900: "#163576",
 
   // Green (Done / Success)
-  green50: '#E9F8F3',
-  green100: '#C9EEE2',
-  green200: '#97DEC8',
-  green300: '#5BC7A8',
-  green400: '#21AB87',
-  green500: '#06956F', // brand success
-  green600: '#057B5C',
-  green700: '#06624A',
-  green800: '#084E3C',
-  green900: '#083F31',
+  green50: "#E9F8F3",
+  green100: "#C9EEE2",
+  green200: "#97DEC8",
+  green300: "#5BC7A8",
+  green400: "#21AB87",
+  green500: "#06956F", // brand success
+  green600: "#057B5C",
+  green700: "#06624A",
+  green800: "#084E3C",
+  green900: "#083F31",
 
   // Amber (Pending / Scheduled / Warning)
-  amber50: '#FEF6EB',
-  amber100: '#FCE8CC',
-  amber200: '#F9CF94',
-  amber300: '#F5B056',
-  amber400: '#EE9322',
-  amber500: '#D97706', // brand warning
-  amber600: '#B65F05',
-  amber700: '#92490A',
-  amber800: '#783C0F',
-  amber900: '#653210',
+  amber50: "#FEF6EB",
+  amber100: "#FCE8CC",
+  amber200: "#F9CF94",
+  amber300: "#F5B056",
+  amber400: "#EE9322",
+  amber500: "#D97706", // brand warning
+  amber600: "#B65F05",
+  amber700: "#92490A",
+  amber800: "#783C0F",
+  amber900: "#653210",
 
   // Red (Cancelled / Danger)
-  red50: '#FEF2F2',
-  red100: '#FDE0E0',
-  red200: '#FBC7C7',
-  red300: '#F7A1A1',
-  red400: '#F06A6A',
-  red500: '#E13D3D',
-  red600: '#C92A2A', // brand danger
-  red700: '#A61F1F',
-  red800: '#891E1E',
-  red900: '#721E1E',
+  red50: "#FEF2F2",
+  red100: "#FDE0E0",
+  red200: "#FBC7C7",
+  red300: "#F7A1A1",
+  red400: "#F06A6A",
+  red500: "#E13D3D",
+  red600: "#C92A2A", // brand danger
+  red700: "#A61F1F",
+  red800: "#891E1E",
+  red900: "#721E1E",
 
   // Neutral (gray)
-  gray0: '#FFFFFF',
-  gray50: '#F9FAFB', // brand background
-  gray100: '#F3F4F6',
-  gray200: '#E5E7EB',
-  gray300: '#D1D5DB',
-  gray400: '#9CA3AF',
-  gray500: '#6B7280',
-  gray600: '#4B5563',
-  gray700: '#374151',
-  gray800: '#1F2937',
-  gray900: '#111827', // brand text
+  gray0: "#FFFFFF",
+  gray50: "#F9FAFB", // brand background
+  gray100: "#F3F4F6",
+  gray200: "#E5E7EB",
+  gray300: "#D1D5DB",
+  gray400: "#9CA3AF",
+  gray500: "#6B7280",
+  gray600: "#4B5563",
+  gray700: "#374151",
+  gray800: "#1F2937",
+  gray900: "#111827", // brand text
 } as const;
 
 // ---- Semantic aliases ----
@@ -84,8 +84,8 @@ export const colors = {
   // Translucent whites over a primary-coloured surface (the 19-4
   // dashboard's Tracked tile sheens + icon badge) — on-primary tints,
   // tokenised so screens never write rgba strings.
-  onPrimarySoft: 'rgba(255, 255, 255, 0.18)',
-  onPrimaryFaint: 'rgba(255, 255, 255, 0.72)',
+  onPrimarySoft: "rgba(255, 255, 255, 0.18)",
+  onPrimaryFaint: "rgba(255, 255, 255, 0.72)",
 
   // Surfaces
   surfacePage: palette.gray50,
@@ -94,22 +94,22 @@ export const colors = {
   surfaceInverse: palette.gray900,
 
   // Scrim — modal / sheet backdrop overlay (gray900 @ 45% alpha).
-  scrim: 'rgba(17, 24, 39, 0.45)',
+  scrim: "rgba(17, 24, 39, 0.45)",
 
   // The Home Today's Pulse card's diagonal gradient (blue500 → blue700).
   primaryGradientStart: palette.blue500,
   primaryGradientEnd: palette.blue700,
   // Map chip — a white label floating over an illustration; translucent so
   // the map still shows through (white @ 80% alpha).
-  surfaceCardGlass: 'rgba(255, 255, 255, 0.8)',
+  surfaceCardGlass: "rgba(255, 255, 255, 0.8)",
 
   // Shimmer sheen — the Skeleton's moving highlight bar over the
   // borderSubtle placeholder blocks (translucent white; the skeleton
   // promises "content is coming", so the sheen stays neutral).
-  shimmerSheen: 'rgba(255, 255, 255, 0.55)',
+  shimmerSheen: "rgba(255, 255, 255, 0.55)",
 
   // Full-screen image viewer backdrop — brand ink at 96%, essentially opaque.
-  backdropDark: 'rgba(17, 24, 39, 0.96)',
+  backdropDark: "rgba(17, 24, 39, 0.96)",
 
   // Text
   textStrong: palette.gray900,
@@ -273,7 +273,7 @@ export const colors = {
     pillReady: palette.green500,
     pillShiftActive: palette.amber500,
     // The fingerprint icon's darker well on the button face.
-    fingerWell: 'rgba(17, 24, 39, 0.12)',
+    fingerWell: "rgba(17, 24, 39, 0.12)",
   },
 } as const;
 

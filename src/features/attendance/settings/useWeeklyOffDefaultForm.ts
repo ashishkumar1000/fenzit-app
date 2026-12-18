@@ -25,24 +25,24 @@
  *    (review P4): the BE stamps today on a blank effectiveFrom, so without
  *    the re-seed `hasTouched` stayed lit and an unchanged form re-PUT.
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type {
   IsoWeekday,
   SetWeeklyOffRequest,
   WeeklyOffDefaultResponse,
   WeeklyOffView,
-} from '../../../services';
+} from "../../../services";
 import {
   isWeeklyOffDirty,
   isWeeklyOffSaveDisabled,
   isValidIsoDate,
   SUNDAY,
   viewDays,
-} from './weeklyOffModel';
+} from "./weeklyOffModel";
 
 export interface UseWeeklyOffDefaultFormOptions {
-  defaultView: WeeklyOffDefaultResponse['default'];
-  nextView: WeeklyOffDefaultResponse['next'];
+  defaultView: WeeklyOffDefaultResponse["default"];
+  nextView: WeeklyOffDefaultResponse["next"];
   /** The full ascending range list — the strictly-future rows feed the panel. */
   history: WeeklyOffView[];
   /** BE flag: owner has saved the everyone rule before (R-11). */
@@ -51,7 +51,7 @@ export interface UseWeeklyOffDefaultFormOptions {
   isSaving: boolean;
   today: string;
   saveDefault: (
-    input: SetWeeklyOffRequest,
+    input: SetWeeklyOffRequest
   ) => Promise<WeeklyOffDefaultResponse>;
   /** Transient success banner, flashed after a confirmed save. */
   onSaved: (message: string) => void;
@@ -69,7 +69,7 @@ export function useWeeklyOffDefaultForm({
   onSaved,
 }: UseWeeklyOffDefaultFormOptions) {
   const [selectedDays, setSelectedDays] = useState<IsoWeekday[]>([]);
-  const [effectiveFrom, setEffectiveFrom] = useState<string>('');
+  const [effectiveFrom, setEffectiveFrom] = useState<string>("");
   const [hasTouched, setHasTouched] = useState(false);
   const submitLatchRef = useRef(false);
   // A queued date already in the past is stale data, never a date to seed:
@@ -77,13 +77,13 @@ export function useWeeklyOffDefaultForm({
   // past. Treated as "no queued date" for the seed AND the dirty baseline.
   const futureFrom = useCallback(
     (v: WeeklyOffView | null): string =>
-      v && v.validFrom >= today ? v.validFrom : '',
-    [today],
+      v && v.validFrom >= today ? v.validFrom : "",
+    [today]
   );
 
   const canonicalDays = useMemo<IsoWeekday[]>(
     () => viewDays(defaultView),
-    [defaultView],
+    [defaultView]
   );
   // "Never configured" is `canonical.length === 0` AFTER the first load
   // — before the load we can't know yet, so we default to false and let
@@ -108,7 +108,7 @@ export function useWeeklyOffDefaultForm({
   // for the seed AND the dirty baseline, so undo returns to a clean form.
   const targetDays = useMemo<IsoWeekday[]>(
     () => (nextView && futureFrom(nextView) ? nextView.days : canonicalDays),
-    [nextView, canonicalDays, futureFrom],
+    [nextView, canonicalDays, futureFrom]
   );
 
   // Seed the working copy when the data first arrives, and RE-seed when the
@@ -131,7 +131,7 @@ export function useWeeklyOffDefaultForm({
     // the never-configured Sunday suggestion matches `seededRef` and the
     // effect settles instead of re-seeding on every render.
     const key = {
-      days: [...seedDays].sort((a, b) => a - b).join(','),
+      days: [...seedDays].sort((a, b) => a - b).join(","),
       from: nextFrom,
     };
     const seeded = seededRef.current;
@@ -139,7 +139,7 @@ export function useWeeklyOffDefaultForm({
       if (seeded.days === key.days && seeded.from === key.from) return;
       const edited =
         hasTouched &&
-        (seeded.days !== [...selectedDays].sort((a, b) => a - b).join(',') ||
+        (seeded.days !== [...selectedDays].sort((a, b) => a - b).join(",") ||
           seeded.from !== effectiveFrom);
       if (edited) return;
     }
@@ -166,11 +166,11 @@ export function useWeeklyOffDefaultForm({
 
   const workingDays = useMemo(
     () => [...selectedDays].sort((a, b) => a - b),
-    [selectedDays],
+    [selectedDays]
   );
   const canonicalSorted = useMemo(
     () => [...targetDays].sort((a, b) => a - b),
-    [targetDays],
+    [targetDays]
   );
 
   const sevenSelected = workingDays.length === 7;
@@ -179,7 +179,7 @@ export function useWeeklyOffDefaultForm({
   // only emit a real `YYYY-MM-DD`, never hand-typed text (Spec Change Log 1
   // replaced the original text input). The calendar check still guards the
   // wire: "2026-02-31" matches the shape but is not a date (review P11).
-  const dateValid = effectiveFrom === '' || isValidIsoDate(effectiveFrom);
+  const dateValid = effectiveFrom === "" || isValidIsoDate(effectiveFrom);
 
   // Dirty iff the user touched something AND the working copy diverges
   // from the canonical — see `isWeeklyOffDirty`. `effectiveCanonicalFrom`
@@ -213,7 +213,7 @@ export function useWeeklyOffDefaultForm({
   // (past rows never appear in the panel — the list screen owns history).
   const upcoming = useMemo(
     () => (hasLoaded ? history.filter((h) => h.validFrom > today) : []),
-    [hasLoaded, history, today],
+    [hasLoaded, history, today]
   );
 
   // The date this save takes effect from — the blank field means today
@@ -252,7 +252,7 @@ export function useWeeklyOffDefaultForm({
         days: workingDays,
         effectiveFrom: effectiveFrom || undefined,
       });
-      onSaved('Weekly off saved');
+      onSaved("Weekly off saved");
       // Re-seed the working copy from the canonical response (15-6
       // review P4): the BE stamps today on a blank effectiveFrom, so
       // without this `hasTouched` stayed lit, the form read dirty and a
@@ -268,7 +268,7 @@ export function useWeeklyOffDefaultForm({
         ? fresh.next!.days
         : viewDays(fresh.default);
       seededRef.current = {
-        days: [...freshDays].sort((a, b) => a - b).join(','),
+        days: [...freshDays].sort((a, b) => a - b).join(","),
         from: futureFrom(fresh.next),
       };
       setSelectedDays(freshDays);
@@ -279,7 +279,14 @@ export function useWeeklyOffDefaultForm({
     } finally {
       submitLatchRef.current = false;
     }
-  }, [saveDisabled, saveDefault, workingDays, effectiveFrom, onSaved, futureFrom]);
+  }, [
+    saveDisabled,
+    saveDefault,
+    workingDays,
+    effectiveFrom,
+    onSaved,
+    futureFrom,
+  ]);
 
   return {
     neverConfigured,

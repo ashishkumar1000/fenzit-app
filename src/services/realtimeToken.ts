@@ -17,9 +17,9 @@
  * means no socket this round; the app falls back to focus-refresh exactly
  * as it behaves without this story. The caller never sees the error.
  */
-import { apiClient } from './api/apiClient';
-import { getAuthToken } from './authToken';
-import { registerReset } from './resetRegistry';
+import { apiClient } from "./api/apiClient";
+import { getAuthToken } from "./authToken";
+import { registerReset } from "./resetRegistry";
 
 /** Exchange while still-valid, so the next subscriber never races an expiry. */
 const REFRESH_MARGIN_MS = 60_000;
@@ -58,17 +58,19 @@ export function getRealtimeToken(): Promise<string | null> {
 
   pending = (async () => {
     try {
-      const res = await apiClient.get<RealtimeTokenResponse>('/auth/realtime-token');
+      const res = await apiClient.get<RealtimeTokenResponse>(
+        "/auth/realtime-token"
+      );
       const expiresAtMs = Date.parse(res.data.expiresAt);
       if (Number.isNaN(expiresAtMs)) {
-        console.warn('[realtimeToken] unparsable expiresAt');
+        console.warn("[realtimeToken] unparsable expiresAt");
         return null;
       }
       cached = { token: res.data.token, expiresAtMs };
       return cached.token;
     } catch (error) {
       // Silent failure is intentional — no socket means graceful degradation to focus-refresh.
-      console.warn('[realtimeToken] token exchange failed →', error);
+      console.warn("[realtimeToken] token exchange failed →", error);
       return null;
     }
   })().finally(() => {

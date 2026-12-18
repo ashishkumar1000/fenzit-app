@@ -6,13 +6,13 @@
  * reset-on-open contract this component owns (unlike the old pushed-screen
  * version, this sheet stays mounted across opens, so it must reset itself).
  */
-jest.mock('./useAddressAutosuggest', () => ({
+jest.mock("./useAddressAutosuggest", () => ({
   useAddressAutosuggest: jest.fn(),
 }));
 
-import type ReactTestRenderer from 'react-test-renderer';
-import React from 'react';
-import { act, create } from 'react-test-renderer';
+import type ReactTestRenderer from "react-test-renderer";
+import React from "react";
+import { act, create } from "react-test-renderer";
 import {
   AccessibilityInfo,
   ActivityIndicator,
@@ -22,13 +22,19 @@ import {
   View,
   type StyleProp,
   type ViewStyle,
-} from 'react-native';
-import { Button, EmptyState, InlineError, Input, Sheet } from '../../components/ui';
-import { touch } from '../../theme';
-import { useAddressAutosuggest } from './useAddressAutosuggest';
-import AddressPickerSheet from './AddressPickerSheet';
-import { ManualAddressForm } from './ManualAddressForm';
-import { LOCATION_OFF_BANNER_MESSAGE } from './LocationOffBanner';
+} from "react-native";
+import {
+  Button,
+  EmptyState,
+  InlineError,
+  Input,
+  Sheet,
+} from "../../components/ui";
+import { touch } from "../../theme";
+import { useAddressAutosuggest } from "./useAddressAutosuggest";
+import AddressPickerSheet from "./AddressPickerSheet";
+import { ManualAddressForm } from "./ManualAddressForm";
+import { LOCATION_OFF_BANNER_MESSAGE } from "./LocationOffBanner";
 
 const useAddressAutosuggestMock = useAddressAutosuggest as jest.Mock;
 
@@ -36,11 +42,13 @@ function suggestion(placeId: string, text: string) {
   return { placeId, text };
 }
 
-function mockHook(overrides: Partial<ReturnType<typeof useAddressAutosuggest>> = {}) {
+function mockHook(
+  overrides: Partial<ReturnType<typeof useAddressAutosuggest>> = {}
+) {
   useAddressAutosuggestMock.mockReturnValue({
-    query: '',
+    query: "",
     setQuery: jest.fn(),
-    phase: 'idle',
+    phase: "idle",
     suggestions: [],
     errorMessage: null,
     resolvingPlaceId: null,
@@ -51,7 +59,9 @@ function mockHook(overrides: Partial<ReturnType<typeof useAddressAutosuggest>> =
   });
 }
 
-function renderSheet(props: Partial<Parameters<typeof AddressPickerSheet>[0]> = {}) {
+function renderSheet(
+  props: Partial<Parameters<typeof AddressPickerSheet>[0]> = {}
+) {
   const onClose = jest.fn();
   const onResolved = jest.fn();
   const onManualAddress = jest.fn();
@@ -64,10 +74,16 @@ function renderSheet(props: Partial<Parameters<typeof AddressPickerSheet>[0]> = 
         onResolved={onResolved}
         onManualAddress={onManualAddress}
         {...props}
-      />,
+      />
     );
   });
-  return { root: renderer.root, renderer, onClose, onResolved, onManualAddress };
+  return {
+    root: renderer.root,
+    renderer,
+    onClose,
+    onResolved,
+    onManualAddress,
+  };
 }
 
 /**
@@ -78,12 +94,12 @@ function renderSheet(props: Partial<Parameters<typeof AddressPickerSheet>[0]> = 
  */
 function suggestionRows(root: ReactTestRenderer.ReactTestInstance) {
   return root
-    .findAllByProps({ accessibilityRole: 'button' })
+    .findAllByProps({ accessibilityRole: "button" })
     .filter(
-      p =>
-        typeof p.props.testID === 'string' &&
-        p.props.testID.startsWith('address-suggestion-') &&
-        typeof p.props.onPress === 'function',
+      (p) =>
+        typeof p.props.testID === "string" &&
+        p.props.testID.startsWith("address-suggestion-") &&
+        typeof p.props.onPress === "function"
     );
 }
 
@@ -91,7 +107,7 @@ beforeEach(() => {
   jest.clearAllMocks();
 });
 
-it('calls reset when the sheet opens', () => {
+it("calls reset when the sheet opens", () => {
   const reset = jest.fn();
   mockHook({ reset });
 
@@ -100,7 +116,7 @@ it('calls reset when the sheet opens', () => {
   expect(reset).toHaveBeenCalledTimes(1);
 });
 
-it('does not call reset while staying closed', () => {
+it("does not call reset while staying closed", () => {
   const reset = jest.fn();
   mockHook({ reset });
 
@@ -117,7 +133,7 @@ function texts(root: ReactTestRenderer.ReactTestInstance) {
   const collected: string[] = [];
   for (const t of root.findAllByType(Text)) {
     const walk = (child: unknown): void => {
-      if (typeof child === 'string' || typeof child === 'number') {
+      if (typeof child === "string" || typeof child === "number") {
         const value = String(child);
         if (value.trim()) collected.push(value);
       } else if (Array.isArray(child)) {
@@ -135,69 +151,71 @@ function texts(root: ReactTestRenderer.ReactTestInstance) {
  *  mis-measuring (icon-only banner/prompt regressions) — pinned here. */
 function someViewHasMinHeight(
   root: ReactTestRenderer.ReactTestInstance,
-  value: number,
+  value: number
 ): boolean {
   return root
     .findAllByType(View)
     .some(
-      node =>
-        StyleSheet.flatten(node.props.style as StyleProp<ViewStyle>)?.minHeight ===
-        value,
+      (node) =>
+        StyleSheet.flatten(node.props.style as StyleProp<ViewStyle>)
+          ?.minHeight === value
     );
 }
 
-it('shows an inviting prompt when idle (blank query)', () => {
-  mockHook({ phase: 'idle' });
+it("shows an inviting prompt when idle (blank query)", () => {
+  mockHook({ phase: "idle" });
   const { root } = renderSheet();
-  expect(texts(root)).toContain('Find a verified address');
+  expect(texts(root)).toContain("Find a verified address");
   // The description copy is the part the device bug dropped (icon-only
   // prompt) — asserted alongside the title, not instead of it.
   expect(texts(root)).toContain(
-    'Start typing a building, street, or landmark to search.',
+    "Start typing a building, street, or landmark to search."
   );
   expect(someViewHasMinHeight(root, touch.min)).toBe(true);
 });
 
-it('shows the below-threshold hint for a 1-2 char query', () => {
-  mockHook({ phase: 'below-threshold', query: 'a' });
+it("shows the below-threshold hint for a 1-2 char query", () => {
+  mockHook({ phase: "below-threshold", query: "a" });
   const { root } = renderSheet();
-  expect(texts(root)).toContain('Keep typing');
-  expect(texts(root)).toContain('A couple more characters to search.');
+  expect(texts(root)).toContain("Keep typing");
+  expect(texts(root)).toContain("A couple more characters to search.");
 });
 
-it('the sheet body keeps a definite-height floor (sheet content otherwise reports an indefinite height to Yoga)', () => {
-  mockHook({ phase: 'idle' });
+it("the sheet body keeps a definite-height floor (sheet content otherwise reports an indefinite height to Yoga)", () => {
+  mockHook({ phase: "idle" });
   const { root } = renderSheet();
   expect(someViewHasMinHeight(root, 440)).toBe(true);
 });
 
-it('dims the previous results while loading a refetch', () => {
+it("dims the previous results while loading a refetch", () => {
   mockHook({
-    phase: 'loading',
-    query: 'and',
-    suggestions: [suggestion('p1', 'Andheri West, Mumbai')],
+    phase: "loading",
+    query: "and",
+    suggestions: [suggestion("p1", "Andheri West, Mumbai")],
   });
   const { root } = renderSheet();
   expect(root.findAllByType(ActivityIndicator).length).toBeGreaterThan(0);
   expect(suggestionRows(root)).toHaveLength(1);
 });
 
-it('renders each suggestion as an accessible row labeled with the full address', () => {
+it("renders each suggestion as an accessible row labeled with the full address", () => {
   mockHook({
-    phase: 'results',
-    query: 'and',
-    suggestions: [suggestion('p1', 'Andheri West, Mumbai, Maharashtra, India')],
+    phase: "results",
+    query: "and",
+    suggestions: [suggestion("p1", "Andheri West, Mumbai, Maharashtra, India")],
   });
   const { root } = renderSheet();
   const row = suggestionRows(root)[0];
-  expect(row.props.accessibilityLabel).toBe('Andheri West, Mumbai, Maharashtra, India');
+  expect(row.props.accessibilityLabel).toBe(
+    "Andheri West, Mumbai, Maharashtra, India"
+  );
 });
 
-it('shows EmptyState with an Enter-manually CTA that swaps in the manual form, on no results', () => {
-  mockHook({ phase: 'no-results', query: 'zzz' });
+it("shows EmptyState with an Enter-manually CTA that swaps in the manual form, on no results", () => {
+  mockHook({ phase: "no-results", query: "zzz" });
   const { root, onClose } = renderSheet();
   const emptyState = root.findByType(EmptyState);
-  expect(emptyState.props.ctaLabel).toBe('Enter manually');
+  expect(emptyState.props.ctaLabel).toBe("Enter manually");
 
   act(() => {
     emptyState.props.onPressCta();
@@ -208,12 +226,12 @@ it('shows EmptyState with an Enter-manually CTA that swaps in the manual form, o
   expect(root.findByType(ManualAddressForm)).toBeTruthy();
 });
 
-it('shows EmptyState with a Retry CTA that re-fires the last query, on autosuggest failure', () => {
+it("shows EmptyState with a Retry CTA that re-fires the last query, on autosuggest failure", () => {
   const retry = jest.fn();
-  mockHook({ phase: 'error', errorMessage: 'Network error', retry });
+  mockHook({ phase: "error", errorMessage: "Network error", retry });
   const { root } = renderSheet();
   const emptyState = root.findByType(EmptyState);
-  expect(emptyState.props.ctaLabel).toBe('Retry');
+  expect(emptyState.props.ctaLabel).toBe("Retry");
 
   act(() => {
     emptyState.props.onPressCta();
@@ -221,17 +239,26 @@ it('shows EmptyState with a Retry CTA that re-fires the last query, on autosugge
   expect(retry).toHaveBeenCalledTimes(1);
 });
 
-it('disables the list while resolving, spinning only the tapped row', () => {
+it("disables the list while resolving, spinning only the tapped row", () => {
   mockHook({
-    phase: 'resolving',
-    query: 'and',
-    suggestions: [suggestion('p1', 'Andheri West'), suggestion('p2', 'Andheri East')],
-    resolvingPlaceId: 'p1',
+    phase: "resolving",
+    query: "and",
+    suggestions: [
+      suggestion("p1", "Andheri West"),
+      suggestion("p2", "Andheri East"),
+    ],
+    resolvingPlaceId: "p1",
   });
   const { root, onClose } = renderSheet();
   const rows = suggestionRows(root);
-  expect(rows[0].props.accessibilityState).toEqual({ disabled: true, busy: true });
-  expect(rows[1].props.accessibilityState).toEqual({ disabled: true, busy: false });
+  expect(rows[0].props.accessibilityState).toEqual({
+    disabled: true,
+    busy: true,
+  });
+  expect(rows[1].props.accessibilityState).toEqual({
+    disabled: true,
+    busy: false,
+  });
 
   // The search input is locked too, and the sheet can't be dismissed
   // (natively via `dismissible`, and its `onClose` prop is a no-op even if
@@ -244,58 +271,62 @@ it('disables the list while resolving, spinning only the tapped row', () => {
   expect(onClose).not.toHaveBeenCalled();
 });
 
-it('shows an InlineError banner over an intact, still-interactive list on resolve failure', () => {
+it("shows an InlineError banner over an intact, still-interactive list on resolve failure", () => {
   mockHook({
-    phase: 'resolve-failed',
-    query: 'and',
-    suggestions: [suggestion('p1', 'Andheri West')],
-    errorMessage: 'Could not resolve',
+    phase: "resolve-failed",
+    query: "and",
+    suggestions: [suggestion("p1", "Andheri West")],
+    errorMessage: "Could not resolve",
   });
   const { root } = renderSheet();
-  expect(root.findByType(InlineError).props.message).toBe('Could not resolve');
+  expect(root.findByType(InlineError).props.message).toBe("Could not resolve");
   expect(suggestionRows(root)[0].props.disabled).toBe(false);
 });
 
-describe('selecting a suggestion', () => {
+describe("selecting a suggestion", () => {
   const resolved = {
-    placeId: 'p1',
-    formattedAddress: 'Andheri West, Mumbai, Maharashtra 400058, India',
-    city: 'Mumbai',
-    pincode: '400058',
+    placeId: "p1",
+    formattedAddress: "Andheri West, Mumbai, Maharashtra 400058, India",
+    city: "Mumbai",
+    pincode: "400058",
     latitude: 19.1364,
     longitude: 72.8296,
   };
 
-  it('calls onResolved (not onClose) on a successful resolve — the caller closes the sheet', async () => {
+  it("calls onResolved (not onClose) on a successful resolve — the caller closes the sheet", async () => {
     const resolvePlace = jest.fn().mockResolvedValueOnce(resolved);
     mockHook({
-      query: 'and',
-      phase: 'results',
-      suggestions: [suggestion('p1', 'Andheri West')],
+      query: "and",
+      phase: "results",
+      suggestions: [suggestion("p1", "Andheri West")],
       resolvePlace,
     });
     const { root, onResolved, onClose } = renderSheet();
-    const row = suggestionRows(root).find(r => r.props.testID === 'address-suggestion-p1');
+    const row = suggestionRows(root).find(
+      (r) => r.props.testID === "address-suggestion-p1"
+    );
 
     await act(async () => {
       await row?.props.onPress();
     });
 
-    expect(resolvePlace).toHaveBeenCalledWith('p1');
+    expect(resolvePlace).toHaveBeenCalledWith("p1");
     expect(onResolved).toHaveBeenCalledWith(resolved);
     expect(onClose).not.toHaveBeenCalled();
   });
 
-  it('does not call onResolved when the resolve fails', async () => {
+  it("does not call onResolved when the resolve fails", async () => {
     const resolvePlace = jest.fn().mockResolvedValueOnce(null);
     mockHook({
-      query: 'and',
-      phase: 'results',
-      suggestions: [suggestion('p1', 'Andheri West')],
+      query: "and",
+      phase: "results",
+      suggestions: [suggestion("p1", "Andheri West")],
       resolvePlace,
     });
     const { root, onResolved } = renderSheet();
-    const row = suggestionRows(root).find(r => r.props.testID === 'address-suggestion-p1');
+    const row = suggestionRows(root).find(
+      (r) => r.props.testID === "address-suggestion-p1"
+    );
 
     await act(async () => {
       await row?.props.onPress();
@@ -305,42 +336,48 @@ describe('selecting a suggestion', () => {
   });
 });
 
-describe('live-region announcement on entering Results', () => {
+describe("live-region announcement on entering Results", () => {
   beforeEach(() => {
-    jest.spyOn(AccessibilityInfo, 'announceForAccessibility').mockImplementation(() => {});
+    jest
+      .spyOn(AccessibilityInfo, "announceForAccessibility")
+      .mockImplementation(() => {});
   });
 
-  it('announces the plural count once when entering results', () => {
+  it("announces the plural count once when entering results", () => {
     mockHook({
-      phase: 'results',
-      query: 'and',
-      suggestions: [suggestion('p1', 'A'), suggestion('p2', 'B')],
+      phase: "results",
+      query: "and",
+      suggestions: [suggestion("p1", "A"), suggestion("p2", "B")],
     });
     renderSheet();
     expect(AccessibilityInfo.announceForAccessibility).toHaveBeenCalledWith(
-      '2 address suggestions found',
+      "2 address suggestions found"
     );
   });
 
-  it('announces the singular count for exactly one suggestion', () => {
-    mockHook({ phase: 'results', query: 'and', suggestions: [suggestion('p1', 'A')] });
+  it("announces the singular count for exactly one suggestion", () => {
+    mockHook({
+      phase: "results",
+      query: "and",
+      suggestions: [suggestion("p1", "A")],
+    });
     renderSheet();
     expect(AccessibilityInfo.announceForAccessibility).toHaveBeenCalledWith(
-      '1 address suggestion found',
+      "1 address suggestion found"
     );
   });
 
-  it('does not announce for phases other than results', () => {
-    mockHook({ phase: 'idle' });
+  it("does not announce for phases other than results", () => {
+    mockHook({ phase: "idle" });
     renderSheet();
     expect(AccessibilityInfo.announceForAccessibility).not.toHaveBeenCalled();
   });
 });
 
-describe('manual-entry mode (no-results fallback)', () => {
+describe("manual-entry mode (no-results fallback)", () => {
   /** Renders the sheet, then presses the no-results "Enter manually" CTA. */
   function openManual() {
-    mockHook({ phase: 'no-results', query: 'zzz' });
+    mockHook({ phase: "no-results", query: "zzz" });
     const utils = renderSheet();
     act(() => {
       utils.root.findByType(EmptyState).props.onPressCta();
@@ -351,33 +388,33 @@ describe('manual-entry mode (no-results fallback)', () => {
   function hasSearchInput(root: ReactTestRenderer.ReactTestInstance) {
     return root
       .findAllByType(Input)
-      .some(input => input.props.placeholder === 'Search address...');
+      .some((input) => input.props.placeholder === "Search address...");
   }
 
-  it('hides the search UI and swaps the sheet chrome to the manual title', () => {
+  it("hides the search UI and swaps the sheet chrome to the manual title", () => {
     const { root } = openManual();
     expect(hasSearchInput(root)).toBe(false);
-    expect(root.findByType(Sheet).props.title).toBe('Enter address');
+    expect(root.findByType(Sheet).props.title).toBe("Enter address");
   });
 
-  it('emits the entry through onManualAddress and leaves closing to the caller', () => {
+  it("emits the entry through onManualAddress and leaves closing to the caller", () => {
     const { root, onManualAddress, onClose } = openManual();
     const addressInput = root
       .findAllByType(TextInput)
-      .find(t => t.props.placeholder?.startsWith('e.g. Flat 302'));
+      .find((t) => t.props.placeholder?.startsWith("e.g. Flat 302"));
     act(() => {
-      addressInput?.props.onChangeText('12 MG Road');
+      addressInput?.props.onChangeText("12 MG Road");
     });
 
     const useButton = root
       .findAllByType(Button)
-      .find(b => b.props.children === 'Use this address');
+      .find((b) => b.props.children === "Use this address");
     act(() => {
       useButton?.props.onPress();
     });
 
     expect(onManualAddress).toHaveBeenCalledWith({
-      addressLine: '12 MG Road',
+      addressLine: "12 MG Road",
       city: null,
     });
     // The caller closes after a pick — same contract as `onResolved`.
@@ -387,14 +424,16 @@ describe('manual-entry mode (no-results fallback)', () => {
   it('"Back to search" restores the search UI with the hook state intact', () => {
     const { root } = openManual();
     act(() => {
-      root.findByProps({ accessibilityLabel: 'Back to address search' }).props.onPress();
+      root
+        .findByProps({ accessibilityLabel: "Back to address search" })
+        .props.onPress();
     });
 
     expect(root.findByType(EmptyState)).toBeTruthy();
     expect(hasSearchInput(root)).toBe(true);
   });
 
-  it('hardware back steps out of manual entry instead of closing the picker', () => {
+  it("hardware back steps out of manual entry instead of closing the picker", () => {
     // The typed address sits in this stage: back must do what its own
     // "Back to search" does (2026-12-01 sweep), not drop the text with the
     // whole picker.
@@ -410,14 +449,15 @@ describe('manual-entry mode (no-results fallback)', () => {
     expect(root.findByType(EmptyState)).toBeTruthy();
   });
 
-  it('search mode hands back to the sheet itself (back closes the picker)', () => {
-    mockHook({ phase: 'idle' });
+  it("search mode hands back to the sheet itself (back closes the picker)", () => {
+    mockHook({ phase: "idle" });
     const { root } = renderSheet();
     expect(root.findByType(Sheet).props.onBackStep).toBeUndefined();
   });
 
-  it('returns to search mode when the sheet is reopened', () => {
-    const { root, renderer, onClose, onResolved, onManualAddress } = openManual();
+  it("returns to search mode when the sheet is reopened", () => {
+    const { root, renderer, onClose, onResolved, onManualAddress } =
+      openManual();
     const props = { onClose, onResolved, onManualAddress };
 
     act(() => {
@@ -431,12 +471,12 @@ describe('manual-entry mode (no-results fallback)', () => {
   });
 });
 
-describe('without onManualAddress (the office map picker)', () => {
+describe("without onManualAddress (the office map picker)", () => {
   it('renders the no-results empty state WITHOUT the "Enter manually" CTA', () => {
     // The office map picker supplies no onManualAddress (it stores
     // coordinates only, no manual address entry) — the CTA whose submit
     // path would throw must not render.
-    mockHook({ phase: 'no-results', query: 'zzz' });
+    mockHook({ phase: "no-results", query: "zzz" });
     const { root } = renderSheet({ onManualAddress: undefined });
 
     const empty = root.findByType(EmptyState);
@@ -445,20 +485,20 @@ describe('without onManualAddress (the office map picker)', () => {
   });
 
   it('keeps the "Enter manually" CTA when onManualAddress is present (positive control)', () => {
-    mockHook({ phase: 'no-results', query: 'zzz' });
+    mockHook({ phase: "no-results", query: "zzz" });
     const { root } = renderSheet();
 
-    expect(root.findByType(EmptyState).props.ctaLabel).toBe('Enter manually');
+    expect(root.findByType(EmptyState).props.ctaLabel).toBe("Enter manually");
   });
 });
 
-describe('the location-off banner', () => {
+describe("the location-off banner", () => {
   const hasMessage = (root: ReactTestRenderer.ReactTestInstance) =>
     root
       .findAllByType(Text)
-      .some(t => t.props.children === LOCATION_OFF_BANNER_MESSAGE);
+      .some((t) => t.props.children === LOCATION_OFF_BANNER_MESSAGE);
 
-  it('shows the short message and a [Turn on] pill that fires the host action — search stays usable', () => {
+  it("shows the short message and a [Turn on] pill that fires the host action — search stays usable", () => {
     mockHook();
     const onTurnOnLocation = jest.fn();
     const { root } = renderSheet({ locationOff: true, onTurnOnLocation });
@@ -468,15 +508,19 @@ describe('the location-off banner', () => {
     expect(root.findAllByType(Input).length).toBeGreaterThan(0);
 
     const pill = root
-      .findAllByProps({ accessibilityLabel: 'Turn on location' })
-      .find(n => n.props.onPress);
+      .findAllByProps({ accessibilityLabel: "Turn on location" })
+      .find((n) => n.props.onPress);
     act(() => pill!.props.onPress());
     expect(onTurnOnLocation).toHaveBeenCalledTimes(1);
   });
 
-  it('is absent when location is on, and absent when the host gives no action (nothing to tap)', () => {
+  it("is absent when location is on, and absent when the host gives no action (nothing to tap)", () => {
     mockHook();
-    expect(hasMessage(renderSheet({ locationOff: false, onTurnOnLocation: jest.fn() }).root)).toBe(false);
+    expect(
+      hasMessage(
+        renderSheet({ locationOff: false, onTurnOnLocation: jest.fn() }).root
+      )
+    ).toBe(false);
     expect(hasMessage(renderSheet({ locationOff: true }).root)).toBe(false);
     expect(hasMessage(renderSheet().root)).toBe(false);
   });

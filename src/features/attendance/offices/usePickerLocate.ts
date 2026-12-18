@@ -9,10 +9,10 @@
  * always wins (the epoch bumps on every address pick and voids an older
  * in-flight fix).
  */
-import { useCallback, useEffect, useRef } from 'react';
-import { AppState } from 'react-native';
-import type { LatLng } from 'react-native-maps';
-import { useLocateMe } from './useLocateMe';
+import { useCallback, useEffect, useRef } from "react";
+import { AppState } from "react-native";
+import type { LatLng } from "react-native-maps";
+import { useLocateMe } from "./useLocateMe";
 
 type Args = {
   /** Moves the pin to a device fix. */
@@ -21,7 +21,11 @@ type Args = {
   setSearchVisible: (visible: boolean) => void;
 };
 
-export function usePickerLocate({ applyFix, searchVisible, setSearchVisible }: Args) {
+export function usePickerLocate({
+  applyFix,
+  searchVisible,
+  setSearchVisible,
+}: Args) {
   const {
     locate,
     locating,
@@ -36,7 +40,7 @@ export function usePickerLocate({ applyFix, searchVisible, setSearchVisible }: A
 
   // ONE services-off flag drives BOTH surfaces (the map's pin style + state
   // chip and the sheet's layout), so they can never disagree.
-  const servicesOff = errorKind === 'servicesOff';
+  const servicesOff = errorKind === "servicesOff";
 
   // Services probe on mount and every foreground return (the useCheckInOut
   // probe idiom): a user coming back from the OS location panel must never
@@ -45,8 +49,8 @@ export function usePickerLocate({ applyFix, searchVisible, setSearchVisible }: A
   // never prompts; with services healthy it changes nothing on screen.
   useEffect(() => {
     void refreshServices();
-    const sub = AppState.addEventListener('change', appState => {
-      if (appState === 'active') void refreshServices();
+    const sub = AppState.addEventListener("change", (appState) => {
+      if (appState === "active") void refreshServices();
     });
     return () => {
       // Some environments (jest's RN preset) return no subscription.

@@ -7,8 +7,15 @@
  * native dependency), and the owner path on a gradient card for someone who
  * genuinely runs their own business.
  */
-import { Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import {
+  Pressable,
+  ScrollView,
+  Share,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import {
   ArrowLeft,
   Building,
@@ -18,10 +25,10 @@ import {
   Star,
   TriangleAlert,
   UserRound,
-} from 'lucide-react-native';
-import { GradientSurface } from '../../../components/ui';
-import { DIAL_CODE } from '../constants';
-import { colors, palette, radius, spacing, typography } from '../../../theme';
+} from "lucide-react-native";
+import { GradientSurface } from "../../../components/ui";
+import { DIAL_CODE } from "../constants";
+import { colors, palette, radius, spacing, typography } from "../../../theme";
 
 type Props = {
   /** The entered number (national digits, no dial code) — what the admin must invite. */
@@ -31,27 +38,34 @@ type Props = {
 };
 
 const formatPhone = (digits: string) =>
-  `${DIAL_CODE} ${digits.replace(/(\d{5})(\d{5})/, '$1 $2')}`;
+  `${DIAL_CODE} ${digits.replace(/(\d{5})(\d{5})/, "$1 $2")}`;
 
-export function NotOnTeamScreen({ phone, onSetUpInstead, onUseAnotherNumber }: Props) {
+export function NotOnTeamScreen({
+  phone,
+  onSetUpInstead,
+  onUseAnotherNumber,
+}: Props) {
   const shareNumber = () => {
     Share.share({
       message: `Add me to your Fenzit team — my registered number is ${formatPhone(phone)}.`,
-    }).catch(err => {
+    }).catch((err) => {
       // Some OEM share sheets reject (cancelled/error) — nothing to show
       // that the number box doesn't already say.
-      console.error('[NotOnTeam] share failed:', err);
+      console.error("[NotOnTeam] share failed:", err);
     });
   };
 
   return (
-    <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
-      <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
+    <SafeAreaView style={styles.root} edges={["top", "bottom"]}>
+      <ScrollView
+        contentContainerStyle={styles.scroll}
+        showsVerticalScrollIndicator={false}
+      >
         <View style={styles.hero}>
           <Text style={styles.title}>Not on a team yet</Text>
           <Text style={styles.sub}>
-            Your account is ready, but no company has added you yet. Choose
-            what to do next:
+            Your account is ready, but no company has added you yet. Choose what
+            to do next:
           </Text>
         </View>
 
@@ -61,8 +75,8 @@ export function NotOnTeamScreen({ phone, onSetUpInstead, onUseAnotherNumber }: P
             <View style={styles.warnText}>
               <Text style={styles.warnTitle}>Are you an employee?</Text>
               <Text style={styles.warnBody}>
-                Please{' '}
-                <Text style={styles.warnStrong}>do NOT set up a company</Text>{' '}
+                Please{" "}
+                <Text style={styles.warnStrong}>do NOT set up a company</Text>{" "}
                 below. Your company owner or manager should add your number to
                 their team first.
               </Text>
@@ -79,21 +93,24 @@ export function NotOnTeamScreen({ phone, onSetUpInstead, onUseAnotherNumber }: P
                 <Text style={styles.chip}>Waiting for invite</Text>
               </View>
               <Text style={styles.staffBody}>
-                Show this number to your company owner or manager. They will
-                add you to their Fenzit team.
+                Show this number to your company owner or manager. They will add
+                you to their Fenzit team.
               </Text>
             </View>
           </View>
 
           <View style={styles.numberBox}>
             <View style={styles.numberCol}>
-              <Text style={styles.numberLabel}>Give this number to your company</Text>
+              <Text style={styles.numberLabel}>
+                Give this number to your company
+              </Text>
               <Text style={styles.number}>{formatPhone(phone)}</Text>
             </View>
             <Pressable
               style={styles.shareBtn}
               onPress={shareNumber}
-              accessibilityLabel="Share your number with your admin">
+              accessibilityLabel="Share your number with your admin"
+            >
               <Share2 size={16} color={colors.textStrong} strokeWidth={2.2} />
               <Text style={styles.shareBtnText}>Share</Text>
             </Pressable>
@@ -117,7 +134,9 @@ export function NotOnTeamScreen({ phone, onSetUpInstead, onUseAnotherNumber }: P
           <View style={styles.ownerHead}>
             <View style={styles.ownerBadge}>
               <Star size={12} color={colors.onPrimary} strokeWidth={2.4} />
-              <Text style={styles.ownerBadgeText}>Only for business owners</Text>
+              <Text style={styles.ownerBadgeText}>
+                Only for business owners
+              </Text>
             </View>
             <View style={styles.ownerTile}>
               <Building size={20} color={colors.primary} strokeWidth={2.2} />
@@ -131,13 +150,18 @@ export function NotOnTeamScreen({ phone, onSetUpInstead, onUseAnotherNumber }: P
           <Pressable
             style={styles.ownerBtn}
             onPress={onSetUpInstead}
-            accessibilityLabel="Set up new company">
+            accessibilityLabel="Set up new company"
+          >
             <Plus size={20} color={colors.primary} strokeWidth={2.4} />
             <Text style={styles.ownerBtnText}>Set up new company</Text>
           </Pressable>
         </GradientSurface>
 
-        <Pressable style={styles.footerLink} onPress={onUseAnotherNumber} hitSlop={8}>
+        <Pressable
+          style={styles.footerLink}
+          onPress={onUseAnotherNumber}
+          hitSlop={8}
+        >
           <ArrowLeft size={18} color={colors.textMuted} strokeWidth={2.2} />
           <Text style={styles.footerText}>Use another number</Text>
         </Pressable>
@@ -158,31 +182,31 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.s8,
   },
   hero: {
-    alignItems: 'center',
+    alignItems: "center",
     marginBottom: spacing.s6,
   },
   title: {
     ...typography.title,
     color: colors.textStrong,
-    textAlign: 'center',
+    textAlign: "center",
   },
   sub: {
     ...typography.body,
     color: colors.textBody,
-    textAlign: 'center',
+    textAlign: "center",
     marginTop: spacing.s3,
     lineHeight: 24,
   },
   card: {
-    width: '100%',
+    width: "100%",
     backgroundColor: colors.surfaceCard,
     borderRadius: radius.xl,
     padding: spacing.s5,
   },
   warnStrip: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: spacing.s3,
-    alignItems: 'flex-start',
+    alignItems: "flex-start",
     backgroundColor: palette.amber50,
     borderRadius: radius.lg,
     padding: spacing.s4,
@@ -192,7 +216,7 @@ const styles = StyleSheet.create({
   },
   warnTitle: {
     ...typography.bodySm,
-    fontWeight: '700',
+    fontWeight: "700",
     color: palette.amber800,
   },
   warnBody: {
@@ -202,11 +226,11 @@ const styles = StyleSheet.create({
     lineHeight: 21,
   },
   warnStrong: {
-    fontWeight: '700',
-    textDecorationLine: 'underline',
+    fontWeight: "700",
+    textDecorationLine: "underline",
   },
   staffHead: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: spacing.s3,
     marginTop: spacing.s5,
   },
@@ -215,34 +239,34 @@ const styles = StyleSheet.create({
     height: 44,
     borderRadius: radius.lg,
     backgroundColor: colors.surfaceSunken,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   staffCol: {
     flex: 1,
   },
   staffTitleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
-    flexWrap: 'wrap',
+    flexWrap: "wrap",
   },
   staffTitle: {
     ...typography.body,
-    fontWeight: '700',
+    fontWeight: "700",
     color: colors.textStrong,
   },
   chip: {
     ...typography.caption,
-    fontWeight: '700',
+    fontWeight: "700",
     letterSpacing: 0.8,
-    textTransform: 'uppercase',
+    textTransform: "uppercase",
     color: palette.gray500,
     backgroundColor: colors.surfaceSunken,
     borderRadius: radius.stadium,
     paddingHorizontal: spacing.s2,
     paddingVertical: 3,
-    overflow: 'hidden',
+    overflow: "hidden",
   },
   staffBody: {
     ...typography.bodySm,
@@ -251,8 +275,8 @@ const styles = StyleSheet.create({
     lineHeight: 21,
   },
   numberBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s3,
     backgroundColor: colors.surfaceSunken,
     borderRadius: radius.lg,
@@ -264,21 +288,21 @@ const styles = StyleSheet.create({
   },
   numberLabel: {
     ...typography.caption,
-    fontWeight: '700',
+    fontWeight: "700",
     letterSpacing: 1,
-    textTransform: 'uppercase',
+    textTransform: "uppercase",
     color: palette.gray500,
   },
   number: {
     ...typography.body,
     fontSize: 18,
-    fontWeight: '700',
+    fontWeight: "700",
     color: colors.textStrong,
     marginTop: 2,
   },
   shareBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s1,
     backgroundColor: colors.surfaceCard,
     borderWidth: 1,
@@ -289,12 +313,12 @@ const styles = StyleSheet.create({
   },
   shareBtnText: {
     ...typography.bodySm,
-    fontWeight: '600',
+    fontWeight: "600",
     color: colors.textStrong,
   },
   noteRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
+    flexDirection: "row",
+    alignItems: "flex-start",
     gap: spacing.s2,
     marginTop: spacing.s4,
   },
@@ -305,8 +329,8 @@ const styles = StyleSheet.create({
     lineHeight: 21,
   },
   orRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     marginVertical: spacing.s5,
   },
   orLine: {
@@ -316,23 +340,23 @@ const styles = StyleSheet.create({
   },
   orText: {
     ...typography.caption,
-    fontWeight: '700',
+    fontWeight: "700",
     letterSpacing: 1.2,
     color: palette.gray400,
     marginHorizontal: spacing.s4,
   },
   ownerCard: {
-    width: '100%',
+    width: "100%",
     padding: spacing.s6,
   },
   ownerHead: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
   },
   ownerBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s1,
     backgroundColor: colors.onPrimarySoft,
     borderRadius: radius.stadium,
@@ -341,9 +365,9 @@ const styles = StyleSheet.create({
   },
   ownerBadgeText: {
     ...typography.caption,
-    fontWeight: '700',
+    fontWeight: "700",
     letterSpacing: 1,
-    textTransform: 'uppercase',
+    textTransform: "uppercase",
     color: colors.onPrimary,
   },
   ownerTile: {
@@ -351,12 +375,12 @@ const styles = StyleSheet.create({
     height: 40,
     borderRadius: radius.lg,
     backgroundColor: colors.surfaceCard,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   ownerTitle: {
     fontSize: 24,
-    fontWeight: '700',
+    fontWeight: "700",
     lineHeight: 30,
     letterSpacing: -0.3,
     color: colors.onPrimary,
@@ -369,9 +393,9 @@ const styles = StyleSheet.create({
     lineHeight: 24,
   },
   ownerBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
     gap: spacing.s2,
     backgroundColor: colors.surfaceCard,
     borderRadius: radius.md,
@@ -380,20 +404,20 @@ const styles = StyleSheet.create({
   },
   ownerBtnText: {
     ...typography.body,
-    fontWeight: '600',
+    fontWeight: "600",
     color: colors.primary,
   },
   footerLink: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
     gap: spacing.s2,
-    alignSelf: 'center',
+    alignSelf: "center",
     marginTop: spacing.s6,
   },
   footerText: {
     ...typography.body,
-    fontWeight: '600',
+    fontWeight: "600",
     color: colors.textBody,
   },
 });

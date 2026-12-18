@@ -12,7 +12,7 @@
  * Screen readers cannot drag a wheel, so each column is an "adjustable"
  * control: swipe up/down (increment/decrement) steps one row.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   FlatList,
   Pressable,
@@ -22,8 +22,8 @@ import {
   type AccessibilityActionEvent,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
-} from 'react-native';
-import { colors, typography } from '../../theme';
+} from "react-native";
+import { colors, typography } from "../../theme";
 
 export const WHEEL_ROW_H = 48;
 export const WHEEL_VISIBLE_ROWS = 5;
@@ -47,7 +47,15 @@ type Props = {
   accent?: boolean;
 };
 
-export function TimeWheel({ items, index, onChange, loop = false, width, label, accent = false }: Props) {
+export function TimeWheel({
+  items,
+  index,
+  onChange,
+  loop = false,
+  width,
+  label,
+  accent = false,
+}: Props) {
   const n = items.length;
   const copies = loop ? LOOP_COPIES : 1;
   const listRef = useRef<FlatList<number>>(null);
@@ -73,18 +81,20 @@ export function TimeWheel({ items, index, onChange, loop = false, width, label, 
 
   const onScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const row = Math.round(e.nativeEvent.contentOffset.y / WHEEL_ROW_H);
-    setCentre(prev => (prev === row ? prev : row));
+    setCentre((prev) => (prev === row ? prev : row));
   };
 
   const onSettle = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const row = Math.min(
       data.length - 1,
-      Math.max(0, Math.round(e.nativeEvent.contentOffset.y / WHEEL_ROW_H)),
+      Math.max(0, Math.round(e.nativeEvent.contentOffset.y / WHEEL_ROW_H))
     );
     const value = row % n;
     if (loop && (row < n || row >= n * (copies - 1))) {
       scrollTo(home(value), false);
-    } else if (Math.abs(e.nativeEvent.contentOffset.y - row * WHEEL_ROW_H) > 1) {
+    } else if (
+      Math.abs(e.nativeEvent.contentOffset.y - row * WHEEL_ROW_H) > 1
+    ) {
       // Android's snap can stop short of a row — finish the alignment so
       // the selected value always sits exactly under the centre band.
       scrollTo(row, true);
@@ -96,13 +106,15 @@ export function TimeWheel({ items, index, onChange, loop = false, width, label, 
   };
 
   const step = (delta: number) => {
-    const next = loop ? (index + delta + n) % n : Math.min(n - 1, Math.max(0, index + delta));
+    const next = loop
+      ? (index + delta + n) % n
+      : Math.min(n - 1, Math.max(0, index + delta));
     if (next !== index) onChange(next);
   };
 
   const onAction = (e: AccessibilityActionEvent) => {
-    if (e.nativeEvent.actionName === 'increment') step(1);
-    if (e.nativeEvent.actionName === 'decrement') step(-1);
+    if (e.nativeEvent.actionName === "increment") step(1);
+    if (e.nativeEvent.actionName === "decrement") step(-1);
   };
 
   const pad = ((WHEEL_VISIBLE_ROWS - 1) / 2) * WHEEL_ROW_H;
@@ -114,13 +126,18 @@ export function TimeWheel({ items, index, onChange, loop = false, width, label, 
       accessibilityRole="adjustable"
       accessibilityLabel={label}
       accessibilityValue={{ text: items[index] }}
-      accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
-      onAccessibilityAction={onAction}>
+      accessibilityActions={[{ name: "increment" }, { name: "decrement" }]}
+      onAccessibilityAction={onAction}
+    >
       <FlatList
         ref={listRef}
         data={data}
-        keyExtractor={row => String(row)}
-        getItemLayout={(_, i) => ({ length: WHEEL_ROW_H, offset: WHEEL_ROW_H * i, index: i })}
+        keyExtractor={(row) => String(row)}
+        getItemLayout={(_, i) => ({
+          length: WHEEL_ROW_H,
+          offset: WHEEL_ROW_H * i,
+          index: i,
+        })}
         initialScrollIndex={home(index)}
         snapToInterval={WHEEL_ROW_H}
         decelerationRate="fast"
@@ -138,12 +155,16 @@ export function TimeWheel({ items, index, onChange, loop = false, width, label, 
             <Pressable
               onPress={() => scrollTo(row, true)}
               style={styles.row}
-              accessibilityElementsHidden>
+              accessibilityElementsHidden
+            >
               <Text
                 style={[
-                  selected ? [styles.selected, accent && styles.accent] : styles.text,
+                  selected
+                    ? [styles.selected, accent && styles.accent]
+                    : styles.text,
                   { opacity: FADE[Math.min(distance, FADE.length - 1)] },
-                ]}>
+                ]}
+              >
                 {items[row % n]}
               </Text>
             </Pressable>
@@ -157,8 +178,8 @@ export function TimeWheel({ items, index, onChange, loop = false, width, label, 
 const styles = StyleSheet.create({
   row: {
     height: WHEEL_ROW_H,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   text: {
     ...typography.heading,

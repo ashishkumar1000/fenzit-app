@@ -11,11 +11,11 @@
  * keys its tiles): a refetch that mints a new presigned URL remounts the
  * tile and clears any `failed` state from the old one.
  */
-import { useState } from 'react';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
-import { ImageOff } from 'lucide-react-native';
-import { colors, radius, spacing, typography } from '../../../theme';
-import type { JobAttachment } from '../../../services';
+import { useState } from "react";
+import { Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { ImageOff } from "lucide-react-native";
+import { colors, radius, spacing, typography } from "../../../theme";
+import type { JobAttachment } from "../../../services";
 
 type Props = {
   attachment: JobAttachment;
@@ -28,10 +28,14 @@ export function SignatureTile({ attachment, onView }: Props) {
   const captured = Boolean(attachment.url) && !failed && Boolean(onView);
   return (
     <Pressable
-      accessibilityRole={captured ? 'imagebutton' : undefined}
-      accessibilityLabel={captured ? 'View customer signature' : undefined}
+      accessibilityRole={captured ? "imagebutton" : undefined}
+      accessibilityLabel={captured ? "View customer signature" : undefined}
       onPress={captured ? onView : undefined}
-      style={({ pressed }) => [styles.tile, captured && pressed && styles.tilePressed]}>
+      style={({ pressed }) => [
+        styles.tile,
+        captured && pressed && styles.tilePressed,
+      ]}
+    >
       {!attachment.url || failed ? (
         <View style={styles.placeholder}>
           <ImageOff size={20} color={colors.textDisabled} strokeWidth={2} />
@@ -56,15 +60,15 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.borderSubtle,
     backgroundColor: colors.surfaceCard,
-    overflow: 'hidden',
+    overflow: "hidden",
     padding: spacing.s2,
   },
   // A null/failed URL — sunken tile, an image-off glyph and the hint that
   // the pull-to-refresh above is the way to fix it.
   placeholder: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     gap: spacing.s1,
     backgroundColor: colors.surfaceSunken,
   },
@@ -73,8 +77,8 @@ const styles = StyleSheet.create({
     color: colors.textDisabled,
   },
   image: {
-    width: '100%',
-    height: '100%',
+    width: "100%",
+    height: "100%",
   },
   // 9-1 press feedback: opacity dim (AC 6 allows scale or opacity).
   tilePressed: {

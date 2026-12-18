@@ -12,18 +12,14 @@
  *
  * Errors (422 validation, network) render inline and keep the sheet open.
  */
-import { useEffect, useRef, useState } from 'react';
-import {
-  StyleSheet,
-  Text,
-  type TextInputInstance,
-} from 'react-native';
-import { Button, Input, Sheet } from '../../../components/ui';
-import { colors, spacing, typography } from '../../../theme';
-import { usersApi } from '../../../services';
-import type { ApiError } from '../../../services';
-import { currentResetEpoch } from '../../../services/resetRegistry';
-import { setProfileFromServer } from '../useMyProfile';
+import { useEffect, useRef, useState } from "react";
+import { StyleSheet, Text, type TextInputInstance } from "react-native";
+import { Button, Input, Sheet } from "../../../components/ui";
+import { colors, spacing, typography } from "../../../theme";
+import { usersApi } from "../../../services";
+import type { ApiError } from "../../../services";
+import { currentResetEpoch } from "../../../services/resetRegistry";
+import { setProfileFromServer } from "../useMyProfile";
 
 type Props = {
   visible: boolean;
@@ -42,7 +38,7 @@ function createErrorMessage(err: ApiError): string {
   // Not every rejection is an `ApiError` (network TypeError, aborted
   // request) — fall back to generic copy so the banner never renders
   // `undefined`.
-  return err?.message || 'Something went wrong. Try again.';
+  return err?.message || "Something went wrong. Try again.";
 }
 
 /** The API caps a name at 100 chars — enforced client-side too. */
@@ -53,13 +49,13 @@ export function EditNameSheet({ visible, currentName, onClose }: Props) {
   // would appear before the native sheet finishes presenting).
   // RN 0.87: the input's instance type (focus()/clear()/…), not the component's props type.
   const inputRef = useRef<TextInputInstance>(null);
-  const [name, setName] = useState(currentName ?? '');
+  const [name, setName] = useState(currentName ?? "");
   const [submitting, setSubmitting] = useState(false);
   // Same-frame double-tap guard: `submitting` (and the Button's `loading`)
   // only take effect on the next render, so two taps inside one frame would
   // both pass the `canSubmit` check.
   const inFlightRef = useRef(false);
-  const [submitError, setSubmitError] = useState('');
+  const [submitError, setSubmitError] = useState("");
 
   // Re-sync the draft on each OPEN transition: the profile may have changed
   // since the sheet last closed (or loaded after this sheet first mounted),
@@ -75,8 +71,8 @@ export function EditNameSheet({ visible, currentName, onClose }: Props) {
     }
     if (openedRef.current) return;
     openedRef.current = true;
-    setName(currentName ?? '');
-    setSubmitError('');
+    setName(currentName ?? "");
+    setSubmitError("");
   }, [visible, currentName]);
 
   const trimmed = name.trim();
@@ -84,14 +80,14 @@ export function EditNameSheet({ visible, currentName, onClose }: Props) {
   // an empty name is invalid server-side (MinLength(1)) even when the
   // current name is also empty.
   const canSubmit =
-    trimmed.length > 0 && trimmed !== (currentName ?? '') && !submitting;
+    trimmed.length > 0 && trimmed !== (currentName ?? "") && !submitting;
 
   // Why Save is greyed out. Shown under the button so a disabled Save never
   // looks broken.
   const missingHint = (() => {
     if (submitting || canSubmit) return null;
-    if (trimmed.length === 0) return 'Enter your name to save';
-    return 'Change your name to save';
+    if (trimmed.length === 0) return "Enter your name to save";
+    return "Change your name to save";
   })();
 
   const handleClose = () => {
@@ -106,7 +102,7 @@ export function EditNameSheet({ visible, currentName, onClose }: Props) {
     // Any edit clears a previous submit error — the user is most likely
     // fixing exactly what the server complained about (e.g. a 422), so a
     // stale error shouldn't sit under the form while they do.
-    if (submitError) setSubmitError('');
+    if (submitError) setSubmitError("");
     setName(text);
   };
 
@@ -114,7 +110,7 @@ export function EditNameSheet({ visible, currentName, onClose }: Props) {
     if (!canSubmit || inFlightRef.current) return;
     inFlightRef.current = true;
     setSubmitting(true);
-    setSubmitError('');
+    setSubmitError("");
     // Capture the reset epoch before the await: a concurrent request's 401
     // can tear the session down while the PATCH is in flight. Writing the
     // previous session's response back into the just-cleared profile store
@@ -145,7 +141,8 @@ export function EditNameSheet({ visible, currentName, onClose }: Props) {
       // native sheet has already dismissed, leaving the parent stuck).
       dismissible={!submitting}
       title="Edit your name"
-      onDidPresent={() => inputRef.current?.focus()}>
+      onDidPresent={() => inputRef.current?.focus()}
+    >
       <Input
         ref={inputRef}
         label="Your name"
@@ -156,9 +153,13 @@ export function EditNameSheet({ visible, currentName, onClose }: Props) {
         maxLength={MAX_NAME_LENGTH}
       />
 
-      {submitError ? <Text style={styles.submitError}>{submitError}</Text> : null}
+      {submitError ? (
+        <Text style={styles.submitError}>{submitError}</Text>
+      ) : null}
       {!submitError && missingHint ? (
-        <Text style={styles.missingHint} accessibilityLiveRegion="polite">{missingHint}</Text>
+        <Text style={styles.missingHint} accessibilityLiveRegion="polite">
+          {missingHint}
+        </Text>
       ) : null}
 
       <Button
@@ -167,7 +168,8 @@ export function EditNameSheet({ visible, currentName, onClose }: Props) {
         fullWidth
         disabled={!canSubmit}
         loading={submitting}
-        onPress={handleSubmit}>
+        onPress={handleSubmit}
+      >
         Save
       </Button>
     </Sheet>
@@ -184,6 +186,6 @@ const styles = StyleSheet.create({
     ...typography.bodySm,
     color: colors.textMuted,
     marginTop: -spacing.s2,
-    textAlign: 'center',
+    textAlign: "center",
   },
 });

@@ -13,12 +13,12 @@
  * condition chain then falls through to the detail stage (no leave CTAs;
  * the AC 11 posture), so a vanishing resolution can never blank a sheet.
  */
-import type { LeaveRequestRow } from '../../../services/resources/attendanceLeave';
-import { CancelSheet } from '../leave/CancelSheet';
-import { ConvertStage } from './ConvertStage';
+import type { LeaveRequestRow } from "../../../services/resources/attendanceLeave";
+import { CancelSheet } from "../leave/CancelSheet";
+import { ConvertStage } from "./ConvertStage";
 
 export function DayDetailLeaveStages(input: {
-  stage: 'leaveCancel' | 'convert';
+  stage: "leaveCancel" | "convert";
   workDate: string;
   /** The host-resolved covering request — the CTA gate (AC 11). */
   leaveRequest: LeaveRequestRow | null;
@@ -42,7 +42,7 @@ export function DayDetailLeaveStages(input: {
   } = input;
   if (leaveRequest == null) return null;
 
-  if (stage === 'convert') {
+  if (stage === "convert") {
     return (
       <ConvertStage
         workDate={workDate}

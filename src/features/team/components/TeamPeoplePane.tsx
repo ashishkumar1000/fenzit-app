@@ -8,27 +8,32 @@
  * Invited and deactivated people still appear (the server lists them) and
  * say why they cannot be picked, rather than vanishing silently.
  */
-import { Fragment, useMemo } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { ChevronRight } from 'lucide-react-native';
-import { Avatar, Badge, Button, Card } from '../../../components/ui';
-import { colors, spacing, typography } from '../../../theme';
-import type { TeamMember, TeamSummary } from '../../../services';
+import { Fragment, useMemo } from "react";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ChevronRight } from "lucide-react-native";
+import { Avatar, Badge, Button, Card } from "../../../components/ui";
+import { colors, spacing, typography } from "../../../theme";
+import type { TeamMember, TeamSummary } from "../../../services";
 
-function statusChip(status: string): { label: string; badge: 'done' | 'pendingApproval' | 'neutral' } {
-  if (status === 'active') return { label: 'Active', badge: 'done' };
-  if (status === 'invited') return { label: 'Invited', badge: 'pendingApproval' };
-  if (status === 'deactivated' || status === 'removed') {
-    return { label: 'Deactivated', badge: 'neutral' };
+function statusChip(status: string): {
+  label: string;
+  badge: "done" | "pendingApproval" | "neutral";
+} {
+  if (status === "active") return { label: "Active", badge: "done" };
+  if (status === "invited")
+    return { label: "Invited", badge: "pendingApproval" };
+  if (status === "deactivated" || status === "removed") {
+    return { label: "Deactivated", badge: "neutral" };
   }
   // A status this build does not know yet is described honestly, never
   // mislabelled "Deactivated".
-  return { label: 'Not active', badge: 'neutral' };
+  return { label: "Not active", badge: "neutral" };
 }
 
 function statusNote(status: string): string | null {
-  if (status === 'invited') return 'Not joined yet';
-  if (status === 'deactivated' || status === 'removed') return 'No longer active';
+  if (status === "invited") return "Not joined yet";
+  if (status === "deactivated" || status === "removed")
+    return "No longer active";
   return null;
 }
 
@@ -40,21 +45,26 @@ export function TeamPeoplePane(input: {
 }) {
   const { team, canApply, onApplyFor } = input;
   const members = useMemo(
-    () => [...(team?.members ?? [])].sort((a, b) => (a.name ?? '').localeCompare(b.name ?? '')),
-    [team],
+    () =>
+      [...(team?.members ?? [])].sort((a, b) =>
+        (a.name ?? "").localeCompare(b.name ?? "")
+      ),
+    [team]
   );
 
   return (
     <ScrollView
       contentContainerStyle={styles.list}
-      showsVerticalScrollIndicator={false}>
+      showsVerticalScrollIndicator={false}
+    >
       {canApply ? (
         <View style={styles.applyBlock}>
           <Button
             variant="secondary"
             size="lg"
             fullWidth
-            onPress={() => onApplyFor(null)}>
+            onPress={() => onApplyFor(null)}
+          >
             Apply for leave
           </Button>
           <Text style={styles.helper}>Choose a person to apply for.</Text>
@@ -70,23 +80,31 @@ export function TeamPeoplePane(input: {
           members.map((item, index) => {
             const chip = statusChip(item.status);
             const note = statusNote(item.status);
-            const selectable = canApply && item.status === 'active';
+            const selectable = canApply && item.status === "active";
             const row = (
               <View style={styles.row}>
-                <Avatar name={item.name ?? undefined} uri={item.avatarUrl ?? null} size="md" />
+                <Avatar
+                  name={item.name ?? undefined}
+                  uri={item.avatarUrl ?? null}
+                  size="md"
+                />
                 <View style={styles.rowTexts}>
                   <Text style={styles.name} numberOfLines={1}>
-                    {item.name?.trim() || 'Team member'}
+                    {item.name?.trim() || "Team member"}
                   </Text>
                   <Text style={styles.sub} numberOfLines={1}>
-                    {[item.employeeCode, note].filter(Boolean).join(' · ')}
+                    {[item.employeeCode, note].filter(Boolean).join(" · ")}
                   </Text>
                 </View>
                 <Badge status={chip.badge} tone="soft" size="sm" dot>
                   {chip.label}
                 </Badge>
                 {selectable ? (
-                  <ChevronRight size={16} color={colors.textMuted} strokeWidth={2} />
+                  <ChevronRight
+                    size={16}
+                    color={colors.textMuted}
+                    strokeWidth={2}
+                  />
                 ) : null}
               </View>
             );
@@ -96,9 +114,10 @@ export function TeamPeoplePane(input: {
                 {selectable ? (
                   <Pressable
                     accessibilityRole="button"
-                    accessibilityLabel={`Apply for leave for ${item.name ?? 'this person'}`}
+                    accessibilityLabel={`Apply for leave for ${item.name ?? "this person"}`}
                     onPress={() => onApplyFor(item)}
-                    style={({ pressed }) => [pressed ? styles.pressed : null]}>
+                    style={({ pressed }) => [pressed ? styles.pressed : null]}
+                  >
                     {row}
                   </Pressable>
                 ) : (
@@ -128,8 +147,8 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
   },
   row: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s3,
     paddingVertical: spacing.s3,
     paddingHorizontal: spacing.s4,
@@ -159,7 +178,7 @@ const styles = StyleSheet.create({
   emptyText: {
     ...typography.body,
     color: colors.textMuted,
-    textAlign: 'center',
+    textAlign: "center",
     paddingVertical: spacing.s6,
     paddingHorizontal: spacing.s4,
   },

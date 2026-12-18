@@ -5,11 +5,11 @@
  * out) tint the icon tile and label; a busy row swaps the chevron for a
  * spinner (the photo-upload row).
  */
-import type { ReactNode } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
-import { Card } from '../../../components/ui';
-import { ChevronRight } from 'lucide-react-native';
-import { colors, radius, spacing, typography } from '../../../theme';
+import type { ReactNode } from "react";
+import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
+import { Card } from "../../../components/ui";
+import { ChevronRight } from "lucide-react-native";
+import { colors, radius, spacing, typography } from "../../../theme";
 
 type Props = {
   icon: ReactNode;
@@ -24,7 +24,14 @@ type Props = {
   accessibilityLabel?: string;
 };
 
-export function ProfileActionRow({ icon, label, onPress, busy, danger, accessibilityLabel }: Props) {
+export function ProfileActionRow({
+  icon,
+  label,
+  onPress,
+  busy,
+  danger,
+  accessibilityLabel,
+}: Props) {
   return (
     <Card
       padding="md"
@@ -37,12 +44,15 @@ export function ProfileActionRow({ icon, label, onPress, busy, danger, accessibi
       accessibilityLabel={accessibilityLabel ?? label}
       // Disabled because of an upload needs its reason spoken, not just
       // "disabled" (Sally review 2026-11-13).
-      accessibilityHint={busy ? 'Working, try again in a moment' : undefined}
-      style={styles.row}>
+      accessibilityHint={busy ? "Working, try again in a moment" : undefined}
+      style={styles.row}
+    >
       <View style={[styles.iconBox, danger ? styles.iconBoxDanger : null]}>
         {icon}
       </View>
-      <Text style={[styles.label, danger ? styles.labelDanger : null]}>{label}</Text>
+      <Text style={[styles.label, danger ? styles.labelDanger : null]}>
+        {label}
+      </Text>
       {busy ? (
         <ActivityIndicator size="small" color={colors.primary} />
       ) : (
@@ -58,8 +68,8 @@ export function ProfileActionRow({ icon, label, onPress, busy, danger, accessibi
 
 const styles = StyleSheet.create({
   row: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s3,
   },
   iconBox: {
@@ -67,8 +77,8 @@ const styles = StyleSheet.create({
     height: 40,
     borderRadius: radius.md,
     backgroundColor: colors.surfaceSunken,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   iconBoxDanger: {
     backgroundColor: colors.status.rejected.bg,
@@ -80,6 +90,6 @@ const styles = StyleSheet.create({
   },
   labelDanger: {
     color: colors.danger,
-    fontWeight: '600',
+    fontWeight: "600",
   },
 });

@@ -16,11 +16,11 @@
  * the answer is dropped, so one person's access is never written onto
  * another person's session.
  */
-import { usersApi } from '../../services';
-import { runAllResets } from '../../services';
-import { getSession, updateSessionIfChanged } from './useAuth';
-import type { Session } from './useAuth';
-import { isUserRole } from './roles';
+import { usersApi } from "../../services";
+import { runAllResets } from "../../services";
+import { getSession, updateSessionIfChanged } from "./useAuth";
+import type { Session } from "./useAuth";
+import { isUserRole } from "./roles";
 
 /** The sync already running, and the session it was started for. */
 let inFlight: { session: Session; done: Promise<void> } | null = null;
@@ -58,6 +58,8 @@ async function runSync(started: Session): Promise<void> {
       role: tenant && isUserRole(access.role) ? access.role : null,
       tenantId: tenant ? tenant.id : null,
       platformAdmin: access.platformAdmin ?? false,
+      isOwner:
+        tenant && typeof access.isOwner === "boolean" ? access.isOwner : null,
     };
     // A different company, or a different role inside the same company: drop
     // the cached company data before the new screens mount. The same company

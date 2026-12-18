@@ -6,10 +6,10 @@
  * Null/false children are dropped before separators are drawn, so a
  * conditional row (e.g. "Your team") never leaves a stray divider.
  */
-import { Children, Fragment, isValidElement, type ReactNode } from 'react';
-import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import { Card } from './ui';
-import { colors, layout } from '../theme';
+import { Children, Fragment, isValidElement, type ReactNode } from "react";
+import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
+import { Card } from "./ui";
+import { colors, layout } from "../theme";
 
 type Props = {
   children: ReactNode;
@@ -21,7 +21,7 @@ const DIVIDER_INSET = layout.settingsDividerInset;
 
 export function SettingsGroup({ children, style }: Props) {
   const rows = Children.toArray(children).filter(
-    child => child !== null && child !== undefined && isValidElement(child),
+    (child) => child !== null && child !== undefined && isValidElement(child)
   );
 
   return (
@@ -38,7 +38,7 @@ export function SettingsGroup({ children, style }: Props) {
 
 const styles = StyleSheet.create({
   group: {
-    overflow: 'hidden',
+    overflow: "hidden",
   },
   divider: {
     height: StyleSheet.hairlineWidth,

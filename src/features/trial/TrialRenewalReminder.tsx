@@ -1,12 +1,12 @@
-import { useState } from 'react';
-import { Linking, StyleSheet, Text, View } from 'react-native';
-import { ArrowRight, CalendarDays, Phone } from 'lucide-react-native';
-import Svg, { Circle } from 'react-native-svg';
-import { Button } from '../../components/ui/Button';
-import { colors, radius, spacing, typography } from '../../theme';
-import { formatExpiryDateIst } from '../remoteConfig/subscriptionDate';
-import { formatSupportPhone } from '../remoteConfig/supportPhone';
-import { TrialModalShell } from './TrialModalShell';
+import { useState } from "react";
+import { Linking, StyleSheet, Text, View } from "react-native";
+import { ArrowRight, CalendarDays, Phone } from "lucide-react-native";
+import Svg, { Circle } from "react-native-svg";
+import { Button } from "../../components/ui/Button";
+import { colors, radius, spacing, typography } from "../../theme";
+import { formatExpiryDateIst } from "../remoteConfig/subscriptionDate";
+import { formatSupportPhone } from "../remoteConfig/supportPhone";
+import { TrialModalShell } from "./TrialModalShell";
 
 const REMINDER_DAYS = 7;
 const RING_SIZE = 140;
@@ -39,19 +39,21 @@ export function TrialRenewalReminder({
   // headline must not say "tomorrow" over a card that prints today's date.
   const headline =
     days === 0
-      ? 'Your plan ends today.'
+      ? "Your plan ends today."
       : days === 1
-        ? 'Your plan ends tomorrow.'
+        ? "Your plan ends tomorrow."
         : `Your plan ends in ${days} days.`;
   const ringNumber = String(Math.max(days, 1));
-  const ringLabel = days <= 1 ? 'Day left' : 'Days left';
+  const ringLabel = days <= 1 ? "Day left" : "Days left";
   const endDate = formatExpiryDateIst(endsAt) ?? endsAt;
   const supportPhoneLabel = formatSupportPhone(supportPhone);
 
   const callSupport = () => {
     setLinkError(null);
-    Linking.openURL(`tel:${supportPhone.replace(/ /g, '')}`).catch(() =>
-      setLinkError(`Could not open the phone app. Call ${supportPhoneLabel} yourself.`),
+    Linking.openURL(`tel:${supportPhone.replace(/ /g, "")}`).catch(() =>
+      setLinkError(
+        `Could not open the phone app. Call ${supportPhoneLabel} yourself.`
+      )
     );
   };
 
@@ -103,8 +105,8 @@ export function TrialRenewalReminder({
 
       <View style={styles.body}>
         <Text style={styles.copy}>
-          Renew now to keep every feature and your whole team working without a pause. Your
-          data stays safe either way.
+          Renew now to keep every feature and your whole team working without a
+          pause. Your data stays safe either way.
         </Text>
 
         <View style={styles.infoCard}>
@@ -126,7 +128,8 @@ export function TrialRenewalReminder({
           testID="trial-reminder-renew"
           accessibilityRole="button"
           accessibilityLabel={`Renew now, call ${supportPhoneLabel}`}
-          trailingIcon={<ArrowRight size={18} color={colors.onPrimary} />}>
+          trailingIcon={<ArrowRight size={18} color={colors.onPrimary} />}
+        >
           Renew now
         </Button>
         <Button
@@ -135,13 +138,18 @@ export function TrialRenewalReminder({
           onPress={onDismiss}
           labelColor={colors.textMuted}
           testID="trial-reminder-later"
-          accessibilityRole="button">
+          accessibilityRole="button"
+        >
           Remind me later
         </Button>
 
         <View style={styles.support}>
           <Phone size={14} color={colors.textDisabled} />
-          <Text style={styles.supportText} onPress={callSupport} accessibilityRole="link">
+          <Text
+            style={styles.supportText}
+            onPress={callSupport}
+            accessibilityRole="link"
+          >
             Need help? Call {supportPhoneLabel}
           </Text>
         </View>
@@ -157,7 +165,7 @@ export function TrialRenewalReminder({
 
 const styles = StyleSheet.create({
   hero: {
-    alignItems: 'center',
+    alignItems: "center",
     gap: spacing.s3,
     borderWidth: 1,
     borderColor: colors.status.scheduled.border,
@@ -167,9 +175,9 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.s5,
   },
   pill: {
-    alignSelf: 'flex-start',
-    flexDirection: 'row',
-    alignItems: 'center',
+    alignSelf: "flex-start",
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
     borderWidth: 1,
     borderColor: colors.status.scheduled.border,
@@ -187,28 +195,28 @@ const styles = StyleSheet.create({
   pillText: {
     ...typography.eyebrow,
     color: colors.status.scheduled.fg,
-    textTransform: 'uppercase',
+    textTransform: "uppercase",
   },
   ringWrap: {
     width: RING_SIZE,
     height: RING_SIZE,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   ringBadge: {
-    position: 'absolute',
+    position: "absolute",
     top: -6,
     width: 32,
     height: 32,
     borderRadius: radius.stadium,
     backgroundColor: colors.warning,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   ringText: {
-    position: 'absolute',
-    alignItems: 'center',
-    justifyContent: 'center',
+    position: "absolute",
+    alignItems: "center",
+    justifyContent: "center",
   },
   ringNumber: {
     ...typography.display,
@@ -218,17 +226,17 @@ const styles = StyleSheet.create({
   ringLabel: {
     ...typography.eyebrow,
     color: colors.status.scheduled.fg,
-    textTransform: 'uppercase',
+    textTransform: "uppercase",
   },
   headline: {
     ...typography.heading,
     color: colors.textStrong,
-    textAlign: 'center',
+    textAlign: "center",
   },
   subline: {
     ...typography.bodySm,
     color: colors.textMuted,
-    textAlign: 'center',
+    textAlign: "center",
   },
   body: {
     gap: spacing.s3,
@@ -239,8 +247,8 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
   },
   infoCard: {
-    flexDirection: 'row',
-    alignItems: 'stretch',
+    flexDirection: "row",
+    alignItems: "stretch",
     borderRadius: radius.md,
     backgroundColor: colors.surfaceSunken,
     padding: spacing.s3,
@@ -257,16 +265,16 @@ const styles = StyleSheet.create({
   infoLabel: {
     ...typography.eyebrow,
     color: colors.textMuted,
-    textTransform: 'uppercase',
+    textTransform: "uppercase",
   },
   infoValue: {
     ...typography.labelStrong,
     color: colors.textStrong,
   },
   support: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
     gap: spacing.s2,
     borderTopWidth: 1,
     borderTopColor: colors.borderSubtle,
@@ -275,11 +283,11 @@ const styles = StyleSheet.create({
   supportText: {
     ...typography.bodySm,
     color: colors.textMuted,
-    textDecorationLine: 'underline',
+    textDecorationLine: "underline",
   },
   error: {
     ...typography.bodySm,
     color: colors.danger,
-    textAlign: 'center',
+    textAlign: "center",
   },
 });

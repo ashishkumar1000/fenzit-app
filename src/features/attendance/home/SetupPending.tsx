@@ -13,18 +13,18 @@
  * own walking order (SETUP_STEPS) is the single source of the count, so the
  * card and the wizard can never disagree.
  */
-import { useEffect, useRef } from 'react';
-import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
-import Svg, { Circle, G, Path, Rect } from 'react-native-svg';
-import { Settings, Trophy } from 'lucide-react-native';
-import { Button } from '../../../components/ui';
-import { colors, radius, spacing, typography } from '../../../theme';
+import { useEffect, useRef } from "react";
+import { Animated, Easing, StyleSheet, Text, View } from "react-native";
+import Svg, { Circle, G, Path, Rect } from "react-native-svg";
+import { Settings, Trophy } from "lucide-react-native";
+import { Button } from "../../../components/ui";
+import { colors, radius, spacing, typography } from "../../../theme";
 import {
   SETUP_STEPS,
   resumeStep,
   stepIndex,
   type SetupStep,
-} from '../setup/wizardModel';
+} from "../setup/wizardModel";
 
 /** The setup percent never READS below 10% (owner ruling 2026-10-23): an
  *  unstarted setup shows "10%" — underway, not empty. Done/total is the
@@ -54,16 +54,66 @@ function SetupArt() {
   return (
     <Svg width={232} height={148} viewBox="0 0 232 148">
       {/* ground */}
-      <Rect x={28} y={132} width={176} height={2} rx={1} fill={colors.primary} fillOpacity={0.08} />
+      <Rect
+        x={28}
+        y={132}
+        width={176}
+        height={2}
+        rx={1}
+        fill={colors.primary}
+        fillOpacity={0.08}
+      />
       {/* clock */}
-      <Circle cx={182} cy={46} r={24} fill={colors.surfaceCard} stroke={colors.primary} strokeOpacity={0.32} strokeWidth={2} />
-      <Circle cx={182} cy={46} r={2.6} fill={colors.primary} fillOpacity={0.6} />
-      <Path d="M182 46 L182 32" stroke={colors.primary} strokeOpacity={0.55} strokeWidth={2.6} strokeLinecap="round" />
-      <Path d="M182 46 L193 51" stroke={colors.primary} strokeOpacity={0.55} strokeWidth={2.6} strokeLinecap="round" />
+      <Circle
+        cx={182}
+        cy={46}
+        r={24}
+        fill={colors.surfaceCard}
+        stroke={colors.primary}
+        strokeOpacity={0.32}
+        strokeWidth={2}
+      />
+      <Circle
+        cx={182}
+        cy={46}
+        r={2.6}
+        fill={colors.primary}
+        fillOpacity={0.6}
+      />
+      <Path
+        d="M182 46 L182 32"
+        stroke={colors.primary}
+        strokeOpacity={0.55}
+        strokeWidth={2.6}
+        strokeLinecap="round"
+      />
+      <Path
+        d="M182 46 L193 51"
+        stroke={colors.primary}
+        strokeOpacity={0.55}
+        strokeWidth={2.6}
+        strokeLinecap="round"
+      />
       {/* clipboard: board, clip, check, two list rows */}
       <G x={56} y={12}>
-        <Rect width={82} height={112} rx={14} fill={colors.surfaceCard} stroke={colors.primary} strokeOpacity={0.3} strokeWidth={2} />
-        <Rect x={28} y={-7} width={26} height={14} rx={6} fill={colors.primary} fillOpacity={0.5} />
+        <Rect
+          width={82}
+          height={112}
+          rx={14}
+          fill={colors.surfaceCard}
+          stroke={colors.primary}
+          strokeOpacity={0.3}
+          strokeWidth={2}
+        />
+        <Rect
+          x={28}
+          y={-7}
+          width={26}
+          height={14}
+          rx={6}
+          fill={colors.primary}
+          fillOpacity={0.5}
+        />
         <Path
           d="M20 36 L34 50 L60 22"
           stroke={colors.primary}
@@ -75,17 +125,49 @@ function SetupArt() {
         />
         {[66, 82].map((y, i) => (
           <G key={y}>
-            <Circle cx={20} cy={y} r={4} fill={colors.primary} fillOpacity={0.25} />
-            <Rect x={30} y={y - 3} width={i === 0 ? 32 : 26} height={5} rx={2.5} fill={colors.primary} fillOpacity={0.16} />
+            <Circle
+              cx={20}
+              cy={y}
+              r={4}
+              fill={colors.primary}
+              fillOpacity={0.25}
+            />
+            <Rect
+              x={30}
+              y={y - 3}
+              width={i === 0 ? 32 : 26}
+              height={5}
+              rx={2.5}
+              fill={colors.primary}
+              fillOpacity={0.16}
+            />
           </G>
         ))}
       </G>
       {/* plant: pot + two leaves (the one success accent) */}
-      <Path d="M160 112 L166 132 L184 132 L190 112 Z" fill={colors.success} fillOpacity={0.18} />
-      <Path d="M175 112 C173 100 164 94 156 94 C162 86 174 90 176 102 Z" fill={colors.success} fillOpacity={0.45} />
-      <Path d="M176 112 C178 98 188 92 196 94 C192 86 178 88 175 102 Z" fill={colors.success} fillOpacity={0.65} />
+      <Path
+        d="M160 112 L166 132 L184 132 L190 112 Z"
+        fill={colors.success}
+        fillOpacity={0.18}
+      />
+      <Path
+        d="M175 112 C173 100 164 94 156 94 C162 86 174 90 176 102 Z"
+        fill={colors.success}
+        fillOpacity={0.45}
+      />
+      <Path
+        d="M176 112 C178 98 188 92 196 94 C192 86 178 88 175 102 Z"
+        fill={colors.success}
+        fillOpacity={0.65}
+      />
       {/* sparkles */}
-      <Circle cx={40} cy={40} r={2.5} fill={colors.primary} fillOpacity={0.25} />
+      <Circle
+        cx={40}
+        cy={40}
+        r={2.5}
+        fill={colors.primary}
+        fillOpacity={0.25}
+      />
       <Circle cx={214} cy={92} r={2} fill={colors.primary} fillOpacity={0.2} />
       <Circle cx={30} cy={100} r={2} fill={colors.primary} fillOpacity={0.18} />
     </Svg>
@@ -103,29 +185,54 @@ const CONFETTI = Array.from({ length: 9 }, (_, i) => ({
   color: [colors.primary, colors.warning, colors.success][i % 3],
   duration: 3600 + (i % 4) * 700,
   delay: (i % 5) * 600,
-  shape: (['dot', 'strip', 'star'] as const)[i % 3],
+  shape: (["dot", "strip", "star"] as const)[i % 3],
 }));
 
-function ConfettiPiece({ c, v }: { c: (typeof CONFETTI)[number]; v: Animated.Value }) {
+function ConfettiPiece({
+  c,
+  v,
+}: {
+  c: (typeof CONFETTI)[number];
+  v: Animated.Value;
+}) {
   return (
     <Animated.View
       style={{
-        position: 'absolute',
+        position: "absolute",
         left: c.left,
         opacity: v.interpolate({
           inputRange: [0, 0.15, 0.85, 1],
           outputRange: [0, 0.55, 0.45, 0],
         }),
         transform: [
-          { translateY: v.interpolate({ inputRange: [0, 1], outputRange: [-16, 210] }) },
-          { rotate: v.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '300deg'] }) },
+          {
+            translateY: v.interpolate({
+              inputRange: [0, 1],
+              outputRange: [-16, 210],
+            }),
+          },
+          {
+            rotate: v.interpolate({
+              inputRange: [0, 1],
+              outputRange: ["0deg", "300deg"],
+            }),
+          },
         ],
-      }}>
+      }}
+    >
       <Svg width={c.size} height={c.size} viewBox="0 0 12 12">
-        {c.shape === 'dot' ? (
+        {c.shape === "dot" ? (
           <Circle cx={6} cy={6} r={4.5} fill={c.color} fillOpacity={0.75} />
-        ) : c.shape === 'strip' ? (
-          <Rect x={4} y={0.5} width={4} height={11} rx={2} fill={c.color} fillOpacity={0.7} />
+        ) : c.shape === "strip" ? (
+          <Rect
+            x={4}
+            y={0.5}
+            width={4}
+            height={11}
+            rx={2}
+            fill={c.color}
+            fillOpacity={0.7}
+          />
         ) : (
           <Path
             d="M6 0 L7.5 4.5 L12 6 L7.5 7.5 L6 12 L4.5 7.5 L0 6 L4.5 4.5 Z"
@@ -153,8 +260,8 @@ function ConfettiBackdrop() {
           delay: CONFETTI[i].delay,
           easing: Easing.linear,
           useNativeDriver: true,
-        }),
-      ),
+        })
+      )
     );
     anims.forEach((a) => a.start());
     return () => anims.forEach((a) => a.stop());
@@ -177,10 +284,10 @@ export function SetupPending({ currentStep, onContinue }: Props) {
   const { done, total, remaining, pct } = setupProgress(currentStep);
   const subtitle =
     done === 0
-      ? 'Set up attendance to start tracking your team\u2019s day.'
+      ? "Set up attendance to start tracking your team\u2019s day."
       : done * 2 === total
         ? "You're halfway there! Complete the remaining steps to start tracking your team."
-        : `Complete the remaining ${remaining} step${remaining === 1 ? '' : 's'} to start tracking your team.`;
+        : `Complete the remaining ${remaining} step${remaining === 1 ? "" : "s"} to start tracking your team.`;
   return (
     <View style={styles.root}>
       {/* Everything but the action centers on the page (owner ruling
@@ -192,27 +299,33 @@ export function SetupPending({ currentStep, onContinue }: Props) {
 
         <View style={styles.progressCard}>
           <ConfettiBackdrop />
-        <View style={styles.progressTop}>
-          <View style={styles.pill}>
-            <Settings size={12} color={colors.primary} strokeWidth={2.5} />
-            <Text style={styles.pillText}>
-              {done === 0 ? "LET'S GET STARTED!" : 'GREAT PROGRESS!'}
-            </Text>
+          <View style={styles.progressTop}>
+            <View style={styles.pill}>
+              <Settings size={12} color={colors.primary} strokeWidth={2.5} />
+              <Text style={styles.pillText}>
+                {done === 0 ? "LET'S GET STARTED!" : "GREAT PROGRESS!"}
+              </Text>
+            </View>
+            <View style={styles.pctChip}>
+              <Trophy
+                size={11}
+                color={colors.warning}
+                strokeWidth={2.5}
+                fill={colors.warning}
+              />
+              <Text style={styles.pctText}>{`${pct}%`}</Text>
+            </View>
           </View>
-          <View style={styles.pctChip}>
-            <Trophy size={11} color={colors.warning} strokeWidth={2.5} fill={colors.warning} />
-            <Text style={styles.pctText}>{`${pct}%`}</Text>
+          <View style={styles.progressRow}>
+            <Text
+              style={styles.stepsDone}
+            >{`${done} of ${total} steps done`}</Text>
+            <Text style={styles.remaining}>{`${remaining} remaining`}</Text>
+          </View>
+          <View style={styles.barTrack}>
+            <View style={[styles.barFill, { width: `${pct}%` }]} />
           </View>
         </View>
-        <View style={styles.progressRow}>
-          <Text style={styles.stepsDone}>{`${done} of ${total} steps done`}</Text>
-          <Text style={styles.remaining}>{`${remaining} remaining`}</Text>
-        </View>
-        <View style={styles.barTrack}>
-          <View style={[styles.barFill, { width: `${pct}%` }]} />
-        </View>
-      </View>
-
       </View>
 
       <Button
@@ -220,7 +333,8 @@ export function SetupPending({ currentStep, onContinue }: Props) {
         size="lg"
         fullWidth
         onPress={onContinue}
-        style={styles.continueBtn}>
+        style={styles.continueBtn}
+      >
         Continue Setup
       </Button>
     </View>
@@ -234,8 +348,8 @@ const styles = StyleSheet.create({
   // Everything but the action: centered in the remaining height.
   centerBlock: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     paddingHorizontal: spacing.s5,
     gap: spacing.s3,
   },
@@ -243,16 +357,16 @@ const styles = StyleSheet.create({
     ...typography.heading,
     fontSize: 24,
     color: colors.textStrong,
-    textAlign: 'center',
+    textAlign: "center",
   },
   subtitle: {
     ...typography.body,
     color: colors.textMuted,
-    textAlign: 'center',
+    textAlign: "center",
     maxWidth: 300,
   },
   progressCard: {
-    alignSelf: 'stretch',
+    alignSelf: "stretch",
     backgroundColor: colors.surfaceCard,
     borderColor: colors.borderSubtle,
     borderWidth: 1,
@@ -261,7 +375,7 @@ const styles = StyleSheet.create({
     gap: spacing.s3,
     marginTop: spacing.s2,
     // Clips the confetti to the card's rounded corners.
-    overflow: 'hidden',
+    overflow: "hidden",
   },
   // Pinned to the bottom of the page regardless of the content height
   // (owner ruling 2026-10-23).
@@ -273,13 +387,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.s5,
   },
   progressTop: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
   },
   pill: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s1,
     backgroundColor: colors.primarySoft,
     borderRadius: radius.pill,
@@ -292,8 +406,8 @@ const styles = StyleSheet.create({
     color: colors.primary,
   },
   pctChip: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s1,
     backgroundColor: colors.surfacePage,
     borderColor: colors.borderSubtle,
@@ -308,9 +422,9 @@ const styles = StyleSheet.create({
     color: colors.textStrong,
   },
   progressRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
   },
   stepsDone: {
     ...typography.bodyStrong,
@@ -324,10 +438,10 @@ const styles = StyleSheet.create({
     height: 8,
     borderRadius: radius.pill,
     backgroundColor: colors.surfacePage,
-    overflow: 'hidden',
+    overflow: "hidden",
   },
   barFill: {
-    height: '100%',
+    height: "100%",
     borderRadius: radius.pill,
     backgroundColor: colors.primary,
   },

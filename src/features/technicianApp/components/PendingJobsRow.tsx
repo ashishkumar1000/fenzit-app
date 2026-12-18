@@ -16,9 +16,9 @@
  * "you are here" survives outside the tab row; the tabs above remain the
  * way out.
  */
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { ChevronRightIcon } from '../../jobs/icons';
-import { colors, radius, spacing, touch, typography } from '../../../theme';
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { ChevronRightIcon } from "../../jobs/icons";
+import { colors, radius, spacing, touch, typography } from "../../../theme";
 
 type Props = {
   /** True while the Pending list is open — the row is where you are. */
@@ -37,20 +37,23 @@ export function PendingJobsRow({ active, onPress }: Props) {
         styles.row,
         active ? styles.rowActive : null,
         pressed && styles.pressed,
-      ]}>
+      ]}
+    >
       <View style={[styles.dot, active ? styles.dotActive : null]} />
-      <Text style={styles.label}>
-        Jobs waiting for approval
-      </Text>
-      <ChevronRightIcon size={18} color={colors.status.pendingApproval.fg} strokeWidth={2} />
+      <Text style={styles.label}>Jobs waiting for approval</Text>
+      <ChevronRightIcon
+        size={18}
+        color={colors.status.pendingApproval.fg}
+        strokeWidth={2}
+      />
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   row: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
     minHeight: touch.min,
     backgroundColor: colors.status.pendingApproval.bg,

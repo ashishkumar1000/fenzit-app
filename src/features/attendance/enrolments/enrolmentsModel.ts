@@ -11,23 +11,23 @@
  *
  * Nothing here touches React, navigation or the API.
  */
-import type { EnrolmentOverview } from '../../../services';
-import { formatLongDate } from '../../../utils';
+import type { EnrolmentOverview } from "../../../services";
+import { formatLongDate } from "../../../utils";
 
 /** The three raw-truth states a roster row can be in. */
-export type EnrolmentRowState = 'never' | 'upcoming' | 'covering';
+export type EnrolmentRowState = "never" | "upcoming" | "covering";
 
 export function enrolmentCoversToday(
-  row: Pick<EnrolmentOverview, 'attendanceStartDate'>,
-  today: string,
+  row: Pick<EnrolmentOverview, "attendanceStartDate">,
+  today: string
 ): boolean {
   return row.attendanceStartDate !== null && row.attendanceStartDate <= today;
 }
 
 /** The start date of a future (upcoming) enrolment, or null. */
 export function upcomingStart(
-  row: Pick<EnrolmentOverview, 'attendanceStartDate'>,
-  today: string,
+  row: Pick<EnrolmentOverview, "attendanceStartDate">,
+  today: string
 ): string | null {
   return row.attendanceStartDate !== null && row.attendanceStartDate > today
     ? row.attendanceStartDate
@@ -35,20 +35,23 @@ export function upcomingStart(
 }
 
 export function rowState(
-  row: Pick<EnrolmentOverview, 'attendanceStartDate'>,
-  today: string,
+  row: Pick<EnrolmentOverview, "attendanceStartDate">,
+  today: string
 ): EnrolmentRowState {
-  if (row.attendanceStartDate === null) return 'never';
-  return enrolmentCoversToday(row, today) ? 'covering' : 'upcoming';
+  if (row.attendanceStartDate === null) return "never";
+  return enrolmentCoversToday(row, today) ? "covering" : "upcoming";
 }
 
 /** Chip copy for a pre-picked start date: "Starts today" (nothing picked,
  *  today picked, or a stale past pick — a chip mounted across IST midnight
  *  degrades rather than claiming a date the wire won't send) or
  *  "Starts {long date}" for a genuine future pick. */
-export function startChipLabel(pickedDate: string | null, today: string): string {
+export function startChipLabel(
+  pickedDate: string | null,
+  today: string
+): string {
   if (pickedDate === null || pickedDate <= today) {
-    return 'Starts today';
+    return "Starts today";
   }
   return `Starts ${formatLongDate(pickedDate)}`;
 }
@@ -58,7 +61,7 @@ export function startChipLabel(pickedDate: string | null, today: string): string
  *  degradation rule as the label — the wire never carries a past date. */
 export function startChipParam(
   pickedDate: string | null | undefined,
-  today: string,
+  today: string
 ): string | undefined {
   if (pickedDate === undefined || pickedDate === null) return undefined;
   return pickedDate > today ? pickedDate : undefined;
@@ -71,8 +74,8 @@ export function startChipParam(
  *  scheduled move). A never-enrolled row has no reassign affordance; the
  *  fallback mirrors the covering case defensively. */
 export function reassignSheetDefaults(
-  row: Pick<EnrolmentOverview, 'attendanceStartDate'>,
-  today: string,
+  row: Pick<EnrolmentOverview, "attendanceStartDate">,
+  today: string
 ): { effectiveFrom: string; minDate: string } {
   const start = upcomingStart(row, today);
   if (start !== null) {
@@ -99,9 +102,9 @@ export interface ScheduledMove {
  *    move was undone by a disable/re-enable elsewhere — the GET cannot
  *    see future assignments, so this is the only arrival check there is). */
 export function isMoveSettled(
-  row: Pick<EnrolmentOverview, 'attendanceStartDate' | 'officeId'> | undefined,
+  row: Pick<EnrolmentOverview, "attendanceStartDate" | "officeId"> | undefined,
   move: ScheduledMove,
-  today: string,
+  today: string
 ): boolean {
   if (!row) return true;
   if (row.attendanceStartDate === null) return true;

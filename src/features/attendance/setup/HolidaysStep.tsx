@@ -5,12 +5,18 @@
  * step — the footer's "Skip for now" advances the marker to Employees
  * without any holiday data (15-2 made skipping a FE concern).
  */
-import { StyleSheet, Text, View } from 'react-native';
-import { CalendarX2 } from 'lucide-react-native';
-import { Button, Card, EmptyState, InlineError, Skeleton } from '../../../components/ui';
-import { HolidaysEmptyArt } from './HolidaysEmptyArt';
-import { colors, spacing, typography } from '../../../theme';
-import type { ApiError, Holiday } from '../../../services';
+import { StyleSheet, Text, View } from "react-native";
+import { CalendarX2 } from "lucide-react-native";
+import {
+  Button,
+  Card,
+  EmptyState,
+  InlineError,
+  Skeleton,
+} from "../../../components/ui";
+import { HolidaysEmptyArt } from "./HolidaysEmptyArt";
+import { colors, spacing, typography } from "../../../theme";
+import type { ApiError, Holiday } from "../../../services";
 
 /** At most this many upcoming rows render inline — the rest collapse into
  *  a "+N more" line (the full list lives behind Manage holidays). */
@@ -71,7 +77,9 @@ export function HolidaysStep({
           title="No upcoming holidays"
           description="Holidays are optional — weekly off already covers the regular days off. You can add one-off holidays here or any time later."
           ctaLabel="Manage holidays"
-          ctaIcon={<CalendarX2 size={16} color={colors.onPrimary} strokeWidth={2} />}
+          ctaIcon={
+            <CalendarX2 size={16} color={colors.onPrimary} strokeWidth={2} />
+          }
           onPressCta={onManageHolidays}
         />
       </View>
@@ -83,7 +91,7 @@ export function HolidaysStep({
       <Card padding="md">
         <Text style={styles.count}>
           {upcoming.length === 1
-            ? '1 upcoming holiday'
+            ? "1 upcoming holiday"
             : `${upcoming.length} upcoming holidays`}
         </Text>
         <View style={styles.rows}>
@@ -107,7 +115,8 @@ export function HolidaysStep({
         leadingIcon={
           <CalendarX2 size={16} color={colors.primary} strokeWidth={2} />
         }
-        onPress={onManageHolidays}>
+        onPress={onManageHolidays}
+      >
         Manage holidays
       </Button>
     </View>
@@ -123,7 +132,7 @@ const styles = StyleSheet.create({
   },
   count: {
     ...typography.body,
-    fontWeight: '600',
+    fontWeight: "600",
     color: colors.textStrong,
     marginBottom: spacing.s2,
   },
@@ -131,9 +140,9 @@ const styles = StyleSheet.create({
     gap: spacing.s2,
   },
   row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     gap: spacing.s3,
   },
   rowName: {

@@ -11,25 +11,28 @@
  * A 409 is not a failure the user caused — it becomes the shipped "already
  * handled" notice and a first-page refetch.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo } from 'react-native';
-import { attendanceLeaveService } from '../../services';
-import type { ApiError, LeaveRequestRow } from '../../services';
-import { classifyLeaveWriteFailure } from '../attendance/leave/ownerLeaveModel';
-import { withoutOwnRows } from './teamModel';
+import { useCallback, useEffect, useRef, useState } from "react";
+import { AccessibilityInfo } from "react-native";
+import { attendanceLeaveService } from "../../services";
+import type { ApiError, LeaveRequestRow } from "../../services";
+import { classifyLeaveWriteFailure } from "../attendance/leave/ownerLeaveModel";
+import { withoutOwnRows } from "./teamModel";
 
 const PAGE_SIZE = 20;
 
 export const LEAVE_QUEUE_ERROR = "Couldn't load leave requests.";
 export const LEAVE_QUEUE_LOAD_MORE_ERROR = "Couldn't load more requests.";
-export const ALREADY_HANDLED_NOTICE = 'This request was already handled';
+export const ALREADY_HANDLED_NOTICE = "This request was already handled";
 
 export type TeamLeaveWriteResult =
   | { ok: true }
-  | { ok: false; kind: 'handled'; message: string }
-  | { ok: false; kind: 'error'; message: string };
+  | { ok: false; kind: "handled"; message: string }
+  | { ok: false; kind: "error"; message: string };
 
-export function useTeamLeaveQueue(input: { myId: string | null; enabled: boolean }) {
+export function useTeamLeaveQueue(input: {
+  myId: string | null;
+  enabled: boolean;
+}) {
   const { myId, enabled } = input;
   const [items, setItems] = useState<LeaveRequestRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -55,15 +58,15 @@ export function useTeamLeaveQueue(input: { myId: string | null; enabled: boolean
   }, []);
 
   const loadFirst = useCallback(
-    async (mode: 'first' | 'refresh' = 'first'): Promise<boolean> => {
+    async (mode: "first" | "refresh" = "first"): Promise<boolean> => {
       const request = ++seq.current;
-      if (mode === 'refresh') setRefreshing(true);
+      if (mode === "refresh") setRefreshing(true);
       else setLoading(true);
       setError(null);
       setLoadMoreError(false);
       try {
         const res = await attendanceLeaveService.listOwnerLeave({
-          status: 'pending',
+          status: "pending",
           limit: PAGE_SIZE,
         });
         if (!mounted.current || request !== seq.current) return false;
@@ -84,7 +87,7 @@ export function useTeamLeaveQueue(input: { myId: string | null; enabled: boolean
         }
       }
     },
-    [myId],
+    [myId]
   );
 
   useEffect(() => {
@@ -99,30 +102,32 @@ export function useTeamLeaveQueue(input: { myId: string | null; enabled: boolean
   const onRefresh = useCallback(() => {
     if (loading || refreshing) return;
     setRefreshing(true);
-    void loadFirst('refresh').then(ok => {
+    void loadFirst("refresh").then((ok) => {
       // The list itself announces through the spinner; a SUCCESSFUL refresh
       // gets the same quiet confirmation the owner's queue gives. A failed
       // one must not be announced as an update (its banner says otherwise).
-      if (ok && mounted.current) AccessibilityInfo.announceForAccessibility('Leave requests updated');
+      if (ok && mounted.current)
+        AccessibilityInfo.announceForAccessibility("Leave requests updated");
     });
   }, [loading, refreshing, loadFirst]);
 
   const loadMore = useCallback(async () => {
-    if (loadingMore || loading || !hasMore.current || cursor.current == null) return;
+    if (loadingMore || loading || !hasMore.current || cursor.current == null)
+      return;
     setLoadingMore(true);
     setLoadMoreError(false);
     const request = seq.current;
     try {
       const res = await attendanceLeaveService.listOwnerLeave({
-        status: 'pending',
+        status: "pending",
         cursor: cursor.current,
         limit: PAGE_SIZE,
       });
       if (!mounted.current || request !== seq.current) return;
       const page = withoutOwnRows(res.data, myId);
-      setItems(prev => {
-        const seen = new Set(prev.map(row => row.id));
-        return [...prev, ...page.filter(row => !seen.has(row.id))];
+      setItems((prev) => {
+        const seen = new Set(prev.map((row) => row.id));
+        return [...prev, ...page.filter((row) => !seen.has(row.id))];
       });
       cursor.current = res.nextCursor;
       hasMore.current = res.hasMore;
@@ -142,11 +147,15 @@ export function useTeamLeaveQueue(input: { myId: string | null; enabled: boolean
   const decide = useCallback(
     async (
       row: LeaveRequestRow,
-      action: 'approve' | 'reject',
-      reason?: string,
+      action: "approve" | "reject",
+      reason?: string
     ): Promise<TeamLeaveWriteResult> => {
       if (busy.current) {
-        return { ok: false, kind: 'error', message: 'A decision is already in progress.' };
+        return {
+          ok: false,
+          kind: "error",
+          message: "A decision is already in progress.",
+        };
       }
       busy.current = true;
       setBusyId(row.id);
@@ -154,39 +163,43 @@ export function useTeamLeaveQueue(input: { myId: string | null; enabled: boolean
       setNotice(null);
       try {
         const view =
-          action === 'approve'
+          action === "approve"
             ? await attendanceLeaveService.approveLeave(row.id)
             : await attendanceLeaveService.rejectLeave(
                 row.id,
-                reason && reason.trim() !== '' ? reason.trim() : undefined,
+                reason && reason.trim() !== "" ? reason.trim() : undefined
               );
         if (mounted.current) {
-          setItems(prev => prev.filter(item => item.id !== view.id));
+          setItems((prev) => prev.filter((item) => item.id !== view.id));
           AccessibilityInfo.announceForAccessibility(
-            action === 'approve' ? 'Leave approved' : 'Leave rejected',
+            action === "approve" ? "Leave approved" : "Leave rejected"
           );
         }
         return { ok: true };
       } catch (caught) {
         const failure = classifyLeaveWriteFailure(caught as ApiError, action);
-        if (failure.kind === 'already-handled') {
+        if (failure.kind === "already-handled") {
           if (mounted.current) {
-            setItems(prev => prev.filter(item => item.id !== row.id));
+            setItems((prev) => prev.filter((item) => item.id !== row.id));
             setNotice(ALREADY_HANDLED_NOTICE);
           }
           // The true state is the server's: a split decision can leave the
           // request pending, so the first page is re-read rather than guessed.
-          void loadFirst('refresh');
-          return { ok: false, kind: 'handled', message: ALREADY_HANDLED_NOTICE };
+          void loadFirst("refresh");
+          return {
+            ok: false,
+            kind: "handled",
+            message: ALREADY_HANDLED_NOTICE,
+          };
         }
         if (mounted.current) setActionError(failure.message);
-        return { ok: false, kind: 'error', message: failure.message };
+        return { ok: false, kind: "error", message: failure.message };
       } finally {
         busy.current = false;
         if (mounted.current) setBusyId(null);
       }
     },
-    [loadFirst],
+    [loadFirst]
   );
 
   return {

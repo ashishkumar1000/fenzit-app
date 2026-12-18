@@ -25,27 +25,27 @@
  *     the last snapshot standing.
  *   - 401 / epoch reset clears everything back to unknown.
  */
-import { AppState, type AppStateStatus } from 'react-native';
-import { useEffect, useSyncExternalStore } from 'react';
+import { AppState, type AppStateStatus } from "react-native";
+import { useEffect, useSyncExternalStore } from "react";
 import {
   appModulesService,
   APP_MODULE_DEFAULT,
   normalizeModules,
   type AppModuleKey,
   type AppModuleMap,
-} from '../../services/resources/appModules';
-import { registerReset } from '../../services/resetRegistry';
+} from "../../services/resources/appModules";
+import { registerReset } from "../../services/resetRegistry";
 
 /** Min-gap between foreground refreshes. */
 export const MODULES_REFRESH_MIN_GAP_MS = 30_000;
 
 export interface AppModulesSnapshot {
-  status: 'unknown' | 'ready';
+  status: "unknown" | "ready";
   modules: AppModuleMap;
 }
 
 const INITIAL: AppModulesSnapshot = {
-  status: 'unknown',
+  status: "unknown",
   modules: { ...APP_MODULE_DEFAULT },
 };
 
@@ -61,7 +61,7 @@ let unregisterReset: (() => void) | null = null;
 
 function setState(next: AppModulesSnapshot) {
   state = next;
-  subscribers.forEach(notify => notify());
+  subscribers.forEach((notify) => notify());
 }
 
 function subscribe(notify: () => void) {
@@ -85,26 +85,26 @@ export function seedModulesFromProfile(
         canCreateJobs?: boolean;
       }
     | null
-    | undefined,
+    | undefined
 ): void {
-  if (state.status === 'ready' || profile == null) return;
+  if (state.status === "ready" || profile == null) return;
   const wire = profile.appModules;
   // The same normalisation the wire read uses: known keys only, catalog
   // defaults for the rest.
   const modules = normalizeModules(wire ?? null);
-  if (wire == null && typeof profile.canCreateJobs === 'boolean') {
+  if (wire == null && typeof profile.canCreateJobs === "boolean") {
     // Pre-visibility backend: the one component it already knew about keeps
     // the person's existing ability instead of resetting everyone to off.
     modules.create_jobs = profile.canCreateJobs;
   }
-  setState({ status: 'ready', modules });
+  setState({ status: "ready", modules });
 }
 
 async function fetchModules(): Promise<void> {
   const gen = generation;
   const modules = await appModulesService.getMine();
   if (gen !== generation) return;
-  setState({ status: 'ready', modules });
+  setState({ status: "ready", modules });
 }
 
 /** One read, shared by every caller; the min-gap keeps foreground flips cheap. */
@@ -150,9 +150,9 @@ export function useAppModulesLifecycle(): void {
   useEffect(() => {
     ensureAppModulesInitialised();
     const onAppStateChange = (next: AppStateStatus) => {
-      if (next === 'active') void refresh();
+      if (next === "active") void refresh();
     };
-    const subscription = AppState.addEventListener('change', onAppStateChange);
+    const subscription = AppState.addEventListener("change", onAppStateChange);
     return () => subscription.remove();
   }, []);
 }

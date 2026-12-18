@@ -23,7 +23,7 @@
  * never disagree with the tiles on the form. Rows keep the profile's order;
  * only the caller's tiles are skill-filtered.
  */
-import { useMemo, useState } from 'react';
+import { useMemo, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
@@ -34,37 +34,37 @@ import {
   StyleSheet,
   Text,
   View,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { ArrowLeft, Check, Search } from 'lucide-react-native';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Avatar, Button, Input } from '../../components/ui';
-import { colors, radius, spacing, touch, typography } from '../../theme';
-import type { ProfileTechnician } from '../../services';
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { ArrowLeft, Check, Search } from "lucide-react-native";
+import type { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { Avatar, Button, Input } from "../../components/ui";
+import { colors, radius, spacing, touch, typography } from "../../theme";
+import type { ProfileTechnician } from "../../services";
 import {
   filterTechnicians,
   sortTechniciansByName,
   technicianPhone,
-} from '../technicians';
-import { useMyProfile } from '../profile';
-import type { RootStackParamList } from '../../navigation/types';
+} from "../technicians";
+import { useMyProfile } from "../profile";
+import type { RootStackParamList } from "../../navigation/types";
 
-type Props = NativeStackScreenProps<RootStackParamList, 'SelectTechnicians'>;
+type Props = NativeStackScreenProps<RootStackParamList, "SelectTechnicians">;
 
 const CIRCLE = 26;
 
 // Where Apply/Clear may pop back to — hoisted to module scope (15-6 review
 // iteration 1: it was rebuilt per render inside the component).
-const RETURN_TO_TARGETS = ['NewJob', 'AttendanceWeeklyOff'] as const;
+const RETURN_TO_TARGETS = ["NewJob", "AttendanceWeeklyOff"] as const;
 type PopToTarget = (typeof RETURN_TO_TARGETS)[number];
 
 export default function SelectTechniciansScreen({ navigation, route }: Props) {
   // The id the caller came in with — tap rows to replace it, "Clear" to
   // empty it. Only Apply sends it back.
   const [pendingId, setPendingId] = useState<string | null>(
-    route.params?.selectedTechnicianId ?? null,
+    route.params?.selectedTechnicianId ?? null
   );
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState("");
 
   const { profile, isLoading, error, refresh } = useMyProfile();
   const activeOnly = route.params?.activeOnly === true;
@@ -79,10 +79,10 @@ export default function SelectTechniciansScreen({ navigation, route }: Props) {
     () =>
       sortTechniciansByName(
         activeOnly
-          ? (profile?.technicians ?? []).filter((t) => t.status === 'active')
-          : (profile?.technicians ?? []),
+          ? (profile?.technicians ?? []).filter((t) => t.status === "active")
+          : (profile?.technicians ?? [])
       ),
-    [activeOnly, profile?.technicians],
+    [activeOnly, profile?.technicians]
   );
 
   // Read-only context from the caller: which skill the job carries, so
@@ -100,7 +100,7 @@ export default function SelectTechniciansScreen({ navigation, route }: Props) {
   const rawReturnTo = route.params?.returnTo;
   const returnTo: PopToTarget | null =
     rawReturnTo === undefined
-      ? 'NewJob'
+      ? "NewJob"
       : RETURN_TO_TARGETS.includes(rawReturnTo as PopToTarget)
         ? (rawReturnTo as PopToTarget)
         : null;
@@ -109,7 +109,7 @@ export default function SelectTechniciansScreen({ navigation, route }: Props) {
 
   const filtered = useMemo(
     () => filterTechnicians(technicians, trimmedQuery),
-    [technicians, trimmedQuery],
+    [technicians, trimmedQuery]
   );
 
   const apply = () => {
@@ -123,7 +123,7 @@ export default function SelectTechniciansScreen({ navigation, route }: Props) {
       navigation.popTo(
         returnTo,
         { selectedTechnicianId: pendingId },
-        { merge: true },
+        { merge: true }
       );
     } else {
       navigation.goBack();
@@ -138,7 +138,7 @@ export default function SelectTechniciansScreen({ navigation, route }: Props) {
       navigation.popTo(
         returnTo,
         { selectedTechnicianId: null },
-        { merge: true },
+        { merge: true }
       );
     } else {
       navigation.goBack();
@@ -154,7 +154,7 @@ export default function SelectTechniciansScreen({ navigation, route }: Props) {
     // everywhere. The code also participates in search (filterTechnicians).
     const rowMeta = [item.employeeCode, technicianPhone(item)]
       .filter(Boolean)
-      .join(' · ');
+      .join(" · ");
 
     return (
       <Pressable
@@ -166,41 +166,46 @@ export default function SelectTechniciansScreen({ navigation, route }: Props) {
         // they ride in the label too.
         accessibilityLabel={[
           item.name,
-          item.skills.join(', '),
+          item.skills.join(", "),
           rowMeta,
-          matchesSkill ? 'Matches skill' : null,
-          item.status === 'invited' ? 'Invited' : null,
+          matchesSkill ? "Matches skill" : null,
+          item.status === "invited" ? "Invited" : null,
         ]
           .filter(Boolean)
-          .join('. ')}
+          .join(". ")}
         onPress={() => setPendingId(item.id)}
-        style={styles.row}>
+        style={styles.row}
+      >
         <Avatar name={item.name} uri={item.avatarUrl ?? null} size="md" />
         <View style={styles.rowText}>
           <Text style={styles.rowName}>{item.name}</Text>
           {item.skills.length ? (
             <Text numberOfLines={1} style={styles.rowMeta}>
-              {item.skills.join(', ')}
+              {item.skills.join(", ")}
             </Text>
           ) : null}
           <Text numberOfLines={1} style={styles.rowMeta}>
             {rowMeta}
           </Text>
-          {matchesSkill || item.status === 'invited' ? (
+          {matchesSkill || item.status === "invited" ? (
             <View style={styles.pillRow}>
               {matchesSkill ? (
                 <View style={styles.matchPill}>
                   <Text style={styles.matchText}>Matches skill</Text>
                 </View>
               ) : null}
-              {item.status === 'invited' ? (
+              {item.status === "invited" ? (
                 <Text style={styles.invited}>Invited</Text>
               ) : null}
             </View>
           ) : null}
         </View>
         <View
-          style={[styles.toggle, isSelected ? styles.toggleOn : styles.toggleOff]}>
+          style={[
+            styles.toggle,
+            isSelected ? styles.toggleOn : styles.toggleOff,
+          ]}
+        >
           {isSelected ? (
             <Check size={16} strokeWidth={3} color={colors.onPrimary} />
           ) : null}
@@ -210,7 +215,7 @@ export default function SelectTechniciansScreen({ navigation, route }: Props) {
   };
 
   return (
-    <SafeAreaView style={styles.root} edges={['top']}>
+    <SafeAreaView style={styles.root} edges={["top"]}>
       <StatusBar barStyle="dark-content" />
 
       <View style={styles.header}>
@@ -219,11 +224,12 @@ export default function SelectTechniciansScreen({ navigation, route }: Props) {
           hitSlop={8}
           accessibilityRole="button"
           accessibilityLabel="Go back"
-          style={styles.backButton}>
+          style={styles.backButton}
+        >
           <ArrowLeft size={24} color={colors.textStrong} strokeWidth={2} />
         </Pressable>
         <Text style={styles.title}>
-          {activeOnly ? 'Pick an employee' : 'Select employees'}
+          {activeOnly ? "Pick an employee" : "Select employees"}
         </Text>
       </View>
 
@@ -235,20 +241,22 @@ export default function SelectTechniciansScreen({ navigation, route }: Props) {
           accessibilityRole="button"
           accessibilityLabel="Clear selection"
           disabled={pendingId === null}
-          onPress={clearAndReturn}>
+          onPress={clearAndReturn}
+        >
           <Text
             style={[
               styles.clearText,
               pendingId === null && styles.clearTextDisabled,
-            ]}>
+            ]}
+          >
             Clear
           </Text>
         </Pressable>
       </View>
       <Text style={styles.subtitle}>
         {activeOnly
-          ? 'Choose who this weekly off is for.'
-          : 'Choose who will do the job.'}
+          ? "Choose who this weekly off is for."
+          : "Choose who will do the job."}
       </Text>
 
       <View style={styles.searchWrap}>
@@ -257,7 +265,9 @@ export default function SelectTechniciansScreen({ navigation, route }: Props) {
           onChangeText={setQuery}
           placeholder="Search employees"
           accessibilityLabel="Search employees"
-          leadingIcon={<Search size={18} color={colors.textMuted} strokeWidth={2} />}
+          leadingIcon={
+            <Search size={18} color={colors.textMuted} strokeWidth={2} />
+          }
         />
       </View>
 
@@ -265,7 +275,8 @@ export default function SelectTechniciansScreen({ navigation, route }: Props) {
           same padding behaviour as NewJobScreen. */}
       <KeyboardAvoidingView
         style={styles.flex}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+      >
         {isLoading && technicians.length === 0 ? (
           <View style={styles.status}>
             <ActivityIndicator color={colors.primary} />
@@ -280,7 +291,7 @@ export default function SelectTechniciansScreen({ navigation, route }: Props) {
         ) : (
           <FlatList
             data={filtered}
-            keyExtractor={technician => technician.id}
+            keyExtractor={(technician) => technician.id}
             renderItem={renderRow}
             keyboardShouldPersistTaps="handled"
             contentContainerStyle={styles.list}
@@ -293,15 +304,15 @@ export default function SelectTechniciansScreen({ navigation, route }: Props) {
               <Text style={styles.empty}>
                 {technicians.length === 0
                   ? activeOnly
-                    ? 'No active employees yet. Employees appear here once they accept their invite.'
-                    : 'No employees yet. A job has to be assigned to someone, so add an employee before creating one.'
+                    ? "No active employees yet. Employees appear here once they accept their invite."
+                    : "No employees yet. A job has to be assigned to someone, so add an employee before creating one."
                   : `No employees match "${query.trim()}"`}
               </Text>
             }
           />
         )}
 
-        <SafeAreaView edges={['bottom']} style={styles.footer}>
+        <SafeAreaView edges={["bottom"]} style={styles.footer}>
           {/* Nothing selected → nothing to apply: the button stays disabled
               until a row is picked. */}
           <Button
@@ -309,7 +320,8 @@ export default function SelectTechniciansScreen({ navigation, route }: Props) {
             size="lg"
             fullWidth
             disabled={pendingId === null}
-            onPress={apply}>
+            onPress={apply}
+          >
             Apply selection
           </Button>
         </SafeAreaView>
@@ -327,8 +339,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
     paddingHorizontal: spacing.s4,
     paddingTop: spacing.s4,
@@ -339,8 +351,8 @@ const styles = StyleSheet.create({
   backButton: {
     minWidth: touch.min,
     minHeight: touch.min,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     marginLeft: -spacing.s1,
   },
   title: {
@@ -348,9 +360,9 @@ const styles = StyleSheet.create({
     color: colors.textStrong,
   },
   subHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     paddingHorizontal: spacing.s4,
     paddingTop: spacing.s4,
   },
@@ -389,8 +401,8 @@ const styles = StyleSheet.create({
     gap: spacing.s1,
   },
   row: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s3,
     paddingVertical: spacing.s3,
     paddingHorizontal: spacing.s2,
@@ -410,8 +422,8 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
   },
   pillRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
     marginTop: spacing.s1,
   },
@@ -419,7 +431,7 @@ const styles = StyleSheet.create({
   // state and its doc says not to invent synonyms. A skill match is an
   // advisory, not a state — a light primary pill reads as a hint.
   matchPill: {
-    alignSelf: 'flex-start',
+    alignSelf: "flex-start",
     backgroundColor: colors.primarySoft,
     borderRadius: radius.pill,
     paddingHorizontal: spacing.s2,
@@ -437,8 +449,8 @@ const styles = StyleSheet.create({
     width: CIRCLE,
     height: CIRCLE,
     borderRadius: CIRCLE / 2,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   toggleOff: {
     borderWidth: 2,
@@ -449,20 +461,20 @@ const styles = StyleSheet.create({
   },
   status: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     gap: spacing.s3,
     padding: spacing.s4,
   },
   statusText: {
     ...typography.body,
     color: colors.textMuted,
-    textAlign: 'center',
+    textAlign: "center",
   },
   empty: {
     ...typography.body,
     color: colors.textMuted,
-    textAlign: 'center',
+    textAlign: "center",
     paddingTop: spacing.s6,
   },
   footer: {

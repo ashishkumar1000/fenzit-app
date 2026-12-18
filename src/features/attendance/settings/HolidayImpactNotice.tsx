@@ -25,10 +25,10 @@
  * impact without having to find the (visually inserted) notice (15-6
  * review iteration 1, user decision).
  */
-import { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo } from 'react-native';
-import { InlineNotice } from '../../../components/ui';
-import type { HolidayImpactResponse } from '../../../services';
+import { useEffect, useRef, useState } from "react";
+import { AccessibilityInfo } from "react-native";
+import { InlineNotice } from "../../../components/ui";
+import type { HolidayImpactResponse } from "../../../services";
 
 const DEBOUNCE_MS = 300;
 
@@ -38,13 +38,13 @@ const DEBOUNCE_MS = 300;
  * than a comma list with a stranded apostrophe after it.
  */
 export function joinEmployeeNames(names: string[]): string {
-  if (names.length <= 1) return names[0] ?? '';
-  return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+  if (names.length <= 1) return names[0] ?? "";
+  return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
 }
 
 /** The over-cap suffix: "plus 1 more employee" / "plus 2 more employees". */
 export function moreEmployeesSuffix(count: number): string {
-  return `plus ${count} more employee${count === 1 ? '' : 's'}`;
+  return `plus ${count} more employee${count === 1 ? "" : "s"}`;
 }
 
 export type HolidayImpactNoticeProps = {
@@ -121,7 +121,7 @@ export default function HolidayImpactNotice({
     return (
       <InlineNotice
         tone="info"
-        message={loading ? 'Checking impact…' : message}
+        message={loading ? "Checking impact…" : message}
       />
     );
   }

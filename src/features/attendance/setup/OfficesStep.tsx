@@ -5,20 +5,20 @@
  * there — and "Add office" opens it blank; the wizard owns progress only). The tri-state follows the `useOffices` contract: first-load
  * shimmer, first-load InlineError + Retry, stale banner over live rows.
  */
-import { StyleSheet, Text, View } from 'react-native';
-import { ChevronRight, MapPin, Plus } from 'lucide-react-native';
+import { StyleSheet, Text, View } from "react-native";
+import { ChevronRight, MapPin, Plus } from "lucide-react-native";
 import {
   Button,
   Card,
   EmptyState,
   InlineError,
   Skeleton,
-} from '../../../components/ui';
-import { OfficesEmptyArt } from './OfficesEmptyArt';
-import { colors, spacing, typography } from '../../../theme';
-import type { ApiError } from '../../../services';
-import type { Office } from '../../../types/office';
-import { describeOfficeLocation, describeOfficeRule } from './wizardModel';
+} from "../../../components/ui";
+import { OfficesEmptyArt } from "./OfficesEmptyArt";
+import { colors, spacing, typography } from "../../../theme";
+import type { ApiError } from "../../../services";
+import type { Office } from "../../../types/office";
+import { describeOfficeLocation, describeOfficeRule } from "./wizardModel";
 
 type Props = {
   /** Live offices only (the model's `liveOffices` filter). */
@@ -89,7 +89,8 @@ export function OfficesStep({
             interactive
             onPress={() => onEditOffice(office.id)}
             accessibilityRole="button"
-            accessibilityLabel={`Edit ${office.name}`}>
+            accessibilityLabel={`Edit ${office.name}`}
+          >
             <View style={styles.cardRow}>
               <View style={styles.cardText}>
                 <Text style={styles.officeName} numberOfLines={1}>
@@ -98,7 +99,7 @@ export function OfficesStep({
                 <Text style={styles.officeRule} numberOfLines={1}>
                   {office.rule
                     ? describeOfficeRule(office.rule)
-                    : 'Timings not set'}
+                    : "Timings not set"}
                 </Text>
                 <View style={styles.locationRow}>
                   <MapPin
@@ -111,7 +112,8 @@ export function OfficesStep({
                       styles.officeLocation,
                       !location.set && styles.officeLocationWarn,
                     ]}
-                    numberOfLines={1}>
+                    numberOfLines={1}
+                  >
                     {location.label}
                   </Text>
                 </View>
@@ -129,7 +131,8 @@ export function OfficesStep({
         variant="secondary"
         leadingIcon={<Plus size={16} color={colors.primary} strokeWidth={2} />}
         onPress={onAddOffice}
-        style={styles.addOffice}>
+        style={styles.addOffice}
+      >
         Add office
       </Button>
     </View>
@@ -143,14 +146,14 @@ const styles = StyleSheet.create({
   // Shrink-wrapped and centered under the office cards (owner ruling
   // 2026-10-23).
   addOffice: {
-    alignSelf: 'center',
+    alignSelf: "center",
   },
   skeleton: {
     paddingVertical: spacing.s8,
   },
   cardRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s3,
   },
   cardText: {
@@ -158,7 +161,7 @@ const styles = StyleSheet.create({
   },
   officeName: {
     ...typography.body,
-    fontWeight: '600',
+    fontWeight: "600",
     color: colors.textStrong,
   },
   officeRule: {
@@ -167,8 +170,8 @@ const styles = StyleSheet.create({
     marginTop: spacing.s1,
   },
   locationRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s1,
     marginTop: spacing.s2,
   },

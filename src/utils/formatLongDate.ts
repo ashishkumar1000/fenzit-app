@@ -15,14 +15,14 @@ const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 export function formatLongDate(yyyyMmDd: string): string {
   if (!ISO_DATE.test(yyyyMmDd)) return yyyyMmDd;
-  const [y, m, d] = yyyyMmDd.split('-').map(Number);
+  const [y, m, d] = yyyyMmDd.split("-").map(Number);
   const dt = new Date(y, m - 1, d, 12, 0, 0, 0);
   return dt
-    .toLocaleDateString('en-IN', {
-      weekday: 'short',
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
+    .toLocaleDateString("en-IN", {
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+      year: "numeric",
     })
-    .replace('Sept', 'Sep');
+    .replace("Sept", "Sep");
 }

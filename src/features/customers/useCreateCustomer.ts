@@ -12,21 +12,21 @@
  * job. Edit is never pushed from NewJob, so its post-success path is
  * always the plain goBack.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
-import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { customerService } from '../../services';
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { customerService } from "../../services";
 import type {
   ApiError,
   CreateCustomerRequest,
   UpdateCustomerRequest,
-} from '../../services';
-import { currentResetEpoch } from '../../services/resetRegistry';
+} from "../../services";
+import { currentResetEpoch } from "../../services/resetRegistry";
 import type {
   AddCustomerReturnRouteName,
   RootStackParamList,
   TechnicianRootStackParamList,
-} from '../../navigation/types';
-import { loadCustomers, upsertCustomer } from './useCustomers';
+} from "../../navigation/types";
+import { loadCustomers, upsertCustomer } from "./useCustomers";
 
 /**
  * The screen's nav type — the dual-registration intersection (Epic 22: the
@@ -37,7 +37,7 @@ import { loadCustomers, upsertCustomer } from './useCustomers';
  */
 type Navigation = NativeStackNavigationProp<
   RootStackParamList & TechnicianRootStackParamList,
-  'AddCustomer'
+  "AddCustomer"
 >;
 
 /**
@@ -45,17 +45,17 @@ type Navigation = NativeStackNavigationProp<
  * Codes follow the endpoint's documented failures.
  */
 function createErrorMessage(err: ApiError): string {
-  if (err.status === 409 || err.code === 'DUPLICATE_RESOURCE') {
-    return 'A customer with this phone number already exists.';
+  if (err.status === 409 || err.code === "DUPLICATE_RESOURCE") {
+    return "A customer with this phone number already exists.";
   }
-  if (err.status === 422 || err.code === 'VALIDATION_ERROR') {
-    return 'Check the name and phone number — one of them looks invalid.';
+  if (err.status === 422 || err.code === "VALIDATION_ERROR") {
+    return "Check the name and phone number — one of them looks invalid.";
   }
   if (err.status === 403) {
-    return 'Only the business owner can add customers.';
+    return "Only the business owner can add customers.";
   }
   if (err.status === 400) {
-    return 'Finish setting up your company before adding customers.';
+    return "Finish setting up your company before adding customers.";
   }
   return err.message;
 }
@@ -69,16 +69,16 @@ function createErrorMessage(err: ApiError): string {
  */
 function updateErrorMessage(err: ApiError): string {
   if (err.status === 404) {
-    return 'This customer is no longer available. It may have been removed.';
+    return "This customer is no longer available. It may have been removed.";
   }
-  if (err.status === 422 || err.code === 'VALIDATION_ERROR') {
-    return 'Check the fields — one of the values looks invalid.';
+  if (err.status === 422 || err.code === "VALIDATION_ERROR") {
+    return "Check the fields — one of the values looks invalid.";
   }
   if (err.status === 403) {
-    return 'Only the business owner can edit customers.';
+    return "Only the business owner can edit customers.";
   }
   if (err.status === 400) {
-    return 'Finish setting up your company before editing customers.';
+    return "Finish setting up your company before editing customers.";
   }
   return err.message;
 }
@@ -93,9 +93,13 @@ type Props = {
   customerId?: string;
 };
 
-export function useCreateCustomer({ navigation, returnRouteName, customerId }: Props) {
+export function useCreateCustomer({
+  navigation,
+  returnRouteName,
+  customerId,
+}: Props) {
   const [submitting, setSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState('');
+  const [submitError, setSubmitError] = useState("");
 
   // While the request is in flight, hardware/gesture back is blocked — the old
   // Modal-based AddCustomerSheet vetoed it via `onRequestClose`; on a full
@@ -108,7 +112,7 @@ export function useCreateCustomer({ navigation, returnRouteName, customerId }: P
 
   useEffect(() => {
     if (!submitting) return;
-    return navigation.addListener('beforeRemove', e => {
+    return navigation.addListener("beforeRemove", (e) => {
       // The screen's OWN post-save navigation (goBack / navigate to NewJob)
       // dispatches while `submitting` is still true — the listener is only
       // disarmed by the next render, after React Navigation has already
@@ -123,7 +127,7 @@ export function useCreateCustomer({ navigation, returnRouteName, customerId }: P
     async (request: CreateCustomerRequest | UpdateCustomerRequest) => {
       if (submitting) return;
       setSubmitting(true);
-      setSubmitError('');
+      setSubmitError("");
       // Capture the reset epoch before the await: a concurrent request's 401
       // can tear the session down while the request is in flight. Everything
       // after the response — store write, refresh, navigation — must then be
@@ -161,7 +165,7 @@ export function useCreateCustomer({ navigation, returnRouteName, customerId }: P
         // This removal is our own — let the still-armed back guard through
         // (see its comment above).
         bypassBackGuardRef.current = true;
-        if (returnRouteName === 'NewJob' && !customerId) {
+        if (returnRouteName === "NewJob" && !customerId) {
           // popTo pops this screen off the stack and merges the param onto
           // the NewJob entry beneath it. React Navigation 7's plain `navigate`
           // no longer goes back to an existing screen — it PUSHES a new one,
@@ -170,9 +174,9 @@ export function useCreateCustomer({ navigation, returnRouteName, customerId }: P
           // pushed from NewJob) — the guard just keeps the two modes from
           // ever coupling.
           navigation.popTo(
-            'NewJob',
+            "NewJob",
             { createdCustomerId: saved.id },
-            { merge: true },
+            { merge: true }
           );
         } else {
           navigation.goBack();
@@ -181,19 +185,19 @@ export function useCreateCustomer({ navigation, returnRouteName, customerId }: P
         setSubmitError(
           customerId
             ? updateErrorMessage(err as ApiError)
-            : createErrorMessage(err as ApiError),
+            : createErrorMessage(err as ApiError)
         );
       } finally {
         setSubmitting(false);
       }
     },
-    [submitting, navigation, returnRouteName, customerId],
+    [submitting, navigation, returnRouteName, customerId]
   );
 
   /** Any form edit clears a stale error — the user is most likely fixing
    *  exactly what the server complained about, so a 422 shouldn't sit under
    *  the form while they do. */
-  const clearSubmitError = useCallback(() => setSubmitError(''), []);
+  const clearSubmitError = useCallback(() => setSubmitError(""), []);
 
   return { submitting, submitError, clearSubmitError, handleSubmit };
 }

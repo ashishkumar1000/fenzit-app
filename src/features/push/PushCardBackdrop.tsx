@@ -7,10 +7,10 @@
  * sits behind the card's text and buttons (rendered first in the card).
  * The card clips it through its own `overflow: hidden`.
  */
-import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
-import Svg, { Circle } from 'react-native-svg';
-import { colors } from '../../theme';
+import { useState } from "react";
+import { StyleSheet, View } from "react-native";
+import Svg, { Circle } from "react-native-svg";
+import { colors } from "../../theme";
 
 /** Ring radii and matching stroke opacity, inner to outer (dp). */
 const RINGS = [
@@ -23,16 +23,15 @@ const RINGS = [
 ] as const;
 
 /** Which card edge the rings are centred on. */
-export type PushCardBackdropSide = 'start' | 'center' | 'end';
-
+export type PushCardBackdropSide = "start" | "center" | "end";
 
 /** Concentric rings centred on the left or right edge. */
-function rings(side: 'start' | 'end', width: number, height: number) {
-  const set = side === 'end' ? RINGS : RINGS.slice(0, 4);
-  return set.map(ring => (
+function rings(side: "start" | "end", width: number, height: number) {
+  const set = side === "end" ? RINGS : RINGS.slice(0, 4);
+  return set.map((ring) => (
     <Circle
       key={ring.r}
-      cx={side === 'end' ? width : 0}
+      cx={side === "end" ? width : 0}
       cy={height / 2}
       r={ring.r}
       fill="none"
@@ -59,14 +58,18 @@ function centreDots(width: number, height: number) {
           r={1.2}
           fill={colors.primary}
           fillOpacity={0.12}
-        />,
+        />
       );
     }
   }
   return dots;
 }
 
-export default function PushCardBackdrop({ side = 'end' }: { side?: PushCardBackdropSide }) {
+export default function PushCardBackdrop({
+  side = "end",
+}: {
+  side?: PushCardBackdropSide;
+}) {
   const [size, setSize] = useState({ width: 0, height: 0 });
   const { width, height } = size;
   return (
@@ -74,11 +77,12 @@ export default function PushCardBackdrop({ side = 'end' }: { side?: PushCardBack
       pointerEvents="none"
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      onLayout={e => setSize(e.nativeEvent.layout)}
-      style={StyleSheet.absoluteFill}>
+      onLayout={(e) => setSize(e.nativeEvent.layout)}
+      style={StyleSheet.absoluteFill}
+    >
       {width > 0 && height > 0 ? (
         <Svg width={width} height={height}>
-          {side === 'center'
+          {side === "center"
             ? centreDots(width, height)
             : rings(side, width, height)}
         </Svg>

@@ -31,29 +31,34 @@
  *  - Save and Remove latch in refs; the destructive button disables
  *    while a write is in flight (double-submit guard).
  */
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, Text } from 'react-native';
-import { ConfirmDialog, DatePickerField, InlineNotice, Sheet } from '../../../components/ui';
-import { colors, spacing, typography } from '../../../theme';
-import { formatLongDate } from '../../../utils';
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ScrollView, StyleSheet, Text } from "react-native";
+import {
+  ConfirmDialog,
+  DatePickerField,
+  InlineNotice,
+  Sheet,
+} from "../../../components/ui";
+import { colors, spacing, typography } from "../../../theme";
+import { formatLongDate } from "../../../utils";
 import type {
   ApiError,
   IsoWeekday,
   ProfileTechnician,
   SetWeeklyOffRequest,
   WeeklyOffOverrideResponse,
-} from '../../../services';
-import { WeeklyOffDayPicker } from './WeeklyOffDayPicker';
-import WeeklyOffOverrideEmployeeField from './WeeklyOffOverrideEmployeeField';
-import WeeklyOffOverrideSheetFooter from './WeeklyOffOverrideSheetFooter';
-import { useOverrideRemove } from './useOverrideRemove';
+} from "../../../services";
+import { WeeklyOffDayPicker } from "./WeeklyOffDayPicker";
+import WeeklyOffOverrideEmployeeField from "./WeeklyOffOverrideEmployeeField";
+import WeeklyOffOverrideSheetFooter from "./WeeklyOffOverrideSheetFooter";
+import { useOverrideRemove } from "./useOverrideRemove";
 import {
   isOverrideSaveDisabled,
   isWeeklyOffDirty,
   isValidIsoDate,
   SUNDAY,
   weeklyOffSaveHint,
-} from './weeklyOffModel';
+} from "./weeklyOffModel";
 
 export type WeeklyOffOverrideSheetProps = {
   visible: boolean;
@@ -64,14 +69,14 @@ export type WeeklyOffOverrideSheetProps = {
    * carry that meaning: the sheet is also dismissed by the Close button,
    * drag-down and Android back, and none of those are a write.
    */
-  onSaved?: (kind: 'save' | 'delete') => void;
+  onSaved?: (kind: "save" | "delete") => void;
   today: string;
   employees: ProfileTechnician[];
   /** When set, edit mode (pre-fills + Remove). When undefined, add mode. */
   override?: WeeklyOffOverrideResponse;
   saveOverride: (
     employeeId: string,
-    input: SetWeeklyOffRequest,
+    input: SetWeeklyOffRequest
   ) => Promise<unknown>;
   removeOverride: (employeeId: string, effectiveFrom?: string) => Promise<void>;
   isSaving: boolean;
@@ -99,17 +104,17 @@ export default function WeeklyOffOverrideSheet({
   const isEdit = Boolean(override);
   const employeeId = override?.employeeId ?? pickedEmployee?.id;
   const employeeName =
-    override?.employeeName ?? pickedEmployee?.name ?? 'this employee';
+    override?.employeeName ?? pickedEmployee?.name ?? "this employee";
 
   // What the user is shown on open — the dirty baseline (see header).
   const baselineDays = useMemo<IsoWeekday[]>(
     () => (isEdit ? (override?.current?.days ?? []) : [SUNDAY]),
-    [isEdit, override],
+    [isEdit, override]
   );
 
   const [selectedDays, setSelectedDays] = useState<IsoWeekday[]>(baselineDays);
   const [effectiveFrom, setEffectiveFrom] = useState(
-    override?.next?.validFrom ?? '',
+    override?.next?.validFrom ?? ""
   );
   const [hasTouched, setHasTouched] = useState(false);
   // The pinned footer floats above the scrolled body — measure it so the
@@ -130,7 +135,7 @@ export default function WeeklyOffOverrideSheet({
   useEffect(() => {
     if (!visible) return;
     setSelectedDays(baselineDays);
-    setEffectiveFrom(override?.next?.validFrom ?? '');
+    setEffectiveFrom(override?.next?.validFrom ?? "");
     setHasTouched(false);
   }, [visible, baselineDays, override]);
   useEffect(() => {
@@ -138,7 +143,7 @@ export default function WeeklyOffOverrideSheet({
     prevPickedIdRef.current = pickedId;
     if (previous === undefined || previous === pickedId) return;
     setSelectedDays(baselineDays);
-    setEffectiveFrom(override?.next?.validFrom ?? '');
+    setEffectiveFrom(override?.next?.validFrom ?? "");
     setHasTouched(false);
     // Only a change of the picked employee may reset (see above).
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -146,11 +151,11 @@ export default function WeeklyOffOverrideSheet({
 
   const workingDays = useMemo(
     () => [...selectedDays].sort((a, b) => a - b),
-    [selectedDays],
+    [selectedDays]
   );
   const baselineSorted = useMemo(
     () => [...baselineDays].sort((a, b) => a - b),
-    [baselineDays],
+    [baselineDays]
   );
 
   const sevenSelected = workingDays.length === 7;
@@ -158,8 +163,7 @@ export default function WeeklyOffOverrideSheet({
   // The native picker can only produce valid YYYY-MM-DD >= today (we pass
   // `minDate={today}`), but the value is also validated properly here —
   // "2026-02-31" matches the shape and is not a date (15-6 review P11).
-  const dateValid =
-    effectiveFrom === '' || isValidIsoDate(effectiveFrom);
+  const dateValid = effectiveFrom === "" || isValidIsoDate(effectiveFrom);
 
   // The date counts toward dirty only against a seeded canonical (a
   // scheduled `next`); with nothing scheduled, a blank date IS the "today"
@@ -168,8 +172,7 @@ export default function WeeklyOffOverrideSheet({
   // carry an inline copy of it).
   const effectiveCanonicalFrom = override?.next?.validFrom ?? null;
   const effectiveDateChanged =
-    effectiveCanonicalFrom !== null &&
-    effectiveFrom !== effectiveCanonicalFrom;
+    effectiveCanonicalFrom !== null && effectiveFrom !== effectiveCanonicalFrom;
 
   const dirty = isWeeklyOffDirty({
     hasTouched,
@@ -208,7 +211,7 @@ export default function WeeklyOffOverrideSheet({
         days: workingDays,
         effectiveFrom: effectiveFrom || undefined,
       });
-      onSaved?.('save');
+      onSaved?.("save");
       onClose();
     } catch {
       // saveError surfaces inline; sheet stays open so the user can retry.
@@ -234,7 +237,7 @@ export default function WeeklyOffOverrideSheet({
     <Sheet
       visible={visible}
       onClose={onClose}
-      title={isEdit ? 'Edit weekly off' : 'Set weekly off'}
+      title={isEdit ? "Edit weekly off" : "Set weekly off"}
       // Edit mode names the employee right in the chrome — previously only
       // the Remove alert said who was being edited (15-6 review iteration 1).
       subtitle={isEdit ? employeeName : undefined}
@@ -264,11 +267,16 @@ export default function WeeklyOffOverrideSheet({
           onRemove={onRemove}
           onHeight={setFooterHeight}
         />
-      }>
+      }
+    >
       <ScrollView
-        contentContainerStyle={[styles.body, { paddingBottom: footerClearance }]}
+        contentContainerStyle={[
+          styles.body,
+          { paddingBottom: footerClearance },
+        ]}
         keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}>
+        showsVerticalScrollIndicator={false}
+      >
         {!isEdit ? (
           <WeeklyOffOverrideEmployeeField
             employees={employees}
@@ -337,9 +345,9 @@ const styles = StyleSheet.create({
   },
   label: {
     ...typography.bodySm,
-    fontWeight: '600',
+    fontWeight: "600",
     color: colors.textMuted,
-    textTransform: 'uppercase',
+    textTransform: "uppercase",
     letterSpacing: 0.4,
   },
   helper: {

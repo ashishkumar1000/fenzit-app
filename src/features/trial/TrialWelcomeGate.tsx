@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { usersApi } from '../../services/resources/users';
-import { TrialWelcomeModal } from './TrialWelcomeModal';
+import { useCallback, useEffect, useRef, useState } from "react";
+import { usersApi } from "../../services/resources/users";
+import { TrialWelcomeModal } from "./TrialWelcomeModal";
 
 /**
  * Records the one-time welcome as shown the moment the card opens — not on

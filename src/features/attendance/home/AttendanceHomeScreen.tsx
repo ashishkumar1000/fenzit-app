@@ -24,22 +24,22 @@
  * The row (and this screen) stays visible to every role: a view-only user
  * sees only the view-only notice — no tiles.
  */
-import { useCallback, useEffect, useRef } from 'react';
-import { ScrollView, StatusBar, StyleSheet, Text } from 'react-native';
-import { Building2, Calendar, CalendarDays, Users } from 'lucide-react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { colors, spacing, typography } from '../../../theme';
-import { VIEW_ONLY_REASON, useCanWrite } from '../../auth';
-import { attendanceSetupService } from '../../../services';
-import { SettingsGroup } from '../../../components/SettingsGroup';
-import { SettingsRow } from '../../../components/SettingsRow';
-import { InlineNotice } from '../../../components/ui';
-import { useFlashMessage } from '../../../hooks/useFlashMessage';
-import ScreenHeader from '../offices/ScreenHeader';
-import type { RootStackParamList } from '../../../navigation/types';
+import { useCallback, useEffect, useRef } from "react";
+import { ScrollView, StatusBar, StyleSheet, Text } from "react-native";
+import { Building2, Calendar, CalendarDays, Users } from "lucide-react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import type { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { colors, spacing, typography } from "../../../theme";
+import { VIEW_ONLY_REASON, useCanWrite } from "../../auth";
+import { attendanceSetupService } from "../../../services";
+import { SettingsGroup } from "../../../components/SettingsGroup";
+import { SettingsRow } from "../../../components/SettingsRow";
+import { InlineNotice } from "../../../components/ui";
+import { useFlashMessage } from "../../../hooks/useFlashMessage";
+import ScreenHeader from "../offices/ScreenHeader";
+import type { RootStackParamList } from "../../../navigation/types";
 
-type Props = NativeStackScreenProps<RootStackParamList, 'AttendanceHome'>;
+type Props = NativeStackScreenProps<RootStackParamList, "AttendanceHome">;
 
 /** How long the "Attendance is on" confirmation stays — longer than a save flash, it is a milestone. */
 const ENABLED_NOTICE_MS = 5000;
@@ -56,7 +56,9 @@ export default function AttendanceHomeScreen({ navigation, route }: Props) {
   const justEnabled = route?.params?.justEnabled === true;
   useEffect(() => {
     if (!justEnabled) return;
-    enabledNotice.flash('Attendance is on. Employees you turned on can now check in.');
+    enabledNotice.flash(
+      "Attendance is on. Employees you turned on can now check in."
+    );
     navigation.setParams?.({ justEnabled: undefined });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [justEnabled]);
@@ -68,7 +70,7 @@ export default function AttendanceHomeScreen({ navigation, route }: Props) {
     if (navigation.canGoBack()) {
       navigation.goBack();
     } else {
-      navigation.navigate('MainTabs');
+      navigation.navigate("MainTabs");
     }
   }, [navigation]);
 
@@ -93,7 +95,7 @@ export default function AttendanceHomeScreen({ navigation, route }: Props) {
           // A never-started setup counts as not completed: the owner lands
           // in the wizard, whose mount POSTs the start (matrix row 1). Only
           // a COMPLETED setup keeps the shim.
-          navigation.replace('AttendanceSetupWizard');
+          navigation.replace("AttendanceSetupWizard");
         }
       } catch {
         // Gate GET failed or was forbidden — never surface, never
@@ -106,18 +108,19 @@ export default function AttendanceHomeScreen({ navigation, route }: Props) {
   // keeps rendering outside a navigator (the optional calls are real
   // no-ops there; the navigator always provides both methods).
   useEffect(() => {
-    const unsubscribe = navigation.addListener?.('focus', runGate);
+    const unsubscribe = navigation.addListener?.("focus", runGate);
     return () => unsubscribe?.();
   }, [navigation, runGate]);
 
   return (
-    <SafeAreaView style={styles.root} edges={['top']}>
+    <SafeAreaView style={styles.root} edges={["top"]}>
       <StatusBar barStyle="dark-content" />
       <ScreenHeader title="Attendance setup" onBack={goBackSafely} />
 
       <ScrollView
         contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}>
+        showsVerticalScrollIndicator={false}
+      >
         {enabledNotice.message ? (
           <InlineNotice
             tone="success"
@@ -125,7 +128,9 @@ export default function AttendanceHomeScreen({ navigation, route }: Props) {
             onDismiss={enabledNotice.dismiss}
           />
         ) : null}
-        {!canWrite ? <InlineNotice tone="neutral" message={VIEW_ONLY_REASON} /> : null}
+        {!canWrite ? (
+          <InlineNotice tone="neutral" message={VIEW_ONLY_REASON} />
+        ) : null}
         {canWrite ? (
           <>
             {/* No "Set up" eyebrow (owner, 2026-10-23): with the reads moved
@@ -133,35 +138,61 @@ export default function AttendanceHomeScreen({ navigation, route }: Props) {
                 the page didn't. */}
             <SettingsGroup>
               <SettingsRow
-                icon={<Building2 size={18} color={colors.status.scheduled.solid} strokeWidth={1.5} />}
+                icon={
+                  <Building2
+                    size={18}
+                    color={colors.status.scheduled.solid}
+                    strokeWidth={1.5}
+                  />
+                }
                 iconBg={colors.status.scheduled.bg}
                 title="Offices"
                 subtitle="Locations and timings"
-                onPress={() => navigation.navigate('AttendanceOffices')}
+                onPress={() => navigation.navigate("AttendanceOffices")}
               />
               <SettingsRow
-                icon={<Users size={18} color={colors.status.progress.solid} strokeWidth={1.5} />}
+                icon={
+                  <Users
+                    size={18}
+                    color={colors.status.progress.solid}
+                    strokeWidth={1.5}
+                  />
+                }
                 iconBg={colors.status.progress.bg}
                 title="Team attendance"
                 subtitle="Who is enrolled"
-                onPress={() => navigation.navigate('AttendanceEnrolments')}
+                onPress={() => navigation.navigate("AttendanceEnrolments")}
               />
               <SettingsRow
-                icon={<CalendarDays size={18} color={colors.status.scheduled.solid} strokeWidth={1.5} />}
+                icon={
+                  <CalendarDays
+                    size={18}
+                    color={colors.status.scheduled.solid}
+                    strokeWidth={1.5}
+                  />
+                }
                 iconBg={colors.status.scheduled.bg}
                 title="Weekly off"
                 subtitle="Company-wide or per person"
-                onPress={() => navigation.navigate('AttendanceWeeklyOff')}
+                onPress={() => navigation.navigate("AttendanceWeeklyOff")}
               />
               <SettingsRow
-                icon={<Calendar size={18} color={colors.status.progress.solid} strokeWidth={1.5} />}
+                icon={
+                  <Calendar
+                    size={18}
+                    color={colors.status.progress.solid}
+                    strokeWidth={1.5}
+                  />
+                }
                 iconBg={colors.status.progress.bg}
                 title="Holidays"
                 subtitle="Company holiday list"
-                onPress={() => navigation.navigate('AttendanceHolidays')}
+                onPress={() => navigation.navigate("AttendanceHolidays")}
               />
             </SettingsGroup>
-            <Text style={styles.note}>Daily attendance lives in the Attendance tab.</Text>
+            <Text style={styles.note}>
+              Daily attendance lives in the Attendance tab.
+            </Text>
           </>
         ) : null}
       </ScrollView>
@@ -181,7 +212,7 @@ const styles = StyleSheet.create({
   note: {
     ...typography.caption,
     color: colors.textMuted,
-    textAlign: 'center',
+    textAlign: "center",
     marginTop: spacing.s2,
   },
 });

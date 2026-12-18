@@ -3,11 +3,14 @@
  * edits is held and asked about; Discard replays the held action; Save and
  * Archive pass through via allowLeave(); a clean form is never intercepted.
  */
-import { createElement } from 'react';
-import { act, create } from 'react-test-renderer';
-import { useUnsavedChangesGuard } from './useUnsavedChangesGuard';
+import { createElement } from "react";
+import { act, create } from "react-test-renderer";
+import { useUnsavedChangesGuard } from "./useUnsavedChangesGuard";
 
-type Listener = (e: { preventDefault: jest.Mock; data: { action: unknown } }) => void;
+type Listener = (e: {
+  preventDefault: jest.Mock;
+  data: { action: unknown };
+}) => void;
 
 function makeNavigation() {
   let listener: Listener | null = null;
@@ -19,7 +22,7 @@ function makeNavigation() {
     }),
     dispatch: jest.fn(),
   };
-  const leave = (action: unknown = { type: 'GO_BACK' }) => {
+  const leave = (action: unknown = { type: "GO_BACK" }) => {
     const e = { preventDefault: jest.fn(), data: { action } };
     listener?.(e);
     return e;
@@ -30,7 +33,10 @@ function makeNavigation() {
 type Guard = ReturnType<typeof useUnsavedChangesGuard>;
 
 /** Minimal renderHook on react-test-renderer (the project has no RNTL). */
-function renderHook(render: (props: { dirty: boolean }) => Guard, initialProps = { dirty: false }) {
+function renderHook(
+  render: (props: { dirty: boolean }) => Guard,
+  initialProps = { dirty: false }
+) {
   const result = { current: undefined as unknown as Guard };
   function Probe(props: { dirty: boolean }) {
     result.current = render(props);
@@ -53,18 +59,24 @@ function renderHook(render: (props: { dirty: boolean }) => Guard, initialProps =
   };
 }
 
-describe('useUnsavedChangesGuard', () => {
-  it('does not block leaving when nothing changed', () => {
+describe("useUnsavedChangesGuard", () => {
+  it("does not block leaving when nothing changed", () => {
     const { navigation, leave } = makeNavigation();
-    const { result } = renderHook(() => useUnsavedChangesGuard(navigation as never, false), { dirty: false });
+    const { result } = renderHook(
+      () => useUnsavedChangesGuard(navigation as never, false),
+      { dirty: false }
+    );
     const e = leave();
     expect(e.preventDefault).not.toHaveBeenCalled();
     expect(result.current.askOpen).toBe(false);
   });
 
-  it('holds the leave and opens the prompt when dirty', () => {
+  it("holds the leave and opens the prompt when dirty", () => {
     const { navigation, leave } = makeNavigation();
-    const { result } = renderHook(() => useUnsavedChangesGuard(navigation as never, true), { dirty: true });
+    const { result } = renderHook(
+      () => useUnsavedChangesGuard(navigation as never, true),
+      { dirty: true }
+    );
     let e!: ReturnType<typeof leave>;
     act(() => {
       e = leave();
@@ -74,9 +86,12 @@ describe('useUnsavedChangesGuard', () => {
     expect(navigation.dispatch).not.toHaveBeenCalled();
   });
 
-  it('Keep editing closes the prompt and drops the held action', () => {
+  it("Keep editing closes the prompt and drops the held action", () => {
     const { navigation, leave } = makeNavigation();
-    const { result } = renderHook(() => useUnsavedChangesGuard(navigation as never, true), { dirty: true });
+    const { result } = renderHook(
+      () => useUnsavedChangesGuard(navigation as never, true),
+      { dirty: true }
+    );
     act(() => {
       leave();
     });
@@ -86,10 +101,13 @@ describe('useUnsavedChangesGuard', () => {
     expect(navigation.dispatch).not.toHaveBeenCalled();
   });
 
-  it('Discard replays the exact held action once', () => {
+  it("Discard replays the exact held action once", () => {
     const { navigation, leave } = makeNavigation();
-    const action = { type: 'POP', payload: { count: 1 } };
-    const { result } = renderHook(() => useUnsavedChangesGuard(navigation as never, true), { dirty: true });
+    const action = { type: "POP", payload: { count: 1 } };
+    const { result } = renderHook(
+      () => useUnsavedChangesGuard(navigation as never, true),
+      { dirty: true }
+    );
     act(() => {
       leave(action);
     });
@@ -99,9 +117,12 @@ describe('useUnsavedChangesGuard', () => {
     expect(result.current.askOpen).toBe(false);
   });
 
-  it('the replayed leave is not intercepted a second time', () => {
+  it("the replayed leave is not intercepted a second time", () => {
     const { navigation, leave } = makeNavigation();
-    const { result } = renderHook(() => useUnsavedChangesGuard(navigation as never, true), { dirty: true });
+    const { result } = renderHook(
+      () => useUnsavedChangesGuard(navigation as never, true),
+      { dirty: true }
+    );
     act(() => {
       leave();
     });
@@ -110,29 +131,35 @@ describe('useUnsavedChangesGuard', () => {
     expect(e.preventDefault).not.toHaveBeenCalled();
   });
 
-  it('allowLeave lets a Save or Archive go back without a prompt', () => {
+  it("allowLeave lets a Save or Archive go back without a prompt", () => {
     const { navigation, leave } = makeNavigation();
-    const { result } = renderHook(() => useUnsavedChangesGuard(navigation as never, true), { dirty: true });
+    const { result } = renderHook(
+      () => useUnsavedChangesGuard(navigation as never, true),
+      { dirty: true }
+    );
     act(() => result.current.allowLeave());
     const e = leave();
     expect(e.preventDefault).not.toHaveBeenCalled();
     expect(result.current.askOpen).toBe(false);
   });
 
-  it('re-subscribes when dirty flips, so a reverted form is not blocked', () => {
+  it("re-subscribes when dirty flips, so a reverted form is not blocked", () => {
     const { navigation, leave } = makeNavigation();
     const { rerender } = renderHook(
       ({ dirty }) => useUnsavedChangesGuard(navigation as never, dirty),
-      { dirty: true },
+      { dirty: true }
     );
     rerender({ dirty: false });
     const e = leave();
     expect(e.preventDefault).not.toHaveBeenCalled();
   });
 
-  it('unsubscribes on unmount', () => {
+  it("unsubscribes on unmount", () => {
     const { navigation, unsubscribe } = makeNavigation();
-    const { unmount } = renderHook(() => useUnsavedChangesGuard(navigation as never, true), { dirty: true });
+    const { unmount } = renderHook(
+      () => useUnsavedChangesGuard(navigation as never, true),
+      { dirty: true }
+    );
     unmount();
     expect(unsubscribe).toHaveBeenCalled();
   });

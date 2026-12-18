@@ -15,17 +15,17 @@
  * `appModules` and seeds the store at boot, so the fallback is the profile
  * mirror, then these defaults — today's behaviour, never a blank app.
  */
-import { apiClient } from '../api/apiClient';
+import { apiClient } from "../api/apiClient";
 
 /** The seven fixed components. */
 export const APP_MODULE_KEYS = [
-  'apply_leave',
-  'shift_location_policy',
-  'my_month',
-  'leave_history',
-  'payslips',
-  'your_team',
-  'create_jobs',
+  "apply_leave",
+  "shift_location_policy",
+  "my_month",
+  "leave_history",
+  "payslips",
+  "your_team",
+  "create_jobs",
 ] as const;
 
 export type AppModuleKey = (typeof APP_MODULE_KEYS)[number];
@@ -50,7 +50,7 @@ export function isAppModuleKey(value: string): value is AppModuleKey {
 
 /** A complete map: known keys from the wire, catalog defaults for the rest. */
 export function normalizeModules(
-  wire: Partial<Record<string, unknown>> | null | undefined,
+  wire: Partial<Record<string, unknown>> | null | undefined
 ): AppModuleMap {
   const modules: AppModuleMap = { ...APP_MODULE_DEFAULT };
   if (wire == null) return modules;
@@ -64,7 +64,7 @@ export function normalizeModules(
 /** `GET /app-modules/me` — the lean refresh the app calls on foreground. */
 async function getMine(): Promise<AppModuleMap> {
   const res = await apiClient.get<{ modules?: Record<string, unknown> }>(
-    '/app-modules/me',
+    "/app-modules/me"
   );
   return normalizeModules(res.data?.modules);
 }

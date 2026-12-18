@@ -15,12 +15,12 @@
  * Extracted from `WeeklyOffOverrideSheet.tsx` to keep that file under the
  * ~300-line file limit (15-6 review P17).
  */
-import { StyleSheet, Text, View } from 'react-native';
-import { Trash2 } from 'lucide-react-native';
-import { Button, InlineError } from '../../../components/ui';
-import { colors, spacing, typography } from '../../../theme';
-import type { ApiError } from '../../../services';
-import { saveFailureMessage } from './weeklyOffModel';
+import { StyleSheet, Text, View } from "react-native";
+import { Trash2 } from "lucide-react-native";
+import { Button, InlineError } from "../../../components/ui";
+import { colors, spacing, typography } from "../../../theme";
+import type { ApiError } from "../../../services";
+import { saveFailureMessage } from "./weeklyOffModel";
 
 export type WeeklyOffOverrideSheetFooterProps = {
   isEdit: boolean;
@@ -46,7 +46,10 @@ export default function WeeklyOffOverrideSheetFooter({
   onHeight,
 }: WeeklyOffOverrideSheetFooterProps) {
   return (
-    <View style={styles.footer} onLayout={(e) => onHeight(e.nativeEvent.layout.height)}>
+    <View
+      style={styles.footer}
+      onLayout={(e) => onHeight(e.nativeEvent.layout.height)}
+    >
       {saveError && !isSaving ? (
         <InlineError message={saveFailureMessage(saveError)} />
       ) : null}
@@ -55,7 +58,8 @@ export default function WeeklyOffOverrideSheetFooter({
         onPress={onSave}
         disabled={saveDisabled}
         loading={isSaving}
-        fullWidth>
+        fullWidth
+      >
         Save
       </Button>
       {saveHint ? <Text style={styles.hint}>{saveHint}</Text> : null}
@@ -68,7 +72,8 @@ export default function WeeklyOffOverrideSheetFooter({
           leadingIcon={
             <Trash2 size={16} color={colors.danger} strokeWidth={2} />
           }
-          fullWidth>
+          fullWidth
+        >
           Remove weekly off
         </Button>
       ) : null}
@@ -87,6 +92,6 @@ const styles = StyleSheet.create({
   hint: {
     ...typography.bodySm,
     color: colors.textMuted,
-    textAlign: 'center',
+    textAlign: "center",
   },
 });

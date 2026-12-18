@@ -6,19 +6,25 @@
  * which imports react-native-worklets — so worklets must be mocked too, or
  * its native module stub crashes on import (loadUnpackersWithCode).
  */
-jest.mock('react-native-worklets', () => require('react-native-worklets/src/mock'));
+jest.mock("react-native-worklets", () =>
+  require("react-native-worklets/src/mock")
+);
 
 // Reanimated's initializer calls setCSSEventHandler on import, but the JS
 // implementation reanimated picks in jest throws on it. Noop the one method
 // rather than pulling in react-native-web for the full web build.
-jest.mock('react-native-reanimated/src/css/native/proxy', () => ({
-  ...jest.requireActual('react-native-reanimated/src/css/native/proxy'),
+jest.mock("react-native-reanimated/src/css/native/proxy", () => ({
+  ...jest.requireActual("react-native-reanimated/src/css/native/proxy"),
   setCSSEventHandler: () => {},
 }));
 
-jest.mock('react-native-reanimated', () => require('react-native-reanimated/mock'));
+jest.mock("react-native-reanimated", () =>
+  require("react-native-reanimated/mock")
+);
 // The contact picker is a native TurboModule (not linked under Jest). Default: the owner cancels.
-jest.mock('react-native-pick-contact', () => ({ pickContact: jest.fn().mockResolvedValue(null) }));
+jest.mock("react-native-pick-contact", () => ({
+  pickContact: jest.fn().mockResolvedValue(null),
+}));
 
 // Reanimated 4's mock imports the real src, whose singleton constructor
 // (reanimatedModuleInstance.native.ts) resolves the ReanimatedModule turbo
@@ -29,7 +35,7 @@ jest.mock('react-native-pick-contact', () => ({ pickContact: jest.fn().mockResol
 // to its "native part not initialized" throw and the suite dies at import.
 // Mocking the spec here pins the safe path: installTurboModule() always
 // returns falsy, the constructor always takes the dummy-proxy branch.
-jest.mock('react-native-reanimated/src/specs', () => ({
+jest.mock("react-native-reanimated/src/specs", () => ({
   ReanimatedTurboModule: { installTurboModule: () => false },
 }));
 
@@ -39,13 +45,13 @@ jest.mock('react-native-reanimated/src/specs', () => ({
 // onEmpty, readSignature/clearSignature; clear routes to the onClear prop —
 // the real library never fires onEmpty on clear); the pad's own suite mocks
 // it too and drives the callbacks directly.
-jest.mock('react-native-signature-canvas', () => {
-  const React = require('react');
+jest.mock("react-native-signature-canvas", () => {
+  const React = require("react");
   return {
     __esModule: true,
     default: React.forwardRef((props, ref) => {
       React.useImperativeHandle(ref, () => ({
-        readSignature: () => props.onOK?.('data:image/png;base64,MOCK'),
+        readSignature: () => props.onOK?.("data:image/png;base64,MOCK"),
         clearSignature: () => props.onClear?.(),
       }));
       return null;
@@ -56,8 +62,8 @@ jest.mock('react-native-signature-canvas', () => {
 // TrueSheet is a native TurboModule/Fabric component — it cannot boot in
 // jest. The library ships its own mock (a plain View that records
 // present/dismiss calls on the ref); route the real entry to it globally.
-jest.mock('@lodev09/react-native-true-sheet', () =>
-  require('@lodev09/react-native-true-sheet/mock'),
+jest.mock("@lodev09/react-native-true-sheet", () =>
+  require("@lodev09/react-native-true-sheet/mock")
 );
 
 // The DS Sheet carries the system bottom inset in its pinned footer via
@@ -72,10 +78,10 @@ jest.mock('@lodev09/react-native-true-sheet', () =>
 // consumer suite) would read `undefined` insets and crash. Plain
 // functions are untouched by the reset, and the context read stays live
 // so a suite's own SafeAreaProvider still wins.
-jest.mock('react-native-safe-area-context', () => {
-  const React = require('react');
-  const mock = require('react-native-safe-area-context/src/jest/mock').default;
-  const actual = jest.requireActual('react-native-safe-area-context');
+jest.mock("react-native-safe-area-context", () => {
+  const React = require("react");
+  const mock = require("react-native-safe-area-context/src/jest/mock").default;
+  const actual = jest.requireActual("react-native-safe-area-context");
   const ZERO_INSETS = { top: 0, bottom: 0, left: 0, right: 0 };
   return {
     ...mock,
@@ -92,7 +98,7 @@ jest.mock('react-native-safe-area-context', () => {
 // (features/technicianApp/geolocation.ts imports both) crash every suite
 // that transitively reaches App. Stub just the methods the app calls;
 // suites needing to drive them override the mock locally.
-jest.mock('react-native-nitro-geolocation/compat', () => ({
+jest.mock("react-native-nitro-geolocation/compat", () => ({
   __esModule: true,
   default: {
     requestAuthorization: jest.fn(),
@@ -100,15 +106,15 @@ jest.mock('react-native-nitro-geolocation/compat', () => ({
   },
 }));
 
-jest.mock('react-native-nitro-geolocation', () => ({
+jest.mock("react-native-nitro-geolocation", () => ({
   __esModule: true,
-  requestPermission: jest.fn(async () => 'granted'),
+  requestPermission: jest.fn(async () => "granted"),
   // Story 16-3/16-4 attendance modules import the main API's named
   // functions; incidental imports get inert stubs — suites that drive
   // capture/permission override these locally.
   getCurrentPosition: jest.fn(),
-  checkPermission: jest.fn(async () => 'granted'),
-  getAccuracyAuthorization: jest.fn(async () => 'full'),
+  checkPermission: jest.fn(async () => "granted"),
+  getAccuracyAuthorization: jest.fn(async () => "full"),
   getProviderStatus: jest.fn(async () => ({
     locationServicesEnabled: true,
     backgroundModeEnabled: false,
@@ -122,9 +128,9 @@ jest.mock('react-native-nitro-geolocation', () => ({
 // which dies at parse ("Cannot use import statement outside a module").
 // Sub-components the app uses (Circle, Marker) render as plain Views; suites
 // that need to drive the map override the mock locally.
-jest.mock('react-native-maps', () => {
-  const React = require('react');
-  const { View } = require('react-native');
+jest.mock("react-native-maps", () => {
+  const React = require("react");
+  const { View } = require("react-native");
   const MockComponent = (props) => <View {...props} testID={props.testID} />;
   const MockMapView = React.forwardRef((props, _ref) => <View {...props} />);
   return {
@@ -144,11 +150,11 @@ jest.mock('react-native-maps', () => {
 // the X-App-* metadata headers and the remote-config gate; pin values that
 // match the shipped defaults (v1.0.0) so no gate/banner triggers under
 // default mocks. Suites that need a different story override locally.
-jest.mock('react-native-device-info', () => ({
+jest.mock("react-native-device-info", () => ({
   __esModule: true,
-  getVersion: jest.fn(() => '1.0.0'),
-  getBuildNumber: jest.fn(() => '1'),
-  getModel: jest.fn(() => 'Pixel 6'),
+  getVersion: jest.fn(() => "1.0.0"),
+  getBuildNumber: jest.fn(() => "1"),
+  getModel: jest.fn(() => "Pixel 6"),
 }));
 
 // The four @react-native-firebase packages (Firebase spec CAP-1/3/4/5) are
@@ -158,18 +164,24 @@ jest.mock('react-native-device-info', () => ({
 // token, no pending initial notification) and every subscription returns an
 // unsubscribe fn, so FirebaseBridge's effects settle harmlessly; suites that
 // need to drive taps/permission override these locally with jest.requireMock.
-jest.mock('@react-native-firebase/app', () => ({
+jest.mock("@react-native-firebase/app", () => ({
   __esModule: true,
-  getApp: jest.fn(() => ({ name: '[DEFAULT]' })),
+  getApp: jest.fn(() => ({ name: "[DEFAULT]" })),
   initializeApp: jest.fn(),
   getDefaultAppConfig: jest.fn(),
 }));
 
-jest.mock('@react-native-firebase/messaging', () => ({
+jest.mock("@react-native-firebase/messaging", () => ({
   __esModule: true,
-  AuthorizationStatus: { NOT_DETERMINED: -1, DENIED: 0, AUTHORIZED: 1, PROVISIONAL: 2, EPHEMERAL: 3 },
+  AuthorizationStatus: {
+    NOT_DETERMINED: -1,
+    DENIED: 0,
+    AUTHORIZED: 1,
+    PROVISIONAL: 2,
+    EPHEMERAL: 3,
+  },
   getMessaging: jest.fn(() => ({})),
-  getToken: jest.fn(async () => 'mock-fcm-token'),
+  getToken: jest.fn(async () => "mock-fcm-token"),
   deleteToken: jest.fn(async () => undefined),
   onTokenRefresh: jest.fn(() => jest.fn()),
   onMessage: jest.fn(() => jest.fn()),
@@ -192,7 +204,7 @@ jest.mock('@react-native-firebase/messaging', () => ({
 // Sentry ships ES modules that Jest cannot parse, so the SDK is stubbed here.
 // This stub hides the init options from every test. Tests of the privacy
 // settings in services/sentry.ts are still to be written.
-jest.mock('@sentry/react-native', () => ({
+jest.mock("@sentry/react-native", () => ({
   __esModule: true,
   init: jest.fn(),
   wrap: (component) => component,
@@ -202,7 +214,7 @@ jest.mock('@sentry/react-native', () => ({
   setUser: jest.fn(),
 }));
 
-jest.mock('@react-native-firebase/crashlytics', () => ({
+jest.mock("@react-native-firebase/crashlytics", () => ({
   __esModule: true,
   getCrashlytics: jest.fn(() => ({})),
   log: jest.fn(),
@@ -214,7 +226,7 @@ jest.mock('@react-native-firebase/crashlytics', () => ({
   setCrashlyticsCollectionEnabled: jest.fn(async () => null),
 }));
 
-jest.mock('@react-native-firebase/analytics', () => ({
+jest.mock("@react-native-firebase/analytics", () => ({
   __esModule: true,
   getAnalytics: jest.fn(() => ({})),
   logEvent: jest.fn(async () => undefined),
@@ -230,7 +242,7 @@ jest.mock('@react-native-firebase/analytics', () => ({
 // NOTE: this in-band pin alone is NOT sufficient — V8 caches the zone from
 // process start, so on Linux CI the tests must run with TZ=Asia/Kolkata in
 // the environment (the workflow's Tests step carries it).
-process.env.TZ = 'Asia/Kolkata';
+process.env.TZ = "Asia/Kolkata";
 
 // RN 0.87's jest environment lacks the Fabric private API
 // (getNativeTagFromPublicInstance): any delayed `useNativeDriver: true`
@@ -240,8 +252,8 @@ process.env.TZ = 'Asia/Kolkata';
 // factory to JS-driven so nodes never go native in tests, and complete
 // them instantly. No test asserts on native driving, mid-flight values,
 // or destructures these factories at load time.
-const { Animated } = require('react-native');
-for (const factory of ['timing', 'spring', 'decay']) {
+const { Animated } = require("react-native");
+for (const factory of ["timing", "spring", "decay"]) {
   const original = Animated[factory];
   Animated[factory] = (value, config) => {
     const animation = original(value, { ...config, useNativeDriver: false });
@@ -249,7 +261,7 @@ for (const factory of ['timing', 'spring', 'decay']) {
     // of driving RAF frames no test observes. Infinite shimmers would
     // otherwise keep jest's event loop alive to the 5s test timeout.
     animation.start = (cb) => {
-      if (typeof config?.toValue === 'number') value.setValue(config.toValue);
+      if (typeof config?.toValue === "number") value.setValue(config.toValue);
       cb?.({ finished: true });
     };
     return animation;
@@ -273,7 +285,10 @@ Animated.loop = (animation, config) =>
 // into a process-level crash that MASKS the real error. Clearing
 // ErrorEvent routes errors back through process.emit, so jest reports the
 // actual failure like on older Node.
-if (typeof window !== 'undefined' && typeof window.dispatchEvent !== 'function') {
+if (
+  typeof window !== "undefined" &&
+  typeof window.dispatchEvent !== "function"
+) {
   // @ts-expect-error jest.setup is plain JS
   window.ErrorEvent = undefined;
 }

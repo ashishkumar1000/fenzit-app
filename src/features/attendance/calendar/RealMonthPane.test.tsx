@@ -6,20 +6,20 @@
  * behaviour (the drill-down pin lives on the host suite). The pane is REAL
  * with the service seam mocked (the house pane-test idiom).
  */
-jest.mock('../../../services/resources/attendanceDayStatus', () => ({
-  ...jest.requireActual('../../../services/resources/attendanceDayStatus'),
+jest.mock("../../../services/resources/attendanceDayStatus", () => ({
+  ...jest.requireActual("../../../services/resources/attendanceDayStatus"),
   fetchDayStatuses: jest.fn(),
   fetchMyDayStatuses: jest.fn(),
 }));
 
-import type ReactTestRenderer from 'react-test-renderer';
-import { act, create } from 'react-test-renderer';
+import type ReactTestRenderer from "react-test-renderer";
+import { act, create } from "react-test-renderer";
 import {
   fetchDayStatuses,
   fetchMyDayStatuses,
-} from '../../../services/resources/attendanceDayStatus';
-import type { DayStatusRow } from '../../../services/resources/attendanceDayStatus';
-import { RealMonthPane } from './RealMonthPane';
+} from "../../../services/resources/attendanceDayStatus";
+import type { DayStatusRow } from "../../../services/resources/attendanceDayStatus";
+import { RealMonthPane } from "./RealMonthPane";
 
 const fetchOwner = fetchDayStatuses as jest.Mock;
 const fetchMe = fetchMyDayStatuses as jest.Mock;
@@ -27,7 +27,7 @@ const fetchMe = fetchMyDayStatuses as jest.Mock;
 function row(workDate: string): DayStatusRow {
   return {
     workDate,
-    status: 'present',
+    status: "present",
     lateMinutes: null,
     isLate: false,
     earlyCheckoutMinutes: null,
@@ -64,7 +64,7 @@ function renderPane(props: { employeeId?: string }) {
         onShiftMonth={() => undefined}
         onPickDay={() => undefined}
         onData={() => undefined}
-      />,
+      />
     );
   });
   renderers.push(renderer);
@@ -82,35 +82,35 @@ afterEach(() => {
   }
 });
 
-describe('RealMonthPane scope passthrough (19-6 D4)', () => {
-  it('employeeId OMITTED → the me scope (fetchMyDayStatuses, no employee key on the wire)', async () => {
+describe("RealMonthPane scope passthrough (19-6 D4)", () => {
+  it("employeeId OMITTED → the me scope (fetchMyDayStatuses, no employee key on the wire)", async () => {
     fetchMe.mockResolvedValueOnce({
-      from: '2026-09-01',
-      to: '2026-09-30',
-      today: '2026-09-29',
-      days: [row('2026-09-14')],
+      from: "2026-09-01",
+      to: "2026-09-30",
+      today: "2026-09-29",
+      days: [row("2026-09-14")],
     });
 
     renderPane({});
 
     expect(fetchMe).toHaveBeenCalledTimes(1);
-    expect(fetchMe).toHaveBeenCalledWith('2026-09-01', '2026-09-30');
+    expect(fetchMe).toHaveBeenCalledWith("2026-09-01", "2026-09-30");
     expect(fetchOwner).not.toHaveBeenCalled();
   });
 
-  it('employeeId PRESENT → the owner fetch, unchanged 19-5 behaviour', async () => {
+  it("employeeId PRESENT → the owner fetch, unchanged 19-5 behaviour", async () => {
     fetchOwner.mockResolvedValueOnce({
-      employeeId: 'e1',
-      from: '2026-09-01',
-      to: '2026-09-30',
-      today: '2026-09-29',
-      days: [row('2026-09-14')],
+      employeeId: "e1",
+      from: "2026-09-01",
+      to: "2026-09-30",
+      today: "2026-09-29",
+      days: [row("2026-09-14")],
     });
 
-    renderPane({ employeeId: 'e1' });
+    renderPane({ employeeId: "e1" });
 
     expect(fetchOwner).toHaveBeenCalledTimes(1);
-    expect(fetchOwner).toHaveBeenCalledWith('e1', '2026-09-01', '2026-09-30');
+    expect(fetchOwner).toHaveBeenCalledWith("e1", "2026-09-01", "2026-09-30");
     expect(fetchMe).not.toHaveBeenCalled();
   });
 });

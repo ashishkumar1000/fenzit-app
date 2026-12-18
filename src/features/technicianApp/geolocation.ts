@@ -1,11 +1,11 @@
-import { PermissionsAndroid, Platform } from 'react-native';
+import { PermissionsAndroid, Platform } from "react-native";
 import {
   getCurrentPosition as nativeGetCurrentPosition,
   requestPermission,
-} from 'react-native-nitro-geolocation';
+} from "react-native-nitro-geolocation";
 
 export interface LocationPermissionOutcome {
-  status: 'granted' | 'denied' | 'undetermined';
+  status: "granted" | "denied" | "undetermined";
   error?: string;
 }
 
@@ -15,47 +15,51 @@ export interface GeolocationCoordinates {
   accuracy: number;
 }
 
-export const LOCATION_PERMISSION_MESSAGE = 'Allow Fenzit to access your location to verify step completion';
+export const LOCATION_PERMISSION_MESSAGE =
+  "Allow Fenzit to access your location to verify step completion";
 
 const PLATFORM_MESSAGES = {
   android: {
-    denied: 'Location permission denied. Go to Settings to enable location access.',
-    other: 'Location permission is needed to verify step completion.',
+    denied:
+      "Location permission denied. Go to Settings to enable location access.",
+    other: "Location permission is needed to verify step completion.",
   },
   ios: {
-    denied: 'Location access was denied. Go to Settings and select "Allow While Using App".',
-    other: 'Location access is needed to verify step completion.',
+    denied:
+      'Location access was denied. Go to Settings and select "Allow While Using App".',
+    other: "Location access is needed to verify step completion.",
   },
 } as const;
 
 export async function requestLocationPermission(): Promise<LocationPermissionOutcome> {
-  if (Platform.OS === 'android') {
+  if (Platform.OS === "android") {
     try {
       const status = await PermissionsAndroid.check(
-        PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
+        PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION
       );
       if (status) {
-        return { status: 'granted' };
+        return { status: "granted" };
       }
 
       const granted = await PermissionsAndroid.request(
         PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
         {
-          title: 'Location Permission',
+          title: "Location Permission",
           message: LOCATION_PERMISSION_MESSAGE,
-          buttonPositive: 'Allow',
-          buttonNegative: 'Cancel',
-        },
+          buttonPositive: "Allow",
+          buttonNegative: "Cancel",
+        }
       );
 
       return {
-        status: granted === PermissionsAndroid.RESULTS.GRANTED ? 'granted' : 'denied',
+        status:
+          granted === PermissionsAndroid.RESULTS.GRANTED ? "granted" : "denied",
         ...(granted !== PermissionsAndroid.RESULTS.GRANTED && {
           error: PLATFORM_MESSAGES.android.denied,
         }),
       };
     } catch (err) {
-      console.error('[geolocation] permission error:', err);
+      console.error("[geolocation] permission error:", err);
       throw err;
     }
   }
@@ -66,11 +70,11 @@ export async function requestLocationPermission(): Promise<LocationPermissionOut
     // undefined and read as "denied"); use the main API instead.
     const status = await requestPermission();
     return {
-      status: status === 'granted' ? 'granted' : 'denied',
-      ...(status !== 'granted' && { error: PLATFORM_MESSAGES.ios.denied }),
+      status: status === "granted" ? "granted" : "denied",
+      ...(status !== "granted" && { error: PLATFORM_MESSAGES.ios.denied }),
     };
   } catch (err) {
-    console.error('[geolocation] authorization error:', err);
+    console.error("[geolocation] authorization error:", err);
     throw err;
   }
 }
@@ -99,21 +103,23 @@ type NativeErrorCode = 1 | 2 | 3 | 4 | 5;
 
 function errorCode(err: unknown): NativeErrorCode | null {
   const code = (err as { code?: number } | null)?.code;
-  return typeof code === 'number' ? (code as NativeErrorCode) : null;
+  return typeof code === "number" ? (code as NativeErrorCode) : null;
 }
 
-function classification(err: unknown): 'permission' | 'unavailable' | 'timeout' | 'unknown' {
+function classification(
+  err: unknown
+): "permission" | "unavailable" | "timeout" | "unknown" {
   switch (errorCode(err)) {
     case 1:
-      return 'permission';
+      return "permission";
     case 2:
     case 4:
     case 5:
-      return 'unavailable';
+      return "unavailable";
     case 3:
-      return 'timeout';
+      return "timeout";
     default:
-      return 'unknown';
+      return "unknown";
   }
 }
 
@@ -125,16 +131,16 @@ function classification(err: unknown): 'permission' | 'unavailable' | 'timeout' 
 function toConsumerError(err: unknown): Error {
   const error = ((): Error => {
     switch (classification(err)) {
-      case 'permission':
-        return new Error('Location permission denied');
-      case 'unavailable':
-        return new Error('Location services unavailable');
-      case 'timeout':
-        return new Error('Location request timed out');
+      case "permission":
+        return new Error("Location permission denied");
+      case "unavailable":
+        return new Error("Location services unavailable");
+      case "timeout":
+        return new Error("Location request timed out");
       default: {
         const message =
           (err as { message?: string } | null)?.message ?? String(err);
-        return new Error('Failed to get location: ' + message);
+        return new Error("Failed to get location: " + message);
       }
     }
   })();
@@ -149,8 +155,8 @@ function toConsumerError(err: unknown): Error {
 }
 
 async function capture(options: {
-  android: 'balanced' | 'high';
-  ios: 'best';
+  android: "balanced" | "high";
+  ios: "best";
   maximumAge: number;
   timeout: number;
   label: string;
@@ -162,42 +168,50 @@ async function capture(options: {
   });
 
   const { latitude, longitude, accuracy } = position.coords;
-  if (latitude === undefined || longitude === undefined || accuracy === undefined) {
-    throw new Error('Invalid location data: missing coordinates');
+  if (
+    latitude === undefined ||
+    longitude === undefined ||
+    accuracy === undefined
+  ) {
+    throw new Error("Invalid location data: missing coordinates");
   }
 
   console.log(
-    `[geolocation] fix via ${options.label}: provider=${position.provider ?? 'unknown'}`,
-    `accuracy=${Math.round(accuracy)}m`,
+    `[geolocation] fix via ${options.label}: provider=${position.provider ?? "unknown"}`,
+    `accuracy=${Math.round(accuracy)}m`
   );
   return { latitude, longitude, accuracy };
 }
 
-export async function getCurrentPosition(timeout: number = 15000): Promise<GeolocationCoordinates> {
+export async function getCurrentPosition(
+  timeout: number = 15000
+): Promise<GeolocationCoordinates> {
   try {
     // Attempt 1 — fused balanced priority over the cached-or-network fix
     // (see the module comment for why this leads instead of GPS).
     return await capture({
-      android: 'balanced',
-      ios: 'best',
+      android: "balanced",
+      ios: "best",
       maximumAge: 15_000,
       timeout,
-      label: 'balanced',
+      label: "balanced",
     });
   } catch (err) {
-    if (classification(err) !== 'timeout') throw toConsumerError(err);
+    if (classification(err) !== "timeout") throw toConsumerError(err);
 
-    console.error('[geolocation] balanced capture timed out; retrying high accuracy');
+    console.error(
+      "[geolocation] balanced capture timed out; retrying high accuracy"
+    );
     try {
       return await capture({
-        android: 'high',
-        ios: 'best',
+        android: "high",
+        ios: "best",
         maximumAge: 0,
         timeout: FALLBACK_TIMEOUT_MS,
-        label: 'high-accuracy',
+        label: "high-accuracy",
       });
     } catch (retryErr) {
-      console.error('[geolocation] high-accuracy fallback error:', retryErr);
+      console.error("[geolocation] high-accuracy fallback error:", retryErr);
       throw toConsumerError(retryErr);
     }
   }

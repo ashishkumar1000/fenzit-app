@@ -25,20 +25,17 @@
  *     honest empty payload (the app never calls it in those states).
  *     Times travel as `HH:mm` — 12-hour rendering is the app's job.
  */
-import { apiClient } from '../api/apiClient';
+import { apiClient } from "../api/apiClient";
 
 /** The four AD-17 access states — the app's entry-point vocabulary. */
 export type AttendanceAccessState =
-  | 'none'
-  | 'upcoming'
-  | 'active'
-  | 'history_only';
+  "none" | "upcoming" | "active" | "history_only";
 
 const ACCESS_STATES: AttendanceAccessState[] = [
-  'none',
-  'upcoming',
-  'active',
-  'history_only',
+  "none",
+  "upcoming",
+  "active",
+  "history_only",
 ];
 
 /**
@@ -86,9 +83,9 @@ export interface AttendanceTodayFacts {
    *  FE predicate must handle (the BE gate already does). The normalizer
    *  maps an ABSENT field (a pre-17-8 backend) to null: legacy payloads
    *  never ask. */
-  leaveState: 'pending' | 'approved' | null;
+  leaveState: "pending" | "approved" | null;
   /** The covering request's part; null with leaveState. */
-  leavePart: 'full_day' | 'first_half' | 'second_half' | null;
+  leavePart: "full_day" | "first_half" | "second_half" | null;
 }
 
 export interface AttendanceTodayRecord {
@@ -130,69 +127,87 @@ export interface AttendanceSummary {
 
 /** Defensive unwrap: a malformed access body degrades to `none`, never a
  *  crash — the tab then renders hidden and the next refresh corrects it. */
-function normalizeAccess(raw: Partial<AttendanceAccess> | null | undefined): AttendanceAccess {
+function normalizeAccess(
+  raw: Partial<AttendanceAccess> | null | undefined
+): AttendanceAccess {
   return {
     attendanceEnabled: raw?.attendanceEnabled === true,
-    attendanceAccess: ACCESS_STATES.includes(raw?.attendanceAccess as AttendanceAccessState)
+    attendanceAccess: ACCESS_STATES.includes(
+      raw?.attendanceAccess as AttendanceAccessState
+    )
       ? (raw?.attendanceAccess as AttendanceAccessState)
-      : 'none',
-    attendanceStartDate: typeof raw?.attendanceStartDate === 'string' ? raw.attendanceStartDate : null,
+      : "none",
+    attendanceStartDate:
+      typeof raw?.attendanceStartDate === "string"
+        ? raw.attendanceStartDate
+        : null,
     // Absent on the wire (a pre-19-6 BE) degrades to null — the dateless
     // ended-note posture, never an undefined leak into the feature layer.
-    attendanceEndedOn: typeof raw?.attendanceEndedOn === 'string' ? raw.attendanceEndedOn : null,
-    enabledAt: typeof raw?.enabledAt === 'string' ? raw.enabledAt : null,
-    onboardedAt: typeof raw?.onboardedAt === 'string' ? raw.onboardedAt : null,
-    officeId: typeof raw?.officeId === 'string' ? raw.officeId : null,
-    officeName: typeof raw?.officeName === 'string' ? raw.officeName : null,
+    attendanceEndedOn:
+      typeof raw?.attendanceEndedOn === "string" ? raw.attendanceEndedOn : null,
+    enabledAt: typeof raw?.enabledAt === "string" ? raw.enabledAt : null,
+    onboardedAt: typeof raw?.onboardedAt === "string" ? raw.onboardedAt : null,
+    officeId: typeof raw?.officeId === "string" ? raw.officeId : null,
+    officeName: typeof raw?.officeName === "string" ? raw.officeName : null,
   };
 }
 
 /** Defensive unwrap for the summary — nulls stay nulls, days must be numbers. */
-function normalizeSummary(raw: Partial<AttendanceSummary> | null | undefined): AttendanceSummary {
+function normalizeSummary(
+  raw: Partial<AttendanceSummary> | null | undefined
+): AttendanceSummary {
   return {
-    officeId: typeof raw?.officeId === 'string' ? raw.officeId : null,
-    officeName: typeof raw?.officeName === 'string' ? raw.officeName : null,
-    startTime: typeof raw?.startTime === 'string' ? raw.startTime : null,
-    endTime: typeof raw?.endTime === 'string' ? raw.endTime : null,
+    officeId: typeof raw?.officeId === "string" ? raw.officeId : null,
+    officeName: typeof raw?.officeName === "string" ? raw.officeName : null,
+    startTime: typeof raw?.startTime === "string" ? raw.startTime : null,
+    endTime: typeof raw?.endTime === "string" ? raw.endTime : null,
     lateCutOffMinutes:
-      typeof raw?.lateCutOffMinutes === 'number' && Number.isFinite(raw.lateCutOffMinutes)
+      typeof raw?.lateCutOffMinutes === "number" &&
+      Number.isFinite(raw.lateCutOffMinutes)
         ? raw.lateCutOffMinutes
         : null,
     weeklyOffDays: Array.isArray(raw?.weeklyOffDays)
-      ? raw.weeklyOffDays.filter((d): d is number => typeof d === 'number').sort((a, b) => a - b)
+      ? raw.weeklyOffDays
+          .filter((d): d is number => typeof d === "number")
+          .sort((a, b) => a - b)
       : [],
     // 16-4 Today extension — defensively absent (a not-yet-deployed backend)
     // means "unknown", NOT "facts say working day": undefined keeps the
     // legacy-mode distinction the Today screen's gate relies on.
     officeLatitude:
-      typeof raw?.officeLatitude === 'number' && Number.isFinite(raw.officeLatitude)
+      typeof raw?.officeLatitude === "number" &&
+      Number.isFinite(raw.officeLatitude)
         ? raw.officeLatitude
         : null,
     officeLongitude:
-      typeof raw?.officeLongitude === 'number' && Number.isFinite(raw.officeLongitude)
+      typeof raw?.officeLongitude === "number" &&
+      Number.isFinite(raw.officeLongitude)
         ? raw.officeLongitude
         : null,
     // Defensively absent (a pre-20-3 backend) means "never locked" — the
     // summary is never rejected over the punch prescreen input.
     officeRadius:
-      typeof raw?.officeRadius === 'number' && Number.isFinite(raw.officeRadius)
+      typeof raw?.officeRadius === "number" && Number.isFinite(raw.officeRadius)
         ? raw.officeRadius
         : null,
-    today: raw?.today === undefined ? undefined : normalizeTodayFacts(raw.today),
+    today:
+      raw?.today === undefined ? undefined : normalizeTodayFacts(raw.today),
     todayRecord:
-      raw?.todayRecord === undefined ? undefined : normalizeTodayRecord(raw.todayRecord),
+      raw?.todayRecord === undefined
+        ? undefined
+        : normalizeTodayRecord(raw.todayRecord),
   };
 }
 
 function normalizeTodayFacts(
-  raw: Partial<AttendanceTodayFacts> | null,
+  raw: Partial<AttendanceTodayFacts> | null
 ): AttendanceTodayFacts | null {
-  if (!raw || typeof raw.date !== 'string') return null;
+  if (!raw || typeof raw.date !== "string") return null;
   return {
     date: raw.date,
     isWeeklyOff: raw.isWeeklyOff === true,
     isHoliday: raw.isHoliday === true,
-    holidayName: typeof raw.holidayName === 'string' ? raw.holidayName : null,
+    holidayName: typeof raw.holidayName === "string" ? raw.holidayName : null,
     isWorkingDay: raw.isWorkingDay === true,
     // 17-8 — STRICT WHITELIST: these MUST be listed here or the fields
     // vanish silently. Absent on the wire (a pre-17-8 backend) means
@@ -201,37 +216,39 @@ function normalizeTodayFacts(
     // state word) degrades to null too — dialog-less, and the server's
     // gate + the 409 fallback remain the safety net.
     leaveState:
-      raw.leaveState === 'pending' || raw.leaveState === 'approved'
+      raw.leaveState === "pending" || raw.leaveState === "approved"
         ? raw.leaveState
         : null,
     leavePart:
-      raw.leavePart === 'full_day' ||
-      raw.leavePart === 'first_half' ||
-      raw.leavePart === 'second_half'
+      raw.leavePart === "full_day" ||
+      raw.leavePart === "first_half" ||
+      raw.leavePart === "second_half"
         ? raw.leavePart
         : null,
   };
 }
 
 function normalizeTodayRecord(
-  raw: Partial<AttendanceTodayRecord> | null,
+  raw: Partial<AttendanceTodayRecord> | null
 ): AttendanceTodayRecord | null {
-  if (!raw || typeof raw.checkinAt !== 'string') return null;
+  if (!raw || typeof raw.checkinAt !== "string") return null;
   return {
     checkinAt: raw.checkinAt,
-    checkoutAt: typeof raw.checkoutAt === 'string' ? raw.checkoutAt : null,
+    checkoutAt: typeof raw.checkoutAt === "string" ? raw.checkoutAt : null,
     lateMinutes:
-      typeof raw.lateMinutes === 'number' && Number.isFinite(raw.lateMinutes)
+      typeof raw.lateMinutes === "number" && Number.isFinite(raw.lateMinutes)
         ? raw.lateMinutes
         : null,
     isLate: raw.isLate === true,
     workedMinutes:
-      typeof raw.workedMinutes === 'number' && Number.isFinite(raw.workedMinutes)
+      typeof raw.workedMinutes === "number" &&
+      Number.isFinite(raw.workedMinutes)
         ? raw.workedMinutes
         : null,
-    earlyCheckout: typeof raw.earlyCheckout === 'boolean' ? raw.earlyCheckout : null,
+    earlyCheckout:
+      typeof raw.earlyCheckout === "boolean" ? raw.earlyCheckout : null,
     earlyCheckoutMinutes:
-      typeof raw.earlyCheckoutMinutes === 'number' &&
+      typeof raw.earlyCheckoutMinutes === "number" &&
       Number.isFinite(raw.earlyCheckoutMinutes)
         ? raw.earlyCheckoutMinutes
         : null,
@@ -240,7 +257,7 @@ function normalizeTodayRecord(
 
 /** `GET /attendance/me/access` — the AD-17 entry-point gate. */
 async function getAccess(): Promise<AttendanceAccess> {
-  const res = await apiClient.get<AttendanceAccess>('/attendance/me/access');
+  const res = await apiClient.get<AttendanceAccess>("/attendance/me/access");
   return normalizeAccess(res.data);
 }
 
@@ -251,16 +268,17 @@ async function getAccess(): Promise<AttendanceAccess> {
  */
 async function recordOnboarding(): Promise<{ onboardedAt: string | null }> {
   const res = await apiClient.post<{ onboardedAt: string | null }>(
-    '/attendance/me/onboarding',
+    "/attendance/me/onboarding"
   );
   return {
-    onboardedAt: typeof res.data?.onboardedAt === 'string' ? res.data.onboardedAt : null,
+    onboardedAt:
+      typeof res.data?.onboardedAt === "string" ? res.data.onboardedAt : null,
   };
 }
 
 /** `GET /attendance/me/summary` — the FR-4 summary (active/upcoming only). */
 async function getSummary(): Promise<AttendanceSummary> {
-  const res = await apiClient.get<AttendanceSummary>('/attendance/me/summary');
+  const res = await apiClient.get<AttendanceSummary>("/attendance/me/summary");
   return normalizeSummary(res.data);
 }
 

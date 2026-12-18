@@ -26,8 +26,8 @@
  * Run manually or from CI: `bun run verify:version`. Runs automatically on
  * every commit via .githooks/pre-commit (installed through core.hooksPath).
  */
-const fs = require('fs');
-const path = require('path');
+const fs = require("fs");
+const path = require("path");
 
 // Strict SemVer — no leading zeros (e.g. "01.0.0" is rejected, not coerced).
 const SEMVER_RE = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
@@ -47,16 +47,16 @@ function expectedCodeFor(major, minor, patch) {
 function checkVersionSync(root) {
   const problems = [];
 
-  const read = rel => {
+  const read = (rel) => {
     try {
-      return fs.readFileSync(path.join(root, rel), 'utf8');
+      return fs.readFileSync(path.join(root, rel), "utf8");
     } catch (e) {
       problems.push(`cannot read ${rel}: ${e.code || e.message}`);
       return null;
     }
   };
 
-  const pkgRaw = read('package.json');
+  const pkgRaw = read("package.json");
   if (pkgRaw === null) {
     return { version: null, expectedCode: null, problems };
   }
@@ -69,11 +69,11 @@ function checkVersionSync(root) {
   }
   const version = pkg && pkg.version;
 
-  const semver = typeof version === 'string' ? version.match(SEMVER_RE) : null;
+  const semver = typeof version === "string" ? version.match(SEMVER_RE) : null;
   if (!semver) {
     problems.push(
       `package.json version "${version}" is not MAJOR.MINOR.PATCH ` +
-        `(no leading zeros)`,
+        `(no leading zeros)`
     );
     return { version, expectedCode: null, problems };
   }
@@ -83,17 +83,17 @@ function checkVersionSync(root) {
   if (minor >= 100 || patch >= 100) {
     problems.push(
       `${version} has minor/patch >= 100 — the versionCode formula only ` +
-        `stays collision-free below that (bump major instead)`,
+        `stays collision-free below that (bump major instead)`
     );
   }
   if (expectedCode > STORE_VERSIONCODE_MAX) {
     problems.push(
       `${version} computes build number ${expectedCode} — over the stores' ` +
-        `${STORE_VERSIONCODE_MAX} build-number limit`,
+        `${STORE_VERSIONCODE_MAX} build-number limit`
     );
   }
 
-  const gradle = read('android/app/build.gradle');
+  const gradle = read("android/app/build.gradle");
   if (gradle !== null) {
     // Line-anchored (matching sync-version.js) so comment mentions never
     // match. Every occurrence is checked — product flavors put several
@@ -102,33 +102,29 @@ function checkVersionSync(root) {
     // it when rewriting), but a key that is missing entirely is reported.
     const versionNames = [
       ...gradle.matchAll(/^\s*versionName\s+"([^"\r\n]+)"/gm),
-    ].map(m => m[1]);
-    const versionCodes = [
-      ...gradle.matchAll(/^\s*versionCode\s+(\d+)/gm),
-    ].map(m => m[1]);
+    ].map((m) => m[1]);
+    const versionCodes = [...gradle.matchAll(/^\s*versionCode\s+(\d+)/gm)].map(
+      (m) => m[1]
+    );
     if (versionNames.length === 0) {
-      problems.push('no versionName line found in android/app/build.gradle');
+      problems.push("no versionName line found in android/app/build.gradle");
     }
     if (versionCodes.length === 0) {
-      problems.push('no versionCode line found in android/app/build.gradle');
+      problems.push("no versionCode line found in android/app/build.gradle");
     }
     for (const v of versionNames) {
       if (v !== version) {
-        problems.push(
-          `android versionName is "${v}", expected "${version}"`,
-        );
+        problems.push(`android versionName is "${v}", expected "${version}"`);
       }
     }
     for (const v of versionCodes) {
       if (Number(v) !== expectedCode) {
-        problems.push(
-          `android versionCode is ${v}, expected ${expectedCode}`,
-        );
+        problems.push(`android versionCode is ${v}, expected ${expectedCode}`);
       }
     }
   }
 
-  const pbxproj = read('ios/FenzitApp.xcodeproj/project.pbxproj');
+  const pbxproj = read("ios/FenzitApp.xcodeproj/project.pbxproj");
   if (pbxproj !== null) {
     // Line-anchored (matching sync-version.js) so comment mentions and other
     // incidental text never count, single-line-bounded so a malformed file
@@ -136,20 +132,20 @@ function checkVersionSync(root) {
     // trailing comment is ignored, and sync preserves it when rewriting.
     const marketingVersions = [
       ...pbxproj.matchAll(/^\s*MARKETING_VERSION = ([^;\r\n]+);/gm),
-    ].map(m => m[1]);
+    ].map((m) => m[1]);
     const projectVersions = [
       ...pbxproj.matchAll(/^\s*CURRENT_PROJECT_VERSION = ([^;\r\n]+);/gm),
-    ].map(m => m[1]);
+    ].map((m) => m[1]);
     // Exactly one per build configuration (Debug + Release). A config that
     // loses the key must fail loudly here, not silently inherit and drift.
     for (const [key, found] of [
-      ['MARKETING_VERSION', marketingVersions],
-      ['CURRENT_PROJECT_VERSION', projectVersions],
+      ["MARKETING_VERSION", marketingVersions],
+      ["CURRENT_PROJECT_VERSION", projectVersions],
     ]) {
       if (found.length !== 2) {
         problems.push(
           `expected ${key} in both Debug and Release ` +
-            `(found ${found.length} occurrence(s) in pbxproj)`,
+            `(found ${found.length} occurrence(s) in pbxproj)`
         );
       }
     }
@@ -161,7 +157,7 @@ function checkVersionSync(root) {
     for (const v of projectVersions) {
       if (Number(v) !== expectedCode) {
         problems.push(
-          `iOS CURRENT_PROJECT_VERSION is ${v}, expected ${expectedCode}`,
+          `iOS CURRENT_PROJECT_VERSION is ${v}, expected ${expectedCode}`
         );
       }
     }
@@ -171,17 +167,19 @@ function checkVersionSync(root) {
 }
 
 function main() {
-  const root = path.join(__dirname, '..');
+  const root = path.join(__dirname, "..");
   const { version, expectedCode, problems } = checkVersionSync(root);
   if (problems.length > 0) {
     console.error(
       `verify-version-sync: version out of sync` +
-        `${version ? ` (package.json says ${version})` : ''}:\n` +
-        problems.map(p => `  - ${p}`).join('\n'),
+        `${version ? ` (package.json says ${version})` : ""}:\n` +
+        problems.map((p) => `  - ${p}`).join("\n")
     );
     process.exit(1);
   }
-  console.log(`verify-version-sync: ${version} (build ${expectedCode}) in sync`);
+  console.log(
+    `verify-version-sync: ${version} (build ${expectedCode}) in sync`
+  );
 }
 
 if (require.main === module) {

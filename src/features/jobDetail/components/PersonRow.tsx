@@ -7,10 +7,10 @@
  * (spec §4). Shared by the owner detail (1.2) and the technician detail
  * (3.2); dumb by design: props in, UI out.
  */
-import { type ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import { Avatar, IconButton } from '../../../components/ui';
-import { colors, spacing, touch, typography } from '../../../theme';
+import { type ReactNode } from "react";
+import { StyleSheet, Text, View } from "react-native";
+import { Avatar, IconButton } from "../../../components/ui";
+import { colors, spacing, touch, typography } from "../../../theme";
 
 type Props = {
   name: string;
@@ -54,8 +54,8 @@ export function PersonRow({
 
 const styles = StyleSheet.create({
   row: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s3,
     minHeight: touch.min,
   },
@@ -71,8 +71,8 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
   },
   subLineRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s1,
   },
 });

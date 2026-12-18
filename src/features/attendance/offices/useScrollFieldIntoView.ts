@@ -6,13 +6,13 @@
  * Wire `scrollRef` + `onScroll` (scrollEventThrottle) onto the ScrollView and
  * pass `onFieldFocus` as the field's onFocus.
  */
-import { useCallback, useEffect, useRef, type ComponentRef } from 'react';
+import { useCallback, useEffect, useRef, type ComponentRef } from "react";
 import type {
   NativeScrollEvent,
   NativeSyntheticEvent,
   ScrollView,
   TextInputFocusEvent,
-} from 'react-native';
+} from "react-native";
 
 /** Breathing room kept above the focused field, in dp. */
 const TOP_GAP = 120;
@@ -29,7 +29,7 @@ export function useScrollFieldIntoView() {
     () => () => {
       if (timer.current) clearTimeout(timer.current);
     },
-    [],
+    []
   );
 
   const onScroll = useCallback((e: NativeSyntheticEvent<NativeScrollEvent>) => {
@@ -38,7 +38,7 @@ export function useScrollFieldIntoView() {
 
   const onFieldFocus = useCallback((e: TextInputFocusEvent) => {
     const field = e.currentTarget;
-    if (typeof field === 'number') return;
+    if (typeof field === "number") return;
     // Quick field-to-field focus changes: only the latest scroll runs.
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => {
@@ -47,7 +47,10 @@ export function useScrollFieldIntoView() {
       scroll.measureInWindow((_x, scrollTop) => {
         field.measureInWindow((_fx, fieldTop) => {
           const fieldInContent = fieldTop - scrollTop + scrollY.current;
-          scroll.scrollTo({ y: Math.max(0, fieldInContent - TOP_GAP), animated: true });
+          scroll.scrollTo({
+            y: Math.max(0, fieldInContent - TOP_GAP),
+            animated: true,
+          });
         });
       });
     }, SETTLE_MS);

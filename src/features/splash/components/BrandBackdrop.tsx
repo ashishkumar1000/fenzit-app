@@ -2,13 +2,19 @@
  * Full-screen brand gradient + soft center glow that blooms in over the solid
  * blue base.
  */
-import { StyleSheet, useWindowDimensions } from 'react-native';
-import Svg, { Defs, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
+import { StyleSheet, useWindowDimensions } from "react-native";
+import Svg, {
+  Defs,
+  LinearGradient,
+  RadialGradient,
+  Rect,
+  Stop,
+} from "react-native-svg";
 import Animated, {
   useAnimatedStyle,
   type SharedValue,
-} from 'react-native-reanimated';
-import { palette } from '../../../theme';
+} from "react-native-reanimated";
+import { palette } from "../../../theme";
 
 type Props = {
   gradient: SharedValue<number>;

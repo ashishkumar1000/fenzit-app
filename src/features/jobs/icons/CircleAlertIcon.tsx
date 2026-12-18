@@ -6,9 +6,17 @@
 // apps (Icons8's "Overtime" glyph), softened here so brand-blue reads "needs
 // attention", not alarm-red. Build style nods to Phosphor's fully-rounded,
 // fill-first warning-circle rather than a stroked ring.
-import { Svg, Path } from 'react-native-svg';
+import { Svg, Path } from "react-native-svg";
 
-export function CircleAlertIcon({ size = 24, color = '#111827', strokeWidth = 2 }: { size?: number; color?: string; strokeWidth?: number }) {
+export function CircleAlertIcon({
+  size = 24,
+  color = "#111827",
+  strokeWidth = 2,
+}: {
+  size?: number;
+  color?: string;
+  strokeWidth?: number;
+}) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
       {/* Filled badge; the leaning stem and dot below are knocked out via evenodd */}

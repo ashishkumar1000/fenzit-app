@@ -9,18 +9,27 @@
 // The real session is empty in this test, so the role hooks are pinned:
 // a company admin by default, a viewer where a test flips `mockCanWrite`.
 let mockCanWrite = true;
-jest.mock('../src/features/auth/useRole', () => ({
-  ...jest.requireActual('../src/features/auth/useRole'),
+jest.mock("../src/features/auth/useRole", () => ({
+  ...jest.requireActual("../src/features/auth/useRole"),
   useCanWrite: () => mockCanWrite,
-  useSessionRole: () => (mockCanWrite ? 'company_admin' : 'viewer'),
+  useSessionRole: () => (mockCanWrite ? "company_admin" : "viewer"),
 }));
 
-import React from 'react';
-import { act, create, type ReactTestInstance, type ReactTestRenderer } from 'react-test-renderer';
-import { RefreshControl, ScrollView } from 'react-native';
-import { greetingForNow } from '../src/utils';
+import React from "react";
+import {
+  act,
+  create,
+  type ReactTestInstance,
+  type ReactTestRenderer,
+} from "react-test-renderer";
+import { RefreshControl, ScrollView } from "react-native";
+import { greetingForNow } from "../src/utils";
 
-const mockNavigation = { navigate: jest.fn(), goBack: jest.fn(), canGoBack: jest.fn(() => false) };
+const mockNavigation = {
+  navigate: jest.fn(),
+  goBack: jest.fn(),
+  canGoBack: jest.fn(() => false),
+};
 
 /**
  * Captured focus-effect callback — the test for the story-1.4 focus refresh
@@ -31,7 +40,7 @@ const mockNavigation = { navigate: jest.fn(), goBack: jest.fn(), canGoBack: jest
 // simulation fires them all.
 let mockFocusEffects: Array<() => void> = [];
 
-jest.mock('@react-navigation/native', () => ({
+jest.mock("@react-navigation/native", () => ({
   useNavigation: () => mockNavigation,
   useFocusEffect: (effect: () => void) => {
     mockFocusEffects.push(effect);
@@ -42,23 +51,23 @@ jest.mock('@react-navigation/native', () => ({
 // suppressed internally); HomeScreen's contract here is only that it hosts
 // one. Stubbed so the probe's async update can't fight this suite's act
 // discipline.
-jest.mock('../src/features/push/PushEnableCard', () => ({
+jest.mock("../src/features/push/PushEnableCard", () => ({
   PushEnableCard: () => null,
 }));
 
-jest.mock('../src/features/profile', () => ({
+jest.mock("../src/features/profile", () => ({
   useMyProfile: jest.fn(),
   loadMyProfile: jest.fn(),
   // HomeScreen consumes this to null-safe the greeting — keep the real
   // implementation so a null name still renders the nameless form in tests.
-  firstName: jest.requireActual('../src/features/profile').firstName,
+  firstName: jest.requireActual("../src/features/profile").firstName,
 }));
 
-jest.mock('../src/features/home', () => ({
+jest.mock("../src/features/home", () => ({
   QuickActions: jest.fn(() => null),
   // Today's Pulse is its own request and only shows while attendance is
   // enabled — not what these tests pin, so the card and its hook are stubs.
-  useTodayPulse: jest.fn(() => ({ status: 'loading' })),
+  useTodayPulse: jest.fn(() => ({ status: "loading" })),
   TodayPulseCard: jest.fn(() => null),
   // Epic 22's owner summary strip is its own request — not what these tests
   // pin; stubbed so the mounted screen never fires it through the barrel.
@@ -69,12 +78,14 @@ jest.mock('../src/features/home', () => ({
     refresh: jest.fn(),
   })),
   EmployeeJobsStrip: jest.fn(() => null),
-  LeaveReviewBanner: jest.requireActual('../src/features/home').LeaveReviewBanner,
-  NoJobsCard: jest.requireActual('../src/features/home').NoJobsCard,
-  hasAnyJobCount: jest.requireActual('../src/features/home').hasAnyJobCount,
+  LeaveReviewBanner: jest.requireActual("../src/features/home")
+    .LeaveReviewBanner,
+  NoJobsCard: jest.requireActual("../src/features/home").NoJobsCard,
+  hasAnyJobCount: jest.requireActual("../src/features/home").hasAnyJobCount,
   // Real implementation — Story 1.7's filtering/strip/empty-state behaviour
   // is exactly what these tests pin.
-  TodaysJobsSection: jest.requireActual('../src/features/home').TodaysJobsSection,
+  TodaysJobsSection: jest.requireActual("../src/features/home")
+    .TodaysJobsSection,
 }));
 
 // Story 3.4: Home mounts the notifications store for its bell — mocked here
@@ -82,21 +93,21 @@ jest.mock('../src/features/home', () => ({
 // apiClient module graph, and so the bell tests can drive the count.
 let mockUnreadCount: number | null = null;
 const mockLoadUnreadCount = jest.fn();
-jest.mock('../src/features/notifications', () => ({
+jest.mock("../src/features/notifications", () => ({
   useNotifications: () => ({
     unreadCount: mockUnreadCount,
     loadUnreadCount: mockLoadUnreadCount,
   }),
 }));
 
-import HomeScreen from '../src/screens/HomeScreen';
-import { loadMyProfile, useMyProfile } from '../src/features/profile';
-import { QuickActions } from '../src/features/home';
-import { JobCard } from '../src/features/jobs/components/JobCard';
-import { OverdueStrip } from '../src/features/home/components/OverdueStrip';
-import { TodaysJobsSection } from '../src/features/home/components/TodaysJobsSection';
-import { Button } from '../src/components/ui';
-import type { MyProfile, ProfileJob } from '../src/services';
+import HomeScreen from "../src/screens/HomeScreen";
+import { loadMyProfile, useMyProfile } from "../src/features/profile";
+import { QuickActions } from "../src/features/home";
+import { JobCard } from "../src/features/jobs/components/JobCard";
+import { OverdueStrip } from "../src/features/home/components/OverdueStrip";
+import { TodaysJobsSection } from "../src/features/home/components/TodaysJobsSection";
+import { Button } from "../src/components/ui";
+import type { MyProfile, ProfileJob } from "../src/services";
 
 const useMyProfileMock = useMyProfile as jest.Mock;
 const loadMyProfileMock = loadMyProfile as jest.Mock;
@@ -104,18 +115,18 @@ const loadMyProfileMock = loadMyProfile as jest.Mock;
 /** A completed-setup owner profile, exactly the shape `/users/me` returns. */
 function makeProfile(overrides: Partial<MyProfile> = {}): MyProfile {
   return {
-    id: 'u-1',
-    name: 'Kumar Selvan',
-    countryCode: '+91',
-    phoneNumber: '9000000000',
-    status: 'active',
-    role: 'company_admin',
+    id: "u-1",
+    name: "Kumar Selvan",
+    countryCode: "+91",
+    phoneNumber: "9000000000",
+    status: "active",
+    role: "company_admin",
     tenant: {
-      id: 't-1',
-      companyName: 'Fenzit Services',
+      id: "t-1",
+      companyName: "Fenzit Services",
       gstin: null,
       address: null,
-      stateCode: 'TN',
+      stateCode: "TN",
       upiVpa: null,
     },
     technicians: [],
@@ -123,7 +134,13 @@ function makeProfile(overrides: Partial<MyProfile> = {}): MyProfile {
     customerCount: 7,
     customers: { data: [], nextCursor: null, hasMore: false },
     jobs: { data: [], nextCursor: null, hasMore: false },
-    jobCounts: { today: 1, upcoming: 2, overdue: 0, completed: 3, cancelled: 1 },
+    jobCounts: {
+      today: 1,
+      upcoming: 2,
+      overdue: 0,
+      completed: 3,
+      cancelled: 1,
+    },
     ...overrides,
   };
 }
@@ -131,37 +148,37 @@ function makeProfile(overrides: Partial<MyProfile> = {}): MyProfile {
 /** A `/users/me` today-scoped job row, embeds included (fenzit-be Story 3-9). */
 function makeProfileJob(overrides: Partial<ProfileJob> = {}): ProfileJob {
   return {
-    id: 'j-1',
-    jobNumber: 'JB-2026-0001',
-    tenantId: 't-1',
-    customerId: 'c-1',
-    technicianId: 'tech-1',
-    serviceLocation: 'Chennai',
-    skill: { id: 's-1', name: 'Plumbing' },
-    scheduledStart: '2026-09-05T04:00:00.000Z',
+    id: "j-1",
+    jobNumber: "JB-2026-0001",
+    tenantId: "t-1",
+    customerId: "c-1",
+    technicianId: "tech-1",
+    serviceLocation: "Chennai",
+    skill: { id: "s-1", name: "Plumbing" },
+    scheduledStart: "2026-09-05T04:00:00.000Z",
     scheduledEnd: null,
-    status: 'scheduled',
+    status: "scheduled",
     currentStep: null,
-    priority: 'normal',
+    priority: "normal",
     requireCompletionPhoto: false,
     requireCompletionSignature: false,
     description: null,
     notesForTechnician: null,
-    createdAt: '2026-09-05T03:00:00.000Z',
+    createdAt: "2026-09-05T03:00:00.000Z",
     completedAt: null,
-    updatedAt: '2026-09-05T03:00:00.000Z',
+    updatedAt: "2026-09-05T03:00:00.000Z",
     technician: {
-      id: 'tech-1',
-      name: 'Ramesh',
-      countryCode: '+91',
-      phoneNumber: '9000000001',
+      id: "tech-1",
+      name: "Ramesh",
+      countryCode: "+91",
+      phoneNumber: "9000000001",
       skills: [],
     },
     customer: {
-      id: 'c-1',
-      name: 'Priya Sharma',
-      countryCode: '+91',
-      phoneNumber: '9000000002',
+      id: "c-1",
+      name: "Priya Sharma",
+      countryCode: "+91",
+      phoneNumber: "9000000002",
       address: null,
       city: null,
     },
@@ -173,12 +190,12 @@ function allText(renderer: ReactTestRenderer): string {
   const parts: string[] = [];
   const walk = (node: { children: unknown[] }) => {
     for (const child of node.children) {
-      if (typeof child === 'string') parts.push(child);
+      if (typeof child === "string") parts.push(child);
       else walk(child as { children: unknown[] });
     }
   };
   walk(renderer.root as unknown as { children: unknown[] });
-  return parts.join(' ');
+  return parts.join(" ");
 }
 
 async function mountScreen(): Promise<ReactTestRenderer> {
@@ -188,8 +205,8 @@ async function mountScreen(): Promise<ReactTestRenderer> {
     renderer = create(
       React.createElement(HomeScreen, {
         navigation: mockNavigation,
-        route: { key: 'Home', name: 'Home' },
-      } as never),
+        route: { key: "Home", name: "Home" },
+      } as never)
     );
   });
   return renderer;
@@ -201,7 +218,7 @@ afterEach(() => {
   mockUnreadCount = null;
 });
 
-it('renders the greeting and header stats from the jobCounts buckets', async () => {
+it("renders the greeting and header stats from the jobCounts buckets", async () => {
   useMyProfileMock.mockReturnValue({
     profile: makeProfile(),
     isLoading: false,
@@ -215,23 +232,29 @@ it('renders the greeting and header stats from the jobCounts buckets', async () 
   // The greeting is the time-of-day helper's — pin the composition
   // (greeting, comma, name), not a fixed clock time.
   expect(text).toContain(`${greetingForNow()},`);
-  expect(text).toContain('Fenzit Services');
+  expect(text).toContain("Fenzit Services");
   // The tiles show the jobCounts buckets directly (Today 1, Upcoming 2) —
   // there is no all-time total row, and Overdue/Technicians were removed as
   // tiles on product feedback 2026-09-20 (overdue lives in the strip below,
   // technicians in the Account tab).
-  expect(text).toContain('Today');
-  expect(text).toContain('Upcoming');
-  expect(text).not.toContain('Overdue');
-  expect(text).not.toContain('Technicians');
-  expect(text).toContain('Upcoming 2');
+  expect(text).toContain("Today");
+  expect(text).toContain("Upcoming");
+  expect(text).not.toContain("Overdue");
+  expect(text).not.toContain("Technicians");
+  expect(text).toContain("Upcoming 2");
 });
 
-it('treats a zero-count profile as first-run (no jobs yet)', async () => {
+it("treats a zero-count profile as first-run (no jobs yet)", async () => {
   useMyProfileMock.mockReturnValue({
     profile: makeProfile({
       technicianCount: 0,
-      jobCounts: { today: 0, upcoming: 0, overdue: 0, completed: 0, cancelled: 0 },
+      jobCounts: {
+        today: 0,
+        upcoming: 0,
+        overdue: 0,
+        completed: 0,
+        cancelled: 0,
+      },
     }),
     isLoading: false,
     error: null,
@@ -241,16 +264,18 @@ it('treats a zero-count profile as first-run (no jobs yet)', async () => {
   const renderer = await mountScreen();
 
   const text = allText(renderer);
-  expect(text).toContain('Add an employee first, then you can create and assign jobs.');
+  expect(text).toContain(
+    "Add an employee first, then you can create and assign jobs."
+  );
   // First-run Home still renders inside a ScrollView.
   expect(renderer.root.findAllByType(ScrollView).length).toBe(1);
 });
 
-it('shows the error view (not a crash) when the profile is absent', async () => {
+it("shows the error view (not a crash) when the profile is absent", async () => {
   useMyProfileMock.mockReturnValue({
     profile: null,
     isLoading: false,
-    error: 'Something broke',
+    error: "Something broke",
     refresh: jest.fn(),
     dismissError: jest.fn(),
   });
@@ -259,7 +284,7 @@ it('shows the error view (not a crash) when the profile is absent', async () => 
   expect(allText(renderer)).toContain("Couldn't load your account");
 });
 
-it('refreshes the profile on focus (unforced — the store throttle decides)', async () => {
+it("refreshes the profile on focus (unforced — the store throttle decides)", async () => {
   useMyProfileMock.mockReturnValue({
     profile: makeProfile(),
     isLoading: false,
@@ -273,7 +298,7 @@ it('refreshes the profile on focus (unforced — the store throttle decides)', a
   // Simulate regaining focus: every registered focus callback fires (the
   // screen's refresh + the PushEnableCard probe), flushed inside act.
   await act(async () => {
-    mockFocusEffects.forEach(fire => fire());
+    mockFocusEffects.forEach((fire) => fire());
     await Promise.resolve();
   });
   expect(loadMyProfileMock).toHaveBeenCalledTimes(1);
@@ -290,16 +315,24 @@ it('refreshes the profile on focus (unforced — the store throttle decides)', a
 // --- Stat tiles (Story 1.5) ---------------------------------------------------
 
 /** Finds a header stat tile by the start of its accessibility label. */
-function tileFor(renderer: ReactTestRenderer, label: string): ReactTestInstance {
+function tileFor(
+  renderer: ReactTestRenderer,
+  label: string
+): ReactTestInstance {
   const match = renderer.root
-    .findAllByProps({ accessibilityRole: 'button' })
-    .find(p => typeof p.props.accessibilityLabel === 'string' &&
-      (p.props.accessibilityLabel as string).startsWith(label));
+    .findAllByProps({ accessibilityRole: "button" })
+    .find(
+      (p) =>
+        typeof p.props.accessibilityLabel === "string" &&
+        (p.props.accessibilityLabel as string).startsWith(label)
+    );
   if (!match) throw new Error(`stat tile "${label}" not rendered`);
   return match;
 }
 
-function mountWithProfile(overrides: Partial<MyProfile> = {}): Promise<ReactTestRenderer> {
+function mountWithProfile(
+  overrides: Partial<MyProfile> = {}
+): Promise<ReactTestRenderer> {
   useMyProfileMock.mockReturnValue({
     profile: makeProfile(overrides),
     isLoading: false,
@@ -310,30 +343,36 @@ function mountWithProfile(overrides: Partial<MyProfile> = {}): Promise<ReactTest
   return mountScreen();
 }
 
-it('each job tile carries its count in the accessibility label (subtitle first)', async () => {
+it("each job tile carries its count in the accessibility label (subtitle first)", async () => {
   const renderer = await mountWithProfile();
 
-  expect(tileFor(renderer, 'Today').props.accessibilityLabel).toBe('Today 1');
-  expect(tileFor(renderer, 'Upcoming').props.accessibilityLabel).toBe('Upcoming 2');
+  expect(tileFor(renderer, "Today").props.accessibilityLabel).toBe("Today 1");
+  expect(tileFor(renderer, "Upcoming").props.accessibilityLabel).toBe(
+    "Upcoming 2"
+  );
 });
 
-it('pressing a job tile lands on the Jobs tab pre-set to that scope', async () => {
+it("pressing a job tile lands on the Jobs tab pre-set to that scope", async () => {
   const renderer = await mountWithProfile();
 
   await act(async () => {
-    tileFor(renderer, 'Today').props.onPress();
+    tileFor(renderer, "Today").props.onPress();
   });
-  expect(mockNavigation.navigate).toHaveBeenCalledWith('Jobs', { scope: 'today' });
+  expect(mockNavigation.navigate).toHaveBeenCalledWith("Jobs", {
+    scope: "today",
+  });
 
   await act(async () => {
-    tileFor(renderer, 'Upcoming').props.onPress();
+    tileFor(renderer, "Upcoming").props.onPress();
   });
-  expect(mockNavigation.navigate).toHaveBeenCalledWith('Jobs', { scope: 'upcoming' });
+  expect(mockNavigation.navigate).toHaveBeenCalledWith("Jobs", {
+    scope: "upcoming",
+  });
 });
 
 // --- Quick actions wiring (product feedback 2026-09-20) ----------------------
 
-it('passes the tenant counts from the profile into QuickActions', async () => {
+it("passes the tenant counts from the profile into QuickActions", async () => {
   await mountWithProfile({ customerCount: 24, technicianCount: 3 });
 
   const props = (QuickActions as jest.Mock).mock.calls.at(-1)![0];
@@ -342,7 +381,7 @@ it('passes the tenant counts from the profile into QuickActions', async () => {
   expect(props.canCreateJob).toBe(true);
 });
 
-it('gates New job via canCreateJob when the account has no technicians yet', async () => {
+it("gates New job via canCreateJob when the account has no technicians yet", async () => {
   // technicianCount 0 lands on first-run Home — the tiles still render there,
   // with the New job tile gated and Add technician as the row's primary.
   await mountWithProfile({ technicianCount: 0 });
@@ -351,154 +390,278 @@ it('gates New job via canCreateJob when the account has no technicians yet', asy
   expect(props.canCreateJob).toBe(false);
 });
 
-it('quick action presses open AddCustomer (returning Home) and Technicians with the sheet pre-opened', async () => {
+it("quick action presses open AddCustomer (returning Home) and Technicians with the sheet pre-opened", async () => {
   const renderer = await mountWithProfile();
   const props = (QuickActions as jest.Mock).mock.calls.at(-1)![0];
 
   await act(async () => {
     props.onAddCustomer();
   });
-  expect(mockNavigation.navigate).toHaveBeenCalledWith('AddCustomer', {
-    returnRouteName: 'Home',
+  expect(mockNavigation.navigate).toHaveBeenCalledWith("AddCustomer", {
+    returnRouteName: "Home",
   });
 
   await act(async () => {
     props.onAddTechnician();
   });
-  expect(mockNavigation.navigate).toHaveBeenCalledWith('Technicians', {
+  expect(mockNavigation.navigate).toHaveBeenCalledWith("Technicians", {
     autoOpenAdd: true,
   });
 });
 
 // --- Today & needs attention section (Story 1.7) ----------------------------
 
-it('shows only scheduled/in-progress jobs, sorted by scheduledStart ascending', async () => {
+it("shows only scheduled/in-progress jobs, sorted by scheduledStart ascending", async () => {
   const early = makeProfileJob({
-    id: 'j-early',
-    status: 'in_progress',
-    scheduledStart: '2026-09-05T03:00:00.000Z',
-    customer: { id: 'c-1', name: 'Early Customer', countryCode: '+91', phoneNumber: '1', address: null, city: null },
+    id: "j-early",
+    status: "in_progress",
+    scheduledStart: "2026-09-05T03:00:00.000Z",
+    customer: {
+      id: "c-1",
+      name: "Early Customer",
+      countryCode: "+91",
+      phoneNumber: "1",
+      address: null,
+      city: null,
+    },
   });
   const late = makeProfileJob({
-    id: 'j-late',
-    status: 'scheduled',
-    scheduledStart: '2026-09-05T09:00:00.000Z',
-    customer: { id: 'c-2', name: 'Late Customer', countryCode: '+91', phoneNumber: '2', address: null, city: null },
+    id: "j-late",
+    status: "scheduled",
+    scheduledStart: "2026-09-05T09:00:00.000Z",
+    customer: {
+      id: "c-2",
+      name: "Late Customer",
+      countryCode: "+91",
+      phoneNumber: "2",
+      address: null,
+      city: null,
+    },
   });
   const done = makeProfileJob({
-    id: 'j-done',
-    status: 'completed',
-    customer: { id: 'c-3', name: 'Done Customer', countryCode: '+91', phoneNumber: '3', address: null, city: null },
+    id: "j-done",
+    status: "completed",
+    customer: {
+      id: "c-3",
+      name: "Done Customer",
+      countryCode: "+91",
+      phoneNumber: "3",
+      address: null,
+      city: null,
+    },
   });
   const cancelled = makeProfileJob({
-    id: 'j-cancelled',
-    status: 'cancelled',
-    customer: { id: 'c-4', name: 'Cancelled Customer', countryCode: '+91', phoneNumber: '4', address: null, city: null },
+    id: "j-cancelled",
+    status: "cancelled",
+    customer: {
+      id: "c-4",
+      name: "Cancelled Customer",
+      countryCode: "+91",
+      phoneNumber: "4",
+      address: null,
+      city: null,
+    },
   });
 
   const renderer = await mountWithProfile({
-    jobs: { data: [late, done, early, cancelled], nextCursor: null, hasMore: false },
+    jobs: {
+      data: [late, done, early, cancelled],
+      nextCursor: null,
+      hasMore: false,
+    },
   });
 
   const text = allText(renderer);
-  expect(text).toContain('Early Customer');
-  expect(text).toContain('Late Customer');
-  expect(text).not.toContain('Done Customer');
-  expect(text).not.toContain('Cancelled Customer');
-  expect(text.indexOf('Early Customer')).toBeLessThan(text.indexOf('Late Customer'));
+  expect(text).toContain("Early Customer");
+  expect(text).toContain("Late Customer");
+  expect(text).not.toContain("Done Customer");
+  expect(text).not.toContain("Cancelled Customer");
+  expect(text.indexOf("Early Customer")).toBeLessThan(
+    text.indexOf("Late Customer")
+  );
 });
 
-it('shows the overdue strip only when jobCounts.overdue > 0', async () => {
-  const noOverdue = await mountWithProfile({ jobCounts: { today: 0, upcoming: 0, overdue: 0, completed: 0, cancelled: 0 } });
+it("shows the overdue strip only when jobCounts.overdue > 0", async () => {
+  const noOverdue = await mountWithProfile({
+    jobCounts: {
+      today: 0,
+      upcoming: 0,
+      overdue: 0,
+      completed: 0,
+      cancelled: 0,
+    },
+  });
   expect(noOverdue.root.findAllByType(OverdueStrip).length).toBe(0);
 
-  const withOverdue = await mountWithProfile({ jobCounts: { today: 0, upcoming: 0, overdue: 2, completed: 0, cancelled: 0 } });
+  const withOverdue = await mountWithProfile({
+    jobCounts: {
+      today: 0,
+      upcoming: 0,
+      overdue: 2,
+      completed: 0,
+      cancelled: 0,
+    },
+  });
   const strips = withOverdue.root.findAllByType(OverdueStrip);
   expect(strips.length).toBe(1);
   expect(strips[0].props.count).toBe(2);
 });
 
-it('renders the strip alone when there are no today jobs but overdue > 0 — the section never fully empties', async () => {
+it("renders the strip alone when there are no today jobs but overdue > 0 — the section never fully empties", async () => {
   const renderer = await mountWithProfile({
     jobs: { data: [], nextCursor: null, hasMore: false },
-    jobCounts: { today: 0, upcoming: 0, overdue: 3, completed: 0, cancelled: 0 },
+    jobCounts: {
+      today: 0,
+      upcoming: 0,
+      overdue: 3,
+      completed: 0,
+      cancelled: 0,
+    },
   });
 
   expect(renderer.root.findAllByType(OverdueStrip).length).toBe(1);
-  expect(allText(renderer)).not.toContain('Nothing scheduled today');
+  expect(allText(renderer)).not.toContain("Nothing scheduled today");
 });
 
-it('shows the empty state without a create button when there are no today jobs and overdue is 0', async () => {
+it("shows the empty state without a create button when there are no today jobs and overdue is 0", async () => {
   // Established dashboard requires `hasAnyJobCount` true (Story 1.5 gate);
   // history-only counts (completed/cancelled) keep it established while
   // today/overdue — the fields this section renders — stay empty.
   const renderer = await mountWithProfile({
     jobs: { data: [], nextCursor: null, hasMore: false },
-    jobCounts: { today: 0, upcoming: 0, overdue: 0, completed: 3, cancelled: 1 },
+    jobCounts: {
+      today: 0,
+      upcoming: 0,
+      overdue: 0,
+      completed: 3,
+      cancelled: 1,
+    },
     technicianCount: 2,
   });
 
   const text = allText(renderer);
-  expect(text).toContain('Nothing scheduled today');
-  expect(text).toContain("You're all clear. Upcoming work shows in the tiles above.");
-  const cta = renderer.root.findAllByType(Button).find(b => b.props.children === 'Create a job');
+  expect(text).toContain("Nothing scheduled today");
+  expect(text).toContain(
+    "You're all clear. Upcoming work shows in the tiles above."
+  );
+  const cta = renderer.root
+    .findAllByType(Button)
+    .find((b) => b.props.children === "Create a job");
   expect(cta).toBeUndefined();
 });
 
 it("resolves a job card's names from the embed, falling back when the embed's name is null", async () => {
-  const embedded = makeProfileJob({ id: 'j-embed' });
+  const embedded = makeProfileJob({ id: "j-embed" });
   const anomaly = makeProfileJob({
-    id: 'j-anomaly',
-    customerId: 'c-9',
-    technicianId: 'tech-9',
-    scheduledStart: '2026-09-05T05:00:00.000Z',
-    skill: { id: 's-2', name: 'Electrical' },
-    customer: { id: 'c-9', name: null, countryCode: '', phoneNumber: '', address: null, city: null },
-    technician: { id: 'tech-9', name: null, countryCode: '', phoneNumber: '', skills: [] },
+    id: "j-anomaly",
+    customerId: "c-9",
+    technicianId: "tech-9",
+    scheduledStart: "2026-09-05T05:00:00.000Z",
+    skill: { id: "s-2", name: "Electrical" },
+    customer: {
+      id: "c-9",
+      name: null,
+      countryCode: "",
+      phoneNumber: "",
+      address: null,
+      city: null,
+    },
+    technician: {
+      id: "tech-9",
+      name: null,
+      countryCode: "",
+      phoneNumber: "",
+      skills: [],
+    },
   });
 
   const renderer = await mountWithProfile({
     jobs: { data: [embedded, anomaly], nextCursor: null, hasMore: false },
-    technicians: [{ id: 'tech-9', name: 'Roster Fallback', countryCode: '+91', phoneNumber: '9', status: 'active', skills: [], skillIds: [], createdAt: '2026-01-01T00:00:00.000Z' }],
+    technicians: [
+      {
+        id: "tech-9",
+        name: "Roster Fallback",
+        countryCode: "+91",
+        phoneNumber: "9",
+        status: "active",
+        skills: [],
+        skillIds: [],
+        createdAt: "2026-01-01T00:00:00.000Z",
+      },
+    ],
   });
 
   const text = allText(renderer);
   // Embedded row: names come straight from the embed.
-  expect(text).toContain('Priya Sharma');
-  expect(text).toContain('Ramesh');
+  expect(text).toContain("Priya Sharma");
+  expect(text).toContain("Ramesh");
   // Anomaly row: null customer name falls back to the skill name,
   // null technician name falls back to the roster lookup.
-  expect(text).toContain('Electrical');
-  expect(text).toContain('Roster Fallback');
+  expect(text).toContain("Electrical");
+  expect(text).toContain("Roster Fallback");
 });
 
 it("falls back for an empty-string embed name too, not just null", async () => {
   // A `||`, not `??`, chain: an empty string is falsy but not nullish, and
   // must still fall through to the next name source rather than render blank.
   const job = makeProfileJob({
-    id: 'j-empty-name',
-    skill: { id: 's-3', name: 'Pest control' },
-    customer: { id: 'c-1', name: '', countryCode: '', phoneNumber: '', address: null, city: null },
-    technician: { id: 'tech-1', name: '', countryCode: '', phoneNumber: '', skills: [] },
+    id: "j-empty-name",
+    skill: { id: "s-3", name: "Pest control" },
+    customer: {
+      id: "c-1",
+      name: "",
+      countryCode: "",
+      phoneNumber: "",
+      address: null,
+      city: null,
+    },
+    technician: {
+      id: "tech-1",
+      name: "",
+      countryCode: "",
+      phoneNumber: "",
+      skills: [],
+    },
   });
 
   const renderer = await mountWithProfile({
     jobs: { data: [job], nextCursor: null, hasMore: false },
-    technicians: [{ id: 'tech-1', name: 'Roster Name', countryCode: '+91', phoneNumber: '9', status: 'active', skills: [], skillIds: [], createdAt: '2026-01-01T00:00:00.000Z' }],
+    technicians: [
+      {
+        id: "tech-1",
+        name: "Roster Name",
+        countryCode: "+91",
+        phoneNumber: "9",
+        status: "active",
+        skills: [],
+        skillIds: [],
+        createdAt: "2026-01-01T00:00:00.000Z",
+      },
+    ],
   });
 
   const text = allText(renderer);
-  expect(text).toContain('Pest control');
-  expect(text).toContain('Roster Name');
+  expect(text).toContain("Pest control");
+  expect(text).toContain("Roster Name");
 });
 
-it('does not crash and keeps a stable order when a job has a malformed scheduledStart', async () => {
-  const malformed = makeProfileJob({ id: 'j-malformed', scheduledStart: 'not-a-date' });
+it("does not crash and keeps a stable order when a job has a malformed scheduledStart", async () => {
+  const malformed = makeProfileJob({
+    id: "j-malformed",
+    scheduledStart: "not-a-date",
+  });
   const valid = makeProfileJob({
-    id: 'j-valid',
-    scheduledStart: '2026-09-05T06:00:00.000Z',
-    customerId: 'c-valid',
-    customer: { id: 'c-valid', name: 'Valid Customer', countryCode: '+91', phoneNumber: '1', address: null, city: null },
+    id: "j-valid",
+    scheduledStart: "2026-09-05T06:00:00.000Z",
+    customerId: "c-valid",
+    customer: {
+      id: "c-valid",
+      name: "Valid Customer",
+      countryCode: "+91",
+      phoneNumber: "1",
+      address: null,
+      city: null,
+    },
   });
 
   const renderer = await mountWithProfile({
@@ -506,31 +669,45 @@ it('does not crash and keeps a stable order when a job has a malformed scheduled
   });
 
   const text = allText(renderer);
-  expect(text).toContain('Valid Customer');
-  expect(text).toContain('Priya Sharma'); // the malformed row's own (default) customer name
+  expect(text).toContain("Valid Customer");
+  expect(text).toContain("Priya Sharma"); // the malformed row's own (default) customer name
 });
 
-it('pressing a today job card navigates to Owner Job Detail', async () => {
-  const job = makeProfileJob({ id: 'j-press' });
-  const renderer = await mountWithProfile({ jobs: { data: [job], nextCursor: null, hasMore: false } });
+it("pressing a today job card navigates to Owner Job Detail", async () => {
+  const job = makeProfileJob({ id: "j-press" });
+  const renderer = await mountWithProfile({
+    jobs: { data: [job], nextCursor: null, hasMore: false },
+  });
 
-  const card = renderer.root.findAllByType(JobCard).find(c => c.props.job.id === 'j-press');
+  const card = renderer.root
+    .findAllByType(JobCard)
+    .find((c) => c.props.job.id === "j-press");
   await act(async () => {
     card?.props.onPress?.(job);
   });
-  expect(mockNavigation.navigate).toHaveBeenCalledWith('JobDetail', { jobId: 'j-press' });
+  expect(mockNavigation.navigate).toHaveBeenCalledWith("JobDetail", {
+    jobId: "j-press",
+  });
 });
 
-it('pressing the overdue strip navigates to the Jobs tab pre-set to the overdue scope', async () => {
+it("pressing the overdue strip navigates to the Jobs tab pre-set to the overdue scope", async () => {
   const renderer = await mountWithProfile({
-    jobCounts: { today: 0, upcoming: 0, overdue: 1, completed: 0, cancelled: 0 },
+    jobCounts: {
+      today: 0,
+      upcoming: 0,
+      overdue: 1,
+      completed: 0,
+      cancelled: 0,
+    },
   });
 
   const strip = renderer.root.findByType(OverdueStrip);
   await act(async () => {
     strip.props.onPress();
   });
-  expect(mockNavigation.navigate).toHaveBeenCalledWith('Jobs', { scope: 'overdue' });
+  expect(mockNavigation.navigate).toHaveBeenCalledWith("Jobs", {
+    scope: "overdue",
+  });
 });
 
 // --- Bell (Story 3.4) -----------------------------------------------------------
@@ -538,33 +715,38 @@ it('pressing the overdue strip navigates to the Jobs tab pre-set to the overdue 
 /** The header bell, found by the start of its accessibility label. */
 function bellFor(renderer: ReactTestRenderer): ReactTestInstance {
   const match = renderer.root
-    .findAllByProps({ accessibilityRole: 'button' })
-    .find(p => typeof p.props.accessibilityLabel === 'string' &&
-      (p.props.accessibilityLabel as string).startsWith('Notifications'));
-  if (!match) throw new Error('bell not rendered');
+    .findAllByProps({ accessibilityRole: "button" })
+    .find(
+      (p) =>
+        typeof p.props.accessibilityLabel === "string" &&
+        (p.props.accessibilityLabel as string).startsWith("Notifications")
+    );
+  if (!match) throw new Error("bell not rendered");
   return match;
 }
 
-it('the bell navigates to the Notifications screen on press', async () => {
+it("the bell navigates to the Notifications screen on press", async () => {
   const renderer = await mountWithProfile();
 
   await act(async () => {
     bellFor(renderer).props.onPress();
   });
-  expect(mockNavigation.navigate).toHaveBeenCalledWith('Notifications');
+  expect(mockNavigation.navigate).toHaveBeenCalledWith("Notifications");
 });
 
 it("the bell's accessibility label carries the unread count (the dot is visual only)", async () => {
   mockUnreadCount = 3;
   const withCount = await mountWithProfile();
-  expect(bellFor(withCount).props.accessibilityLabel).toBe('Notifications, 3 unread');
+  expect(bellFor(withCount).props.accessibilityLabel).toBe(
+    "Notifications, 3 unread"
+  );
 
   mockUnreadCount = null; // no count yet — plain label, never "0 unread"
   const withoutCount = await mountWithProfile();
-  expect(bellFor(withoutCount).props.accessibilityLabel).toBe('Notifications');
+  expect(bellFor(withoutCount).props.accessibilityLabel).toBe("Notifications");
 });
 
-it('pull-to-refresh force-refreshes the unread count alongside the profile', async () => {
+it("pull-to-refresh force-refreshes the unread count alongside the profile", async () => {
   const renderer = await mountWithProfile();
   mockLoadUnreadCount.mockClear();
 
@@ -578,17 +760,23 @@ beforeEach(() => {
   mockCanWrite = true;
 });
 
-describe('a viewer (read-only)', () => {
+describe("a viewer (read-only)", () => {
   const ATTENDANCE = {
     attendanceEnabled: true,
-    attendanceAccess: 'none',
+    attendanceAccess: "none",
     attendanceStartDate: null,
     onboardedAt: null,
     pendingLeaveRequests: 4,
-  } as MyProfile['attendance'];
+  } as MyProfile["attendance"];
   const ESTABLISHED = {
     jobs: { data: [], nextCursor: null, hasMore: false },
-    jobCounts: { today: 0, upcoming: 0, overdue: 0, completed: 3, cancelled: 1 },
+    jobCounts: {
+      today: 0,
+      upcoming: 0,
+      overdue: 0,
+      completed: 3,
+      cancelled: 1,
+    },
     technicianCount: 2,
     attendance: ATTENDANCE,
   } as Partial<MyProfile>;
@@ -602,10 +790,10 @@ describe('a viewer (read-only)', () => {
     const renderer = await mountWithProfile(ESTABLISHED);
 
     expect(QuickActions).not.toHaveBeenCalled();
-    expect(allText(renderer)).toContain('View-only access');
+    expect(allText(renderer)).toContain("View-only access");
   });
 
-  it('keeps the dashboard readable: header stats still render', async () => {
+  it("keeps the dashboard readable: header stats still render", async () => {
     const renderer = await mountWithProfile(ESTABLISHED);
 
     expect(renderer.root.findAllByType(TodaysJobsSection)).toHaveLength(1);
@@ -614,30 +802,41 @@ describe('a viewer (read-only)', () => {
   it('has no "Create a job" button in the all-clear card', async () => {
     const renderer = await mountWithProfile(ESTABLISHED);
 
-    expect(renderer.root.findAllByType(Button).find(b => b.props.children === 'Create a job')).toBeUndefined();
+    expect(
+      renderer.root
+        .findAllByType(Button)
+        .find((b) => b.props.children === "Create a job")
+    ).toBeUndefined();
   });
 
-  it('never shows the leave-review strip, even when leave is pending (a viewer cannot read leave)', async () => {
+  it("never shows the leave-review strip, even when leave is pending (a viewer cannot read leave)", async () => {
     const renderer = await mountWithProfile(ESTABLISHED);
 
     const section = renderer.root.findByType(TodaysJobsSection);
     expect(section.props.pendingLeaveRequests ?? 0).toBe(0);
   });
 
-  it('a first-run account with no jobs does not tell the viewer to create one', async () => {
-    const renderer = await mountWithProfile({ technicianCount: 0, attendance: ATTENDANCE });
+  it("a first-run account with no jobs does not tell the viewer to create one", async () => {
+    const renderer = await mountWithProfile({
+      technicianCount: 0,
+      attendance: ATTENDANCE,
+    });
 
     const text = allText(renderer);
     expect(text).not.toMatch(/Create your first job|Add a technician first/);
-    expect(text).toContain('Jobs your team creates will show up here.');
+    expect(text).toContain("Jobs your team creates will show up here.");
   });
 
-  it('the company admin still gets the leave strip count, and the all-clear card has no create button (control)', async () => {
+  it("the company admin still gets the leave strip count, and the all-clear card has no create button (control)", async () => {
     mockCanWrite = true;
     const renderer = await mountWithProfile(ESTABLISHED);
 
     const section = renderer.root.findByType(TodaysJobsSection);
     expect(section.props.pendingLeaveRequests).toBe(4);
-    expect(renderer.root.findAllByType(Button).find(b => b.props.children === 'Create a job')).toBeUndefined();
+    expect(
+      renderer.root
+        .findAllByType(Button)
+        .find((b) => b.props.children === "Create a job")
+    ).toBeUndefined();
   });
 });

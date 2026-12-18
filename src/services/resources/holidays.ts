@@ -20,7 +20,7 @@
  *     them (statuses recompute on read) and the FE keeps them selectable.
  */
 
-import { apiClient } from '../api/apiClient';
+import { apiClient } from "../api/apiClient";
 
 /** `GET /attendance/holidays` — tenant-scoped, ascending by date. */
 export interface Holiday {
@@ -33,7 +33,11 @@ export interface Holiday {
 /** `GET /attendance/holidays/impact?date=` — the AD-24 preview body. */
 export interface HolidayImpactResponse {
   date: string;
-  affectedEmployees: { employeeId: string; employeeName: string; avatarUrl?: string | null }[];
+  affectedEmployees: {
+    employeeId: string;
+    employeeName: string;
+    avatarUrl?: string | null;
+  }[];
 }
 
 /** `POST /attendance/holidays` body. Date immutable after creation. */
@@ -49,24 +53,24 @@ export interface UpdateHolidayRequest {
 
 /** `GET /attendance/holidays`. Defensive: malformed body → []. */
 async function list(): Promise<Holiday[]> {
-  const res = await apiClient.get<Holiday[]>('/attendance/holidays');
+  const res = await apiClient.get<Holiday[]>("/attendance/holidays");
   return Array.isArray(res.data) ? res.data : [];
 }
 
 /** `POST /attendance/holidays` — 201 with the seeded row. */
 async function create(input: CreateHolidayRequest): Promise<Holiday> {
-  const res = await apiClient.post<Holiday>('/attendance/holidays', input);
+  const res = await apiClient.post<Holiday>("/attendance/holidays", input);
   return res.data;
 }
 
 /** `PATCH /attendance/holidays/:id` — name only. */
 async function update(
   id: string,
-  patch: UpdateHolidayRequest,
+  patch: UpdateHolidayRequest
 ): Promise<Holiday> {
   const res = await apiClient.patch<Holiday>(
     `/attendance/holidays/${encodeURIComponent(id)}`,
-    patch,
+    patch
   );
   return res.data;
 }
@@ -80,8 +84,8 @@ async function remove(id: string): Promise<void> {
 /** `GET /attendance/holidays/impact?date=` — AD-24 preview. */
 async function impact(date: string): Promise<HolidayImpactResponse> {
   const res = await apiClient.get<HolidayImpactResponse>(
-    '/attendance/holidays/impact',
-    { params: { date } },
+    "/attendance/holidays/impact",
+    { params: { date } }
   );
   return {
     date: res.data?.date ?? date,

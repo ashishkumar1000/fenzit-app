@@ -19,24 +19,26 @@
 const mockRemove = jest.fn();
 let appStateListener: ((state: string) => void) | null = null;
 
-jest.mock('react-native', () => ({
+jest.mock("react-native", () => ({
   AppState: {
-    addEventListener: jest.fn((_type: string, listener: (state: string) => void) => {
-      appStateListener = listener;
-      return { remove: mockRemove };
-    }),
+    addEventListener: jest.fn(
+      (_type: string, listener: (state: string) => void) => {
+        appStateListener = listener;
+        return { remove: mockRemove };
+      }
+    ),
   },
 }));
 
-import type ReactTestRenderer from 'react-test-renderer';
-import React from 'react';
-import { act, create } from 'react-test-renderer';
-import { useIstToday } from './useIstToday';
+import type ReactTestRenderer from "react-test-renderer";
+import React from "react";
+import { act, create } from "react-test-renderer";
+import { useIstToday } from "./useIstToday";
 
 /** 23:59:00 IST on 2026-09-27 — one minute before the day flips. */
-const BEFORE_IST_MIDNIGHT = '2026-09-27T18:29:00.000Z';
+const BEFORE_IST_MIDNIGHT = "2026-09-27T18:29:00.000Z";
 /** 00:00:00 IST on 2026-09-28 — the boundary itself. */
-const IST_MIDNIGHT = '2026-09-27T18:30:00.000Z';
+const IST_MIDNIGHT = "2026-09-27T18:30:00.000Z";
 
 let probe: string;
 let renderCount = 0;
@@ -85,85 +87,85 @@ afterEach(() => {
   jest.clearAllMocks();
 });
 
-it('returns the IST day on mount, in the API wire format', () => {
+it("returns the IST day on mount, in the API wire format", () => {
   renderProbe();
   // 23:59 on the 27th IST. A device-local read would give the 27th in most
   // host zones too, so this case pins the value; the boundary case below
   // pins the rule.
-  expect(probe).toBe('2026-09-27');
+  expect(probe).toBe("2026-09-27");
   expect(probe).toMatch(/^\d{4}-\d{2}-\d{2}$/);
 });
 
-it('flips exactly at IST midnight — not at the host timezone midnight', () => {
-  jest.setSystemTime(new Date('2026-09-27T18:29:59.999Z'));
+it("flips exactly at IST midnight — not at the host timezone midnight", () => {
+  jest.setSystemTime(new Date("2026-09-27T18:29:59.999Z"));
   renderProbe();
-  expect(probe).toBe('2026-09-27');
+  expect(probe).toBe("2026-09-27");
 
   // One millisecond later is 00:00:00 IST on the 28th. In a host zone at or
   // behind IST (UTC included) the device-local date here is still the 27th,
   // so this pair fails for any implementation that is not IST-anchored.
   jest.setSystemTime(new Date(IST_MIDNIGHT));
   act(() => {
-    appStateListener?.('active');
+    appStateListener?.("active");
   });
-  expect(probe).toBe('2026-09-28');
+  expect(probe).toBe("2026-09-28");
 });
 
-it('advances past IST midnight on its own while mounted — no user action', () => {
+it("advances past IST midnight on its own while mounted — no user action", () => {
   // The regression this hook exists for: a Holidays screen opened at 23:59
   // and left open. Previously `today` was frozen at mount, so a holiday that
   // had just become past stayed under "Upcoming" until the screen remounted.
   renderProbe();
-  expect(probe).toBe('2026-09-27');
+  expect(probe).toBe("2026-09-27");
 
   act(() => {
     jest.advanceTimersByTime(120_000); // crosses 18:30Z = 00:00 IST
   });
-  expect(probe).toBe('2026-09-28');
+  expect(probe).toBe("2026-09-28");
 
   // And the following day's crossing is caught too — the timer is not a
   // one-shot.
   act(() => {
     jest.advanceTimersByTime(24 * 60 * 60 * 1000);
   });
-  expect(probe).toBe('2026-09-29');
+  expect(probe).toBe("2026-09-29");
 });
 
-it('leaves the value untouched on ticks that cross no midnight', () => {
-  jest.setSystemTime(new Date('2026-09-27T04:30:00.000Z')); // 10:00 IST
+it("leaves the value untouched on ticks that cross no midnight", () => {
+  jest.setSystemTime(new Date("2026-09-27T04:30:00.000Z")); // 10:00 IST
   renderProbe();
   const mounted = renderCount;
   act(() => {
     jest.advanceTimersByTime(5 * 60_000); // five ticks, same IST day
   });
-  expect(probe).toBe('2026-09-27');
+  expect(probe).toBe("2026-09-27");
   // The unchanged state is not committed, so those ticks cost no re-render.
   expect(renderCount).toBe(mounted);
 });
 
-it('re-syncs on resume from background without waiting for a tick', () => {
+it("re-syncs on resume from background without waiting for a tick", () => {
   renderProbe();
   // A backgrounded app stalls its timers, so the clock moves while no tick
   // fires — exactly what a night in the Owner's pocket looks like.
-  jest.setSystemTime(new Date('2026-09-28T06:00:00.000Z')); // 11:30 IST
-  expect(probe).toBe('2026-09-27');
+  jest.setSystemTime(new Date("2026-09-28T06:00:00.000Z")); // 11:30 IST
+  expect(probe).toBe("2026-09-27");
 
   act(() => {
-    appStateListener?.('active');
+    appStateListener?.("active");
   });
-  expect(probe).toBe('2026-09-28');
+  expect(probe).toBe("2026-09-28");
 });
 
-it('ignores backgrounding — only `active` re-syncs', () => {
+it("ignores backgrounding — only `active` re-syncs", () => {
   renderProbe();
-  jest.setSystemTime(new Date('2026-09-28T06:00:00.000Z'));
+  jest.setSystemTime(new Date("2026-09-28T06:00:00.000Z"));
   act(() => {
-    appStateListener?.('background');
+    appStateListener?.("background");
   });
-  expect(probe).toBe('2026-09-27');
+  expect(probe).toBe("2026-09-27");
 });
 
-it('clears the interval and the AppState subscription on unmount', () => {
+it("clears the interval and the AppState subscription on unmount", () => {
   renderProbe();
   expect(jest.getTimerCount()).toBe(1); // the 60s ticker is pending
   unmountAll();
@@ -177,16 +179,16 @@ it('clears the interval and the AppState subscription on unmount', () => {
 
   // A tick after unmount must be a no-op, not a leak or a state update on an
   // unmounted tree.
-  jest.setSystemTime(new Date('2026-09-29T06:00:00.000Z'));
+  jest.setSystemTime(new Date("2026-09-29T06:00:00.000Z"));
   expect(() => {
     act(() => {
       jest.advanceTimersByTime(5 * 60_000);
     });
   }).not.toThrow();
-  expect(probe).toBe('2026-09-27');
+  expect(probe).toBe("2026-09-27");
 });
 
-it('a second mount/unmount cycle re-subscribes and cleans up again', () => {
+it("a second mount/unmount cycle re-subscribes and cleans up again", () => {
   // Remounting is the normal screen push/pop path — each cycle must arm a
   // fresh 60s ticker and remove exactly one subscription on the way out,
   // never accumulating timers or listeners across cycles.
@@ -200,9 +202,9 @@ it('a second mount/unmount cycle re-subscribes and cleans up again', () => {
   // A fresh ticker, not a leaked carry-over plus a new one.
   expect(jest.getTimerCount()).toBe(1);
   act(() => {
-    appStateListener?.('active');
+    appStateListener?.("active");
   });
-  expect(probe).toBe('2026-09-27'); // still the pinned day — it works
+  expect(probe).toBe("2026-09-27"); // still the pinned day — it works
 
   unmountAll();
   expect(mockRemove).toHaveBeenCalledTimes(2);

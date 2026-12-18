@@ -9,7 +9,7 @@
  * same invariant, generalized to six filters × committed q. The retired
  * `useOwnerLeaveQueue` hook was replaced by `useLeaveRequests`.
  */
-import type { ApiError } from '../../../services/api/apiError';
+import type { ApiError } from "../../../services/api/apiError";
 
 // --- The decision-write error posture (spec D2/D4; 17-7 extends the
 // --- vocabulary to the revoke/cancel actions for BOTH roles — the one
@@ -18,23 +18,25 @@ import type { ApiError } from '../../../services/api/apiError';
 /** The FE-owned transport line (§4 copy table) — the action is named so a
  *  rejected-while-offline owner isn't told about "Approving" (review P2).
  *  20-1 adds 'apply' (the convert's re-file leg — a fresh full-day apply). */
-export type LeaveWriteAction = 'approve' | 'reject' | 'revoke' | 'cancel' | 'apply';
+export type LeaveWriteAction =
+  "approve" | "reject" | "revoke" | "cancel" | "apply";
 
 export function leaveWriteOfflineMessage(action: LeaveWriteAction): string {
   switch (action) {
-    case 'reject':
+    case "reject":
       return "You're offline. Rejecting needs a working connection.";
-    case 'revoke':
+    case "revoke":
       return "You're offline. Revoking needs a working connection.";
-    case 'cancel':
+    case "cancel":
       return "You're offline. Cancelling needs a working connection.";
-    case 'apply':
+    case "apply":
       return "You're offline. Sending the request needs a working connection.";
     default:
       return "You're offline. Approving needs a working connection.";
   }
 }
-export const LEAVE_WRITE_GENERIC_MESSAGE = 'Something went wrong. Please try again.';
+export const LEAVE_WRITE_GENERIC_MESSAGE =
+  "Something went wrong. Please try again.";
 
 /** The preview-fetch transport fallback (17-7 D5: transport line). */
 export const LEAVE_PREVIEW_GENERIC_MESSAGE =
@@ -44,28 +46,31 @@ export type LeaveWriteFailure =
   /** 409 — the request moved to a terminal state under us
    *  (LEAVE_NOT_PENDING / LEAVE_NOT_REVOKABLE / LEAVE_NOT_CANCELLABLE);
    *  the sheet swaps to the already-handled notice. */
-  | { kind: 'already-handled' }
+  | { kind: "already-handled" }
   /** The FE-owned transport line (§4 copy table). */
-  | { kind: 'offline'; message: string }
+  | { kind: "offline"; message: string }
   /** Any other failure — `ApiError.message` verbatim. */
-  | { kind: 'failed'; message: string };
+  | { kind: "failed"; message: string };
 
 /** The 409 state-conflict codes that all share the already-handled posture. */
 const ALREADY_HANDLED_CODES = new Set([
-  'LEAVE_NOT_PENDING',
-  'LEAVE_NOT_REVOKABLE',
-  'LEAVE_NOT_CANCELLABLE',
+  "LEAVE_NOT_PENDING",
+  "LEAVE_NOT_REVOKABLE",
+  "LEAVE_NOT_CANCELLABLE",
 ]);
 
 export function classifyLeaveWriteFailure(
   err: ApiError,
-  action: LeaveWriteAction,
+  action: LeaveWriteAction
 ): LeaveWriteFailure {
-  if (ALREADY_HANDLED_CODES.has(err.code)) return { kind: 'already-handled' };
-  if (err.code === 'NETWORK_ERROR' || err.code === 'TIMEOUT') {
-    return { kind: 'offline', message: leaveWriteOfflineMessage(action) };
+  if (ALREADY_HANDLED_CODES.has(err.code)) return { kind: "already-handled" };
+  if (err.code === "NETWORK_ERROR" || err.code === "TIMEOUT") {
+    return { kind: "offline", message: leaveWriteOfflineMessage(action) };
   }
-  return { kind: 'failed', message: err.message || LEAVE_WRITE_GENERIC_MESSAGE };
+  return {
+    kind: "failed",
+    message: err.message || LEAVE_WRITE_GENERIC_MESSAGE,
+  };
 }
 
 // --- Story 20-1 — the day-sheet leave write state + the convert posture ---
@@ -76,11 +81,11 @@ export function classifyLeaveWriteFailure(
  * sheet owns). The sheet renders it; the host owns the lifecycle.
  */
 export type LeaveSheetActionState =
-  | { kind: 'idle' }
-  | { kind: 'submitting'; action: 'cancel' | 'convert' }
-  | { kind: 'error'; message: string }
+  | { kind: "idle" }
+  | { kind: "submitting"; action: "cancel" | "convert" }
+  | { kind: "error"; message: string }
   /** Write-time 409 already-handled — the notice + OK closing the sheet. */
-  | { kind: 'handled' };
+  | { kind: "handled" };
 
 /**
  * AC 10 — the convert PARTIAL failure copy: the apply leg failed after
@@ -95,8 +100,8 @@ export function convertPartialFailureMessage(serverMessage: string): string {
   const trimmed = serverMessage.trim();
   const prefix =
     trimmed.length === 0
-      ? ''
-      : `${trimmed}${/[.!?…]$/.test(trimmed) ? '' : '.'} `;
+      ? ""
+      : `${trimmed}${/[.!?…]$/.test(trimmed) ? "" : "."} `;
   return `${prefix}Your half-day request is already cancelled.`;
 }
 
@@ -107,9 +112,9 @@ export function convertPartialFailureMessage(serverMessage: string): string {
  */
 export function classifyLeavePreviewFailure(
   err: ApiError,
-  action: LeaveWriteAction,
+  action: LeaveWriteAction
 ): { message: string } {
-  if (err.code === 'NETWORK_ERROR' || err.code === 'TIMEOUT') {
+  if (err.code === "NETWORK_ERROR" || err.code === "TIMEOUT") {
     return { message: leaveWriteOfflineMessage(action) };
   }
   const message = err.message?.trim();

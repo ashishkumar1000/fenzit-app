@@ -31,18 +31,18 @@
  * `onChange` decides whether to disable Save.
  */
 
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { colors, radius, spacing, typography } from '../../../theme';
-import type { IsoWeekday } from '../../../services';
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { colors, radius, spacing, typography } from "../../../theme";
+import type { IsoWeekday } from "../../../services";
 
 export const WEEKLY_OFF_DAY_LETTERS: Record<IsoWeekday, string> = {
-  1: 'M',
-  2: 'T',
-  3: 'W',
-  4: 'T',
-  5: 'F',
-  6: 'S',
-  7: 'S',
+  1: "M",
+  2: "T",
+  3: "W",
+  4: "T",
+  5: "F",
+  6: "S",
+  7: "S",
 };
 
 /** Stable ordering for the row: Mon=1 .. Sun=7. */
@@ -57,22 +57,22 @@ export type WeeklyOffDayPickerProps = {
 };
 
 const DAY_NAME_FALLBACK: Record<IsoWeekday, string> = {
-  1: 'Monday',
-  2: 'Tuesday',
-  3: 'Wednesday',
-  4: 'Thursday',
-  5: 'Friday',
-  6: 'Saturday',
-  7: 'Sunday',
+  1: "Monday",
+  2: "Tuesday",
+  3: "Wednesday",
+  4: "Thursday",
+  5: "Friday",
+  6: "Saturday",
+  7: "Sunday",
 };
 
 // Built once, not per pill per render; the instant is UTC-anchored AND the
 // format is pinned to UTC, so the device zone can never shift the name.
 const weekdayNames = (() => {
   try {
-    const fmt = new Intl.DateTimeFormat('en-GB', {
-      weekday: 'long',
-      timeZone: 'UTC',
+    const fmt = new Intl.DateTimeFormat("en-GB", {
+      weekday: "long",
+      timeZone: "UTC",
     });
     return (day: IsoWeekday): string =>
       fmt.format(new Date(Date.UTC(2026, 0, 5) + (day - 1) * 86400000));
@@ -109,7 +109,8 @@ export function WeeklyOffDayPicker({
     <View
       style={styles.row}
       accessibilityRole="group"
-      accessibilityLabel="Days off">
+      accessibilityLabel="Days off"
+    >
       {WEEKLY_OFF_DAY_ORDER.map((day) => {
         const isSelected = selected.has(day);
         const longName = weeklyOffDayName(day);
@@ -125,13 +126,12 @@ export function WeeklyOffDayPicker({
               styles.pill,
               isSelected && styles.pillSelected,
               pressed && !disabled && styles.pillPressed,
-            ]}>
+            ]}
+          >
             <Text
               maxFontSizeMultiplier={PILL_FONT_CAP}
-              style={[
-                styles.pillLabel,
-                isSelected && styles.pillLabelSelected,
-              ]}>
+              style={[styles.pillLabel, isSelected && styles.pillLabelSelected]}
+            >
               {WEEKLY_OFF_DAY_LETTERS[day]}
             </Text>
             <Text
@@ -142,8 +142,9 @@ export function WeeklyOffDayPicker({
               style={[
                 styles.pillSubLabel,
                 isSelected && styles.pillLabelSelected,
-              ]}>
-              {isSelected ? 'Off' : 'Work'}
+              ]}
+            >
+              {isSelected ? "Off" : "Work"}
             </Text>
           </Pressable>
         );
@@ -164,9 +165,9 @@ const PILL_FONT_CAP = 1.3;
 
 const styles = StyleSheet.create({
   row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     gap: spacing.s1,
   },
   pill: {
@@ -177,8 +178,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.borderDefault,
     backgroundColor: colors.surfaceCard,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   pillSelected: {
     backgroundColor: colors.primary,

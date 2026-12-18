@@ -7,11 +7,11 @@
  * second picker implementation). `onClear` renders the To row's "Clear"
  * affordance right of the value at a 44px target (D3).
  */
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { CalendarDays } from 'lucide-react-native';
-import { FloatingLabel } from '../../../components/ui';
-import { colors, radius, spacing, touch, typography } from '../../../theme';
-import { formatLongDate } from '../../../utils';
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { CalendarDays } from "lucide-react-native";
+import { FloatingLabel } from "../../../components/ui";
+import { colors, radius, spacing, touch, typography } from "../../../theme";
+import { formatLongDate } from "../../../utils";
 
 export function LeaveDateRow(input: {
   label: string;
@@ -34,10 +34,8 @@ export function LeaveDateRow(input: {
         accessibilityState={{ disabled: disabled === true }}
         onPress={onPress}
         disabled={disabled}
-        style={({ pressed }) => [
-          styles.valueRow,
-          pressed && styles.rowPressed,
-        ]}>
+        style={({ pressed }) => [styles.valueRow, pressed && styles.rowPressed]}
+      >
         <Text style={[styles.value, !value ? styles.placeholder : null]}>
           {value ? formatLongDate(value) : placeholder}
         </Text>
@@ -46,7 +44,8 @@ export function LeaveDateRow(input: {
             accessibilityRole="button"
             accessibilityLabel={`Clear ${label.toLowerCase()}`}
             onPress={onClear}
-            style={styles.clear}>
+            style={styles.clear}
+          >
             <Text style={styles.clearText}>Clear</Text>
           </Pressable>
         ) : null}
@@ -55,7 +54,11 @@ export function LeaveDateRow(input: {
         </View>
         {/* Notched label — the app-wide field pattern (2026-11); this row
             sits among notched `Input`s on the apply form. */}
-        <FloatingLabel label={label} focused={false} maskColor={colors.surfaceCard} />
+        <FloatingLabel
+          label={label}
+          focused={false}
+          maskColor={colors.surfaceCard}
+        />
       </Pressable>
     </View>
   );
@@ -63,8 +66,8 @@ export function LeaveDateRow(input: {
 
 const styles = StyleSheet.create({
   valueRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     // minHeight, not height: the value reflows (never truncates) at the
     // largest accessibility text sizes (D9 / Accessibility Floor).
     // 56 is the notched-label floor that matches `Input`'s `fieldLarge`.
@@ -89,8 +92,8 @@ const styles = StyleSheet.create({
   clear: {
     width: touch.min,
     height: touch.min,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   clearText: {
     ...typography.label,
@@ -99,7 +102,7 @@ const styles = StyleSheet.create({
   icon: {
     width: touch.min,
     height: touch.comfort,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
 });

@@ -17,23 +17,23 @@
  * { pickedDate, context }. The opener owns what the date means — the
  * picker never writes anything.
  */
-import { useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import dayjs from 'dayjs';
-import { ChevronLeft, ChevronRight } from 'lucide-react-native';
-import DatePicker from 'react-native-ui-datepicker';
-import type { DateType } from 'react-native-ui-datepicker';
-import { Button } from '../../../components/ui';
-import { colors, radius, spacing, typography } from '../../../theme';
-import ScreenHeader from '../offices/ScreenHeader';
+import { useState } from "react";
+import { ScrollView, StyleSheet, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import type { NativeStackScreenProps } from "@react-navigation/native-stack";
+import dayjs from "dayjs";
+import { ChevronLeft, ChevronRight } from "lucide-react-native";
+import DatePicker from "react-native-ui-datepicker";
+import type { DateType } from "react-native-ui-datepicker";
+import { Button } from "../../../components/ui";
+import { colors, radius, spacing, typography } from "../../../theme";
+import ScreenHeader from "../offices/ScreenHeader";
 import type {
   ApplyOnBehalfParams,
   LeaveApplyParams,
   RootStackParamList,
   TechnicianRootStackParamList,
-} from '../../../navigation/types';
+} from "../../../navigation/types";
 
 /**
  * Dual-stack registration (17-5): the picker is registered on BOTH the
@@ -47,17 +47,17 @@ import type {
  */
 type Props = NativeStackScreenProps<
   RootStackParamList & TechnicianRootStackParamList,
-  'DatePicker'
+  "DatePicker"
 >;
 
 /** The library's onChange hands a DateType (string | Dayjs | Date) —
  *  normalise to the app's YYYY-MM-DD without importing its dayjs. */
 function toIso(value: unknown): string | null {
   if (!value) return null;
-  if (typeof value === 'string') return value.slice(0, 10);
+  if (typeof value === "string") return value.slice(0, 10);
   const withFormat = value as { format?: (f: string) => string };
-  if (typeof withFormat.format === 'function') {
-    return withFormat.format('YYYY-MM-DD');
+  if (typeof withFormat.format === "function") {
+    return withFormat.format("YYYY-MM-DD");
   }
   if (value instanceof Date) {
     // The library emits a JS Date at LOCAL midnight of the tapped calendar
@@ -65,8 +65,8 @@ function toIso(value: unknown): string | null {
     // timezone behind UTC (device-found: tap 16 → 15 selected). Read the
     // local components.
     const y = value.getFullYear();
-    const m = String(value.getMonth() + 1).padStart(2, '0');
-    const d = String(value.getDate()).padStart(2, '0');
+    const m = String(value.getMonth() + 1).padStart(2, "0");
+    const d = String(value.getDate()).padStart(2, "0");
     return `${y}-${m}-${d}`;
   }
   return null;
@@ -83,7 +83,7 @@ export default function DatePickerScreen({ navigation, route }: Props) {
     // (the SelectTechniciansScreen pattern — React Navigation 7's plain
     // navigate would push a new screen instead of returning). The picker
     // never interprets the context — the opener owns what the date means.
-    if (returnTo === 'LeaveApply') {
+    if (returnTo === "LeaveApply") {
       // merge:true shallow-spreads these onto the route's existing params,
       // so `today` survives by being OMITTED (passing undefined would wipe
       // it) — React Navigation's types can't express that merge-partial,
@@ -91,41 +91,42 @@ export default function DatePickerScreen({ navigation, route }: Props) {
       // channel purely at the type level (the LeaveApply opener minted it
       // as 'from' | 'to'; it travels as a plain string through params).
       navigation.popTo(
-        'LeaveApply',
+        "LeaveApply",
         {
           pickedDate: selected,
-          context: context as LeaveApplyParams['context'],
+          context: context as LeaveApplyParams["context"],
         } as LeaveApplyParams,
-        { merge: true },
+        { merge: true }
       );
-    } else if (returnTo === 'ApplyOnBehalf') {
+    } else if (returnTo === "ApplyOnBehalf") {
       // Same channel for the owner's on-behalf form (17-6 review P1): the
       // identity params (employeeId/employeeName/officeName) survive the
       // shallow merge by being omitted, exactly like `today` above.
       navigation.popTo(
-        'ApplyOnBehalf',
+        "ApplyOnBehalf",
         {
           pickedDate: selected,
-          context: context as ApplyOnBehalfParams['context'],
+          context: context as ApplyOnBehalfParams["context"],
         } as ApplyOnBehalfParams,
-        { merge: true },
+        { merge: true }
       );
     } else {
       navigation.popTo(
-        'AttendanceEnrolments',
+        "AttendanceEnrolments",
         { pickedDate: selected, context },
-        { merge: true },
+        { merge: true }
       );
     }
   };
 
   return (
-    <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
+    <SafeAreaView style={styles.root} edges={["top", "bottom"]}>
       <ScreenHeader title={title} onBack={() => navigation.goBack()} />
 
       <ScrollView
         contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}>
+        showsVerticalScrollIndicator={false}
+      >
         <DatePicker
           mode="single"
           date={selected ? dayjs(selected) : undefined}
@@ -152,12 +153,12 @@ export default function DatePickerScreen({ navigation, route }: Props) {
             day_cell: { paddingVertical: 2 },
             day: { borderRadius: radius.sm },
             day_label: { color: colors.textStrong },
-            today_label: { color: colors.primary, fontWeight: '700' },
+            today_label: { color: colors.primary, fontWeight: "700" },
             selected: {
               backgroundColor: colors.primary,
               borderRadius: radius.sm,
             },
-            selected_label: { color: colors.onPrimary, fontWeight: '700' },
+            selected_label: { color: colors.onPrimary, fontWeight: "700" },
             disabled_label: { color: colors.textMuted, opacity: 0.5 },
           }}
         />
@@ -166,7 +167,7 @@ export default function DatePickerScreen({ navigation, route }: Props) {
       {/* Pinned confirm — enabled once a date is selected. */}
       <View style={styles.footer}>
         <Button onPress={confirm} disabled={!selected} fullWidth>
-          {selected ? `Set ${formatShort(selected)}` : 'Pick a date'}
+          {selected ? `Set ${formatShort(selected)}` : "Pick a date"}
         </Button>
       </View>
     </SafeAreaView>
@@ -176,7 +177,7 @@ export default function DatePickerScreen({ navigation, route }: Props) {
 /** Compact button label — "Set 3 Oct" reads faster than the long form. */
 function formatShort(iso: string): string {
   const d = new Date(`${iso}T00:00:00`);
-  return d.toLocaleString('en-US', { day: 'numeric', month: 'short' });
+  return d.toLocaleString("en-US", { day: "numeric", month: "short" });
 }
 
 const styles = StyleSheet.create({

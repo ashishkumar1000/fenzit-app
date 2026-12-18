@@ -16,8 +16,8 @@
  * Presentational only — the screen owns the hooks and the sheet wiring.
  * Split out to keep `WeeklyOffScreen.tsx` under the ~300-line file limit.
  */
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Plus } from 'lucide-react-native';
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Plus } from "lucide-react-native";
 import {
   Button,
   Card,
@@ -25,13 +25,13 @@ import {
   InlineError,
   InlineNotice,
   Skeleton,
-} from '../../../components/ui';
-import { colors, palette, radius, spacing, typography } from '../../../theme';
-import type { WeeklyOffOverrideResponse } from '../../../services';
+} from "../../../components/ui";
+import { colors, palette, radius, spacing, typography } from "../../../theme";
+import type { WeeklyOffOverrideResponse } from "../../../services";
 import WeeklyOffCardBackdrop, {
   WEEKLY_OFF_BACKDROP_WIDTH,
-} from './WeeklyOffCardBackdrop';
-import { WeeklyOffOverrideRow } from './WeeklyOffOverrideRow';
+} from "./WeeklyOffCardBackdrop";
+import { WeeklyOffOverrideRow } from "./WeeklyOffOverrideRow";
 
 export type WeeklyOffOverridesSectionProps = {
   overrides: WeeklyOffOverrideResponse[];
@@ -84,7 +84,8 @@ export function WeeklyOffOverridesSection({
               styles.addPill,
               addDisabled && styles.addPillDisabled,
               pressed && !addDisabled && styles.addPillPressed,
-            ]}>
+            ]}
+          >
             <Plus size={16} color={colors.primary} strokeWidth={2.5} />
             <Text style={styles.addPillText}>Set Off</Text>
           </Pressable>
@@ -125,12 +126,8 @@ export function WeeklyOffOverridesSection({
             Retry
           </Button>
         </View>
-      ) : !hasLoaded ? (
-        // Not loading, no error, nothing loaded yet — the first fetch has
-        // not produced a result. Render nothing rather than an empty state
-        // the data cannot back.
-        null
-      ) : overrides.length === 0 ? (
+      ) : !hasLoaded ? null : overrides // the data cannot back. // not produced a result. Render nothing rather than an empty state // Not loading, no error, nothing loaded yet — the first fetch has
+        .length === 0 ? (
         <Text style={styles.emptyText}>
           No employee-wise weekly offs yet. Everyone follows the "For everyone"
           weekly off above.
@@ -146,7 +143,7 @@ export function WeeklyOffOverridesSection({
           ))}
           <Text style={styles.footer}>
             {overrides.length === 1
-              ? '1 employee has a different weekly off'
+              ? "1 employee has a different weekly off"
               : `${overrides.length} employees have a different weekly off`}
           </Text>
         </>
@@ -170,12 +167,12 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primarySoft,
   },
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     // Large system fonts: the Set Off button drops below the title instead
     // of running off the card.
-    flexWrap: 'wrap',
+    flexWrap: "wrap",
     gap: spacing.s2,
   },
   skeleton: {
@@ -190,12 +187,12 @@ const styles = StyleSheet.create({
   emptyText: {
     ...typography.body,
     color: colors.textMuted,
-    textAlign: 'center',
+    textAlign: "center",
     paddingVertical: spacing.s4,
   },
   addPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
     paddingVertical: spacing.s2,
     paddingHorizontal: spacing.s4,

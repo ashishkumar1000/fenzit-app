@@ -5,9 +5,15 @@
  * The value is announced to screen readers on every change ("Radius,
  * 100 metres") and the circle redraws live — no preview step (UX-DR3).
  */
-import { AccessibilityInfo, Pressable, StyleSheet, Text, View } from 'react-native';
-import { Minus, Plus } from 'lucide-react-native';
-import { colors, radius, spacing, typography } from '../../../theme';
+import {
+  AccessibilityInfo,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import { Minus, Plus } from "lucide-react-native";
+import { colors, radius, spacing, typography } from "../../../theme";
 
 export const RADIUS_MIN_M = 50;
 export const RADIUS_MAX_M = 1000;
@@ -40,7 +46,11 @@ export default function RadiusStepper({ radiusM, onChange }: Props) {
           accessibilityState={{ disabled: radiusM <= RADIUS_MIN_M }}
           disabled={radiusM <= RADIUS_MIN_M}
           onPress={() => apply(radiusM - STEP_M)}
-          style={({ pressed }) => [styles.stepButton, pressed && styles.pressed]}>
+          style={({ pressed }) => [
+            styles.stepButton,
+            pressed && styles.pressed,
+          ]}
+        >
           <Minus size={18} color={colors.textStrong} strokeWidth={2} />
         </Pressable>
         <View style={styles.readout}>
@@ -53,7 +63,11 @@ export default function RadiusStepper({ radiusM, onChange }: Props) {
           accessibilityState={{ disabled: radiusM >= RADIUS_MAX_M }}
           disabled={radiusM >= RADIUS_MAX_M}
           onPress={() => apply(radiusM + STEP_M)}
-          style={({ pressed }) => [styles.stepButton, pressed && styles.pressed]}>
+          style={({ pressed }) => [
+            styles.stepButton,
+            pressed && styles.pressed,
+          ]}
+        >
           <Plus size={18} color={colors.textStrong} strokeWidth={2} />
         </Pressable>
       </View>
@@ -69,12 +83,14 @@ export default function RadiusStepper({ radiusM, onChange }: Props) {
               styles.preset,
               preset === radiusM && styles.presetActive,
               pressed && styles.pressed,
-            ]}>
+            ]}
+          >
             <Text
               style={[
                 styles.presetText,
                 preset === radiusM && styles.presetTextActive,
-              ]}>
+              ]}
+            >
               {preset} m
             </Text>
           </Pressable>
@@ -86,9 +102,9 @@ export default function RadiusStepper({ radiusM, onChange }: Props) {
 
 const styles = StyleSheet.create({
   stepperRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
     gap: spacing.s4,
   },
   stepButton: {
@@ -98,14 +114,14 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.borderSubtle,
     backgroundColor: colors.surfaceCard,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   pressed: {
     opacity: 0.7,
   },
   readout: {
-    alignItems: 'center',
+    alignItems: "center",
     minWidth: 110,
   },
   readoutValue: {
@@ -117,8 +133,8 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
   },
   presetsRow: {
-    flexDirection: 'row',
-    justifyContent: 'center',
+    flexDirection: "row",
+    justifyContent: "center",
     gap: spacing.s2,
     marginTop: spacing.s3,
   },
@@ -129,8 +145,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.s3,
     // The 44px touch-target floor (the stepper buttons are 44×44 too).
     height: 44,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     backgroundColor: colors.surfaceCard,
   },
   presetActive: {
@@ -139,7 +155,7 @@ const styles = StyleSheet.create({
   },
   presetText: {
     ...typography.caption,
-    fontWeight: '600',
+    fontWeight: "600",
     color: colors.textMuted,
   },
   presetTextActive: {

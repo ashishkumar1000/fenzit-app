@@ -7,9 +7,9 @@
  * no second office source: the sheet keeps its own per-presentation
  * fetch, so a stale pill can never hide a newly added office for long).
  */
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Building2, ChevronDown } from 'lucide-react-native';
-import { colors, radius, spacing, touch, typography } from '../../../theme';
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Building2, ChevronDown } from "lucide-react-native";
+import { colors, radius, spacing, touch, typography } from "../../../theme";
 
 export function WorkspaceSelector({
   label,
@@ -27,7 +27,8 @@ export function WorkspaceSelector({
       accessibilityRole="button"
       accessibilityLabel={`Filter by office, currently ${label}`}
       onPress={onPress}
-      style={({ pressed }) => [styles.card, pressed && { opacity: 0.85 }]}>
+      style={({ pressed }) => [styles.card, pressed && { opacity: 0.85 }]}
+    >
       <View style={styles.iconChip}>
         <Building2 size={20} color={colors.primary} strokeWidth={2} />
       </View>
@@ -41,7 +42,7 @@ export function WorkspaceSelector({
       {officesCount !== null ? (
         <View style={styles.sitesPill}>
           <Text style={[styles.sitesText, { color: colors.status.leave.fg }]}>
-            {officesCount === 1 ? '1 office' : `${officesCount} offices`}
+            {officesCount === 1 ? "1 office" : `${officesCount} offices`}
           </Text>
         </View>
       ) : null}
@@ -52,8 +53,8 @@ export function WorkspaceSelector({
 
 const styles = StyleSheet.create({
   card: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s3,
     minHeight: touch.min + 8,
     borderWidth: 1,
@@ -68,8 +69,8 @@ const styles = StyleSheet.create({
     height: 40,
     borderRadius: radius.md,
     backgroundColor: colors.status.progress.bg,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   texts: {
     // no gap — the eyebrow sits tight above its selection

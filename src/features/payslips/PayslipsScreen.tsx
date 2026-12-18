@@ -15,26 +15,21 @@
  * anything off membershipId/runId; own-payslip-only is the API's
  * enforcement, never assumed here).
  */
-import { useCallback } from 'react';
-import {
-  FlatList,
-  RefreshControl,
-  StyleSheet,
-  View,
-} from 'react-native';
-import { Receipt } from 'lucide-react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { useFocusEffect } from '@react-navigation/native';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Button, EmptyState, InlineError, Skeleton } from '../../components/ui';
-import { colors, spacing } from '../../theme';
-import type { PayslipView } from '../../services';
-import type { TechnicianRootStackParamList } from '../../navigation/types';
-import ScreenHeader from '../attendance/offices/ScreenHeader';
-import { PayslipRow } from './PayslipRow';
-import { useMyPayslips } from './useMyPayslips';
+import { useCallback } from "react";
+import { FlatList, RefreshControl, StyleSheet, View } from "react-native";
+import { Receipt } from "lucide-react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useFocusEffect } from "@react-navigation/native";
+import type { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { Button, EmptyState, InlineError, Skeleton } from "../../components/ui";
+import { colors, spacing } from "../../theme";
+import type { PayslipView } from "../../services";
+import type { TechnicianRootStackParamList } from "../../navigation/types";
+import ScreenHeader from "../attendance/offices/ScreenHeader";
+import { PayslipRow } from "./PayslipRow";
+import { useMyPayslips } from "./useMyPayslips";
 
-type Props = NativeStackScreenProps<TechnicianRootStackParamList, 'MyPayslips'>;
+type Props = NativeStackScreenProps<TechnicianRootStackParamList, "MyPayslips">;
 
 export default function PayslipsScreen({ navigation }: Props) {
   const { payslips, isLoading, isRefreshing, error, load, refresh } =
@@ -43,18 +38,18 @@ export default function PayslipsScreen({ navigation }: Props) {
   useFocusEffect(
     useCallback(() => {
       load();
-    }, [load]),
+    }, [load])
   );
 
   const openDetail = useCallback(
     (item: PayslipView) => {
-      navigation.navigate('MyPayslipDetail', { month: item.month });
+      navigation.navigate("MyPayslipDetail", { month: item.month });
     },
-    [navigation],
+    [navigation]
   );
 
   return (
-    <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
+    <SafeAreaView style={styles.root} edges={["top", "bottom"]}>
       <ScreenHeader title="Payslips" onBack={() => navigation.goBack()} />
       {isLoading ? (
         <View style={styles.body}>
@@ -70,7 +65,9 @@ export default function PayslipsScreen({ navigation }: Props) {
       ) : payslips.length === 0 ? (
         <View style={styles.body}>
           <EmptyState
-            icon={<Receipt size={22} color={colors.textMuted} strokeWidth={2} />}
+            icon={
+              <Receipt size={22} color={colors.textMuted} strokeWidth={2} />
+            }
             title="No payslips yet"
             description="Yours will appear here after payroll runs."
           />
@@ -79,8 +76,10 @@ export default function PayslipsScreen({ navigation }: Props) {
         <FlatList
           contentContainerStyle={styles.list}
           data={payslips}
-          keyExtractor={item => item.month}
-          renderItem={({ item }) => <PayslipRow item={item} onPress={openDetail} />}
+          keyExtractor={(item) => item.month}
+          renderItem={({ item }) => (
+            <PayslipRow item={item} onPress={openDetail} />
+          )}
           ListHeaderComponent={
             error ? (
               /* Refresh failed with rows on screen — banner above the kept

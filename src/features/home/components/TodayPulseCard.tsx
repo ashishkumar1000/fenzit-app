@@ -10,20 +10,41 @@
  * — react-native-svg is already a dependency) and translucent chips (the
  * dashboard's on-primary tints).
  */
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { GradientSurface } from '../../../components/ui';
-import { colors, radius, spacing, typography } from '../../../theme';
-import { checkedInPct } from '../../attendance/dashboard/dashboardModel';
-import type { TodayPulse } from '../useTodayPulse';
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { GradientSurface } from "../../../components/ui";
+import { colors, radius, spacing, typography } from "../../../theme";
+import { checkedInPct } from "../../attendance/dashboard/dashboardModel";
+import type { TodayPulse } from "../useTodayPulse";
 
-const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const WEEKDAYS = [
+  "Sunday",
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+];
+const MONTHS = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+];
 
 /** "2026-10-24" → "Saturday, Oct 24" (parsed by parts — no timezone shift). */
 export function formatPulseDate(ymd: string): string {
-  const [y, m, d] = ymd.split('-').map(Number);
+  const [y, m, d] = ymd.split("-").map(Number);
   const date = new Date(y, m - 1, d);
-  if (Number.isNaN(date.getTime())) return '';
+  if (Number.isNaN(date.getTime())) return "";
   return `${WEEKDAYS[date.getDay()]}, ${MONTHS[m - 1]} ${d}`;
 }
 
@@ -32,7 +53,7 @@ export function formatPulseDate(ymd: string): string {
 const LABEL_FONT_CAP = 1.3;
 const VALUE_FONT_CAP = 1.5;
 
-type Ready = Extract<TodayPulse, { status: 'ready' }>;
+type Ready = Extract<TodayPulse, { status: "ready" }>;
 
 type Props = { pulse: Ready; onPress: () => void };
 
@@ -42,36 +63,43 @@ export function TodayPulseCard({ pulse, onPress }: Props) {
   // exact progress, always (owner: the pulse never inflates).
   const pct = checkedInPct(counts) ?? 0;
   const chips = [
-    { label: 'Present', value: counts.checkedIn },
-    { label: 'Not in yet', value: counts.notCheckedIn },
-    { label: 'On leave', value: counts.onLeave },
-    { label: 'Late', value: counts.late },
+    { label: "Present", value: counts.checkedIn },
+    { label: "Not in yet", value: counts.notCheckedIn },
+    { label: "On leave", value: counts.onLeave },
+    { label: "Late", value: counts.late },
   ];
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`Attendance today. ${chips.map(c => `${c.label} ${c.value}`).join(', ')}. Tap to open attendance`}
+      accessibilityLabel={`Attendance today. ${chips.map((c) => `${c.label} ${c.value}`).join(", ")}. Tap to open attendance`}
       onPress={onPress}
-      style={({ pressed }) => pressed && styles.pressed}>
+      style={({ pressed }) => pressed && styles.pressed}
+    >
       <GradientSurface style={styles.card}>
-      <View style={styles.top}>
-        <View style={styles.titles}>
-          <Text style={styles.date}>{formatPulseDate(date)}</Text>
-          <Text style={styles.title}>Attendance today</Text>
-        </View>
-        <Text style={styles.pct}>{`${pct}%`}</Text>
-      </View>
-      <View style={styles.divider} />
-      <View style={styles.chips}>
-        {chips.map(chip => (
-          <View key={chip.label} style={styles.chip}>
-            <Text style={styles.value} maxFontSizeMultiplier={VALUE_FONT_CAP}>{chip.value}</Text>
-            <Text style={styles.label} numberOfLines={2} maxFontSizeMultiplier={LABEL_FONT_CAP}>
-              {chip.label}
-            </Text>
+        <View style={styles.top}>
+          <View style={styles.titles}>
+            <Text style={styles.date}>{formatPulseDate(date)}</Text>
+            <Text style={styles.title}>Attendance today</Text>
           </View>
-        ))}
-      </View>
+          <Text style={styles.pct}>{`${pct}%`}</Text>
+        </View>
+        <View style={styles.divider} />
+        <View style={styles.chips}>
+          {chips.map((chip) => (
+            <View key={chip.label} style={styles.chip}>
+              <Text style={styles.value} maxFontSizeMultiplier={VALUE_FONT_CAP}>
+                {chip.value}
+              </Text>
+              <Text
+                style={styles.label}
+                numberOfLines={2}
+                maxFontSizeMultiplier={LABEL_FONT_CAP}
+              >
+                {chip.label}
+              </Text>
+            </View>
+          ))}
+        </View>
       </GradientSurface>
     </Pressable>
   );
@@ -86,9 +114,9 @@ const styles = StyleSheet.create({
     opacity: 0.92,
   },
   top: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "flex-end",
+    justifyContent: "space-between",
     gap: spacing.s3,
   },
   titles: {
@@ -112,12 +140,12 @@ const styles = StyleSheet.create({
     backgroundColor: colors.onPrimarySoft,
   },
   chips: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: spacing.s2,
   },
   chip: {
     flex: 1,
-    alignItems: 'center',
+    alignItems: "center",
     gap: spacing.s1,
     paddingVertical: spacing.s3,
     paddingHorizontal: spacing.s1,
@@ -130,7 +158,7 @@ const styles = StyleSheet.create({
   },
   label: {
     flexShrink: 1,
-    textAlign: 'center',
+    textAlign: "center",
     ...typography.caption,
     color: colors.onPrimaryFaint,
   },

@@ -7,23 +7,23 @@
  * as its raw value — never crash, never render `undefined`.
  */
 
-import type { StatusKey } from '../../theme';
-import type { WorkflowTemplate } from '../../services';
+import type { StatusKey } from "../../theme";
+import type { WorkflowTemplate } from "../../services";
 
 const LABELS: Record<string, string> = {
-  job_created: 'Job created',
-  job_reassigned: 'Reassigned to another employee',
-  job_cancelled: 'Job cancelled',
-  conflict_resolved: 'Sent a saved update',
+  job_created: "Job created",
+  job_reassigned: "Reassigned to another employee",
+  job_cancelled: "Job cancelled",
+  conflict_resolved: "Sent a saved update",
   // Epic 22 — the employee-created-job lifecycle. Plain words; the header
   // chip and the timeline rows both render through here, so a raw key can
   // never reach the screen.
-  job_submitted: 'Submitted for approval',
-  job_approved: 'Approved',
-  job_rejected: 'Rejected',
+  job_submitted: "Submitted for approval",
+  job_approved: "Approved",
+  job_rejected: "Rejected",
   // The owner's edit row — the timeline label; its per-field values render
   // through editHistoryModel.ts (CAP-6).
-  job_edited: 'Changed by owner',
+  job_edited: "Changed by owner",
 };
 
 export const eventLabel = (t: string) => LABELS[t] ?? t;
@@ -39,14 +39,14 @@ export const eventLabel = (t: string) => LABELS[t] ?? t;
 export function eventStatusKey(eventType: string): StatusKey {
   // Guard against null/undefined eventType (API contract violation, but
   // safe) — same rule `resolveEventLabel` applies.
-  if (!eventType) return 'neutral';
-  if (eventType === 'step_completed') return 'done';
-  if (eventType === 'job_cancelled') return 'cancelled';
-  if (eventType === 'job_approved') return 'done';
-  if (eventType === 'job_rejected') return 'rejected';
-  if (eventType === 'job_submitted') return 'pendingApproval';
-  if (eventType.startsWith('step_')) return 'progress';
-  return 'neutral';
+  if (!eventType) return "neutral";
+  if (eventType === "step_completed") return "done";
+  if (eventType === "job_cancelled") return "cancelled";
+  if (eventType === "job_approved") return "done";
+  if (eventType === "job_rejected") return "rejected";
+  if (eventType === "job_submitted") return "pendingApproval";
+  if (eventType.startsWith("step_")) return "progress";
+  return "neutral";
 }
 
 /**
@@ -58,22 +58,22 @@ export function eventStatusKey(eventType: string): StatusKey {
  */
 export function resolveEventLabel(
   eventType: string,
-  workflowTemplate?: WorkflowTemplate | null,
+  workflowTemplate?: WorkflowTemplate | null
 ): string {
   // Guard against null/undefined eventType (API contract violation, but safe).
   if (!eventType) return eventType;
 
   // Non-step events get the standard lookup.
-  if (!eventType.startsWith('step_')) {
+  if (!eventType.startsWith("step_")) {
     return eventLabel(eventType);
   }
 
   // Step events: extract the key (e.g., 'step_on_my_way' → 'on_my_way').
-  const stepKey = eventType.replace(/^step_/, '');
+  const stepKey = eventType.replace(/^step_/, "");
 
   // Look up the step in the template if available.
   if (workflowTemplate?.steps) {
-    const step = workflowTemplate.steps.find(s => s.key === stepKey);
+    const step = workflowTemplate.steps.find((s) => s.key === stepKey);
     if (step?.label) {
       return step.label;
     }

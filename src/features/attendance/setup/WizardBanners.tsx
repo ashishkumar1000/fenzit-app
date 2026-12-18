@@ -11,10 +11,10 @@
  *    tri-state contract): only the surfaces the current step actually
  *    reads announce their refetch failure, over the still-rendered rows.
  */
-import { View, StyleSheet } from 'react-native';
-import { Button, InlineError } from '../../../components/ui';
-import { spacing } from '../../../theme';
-import type { ApiError, SetupStep } from '../../../services';
+import { View, StyleSheet } from "react-native";
+import { Button, InlineError } from "../../../components/ui";
+import { spacing } from "../../../theme";
+import type { ApiError, SetupStep } from "../../../services";
 
 /** One data surface's stale-banner inputs. */
 export interface WizardSurfaceState {
@@ -39,12 +39,15 @@ type Props = {
 
 /** Which surfaces each step's summary reads — a failed refetch only
  *  announces itself where its rows are on screen. */
-const STEP_SURFACES: Record<SetupStep, Array<'offices' | 'weeklyOff' | 'holidays' | 'roster'>> = {
-  offices: ['offices'],
-  timings: ['offices'], // legacy marker, shows the offices step
-  weekly_off: ['weeklyOff'],
-  holidays: ['holidays'],
-  employees: ['offices', 'roster'],
+const STEP_SURFACES: Record<
+  SetupStep,
+  Array<"offices" | "weeklyOff" | "holidays" | "roster">
+> = {
+  offices: ["offices"],
+  timings: ["offices"], // legacy marker, shows the offices step
+  weekly_off: ["weeklyOff"],
+  holidays: ["holidays"],
+  employees: ["offices", "roster"],
 };
 
 export function WizardBanners({
@@ -64,7 +67,8 @@ export function WizardBanners({
             variant="secondary"
             size="sm"
             onPress={onRetryAdvance}
-            disabled={isAdvancing}>
+            disabled={isAdvancing}
+          >
             Retry
           </Button>
         </View>
@@ -93,7 +97,7 @@ const styles = StyleSheet.create({
  *  (for example, an employee who has not signed in yet) is shown after the
  *  header, so the owner knows what to fix. */
 function completionFailureText(error: ApiError): string {
-  if (error.code === 'ATTENDANCE_SETUP_INCOMPLETE' && error.message) {
+  if (error.code === "ATTENDANCE_SETUP_INCOMPLETE" && error.message) {
     return `Attendance couldn't be enabled yet. ${error.message}`;
   }
   return "Attendance couldn't be enabled yet. Try again.";

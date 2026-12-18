@@ -21,15 +21,15 @@
  * (idempotent). Failures surface as the row's own banner and the row keeps
  * its pre-write server state (per-row retry = toggle again).
  */
-import { useState } from 'react';
+import { useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
   StyleSheet,
   Text,
   View,
-} from 'react-native';
-import { Info, Search, Users, XCircle } from 'lucide-react-native';
+} from "react-native";
+import { Info, Search, Users, XCircle } from "lucide-react-native";
 import {
   Avatar,
   Button,
@@ -40,12 +40,12 @@ import {
   Input,
   Skeleton,
   Switch,
-} from '../../../components/ui';
-import { colors, palette, radius, spacing, typography } from '../../../theme';
-import type { ApiError, EnrolmentOverview } from '../../../services';
-import type { Office } from '../../../types/office';
-import { enrolmentCoversToday } from './wizardModel';
-import { OfficePickerSheet } from '../enrolments/OfficePickerSheet';
+} from "../../../components/ui";
+import { colors, palette, radius, spacing, typography } from "../../../theme";
+import type { ApiError, EnrolmentOverview } from "../../../services";
+import type { Office } from "../../../types/office";
+import { enrolmentCoversToday } from "./wizardModel";
+import { OfficePickerSheet } from "../enrolments/OfficePickerSheet";
 
 type Props = {
   roster: EnrolmentOverview[];
@@ -84,7 +84,7 @@ export function EmployeesStep({
   // the DELETE fires only after the shared ConfirmDialog confirms).
   const [disableAskId, setDisableAskId] = useState<string | null>(null);
   // The search narrows the roster by name (the mockup's "Search employees").
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState("");
 
   if (isLoading && !hasLoaded) {
     // First load: a roster-shaped shimmer, labelled (the 19-5 idiom); the
@@ -108,7 +108,7 @@ export function EmployeesStep({
   }
 
   const shown = roster.filter((row) =>
-    row.employeeName.toLowerCase().includes(query.trim().toLowerCase()),
+    row.employeeName.toLowerCase().includes(query.trim().toLowerCase())
   );
   // How many of the shown rows cannot be switched on right now (invited —
   // the database refuses them — or a future start): the amber count tag.
@@ -116,7 +116,7 @@ export function EmployeesStep({
     const coversToday = enrolmentCoversToday(row, today);
     return (
       !coversToday &&
-      (row.memberStatus === 'invited' || row.attendanceStartDate !== null)
+      (row.memberStatus === "invited" || row.attendanceStartDate !== null)
     );
   }).length;
 
@@ -134,7 +134,7 @@ export function EmployeesStep({
       row.attendanceStartDate !== null && !enrolmentCoversToday(row, today);
     if (nextValue && upcoming) return;
     // Invited people cannot be tracked yet: never open the picker or enable them.
-    if (nextValue && row.memberStatus === 'invited') return;
+    if (nextValue && row.memberStatus === "invited") return;
     if (!nextValue) {
       setDisableAskId(row.employeeId);
       return;
@@ -165,21 +165,38 @@ export function EmployeesStep({
       !coversToday && row.attendanceStartDate !== null
         ? row.attendanceStartDate
         : null;
-    if (row.memberStatus === 'invited' && !coversToday) {
-      return { text: "Hasn't signed in yet", bg: palette.amber50, fg: palette.amber700, dot: palette.amber500 };
+    if (row.memberStatus === "invited" && !coversToday) {
+      return {
+        text: "Hasn't signed in yet",
+        bg: palette.amber50,
+        fg: palette.amber700,
+        dot: palette.amber500,
+      };
     }
     if (coversToday) {
       return {
-        text: row.officeId ? `${row.officeName ?? 'Office'} assigned` : 'No office assigned',
+        text: row.officeId
+          ? `${row.officeName ?? "Office"} assigned`
+          : "No office assigned",
         bg: palette.green50,
         fg: palette.green700,
         dot: palette.green500,
       };
     }
     if (upcomingStart !== null) {
-      return { text: `Starts ${upcomingStart}`, bg: palette.blue50, fg: palette.blue700, dot: palette.blue500 };
+      return {
+        text: `Starts ${upcomingStart}`,
+        bg: palette.blue50,
+        fg: palette.blue700,
+        dot: palette.blue500,
+      };
     }
-    return { text: 'Not tracking attendance', bg: palette.gray100, fg: palette.gray600, dot: palette.gray400 };
+    return {
+      text: "Not tracking attendance",
+      bg: palette.gray100,
+      fg: palette.gray600,
+      dot: palette.gray400,
+    };
   }
 
   const renderRow = ({ item: row }: { item: EnrolmentOverview }) => {
@@ -193,18 +210,23 @@ export function EmployeesStep({
         ? row.attendanceStartDate
         : null;
     // Invited people have not signed in yet; the database refuses them.
-    const notSignedIn = row.memberStatus === 'invited';
+    const notSignedIn = row.memberStatus === "invited";
     const chip = chipFor(row);
     // Rows that cannot be enabled yet (invited, or a future start) render
     // dimmed — easy to scan past (owner ruling 2026-10-23).
-    const cannotEnable = upcomingStart !== null || (notSignedIn && !coversToday);
+    const cannotEnable =
+      upcomingStart !== null || (notSignedIn && !coversToday);
     return (
       // The row is a COLUMN: the write-failure banner gets the full width
       // BELOW the row line — inside the row's flex it would squeeze into
       // the sliver right of the switch (review finding 2026-10-23).
       <View>
         <View style={[styles.row, cannotEnable && styles.rowDisabled]}>
-          <Avatar name={row.employeeName} uri={row.avatarUrl ?? null} size="md" />
+          <Avatar
+            name={row.employeeName}
+            uri={row.avatarUrl ?? null}
+            size="md"
+          />
           <View style={styles.rowText}>
             <View style={styles.nameLine}>
               <Text style={styles.rowName}>{row.employeeName}</Text>
@@ -217,7 +239,10 @@ export function EmployeesStep({
             {chip ? (
               <View style={[styles.chip, { backgroundColor: chip.bg }]}>
                 <View style={[styles.chipDot, { backgroundColor: chip.dot }]} />
-                <Text style={[styles.chipText, { color: chip.fg }]} numberOfLines={1}>
+                <Text
+                  style={[styles.chipText, { color: chip.fg }]}
+                  numberOfLines={1}
+                >
                   {chip.text}
                 </Text>
               </View>
@@ -258,19 +283,23 @@ export function EmployeesStep({
           value={query}
           onChangeText={setQuery}
           placeholder="Search employees..."
-          leadingIcon={<Search size={18} color={colors.textMuted} strokeWidth={2} />}
+          leadingIcon={
+            <Search size={18} color={colors.textMuted} strokeWidth={2} />
+          }
         />
       ) : null}
 
       <View style={styles.countRow}>
         <View style={styles.countTag}>
           <Text style={styles.countTagText}>
-            {`${shown.length} ${shown.length === 1 ? 'Member' : 'Members'} found`}
+            {`${shown.length} ${shown.length === 1 ? "Member" : "Members"} found`}
           </Text>
         </View>
         {notEnabledCount > 0 ? (
           <View style={styles.warnTag}>
-            <Text style={styles.warnTagText}>{`${notEnabledCount} not enabled`}</Text>
+            <Text
+              style={styles.warnTagText}
+            >{`${notEnabledCount} not enabled`}</Text>
           </View>
         ) : null}
       </View>
@@ -283,12 +312,14 @@ export function EmployeesStep({
           ItemSeparatorComponent={() => <View style={styles.separator} />}
           ListEmptyComponent={
             <EmptyState
-              icon={<Users size={24} color={colors.primary} strokeWidth={1.5} />}
-              title={query ? 'No one matches' : 'Invite employees first'}
+              icon={
+                <Users size={24} color={colors.primary} strokeWidth={1.5} />
+              }
+              title={query ? "No one matches" : "Invite employees first"}
               description={
                 query
-                  ? 'No team member matches that search.'
-                  : 'Your team roster is empty. Invite employees from the Home tab, then return here to switch on tracking.'
+                  ? "No team member matches that search."
+                  : "Your team roster is empty. Invite employees from the Home tab, then return here to switch on tracking."
               }
             />
           }
@@ -315,8 +346,8 @@ export function EmployeesStep({
 
       <ConfirmDialog
         visible={disableRow != null}
-        title={`Turn off tracking for ${disableRow?.employeeName ?? ''}?`}
-        message={`${disableRow?.employeeName ?? ''} will not be able to check in for attendance. Any scheduled office move for them is also cancelled. You can turn it back on later.`}
+        title={`Turn off tracking for ${disableRow?.employeeName ?? ""}?`}
+        message={`${disableRow?.employeeName ?? ""} will not be able to check in for attendance. Any scheduled office move for them is also cancelled. You can turn it back on later.`}
         confirmLabel="Turn off tracking"
         confirmVariant="danger"
         icon={<XCircle size={20} color={colors.danger} strokeWidth={2} />}
@@ -341,13 +372,13 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.s8,
   },
   countRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
     gap: spacing.s2,
   },
   countTag: {
-    alignSelf: 'flex-start',
+    alignSelf: "flex-start",
     backgroundColor: colors.primarySoft,
     borderRadius: radius.sm,
     paddingHorizontal: spacing.s2,
@@ -359,7 +390,7 @@ const styles = StyleSheet.create({
     color: colors.primary,
   },
   warnTag: {
-    alignSelf: 'flex-start',
+    alignSelf: "flex-start",
     backgroundColor: colors.status.warning.bg,
     borderRadius: radius.sm,
     paddingHorizontal: spacing.s2,
@@ -372,12 +403,12 @@ const styles = StyleSheet.create({
   },
   groupCard: {
     flex: 1,
-    overflow: 'hidden',
+    overflow: "hidden",
     minHeight: 120,
   },
   row: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s3,
     paddingHorizontal: spacing.s4,
     paddingVertical: spacing.s3,
@@ -390,18 +421,18 @@ const styles = StyleSheet.create({
   // Name + phone sit inline and WRAP to the next line when they grow —
   // never truncate and never overflow the row (owner ask 2026-10-23).
   nameLine: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
     gap: spacing.s1,
   },
   rowName: {
     ...typography.body,
-    fontWeight: '600',
+    fontWeight: "600",
     color: colors.textStrong,
   },
   phoneTag: {
-    alignSelf: 'flex-start',
+    alignSelf: "flex-start",
     backgroundColor: palette.gray100,
     borderRadius: radius.sm,
     paddingHorizontal: spacing.s2,
@@ -412,9 +443,9 @@ const styles = StyleSheet.create({
     color: palette.gray600,
   },
   chip: {
-    alignSelf: 'flex-start',
-    flexDirection: 'row',
-    alignItems: 'center',
+    alignSelf: "flex-start",
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s1,
     borderRadius: radius.sm,
     paddingHorizontal: spacing.s2,
@@ -440,8 +471,8 @@ const styles = StyleSheet.create({
     marginHorizontal: spacing.s4,
   },
   infoBanner: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
+    flexDirection: "row",
+    alignItems: "flex-start",
     gap: spacing.s2,
     backgroundColor: colors.primarySoft,
     borderRadius: radius.lg,

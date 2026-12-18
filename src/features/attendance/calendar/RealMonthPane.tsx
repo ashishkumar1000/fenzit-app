@@ -33,21 +33,15 @@
  * aging into correctability appears without a remount (the useCheckInOut
  * AppState idiom).
  */
-import { useEffect } from 'react';
-import {
-  AppState,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
-import { ChevronLeft, ChevronRight } from 'lucide-react-native';
-import { Button, InlineError, Skeleton } from '../../../components/ui';
-import { colors, fontSize, radius, spacing, weight } from '../../../theme';
-import type { DayStatusRow } from '../../../services/resources/attendanceDayStatus';
-import { useMonthStatuses } from './useMonthStatuses';
-import { MonthCalendar } from './MonthCalendar';
-import { monthTitle } from '../monthly/monthlyModel';
+import { useEffect } from "react";
+import { AppState, Pressable, StyleSheet, Text, View } from "react-native";
+import { ChevronLeft, ChevronRight } from "lucide-react-native";
+import { Button, InlineError, Skeleton } from "../../../components/ui";
+import { colors, fontSize, radius, spacing, weight } from "../../../theme";
+import type { DayStatusRow } from "../../../services/resources/attendanceDayStatus";
+import { useMonthStatuses } from "./useMonthStatuses";
+import { MonthCalendar } from "./MonthCalendar";
+import { monthTitle } from "../monthly/monthlyModel";
 
 /** The parent's sheet inputs, reported up on every data change. 19-5 D6
  *  adds `loading`: the host suppresses day picks while a month load is in
@@ -82,9 +76,7 @@ export function RealMonthPane({
 }) {
   const month = useMonthStatuses({
     scope:
-      employeeId === undefined
-        ? { kind: 'me' }
-        : { kind: 'owner', employeeId },
+      employeeId === undefined ? { kind: "me" } : { kind: "owner", employeeId },
     yearMonth,
   });
 
@@ -102,8 +94,8 @@ export function RealMonthPane({
   // D1: the gate is refetch-fresh only — foreground refetches (some
   // environments' jest preset return no subscription, hence the ?).
   useEffect(() => {
-    const sub = AppState.addEventListener('change', appState => {
-      if (appState === 'active') void month.refresh();
+    const sub = AppState.addEventListener("change", (appState) => {
+      if (appState === "active") void month.refresh();
     });
     return () => sub?.remove();
   }, [month.refresh]);
@@ -112,7 +104,8 @@ export function RealMonthPane({
   // change, so the grid renders only when there are rows — or when the
   // month settled without error (an honest empty month's all-neutral
   // grid IS the calendar's own empty state).
-  const showGrid = month.data.size > 0 || (!month.loading && month.error == null);
+  const showGrid =
+    month.data.size > 0 || (!month.loading && month.error == null);
 
   return (
     <>
@@ -121,7 +114,8 @@ export function RealMonthPane({
           accessibilityRole="button"
           accessibilityLabel="Previous month"
           onPress={() => onShiftMonth(-1)}
-          style={styles.navButton}>
+          style={styles.navButton}
+        >
           <ChevronLeft size={20} color={colors.textBody} strokeWidth={2} />
         </Pressable>
         <Text style={styles.monthLabel}>{monthTitle(yearMonth)}</Text>
@@ -131,7 +125,8 @@ export function RealMonthPane({
           accessibilityState={{ disabled: nextDisabled }}
           disabled={nextDisabled}
           onPress={() => onShiftMonth(1)}
-          style={[styles.navButton, nextDisabled && styles.navDisabled]}>
+          style={[styles.navButton, nextDisabled && styles.navDisabled]}
+        >
           {/* Travel-bound arrow reads disabled — the DS's dimmed posture
               (Button's disabled = opacity 0.5), not a full-colour chevron. */}
           <ChevronRight
@@ -170,16 +165,16 @@ export function RealMonthPane({
 
 const styles = StyleSheet.create({
   navRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
   },
   navButton: {
     width: 44,
     height: 44,
     borderRadius: radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     backgroundColor: colors.surfaceCard,
     borderWidth: 1,
     borderColor: colors.borderDefault,

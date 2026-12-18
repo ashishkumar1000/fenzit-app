@@ -15,7 +15,7 @@
  * refresh over populated rows says so (an inline banner above the list —
  * rows stay on screen, the 15-6 precedent), never silently.
  */
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from "react";
 import {
   Pressable,
   RefreshControl,
@@ -26,24 +26,31 @@ import {
   Text,
   TextInput,
   View,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { ArrowLeft, HardHat, Search, UserPlus } from 'lucide-react-native';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Button, EmptyState, InlineError, Skeleton } from '../../components/ui';
-import { colors, layout, radius, spacing, touch, typography } from '../../theme';
-import { matchesTechnicianQuery, groupTechniciansByLetter } from './format';
-import type { RootStackParamList } from '../../navigation/types';
-import { useTechnicians } from './useTechnicians';
-import { AddTechnicianSheet } from './components/AddTechnicianSheet';
-import { JobSettingsSheet } from './components/JobSettingsSheet';
-import { TechnicianRow } from './components/TechnicianRow';
-import { useMyProfile } from '../profile';
-import { useCanWrite, useSessionRole } from '../auth';
-import { isAdminRole } from '../auth/roles';
-import type { NewTechnicianInput } from './types';
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { ArrowLeft, HardHat, Search, UserPlus } from "lucide-react-native";
+import type { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { Button, EmptyState, InlineError, Skeleton } from "../../components/ui";
+import {
+  colors,
+  layout,
+  radius,
+  spacing,
+  touch,
+  typography,
+} from "../../theme";
+import { matchesTechnicianQuery, groupTechniciansByLetter } from "./format";
+import type { RootStackParamList } from "../../navigation/types";
+import { useTechnicians } from "./useTechnicians";
+import { AddTechnicianSheet } from "./components/AddTechnicianSheet";
+import { JobSettingsSheet } from "./components/JobSettingsSheet";
+import { TechnicianRow } from "./components/TechnicianRow";
+import { useMyProfile } from "../profile";
+import { useCanWrite, useSessionRole } from "../auth";
+import { isAdminRole } from "../auth/roles";
+import type { NewTechnicianInput } from "./types";
 
-type Props = NativeStackScreenProps<RootStackParamList, 'Technicians'>;
+type Props = NativeStackScreenProps<RootStackParamList, "Technicians">;
 
 export default function TechniciansScreen({ navigation, route }: Props) {
   const { technicians, hasTechnicians, add } = useTechnicians();
@@ -58,7 +65,7 @@ export default function TechniciansScreen({ navigation, route }: Props) {
   // (stack params are per-push, but a re-render must not reset a user-closed
   // sheet either).
   const [sheetVisible, setSheetVisible] = useState(
-    canWrite && (route.params?.autoOpenAdd ?? false),
+    canWrite && (route.params?.autoOpenAdd ?? false)
   );
   // Epic 22 — tapping a team row opens the job-settings sheet (the owner's
   // per-employee create/approval switches). Owner-only: a viewer's rows
@@ -69,43 +76,43 @@ export default function TechniciansScreen({ navigation, route }: Props) {
   } | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
   // Search narrows the list only; the counts always describe the whole team.
-  const [query, setQuery] = useState('');
-  type StatusFilter = 'all' | 'active' | 'offline';
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
-  const activeCount = technicians.filter(t => t.status === 'active').length;
+  const [query, setQuery] = useState("");
+  type StatusFilter = "all" | "active" | "offline";
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
+  const activeCount = technicians.filter((t) => t.status === "active").length;
   const offlineCount = technicians.length - activeCount;
   const needle = query.trim().toLowerCase();
   // The same match rule as the New Job picker (format.ts), so both lists agree.
   const searchedTechnicians = needle
-    ? technicians.filter(t =>
+    ? technicians.filter((t) =>
         matchesTechnicianQuery(
           { name: t.name, phoneNumber: t.phone, employeeCode: t.employeeCode },
-          query,
-        ),
+          query
+        )
       )
     : technicians;
   // The status chips narrow the search result; alphabet sections keep the
   // directory scannable at 200 rows.
-  const visibleTechnicians = searchedTechnicians.filter(t =>
-    statusFilter === 'all'
+  const visibleTechnicians = searchedTechnicians.filter((t) =>
+    statusFilter === "all"
       ? true
-      : statusFilter === 'active'
-        ? t.status === 'active'
-        : t.status !== 'active',
+      : statusFilter === "active"
+        ? t.status === "active"
+        : t.status !== "active"
   );
   const sections = groupTechniciansByLetter(visibleTechnicians);
   const filters = [
-    { key: 'all' as const, label: 'All', count: technicians.length },
-    { key: 'active' as const, label: 'Active', count: activeCount },
-    { key: 'offline' as const, label: 'Offline', count: offlineCount },
+    { key: "all" as const, label: "All", count: technicians.length },
+    { key: "active" as const, label: "Active", count: activeCount },
+    { key: "offline" as const, label: "Offline", count: offlineCount },
   ];
   const noMatchCopy = needle
     ? `No employees match "${query.trim()}".`
-    : statusFilter === 'offline'
-      ? 'No offline employees.'
-      : statusFilter === 'active'
-        ? 'No active employees.'
-        : 'No employees yet.';
+    : statusFilter === "offline"
+      ? "No offline employees."
+      : statusFilter === "active"
+        ? "No active employees."
+        : "No employees yet.";
   // The latch is a REF, not the spinner state — a same-tick double pull
   // would pass a state guard twice before React re-renders (the race the
   // 20-1 sweep latches guard everywhere else too).
@@ -139,14 +146,15 @@ export default function TechniciansScreen({ navigation, route }: Props) {
   };
 
   return (
-    <SafeAreaView style={styles.root} edges={['top']}>
+    <SafeAreaView style={styles.root} edges={["top"]}>
       <StatusBar barStyle="dark-content" />
       <View style={styles.header}>
         <View style={styles.headerLeft}>
           <Pressable
             onPress={() => navigation.goBack()}
             hitSlop={8}
-            style={styles.backButton}>
+            style={styles.backButton}
+          >
             <ArrowLeft size={24} color={colors.textStrong} strokeWidth={2} />
           </Pressable>
           <Text style={styles.title}>Employees</Text>
@@ -157,7 +165,10 @@ export default function TechniciansScreen({ navigation, route }: Props) {
             variant="primary"
             size="md"
             onPress={() => setSheetVisible(true)}
-            leadingIcon={<UserPlus size={18} color={colors.onPrimary} strokeWidth={2.5} />}>
+            leadingIcon={
+              <UserPlus size={18} color={colors.onPrimary} strokeWidth={2.5} />
+            }
+          >
             Add
           </Button>
         ) : null}
@@ -175,7 +186,8 @@ export default function TechniciansScreen({ navigation, route }: Props) {
         <ScrollView
           style={styles.scroll}
           contentContainerStyle={styles.center}
-          refreshControl={refreshControl}>
+          refreshControl={refreshControl}
+        >
           <InlineError message="Couldn't load your team. Check your connection and try again." />
           <Button variant="secondary" onPress={() => void refresh()}>
             Try again
@@ -198,7 +210,7 @@ export default function TechniciansScreen({ navigation, route }: Props) {
               />
             </View>
             <View style={styles.filterRow}>
-              {filters.map(filter => {
+              {filters.map((filter) => {
                 const selected = statusFilter === filter.key;
                 return (
                   <Pressable
@@ -206,14 +218,28 @@ export default function TechniciansScreen({ navigation, route }: Props) {
                     accessibilityRole="button"
                     accessibilityState={{ selected }}
                     accessibilityLabel={`${filter.label}, ${filter.count} ${
-                      filter.count === 1 ? 'employee' : 'employees'
+                      filter.count === 1 ? "employee" : "employees"
                     }`}
                     onPress={() => setStatusFilter(filter.key)}
-                    style={[styles.filterChip, selected && styles.filterChipActive]}>
-                    <Text style={[styles.filterLabel, selected && styles.filterLabelActive]}>
+                    style={[
+                      styles.filterChip,
+                      selected && styles.filterChipActive,
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.filterLabel,
+                        selected && styles.filterLabelActive,
+                      ]}
+                    >
                       {filter.label}
                     </Text>
-                    <Text style={[styles.filterCount, selected && styles.filterLabelActive]}>
+                    <Text
+                      style={[
+                        styles.filterCount,
+                        selected && styles.filterLabelActive,
+                      ]}
+                    >
                       {filter.count}
                     </Text>
                   </Pressable>
@@ -221,56 +247,63 @@ export default function TechniciansScreen({ navigation, route }: Props) {
               })}
             </View>
           </View>
-        <SectionList
-          sections={sections}
-          ListEmptyComponent={<Text style={styles.noMatch}>{noMatchCopy}</Text>}
-          keyExtractor={item => item.id}
-          renderSectionHeader={({ section }) => (
-            <Text style={styles.sectionLabel}>{section.title}</Text>
-          )}
-          renderItem={({ item, index, section }) => (
-            <TechnicianRow
-              technician={item}
-              canResend={canResend}
-              style={[
-                styles.sectionRow,
-                index === 0 ? styles.sectionRowFirst : null,
-                index === section.data.length - 1 ? styles.sectionRowLast : null,
-              ]}
-              onPress={
-                canWrite
-                  ? t => setSettingsTarget({ id: t.id, name: t.name })
-                  : undefined
-              }
-            />
-          )}
-          contentContainerStyle={styles.listContent}
-          ItemSeparatorComponent={RowDivider}
-          SectionSeparatorComponent={SectionGap}
-          stickySectionHeadersEnabled={false}
-          // A failed pull over live rows says so above them; the rows
-          // never get cleared out of the way.
-          ListHeaderComponent={
-            loadError != null && !isRefreshing ? (
-              <InlineError message="Couldn't refresh your team. Check your connection and try again." />
-            ) : undefined
-          }
-          refreshControl={refreshControl}
-          showsVerticalScrollIndicator={false}
-        />
+          <SectionList
+            sections={sections}
+            ListEmptyComponent={
+              <Text style={styles.noMatch}>{noMatchCopy}</Text>
+            }
+            keyExtractor={(item) => item.id}
+            renderSectionHeader={({ section }) => (
+              <Text style={styles.sectionLabel}>{section.title}</Text>
+            )}
+            renderItem={({ item, index, section }) => (
+              <TechnicianRow
+                technician={item}
+                canResend={canResend}
+                style={[
+                  styles.sectionRow,
+                  index === 0 ? styles.sectionRowFirst : null,
+                  index === section.data.length - 1
+                    ? styles.sectionRowLast
+                    : null,
+                ]}
+                onPress={
+                  canWrite
+                    ? (t) => setSettingsTarget({ id: t.id, name: t.name })
+                    : undefined
+                }
+              />
+            )}
+            contentContainerStyle={styles.listContent}
+            ItemSeparatorComponent={RowDivider}
+            SectionSeparatorComponent={SectionGap}
+            stickySectionHeadersEnabled={false}
+            // A failed pull over live rows says so above them; the rows
+            // never get cleared out of the way.
+            ListHeaderComponent={
+              loadError != null && !isRefreshing ? (
+                <InlineError message="Couldn't refresh your team. Check your connection and try again." />
+              ) : undefined
+            }
+            refreshControl={refreshControl}
+            showsVerticalScrollIndicator={false}
+          />
         </>
       ) : (
         <ScrollView
           style={styles.scroll}
           contentContainerStyle={styles.center}
-          refreshControl={refreshControl}>
+          refreshControl={refreshControl}
+        >
           <EmptyState
-            icon={<HardHat size={36} color={colors.primary} strokeWidth={1.5} />}
+            icon={
+              <HardHat size={36} color={colors.primary} strokeWidth={1.5} />
+            }
             title="No employees yet"
             description={
               canWrite
                 ? "Add your team so you can assign jobs to them. They'll get an SMS invite to download the Fenzit app."
-                : 'Your company admin has not added anyone yet.'
+                : "Your company admin has not added anyone yet."
             }
           />
         </ScrollView>
@@ -309,9 +342,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surfacePage,
   },
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     paddingHorizontal: spacing.s4,
     paddingTop: spacing.s4,
     paddingBottom: spacing.s3,
@@ -319,8 +352,8 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.borderSubtle,
   },
   headerLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
     flex: 1,
   },
@@ -328,8 +361,8 @@ const styles = StyleSheet.create({
     width: touch.min,
     height: touch.min,
     borderRadius: touch.min / 2,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     backgroundColor: colors.surfaceCard,
     borderWidth: 1,
     borderColor: colors.borderSubtle,
@@ -345,8 +378,8 @@ const styles = StyleSheet.create({
     gap: spacing.s3,
   },
   searchField: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
     minHeight: touch.min,
     paddingHorizontal: spacing.s3,
@@ -362,7 +395,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.s2,
   },
   filterRow: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: spacing.s2,
   },
   // The app's filter-chip grammar (StatusFilterBar): 44px touch floor,
@@ -370,9 +403,9 @@ const styles = StyleSheet.create({
   filterChip: {
     flex: 1,
     minHeight: touch.min,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
     gap: spacing.s1,
     paddingHorizontal: spacing.s2,
     borderRadius: radius.pill,
@@ -398,7 +431,7 @@ const styles = StyleSheet.create({
   noMatch: {
     ...typography.bodySm,
     color: colors.textMuted,
-    textAlign: 'center',
+    textAlign: "center",
     paddingTop: spacing.s6,
   },
   listContent: {
@@ -409,7 +442,7 @@ const styles = StyleSheet.create({
   sectionLabel: {
     ...typography.eyebrow,
     color: colors.textMuted,
-    textTransform: 'uppercase',
+    textTransform: "uppercase",
     marginTop: spacing.s4,
     marginBottom: spacing.s2,
     paddingHorizontal: spacing.s1,
@@ -443,7 +476,7 @@ const styles = StyleSheet.create({
   },
   center: {
     padding: spacing.s6,
-    alignItems: 'center',
+    alignItems: "center",
     gap: spacing.s3,
   },
   skeleton: {

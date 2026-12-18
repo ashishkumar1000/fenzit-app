@@ -36,11 +36,15 @@
  *    ALSO fires `onOfficeArchived` so the host refreshes offices and the
  *    pickers stop offering the archived row.
  */
-import { useCallback, useRef, useState } from 'react';
-import { useFocusEffect } from '@react-navigation/native';
-import { enrolmentsService } from '../../../services';
-import type { ApiError, EnrolmentOverview, EnrolmentWriteState } from '../../../services';
-import { isMoveSettled, type ScheduledMove } from './enrolmentsModel';
+import { useCallback, useRef, useState } from "react";
+import { useFocusEffect } from "@react-navigation/native";
+import { enrolmentsService } from "../../../services";
+import type {
+  ApiError,
+  EnrolmentOverview,
+  EnrolmentWriteState,
+} from "../../../services";
+import { isMoveSettled, type ScheduledMove } from "./enrolmentsModel";
 
 export interface UseEnrolmentsOptions {
   /** IST today (YYYY-MM-DD) — decides whether a reassign is a future
@@ -64,18 +68,26 @@ export interface UseEnrolmentsResult {
   isRowPending: (employeeId: string) => boolean;
   /** Toggle-on: PUT with the picked office (+ optional start date).
    *  Resolves true when committed. */
-  enable: (employeeId: string, officeId: string, startDate?: string) => Promise<boolean>;
+  enable: (
+    employeeId: string,
+    officeId: string,
+    startDate?: string
+  ) => Promise<boolean>;
   /** Toggle-off / cancel-start: DELETE. Resolves true when the server answered. */
   disable: (employeeId: string) => Promise<boolean>;
   /** FR-6 reassignment with an explicit effective date. Resolves true when
    *  committed; a future-dated commit records the scheduled move. */
-  reassign: (employeeId: string, officeId: string, effectiveFrom: string) => Promise<boolean>;
+  reassign: (
+    employeeId: string,
+    officeId: string,
+    effectiveFrom: string
+  ) => Promise<boolean>;
   /** The employee's pending (not-yet-settled) scheduled move, or null. */
   scheduledMove: (employeeId: string) => ScheduledMove | null;
 }
 
 export function useEnrolments(
-  options: UseEnrolmentsOptions,
+  options: UseEnrolmentsOptions
 ): UseEnrolmentsResult {
   const { onOfficeArchived } = options;
   // Latest `today` without re-creating the write callbacks on every render.
@@ -127,7 +139,7 @@ export function useEnrolments(
   useFocusEffect(
     useCallback(() => {
       void fetchList();
-    }, [fetchList]),
+    }, [fetchList])
   );
 
   const setRowPending = useCallback((employeeId: string, value: boolean) => {
@@ -142,12 +154,9 @@ export function useEnrolments(
     setPending(pendingRef.current);
   }, []);
 
-  const recordRowError = useCallback(
-    (employeeId: string, err: ApiError) => {
-      setRowErrors((prev) => ({ ...prev, [employeeId]: err }));
-    },
-    [],
-  );
+  const recordRowError = useCallback((employeeId: string, err: ApiError) => {
+    setRowErrors((prev) => ({ ...prev, [employeeId]: err }));
+  }, []);
 
   const clearRowError = useCallback((employeeId: string) => {
     setRowErrors((prev) => {
@@ -158,16 +167,19 @@ export function useEnrolments(
     });
   }, []);
 
-  const setMove = useCallback((employeeId: string, move: ScheduledMove | null) => {
-    const next = { ...movesRef.current };
-    if (move) {
-      next[employeeId] = move;
-    } else {
-      delete next[employeeId];
-    }
-    movesRef.current = next;
-    setMoves(next);
-  }, []);
+  const setMove = useCallback(
+    (employeeId: string, move: ScheduledMove | null) => {
+      const next = { ...movesRef.current };
+      if (move) {
+        next[employeeId] = move;
+      } else {
+        delete next[employeeId];
+      }
+      movesRef.current = next;
+      setMoves(next);
+    },
+    []
+  );
 
   /** Merges the post-write ACCESS STATE into the matching roster row (the
    *  BE write responses carry no identity fields — see the service). The
@@ -186,13 +198,13 @@ export function useEnrolments(
       rosterRef.current = next;
       setRoster(next);
     },
-    [fetchList],
+    [fetchList]
   );
 
   const runRowWrite = useCallback(
     async (
       employeeId: string,
-      write: () => Promise<EnrolmentWriteState>,
+      write: () => Promise<EnrolmentWriteState>
     ): Promise<boolean> => {
       if (pendingRef.current[employeeId]) return false; // per-row latch
       setRowPending(employeeId, true);
@@ -205,13 +217,13 @@ export function useEnrolments(
         const apiError = err as ApiError;
         recordRowError(employeeId, apiError);
         if (
-          apiError.code === 'ATTENDANCE_EMPLOYEE_NOT_FOUND' ||
-          apiError.code === 'ATTENDANCE_ASSIGNMENT_NOT_ENROLLED'
+          apiError.code === "ATTENDANCE_EMPLOYEE_NOT_FOUND" ||
+          apiError.code === "ATTENDANCE_ASSIGNMENT_NOT_ENROLLED"
         ) {
           // The employee (or their covering enrolment) is gone server-side
           // — refetch so the row disappears / shows the real state.
           void fetchList();
-        } else if (apiError.code === 'ATTENDANCE_OFFICE_ARCHIVED') {
+        } else if (apiError.code === "ATTENDANCE_OFFICE_ARCHIVED") {
           // The host's office list is stale — the pickers must stop
           // offering the archived row.
           onOfficeArchived?.();
@@ -221,13 +233,20 @@ export function useEnrolments(
         setRowPending(employeeId, false);
       }
     },
-    [clearRowError, fetchList, mergeWriteState, onOfficeArchived, recordRowError, setRowPending],
+    [
+      clearRowError,
+      fetchList,
+      mergeWriteState,
+      onOfficeArchived,
+      recordRowError,
+      setRowPending,
+    ]
   );
 
   const enable = useCallback(
     (employeeId: string, officeId: string, startDate?: string) =>
       runRowWrite(employeeId, () =>
-        enrolmentsService.enable(employeeId, officeId, startDate),
+        enrolmentsService.enable(employeeId, officeId, startDate)
       ).then((committed) => {
         if (committed) {
           // Any successful enable supersedes a scheduled move (FR-6's
@@ -236,7 +255,7 @@ export function useEnrolments(
         }
         return committed;
       }),
-    [runRowWrite, setMove],
+    [runRowWrite, setMove]
   );
 
   const disable = useCallback(
@@ -249,15 +268,15 @@ export function useEnrolments(
             setMove(employeeId, null);
           }
           return committed;
-        },
+        }
       ),
-    [runRowWrite, setMove],
+    [runRowWrite, setMove]
   );
 
   const reassign = useCallback(
     (employeeId: string, officeId: string, effectiveFrom: string) =>
       runRowWrite(employeeId, () =>
-        enrolmentsService.reassign(employeeId, officeId, effectiveFrom),
+        enrolmentsService.reassign(employeeId, officeId, effectiveFrom)
       ).then((committed) => {
         if (committed) {
           // A future-dated commit is invisible to reads (the view carries
@@ -268,12 +287,12 @@ export function useEnrolments(
             employeeId,
             effectiveFrom > todayRef.current
               ? { officeId, effectiveFrom }
-              : null,
+              : null
           );
         }
         return committed;
       }),
-    [runRowWrite, setMove],
+    [runRowWrite, setMove]
   );
 
   /** Read during render: the pending move for that employee, or null once
@@ -288,17 +307,17 @@ export function useEnrolments(
       }
       return move;
     },
-    [moves, roster],
+    [moves, roster]
   );
 
   const rowError = useCallback(
     (employeeId: string) => rowErrors[employeeId] ?? null,
-    [rowErrors],
+    [rowErrors]
   );
 
   const isRowPending = useCallback(
     (employeeId: string) => Boolean(pending[employeeId]),
-    [pending],
+    [pending]
   );
 
   return {

@@ -10,7 +10,7 @@
  * throw into a caller that is merely rendering a row affordance — it logs and
  * gives up quietly instead.
  */
-import { Linking, Platform } from 'react-native';
+import { Linking, Platform } from "react-native";
 
 /**
  * Dials `countryCode + phoneNumber` (e.g. `+91` + `2121212121` → `tel:+912121212121`).
@@ -20,7 +20,10 @@ import { Linking, Platform } from 'react-native';
  * gating on it silently blocked every call button. `openURL` alone is enough:
  * the try/catch below handles a device with no dialer.
  */
-export async function openTel(countryCode: string, phoneNumber: string): Promise<void> {
+export async function openTel(
+  countryCode: string,
+  phoneNumber: string
+): Promise<void> {
   // Blank either half → nothing dialable; quietly do nothing instead of
   // opening a dialer pre-filled with garbage.
   if (!countryCode.trim() || !phoneNumber.trim()) return;
@@ -28,7 +31,7 @@ export async function openTel(countryCode: string, phoneNumber: string): Promise
   try {
     await Linking.openURL(url);
   } catch (error) {
-    console.warn('[linking] openTel failed →', error);
+    console.warn("[linking] openTel failed →", error);
   }
 }
 
@@ -37,7 +40,10 @@ export async function openTel(countryCode: string, phoneNumber: string): Promise
  * usable only when both halves are non-null (the columns are independently
  * optional, so a half-present pair is not a location).
  */
-export type MapCoordinates = { latitude: number | null; longitude: number | null };
+export type MapCoordinates = {
+  latitude: number | null;
+  longitude: number | null;
+};
 
 /**
  * Opens the device's maps app. Two modes:
@@ -54,7 +60,7 @@ export type MapCoordinates = { latitude: number | null; longitude: number | null
 export async function openMaps(
   address: string,
   city?: string | null,
-  coords?: MapCoordinates | null,
+  coords?: MapCoordinates | null
 ): Promise<void> {
   if (coords && coords.latitude != null && coords.longitude != null) {
     const point = `${coords.latitude},${coords.longitude}`;
@@ -69,24 +75,24 @@ export async function openMaps(
     try {
       await Linking.openURL(url);
     } catch (error) {
-      console.warn('[linking] openMaps failed →', error);
+      console.warn("[linking] openMaps failed →", error);
     }
     return;
   }
   // Nothing to search (both halves blank) → nothing to open.
   if (!address.trim() && !(city && city.trim())) return;
   const prefix = Platform.select({
-    ios: 'maps:0,0?q=',
-    android: 'geo:0,0?q=',
+    ios: "maps:0,0?q=",
+    android: "geo:0,0?q=",
     // `default` never applies on iOS/Android — a belt for a web/other build.
-    default: 'maps:0,0?q=',
+    default: "maps:0,0?q=",
   });
   const query = city ? `${address}, ${city}` : address;
   const url = `${prefix}${encodeURIComponent(query)}`;
   try {
     await Linking.openURL(url);
   } catch (error) {
-    console.warn('[linking] openMaps failed →', error);
+    console.warn("[linking] openMaps failed →", error);
   }
 }
 
@@ -105,7 +111,7 @@ export async function openUrl(url: string): Promise<void> {
   try {
     await Linking.openURL(url);
   } catch (error) {
-    console.warn('[linking] openUrl failed →', error);
+    console.warn("[linking] openUrl failed →", error);
     throw error instanceof Error ? error : new Error(String(error));
   }
 }
@@ -125,6 +131,6 @@ export async function openWebPage(url: string): Promise<void> {
   try {
     await Linking.openURL(url);
   } catch (error) {
-    console.warn('[linking] openWebPage failed →', error);
+    console.warn("[linking] openWebPage failed →", error);
   }
 }

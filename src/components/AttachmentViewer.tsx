@@ -17,7 +17,7 @@
  * are internal to the library. Each open creates a fresh snapshot of the
  * attachment URLs (presigned, 1-hour TTL — never persisted, never stale).
  */
-import { memo, useCallback, useEffect, useState } from 'react';
+import { memo, useCallback, useEffect, useState } from "react";
 import {
   Platform,
   Pressable,
@@ -27,16 +27,16 @@ import {
   View,
   useWindowDimensions,
   type ViewStyle,
-} from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import ImageViewing from 'react-native-image-viewing';
-import { Flag, ImageOff, X } from 'lucide-react-native';
-import { IconButton } from './ui';
-import { colors, radius, spacing, touch, typography } from '../theme';
+} from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import ImageViewing from "react-native-image-viewing";
+import { Flag, ImageOff, X } from "lucide-react-native";
+import { IconButton } from "./ui";
+import { colors, radius, spacing, touch, typography } from "../theme";
 
 export type ViewerItem = {
   id: string;
-  kind: 'photo' | 'signature';
+  kind: "photo" | "signature";
   url: string;
 };
 
@@ -140,16 +140,16 @@ const ActiveViewer = memo(function ActiveViewer({
   onReport?: (item: ViewerItem) => void;
 }) {
   const { items, initialIndex } = session;
-  const images = items.map(item => ({ uri: item.url }));
+  const images = items.map((item) => ({ uri: item.url }));
   // The patched lib's prop type is `(index) => ViewStyle`; photos get an
   // empty style (the dark backdrop shows through) and the signature page
   // gets the white card.
   const getPageStyle = useCallback(
     (index: number): ViewStyle =>
-      items[index]?.kind === 'signature'
+      items[index]?.kind === "signature"
         ? (styles.signaturePage as ViewStyle)
         : {},
-    [items],
+    [items]
   );
 
   return (
@@ -169,7 +169,7 @@ const ActiveViewer = memo(function ActiveViewer({
       // the dark photo pages and the white signature page.
       loadingColor={colors.primary}
       getPageStyle={getPageStyle}
-      HeaderComponent={props => (
+      HeaderComponent={(props) => (
         <Header
           {...props}
           items={items}
@@ -204,21 +204,21 @@ function Header({
   // and pads below the notch with the safe-area inset; Android keeps the
   // fixed token inset.
   const { top: insetTop } = useSafeAreaInsets();
-  const headerTop = Platform.OS === 'ios' ? insetTop + HEADER_TOP : HEADER_TOP;
+  const headerTop = Platform.OS === "ios" ? insetTop + HEADER_TOP : HEADER_TOP;
   const current = items[imageIndex];
   const label =
-    current?.kind === 'signature'
-      ? 'Customer signature'
+    current?.kind === "signature"
+      ? "Customer signature"
       : items.length > 1
-      ? `${imageIndex + 1} of ${items.length}`
-      : null;
+        ? `${imageIndex + 1} of ${items.length}`
+        : null;
   return (
     <View
       style={[styles.header, { paddingTop: headerTop }]}
       testID="attachment-viewer-header"
       pointerEvents="box-none"
     >
-      {Platform.OS === 'ios' ? (
+      {Platform.OS === "ios" ? (
         <StatusBar hidden barStyle="light-content" />
       ) : null}
       <View style={[styles.counter, { top: headerTop }]} pointerEvents="none">
@@ -236,7 +236,7 @@ function Header({
         <IconButton label="Close" variant="ghost" size="md" onPress={onClose}>
           <X size={24} color={colors.onPrimary} strokeWidth={2} />
         </IconButton>
-        {onReport && current?.kind === 'photo' ? (
+        {onReport && current?.kind === "photo" ? (
           // Dark chip with a light edge: readable on white, dark and busy photos alike.
           <Pressable
             accessibilityRole="button"
@@ -285,17 +285,17 @@ const styles = StyleSheet.create({
   },
   headerRow: {
     height: touch.min,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
   },
   reportAction: {
     minHeight: touch.min,
     minWidth: touch.min,
     marginRight: spacing.s1,
     paddingHorizontal: spacing.s3,
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s1,
     borderRadius: radius.md,
     backgroundColor: colors.backdropDark,
@@ -312,12 +312,12 @@ const styles = StyleSheet.create({
   // Centre column behind the row — the counter sits dead-centre regardless
   // of the close button's width.
   counter: {
-    position: 'absolute',
+    position: "absolute",
     left: 0,
     right: 0,
     height: touch.min,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   counterText: {
     ...typography.label,
@@ -330,18 +330,18 @@ const styles = StyleSheet.create({
   // Anchored to the first viewport of the (up to two-viewport) page; the
   // height comes from useWindowDimensions, live per resize.
   failure: {
-    position: 'absolute',
+    position: "absolute",
     top: 0,
     left: 0,
     right: 0,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   failurePanel: {
-    width: '80%',
-    height: '100%',
-    alignItems: 'center',
-    justifyContent: 'center',
+    width: "80%",
+    height: "100%",
+    alignItems: "center",
+    justifyContent: "center",
     gap: spacing.s1,
     backgroundColor: colors.surfaceSunken,
     borderRadius: radius.md,

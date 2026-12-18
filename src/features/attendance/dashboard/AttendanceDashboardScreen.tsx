@@ -29,7 +29,7 @@
  * header (pull-to-refresh still covers the manual refresh, 20-1 AC 15)
  * and the top SafeArea inset.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   AccessibilityInfo,
   AppState,
@@ -38,41 +38,41 @@ import {
   StyleSheet,
   View,
   useWindowDimensions,
-} from 'react-native';
-import { Users } from 'lucide-react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { useFocusEffect } from '@react-navigation/native';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import {
-  EmptyState,
-  Skeleton,
-} from '../../../components/ui';
-import { colors, spacing } from '../../../theme';
-import type { RootStackParamList } from '../../../navigation/types';
-import { KpiTile } from './KpiTile';
+} from "react-native";
+import { Users } from "lucide-react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useFocusEffect } from "@react-navigation/native";
+import type { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { EmptyState, Skeleton } from "../../../components/ui";
+import { colors, spacing } from "../../../theme";
+import type { RootStackParamList } from "../../../navigation/types";
+import { KpiTile } from "./KpiTile";
 import {
   checkedInPct,
   flagStrips,
   isTrackedEmpty,
   kpiTiles,
-} from './dashboardModel';
-import { FLAG_STRIP_VISUALS, FlagStrip } from './FlagStrip';
-import { FlagListSheet } from './FlagListSheet';
-import { OfficeFilterSheet } from './OfficeFilterSheet';
-import { DashboardHeader } from './DashboardHeader';
-import { AttendanceEmptyArt } from './AttendanceEmptyArt';
-import { LiveTeamPulse } from './LiveTeamPulse';
-import { WorkspaceSelector } from './WorkspaceSelector';
-import { PresentCard } from './PresentCard';
-import { LoadErrorRetry } from './LoadErrorRetry';
-import { useDashboardData } from './useDashboardData';
+} from "./dashboardModel";
+import { FLAG_STRIP_VISUALS, FlagStrip } from "./FlagStrip";
+import { FlagListSheet } from "./FlagListSheet";
+import { OfficeFilterSheet } from "./OfficeFilterSheet";
+import { DashboardHeader } from "./DashboardHeader";
+import { AttendanceEmptyArt } from "./AttendanceEmptyArt";
+import { LiveTeamPulse } from "./LiveTeamPulse";
+import { WorkspaceSelector } from "./WorkspaceSelector";
+import { PresentCard } from "./PresentCard";
+import { LoadErrorRetry } from "./LoadErrorRetry";
+import { useDashboardData } from "./useDashboardData";
 
-type StackProps = NativeStackScreenProps<RootStackParamList, 'AttendanceDashboard'>;
+type StackProps = NativeStackScreenProps<
+  RootStackParamList,
+  "AttendanceDashboard"
+>;
 
-type Props = Omit<StackProps, 'route'> & {
+type Props = Omit<StackProps, "route"> & {
   /** The navigator's route — absent when hosted as a tab pane (the page
    *  owns the route; embedded panes never read its params). */
-  route?: StackProps['route'];
+  route?: StackProps["route"];
   /** Tab-pane hosting: no pushed-screen header, no top SafeArea inset. */
   embedded?: boolean;
 };
@@ -86,7 +86,10 @@ const KpiTileSkeletonHeight = 158;
  *  skeleton pulses the SAME ragged 2/2/2/1 rows the settled content has. */
 const SkeletonCardCount = 7;
 
-export default function AttendanceDashboardScreen({ navigation, embedded }: Props) {
+export default function AttendanceDashboardScreen({
+  navigation,
+  embedded,
+}: Props) {
   const { width } = useWindowDimensions();
   // Two columns (the redesign's grid): floored to whole dp — the exact
   // division can round up at the pixel grid and tip the pair over,
@@ -98,7 +101,7 @@ export default function AttendanceDashboardScreen({ navigation, embedded }: Prop
     if (navigation.canGoBack()) {
       navigation.goBack();
     } else {
-      navigation.navigate('MainTabs');
+      navigation.navigate("MainTabs");
     }
   }, [navigation]);
 
@@ -122,15 +125,15 @@ export default function AttendanceDashboardScreen({ navigation, embedded }: Prop
   useFocusEffect(
     useCallback(() => {
       void load();
-    }, [load]),
+    }, [load])
   );
 
   // AppState-active refetch (the useCheckInOut idiom), gated to focus —
   // a foregrounding while this screen is deep in the stack is not an
   // appearance.
   useEffect(() => {
-    const sub = AppState.addEventListener('change', appState => {
-      if (appState === 'active' && navigation.isFocused()) void load();
+    const sub = AppState.addEventListener("change", (appState) => {
+      if (appState === "active" && navigation.isFocused()) void load();
     });
     return () => {
       // Some environments (jest's RN preset) return no subscription.
@@ -153,7 +156,7 @@ export default function AttendanceDashboardScreen({ navigation, embedded }: Prop
     if (refreshingRef.current) return;
     refreshingRef.current = true;
     setIsRefreshing(true);
-    AccessibilityInfo.announceForAccessibility('Refreshing attendance');
+    AccessibilityInfo.announceForAccessibility("Refreshing attendance");
     try {
       await load();
     } finally {
@@ -171,7 +174,7 @@ export default function AttendanceDashboardScreen({ navigation, embedded }: Prop
     />
   );
   const [flagSheetKind, setFlagSheetKind] = useState<
-    'checkoutMissing' | 'fakeLocationAttempt' | null
+    "checkoutMissing" | "fakeLocationAttempt" | null
   >(null);
   const [filterSheetVisible, setFilterSheetVisible] = useState(false);
 
@@ -181,10 +184,11 @@ export default function AttendanceDashboardScreen({ navigation, embedded }: Prop
   // The present-share card (the grid's sixth cell) — same number the
   // Checked-in pill shows; hidden in the tracked-empty posture. Exact
   // progress, always (owner: the pulse never inflates).
-  const presentPct = data !== null && !showEmptyState ? checkedInPct(data.counts) : null;
+  const presentPct =
+    data !== null && !showEmptyState ? checkedInPct(data.counts) : null;
 
   return (
-    <SafeAreaView style={styles.root} edges={embedded ? [] : ['top']}>
+    <SafeAreaView style={styles.root} edges={embedded ? [] : ["top"]}>
       {embedded ? null : (
         <DashboardHeader
           onBack={goBackSafely}
@@ -201,10 +205,11 @@ export default function AttendanceDashboardScreen({ navigation, embedded }: Prop
           showEmptyState && styles.contentCentered,
         ]}
         showsVerticalScrollIndicator={false}
-        refreshControl={refreshControl}>
+        refreshControl={refreshControl}
+      >
         {/* The office filter — static chrome, renders in every posture. */}
         <WorkspaceSelector
-          label={pickedOffice ? pickedOffice.name : 'All offices'}
+          label={pickedOffice ? pickedOffice.name : "All offices"}
           officesCount={pickedOffice === null ? officeCount : null}
           onPress={() => setFilterSheetVisible(true)}
         />
@@ -233,12 +238,8 @@ export default function AttendanceDashboardScreen({ navigation, embedded }: Prop
           <>
             {!showEmptyState ? (
               <View style={styles.tileGrid}>
-                {tiles.map(tile => (
-                  <KpiTile
-                    key={tile.key}
-                    tile={tile}
-                    width={tileWidth}
-                  />
+                {tiles.map((tile) => (
+                  <KpiTile key={tile.key} tile={tile} width={tileWidth} />
                 ))}
                 {presentPct !== null ? (
                   <PresentCard pct={presentPct} width={tileWidth} />
@@ -252,7 +253,11 @@ export default function AttendanceDashboardScreen({ navigation, embedded }: Prop
                   </View>
                 }
                 icon={
-                  <Users size={26} color={colors.status.neutral.fg} strokeWidth={1.5} />
+                  <Users
+                    size={26}
+                    color={colors.status.neutral.fg}
+                    strokeWidth={1.5}
+                  />
                 }
                 title="No one is on attendance today"
                 description="Add employees to attendance to see today's summary here."
@@ -261,14 +266,18 @@ export default function AttendanceDashboardScreen({ navigation, embedded }: Prop
 
             {strips.length > 0 ? (
               <View style={styles.strips}>
-                {strips.map(strip => {
+                {strips.map((strip) => {
                   const visuals = FLAG_STRIP_VISUALS[strip.kind];
                   const Icon = visuals.icon;
                   return (
                     <FlagStrip
                       key={strip.kind}
                       icon={
-                        <Icon size={20} color={colors.surfaceCard} strokeWidth={2} />
+                        <Icon
+                          size={20}
+                          color={colors.surfaceCard}
+                          strokeWidth={2}
+                        />
                       }
                       label={strip.label}
                       detail={strip.detail}
@@ -278,7 +287,7 @@ export default function AttendanceDashboardScreen({ navigation, embedded }: Prop
                         fg: visuals.chip.fg,
                         solid: visuals.chip.solid,
                       }}
-                      critical={strip.kind === 'fakeLocationAttempt'}
+                      critical={strip.kind === "fakeLocationAttempt"}
                       a11yLabel={strip.a11yLabel}
                       onPress={() => setFlagSheetKind(strip.kind)}
                     />
@@ -293,14 +302,16 @@ export default function AttendanceDashboardScreen({ navigation, embedded }: Prop
               <LoadErrorRetry onRetry={() => void load()} />
             ) : null}
 
-            {data !== null && data.employees != null && data.employees.length > 0 ? (
+            {data !== null &&
+            data.employees != null &&
+            data.employees.length > 0 ? (
               // The per-employee pulse (2026-10) — the tiles' counts,
               // broken out per person. Only when the deployed BE carries
               // the feed (absence = older API, the offices-field rule).
               <LiveTeamPulse
                 employees={data.employees}
                 onOpenEmployee={(row) =>
-                  navigation.navigate('AttendanceEmployeeMonth', {
+                  navigation.navigate("AttendanceEmployeeMonth", {
                     employeeId: row.employeeId,
                     employeeName: row.employeeName,
                     yearMonth: data.date.slice(0, 7),
@@ -319,18 +330,18 @@ export default function AttendanceDashboardScreen({ navigation, embedded }: Prop
         rows={
           data === null || flagSheetKind === null
             ? []
-            : flagSheetKind === 'checkoutMissing'
+            : flagSheetKind === "checkoutMissing"
               ? data.flags.checkoutMissing
               : data.flags.fakeLocationAttempt
         }
         onClose={() => setFlagSheetKind(null)}
-        onRowPress={row => {
+        onRowPress={(row) => {
           // 19-5 D7 — the deep-link: close the sheet AND navigate in the
           // SAME tick (the native TrueSheet would otherwise float over
           // the pushed drill-down on both platforms). The drill-down
           // opens at the flag's month with the day sheet auto-opened.
           setFlagSheetKind(null);
-          navigation.navigate('AttendanceEmployeeMonth', {
+          navigation.navigate("AttendanceEmployeeMonth", {
             employeeId: row.employeeId,
             employeeName: row.employeeName,
             yearMonth: row.workDate.slice(0, 7),
@@ -342,7 +353,7 @@ export default function AttendanceDashboardScreen({ navigation, embedded }: Prop
         visible={filterSheetVisible}
         selected={pickedOffice ? pickedOffice.id : null}
         stats={data?.offices ?? null}
-        onPick={office => {
+        onPick={(office) => {
           onPickOffice(office);
           setFilterSheetVisible(false);
         }}
@@ -374,8 +385,8 @@ const styles = StyleSheet.create({
     marginBottom: spacing.s5,
   },
   tileGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+    flexDirection: "row",
+    flexWrap: "wrap",
     gap: TILE_GAP,
   },
   strips: {

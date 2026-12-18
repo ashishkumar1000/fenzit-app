@@ -11,11 +11,11 @@
  * component) so the pick can open programmatically on toggle and each row
  * can carry a distinct accessible label naming the employee it is for.
  */
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Building2 } from 'lucide-react-native';
-import { Sheet } from '../../../components/ui';
-import { colors, spacing, typography } from '../../../theme';
-import type { Office } from '../../../types/office';
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Building2 } from "lucide-react-native";
+import { Sheet } from "../../../components/ui";
+import { colors, spacing, typography } from "../../../theme";
+import type { Office } from "../../../types/office";
 
 type Props = {
   visible: boolean;
@@ -34,7 +34,7 @@ export function OfficePickerSheet({
   visible,
   employeeName,
   offices,
-  emptyMessage = 'No offices yet — add one from Attendance offices first.',
+  emptyMessage = "No offices yet — add one from Attendance offices first.",
   onClose,
   onPick,
 }: Props) {
@@ -45,7 +45,8 @@ export function OfficePickerSheet({
       title="Choose an office"
       subtitle={employeeName ? `Where does ${employeeName} work?` : undefined}
       detents={[0.6]}
-      scrollable>
+      scrollable
+    >
       {/* Plain rows, not a VirtualizedList: the Sheet is a ScrollView and
           a nested FlatList trips RN's nesting warning on device; office
           lists are hand-scale (15-9 owns any roster-scale virtualizing). */}
@@ -56,9 +57,10 @@ export function OfficePickerSheet({
           <Pressable
             key={office.id}
             accessibilityRole="button"
-            accessibilityLabel={`Assign ${office.name} for ${employeeName ?? 'this employee'}`}
+            accessibilityLabel={`Assign ${office.name} for ${employeeName ?? "this employee"}`}
             onPress={() => onPick(office.id)}
-            style={styles.row}>
+            style={styles.row}
+          >
             <View style={styles.rowIcon}>
               <Building2 size={18} color={colors.primary} strokeWidth={1.5} />
             </View>
@@ -70,7 +72,7 @@ export function OfficePickerSheet({
                 <Text style={styles.rowSubtitle} numberOfLines={1}>
                   {`${office.rule.startTime}\u2013${office.rule.endTime}`}
                 </Text>
-             ) : null}
+              ) : null}
             </View>
           </Pressable>
         ))
@@ -83,8 +85,8 @@ const ROW_ICON = 36;
 
 const styles = StyleSheet.create({
   row: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s3,
     paddingVertical: spacing.s3,
     minHeight: 48,
@@ -96,8 +98,8 @@ const styles = StyleSheet.create({
     height: ROW_ICON,
     borderRadius: ROW_ICON / 2,
     backgroundColor: colors.primarySoft,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   rowText: {
     flex: 1,
@@ -105,7 +107,7 @@ const styles = StyleSheet.create({
   },
   rowTitle: {
     ...typography.body,
-    fontWeight: '600',
+    fontWeight: "600",
     color: colors.textStrong,
   },
   rowSubtitle: {
@@ -115,7 +117,7 @@ const styles = StyleSheet.create({
   empty: {
     ...typography.body,
     color: colors.textMuted,
-    textAlign: 'center',
+    textAlign: "center",
     paddingVertical: spacing.s6,
   },
 });

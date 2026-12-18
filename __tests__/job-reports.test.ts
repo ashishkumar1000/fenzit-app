@@ -9,12 +9,12 @@
  * The `decidePending` wire contract lives in `jobs-service.test.ts` —
  * that file owns the `/jobs` family.
  */
-jest.mock('../src/services/api/apiClient', () => ({
+jest.mock("../src/services/api/apiClient", () => ({
   apiClient: { get: jest.fn(), post: jest.fn(), patch: jest.fn() },
 }));
 
-import { jobReportService } from '../src/services/resources/jobReports';
-import { apiClient } from '../src/services/api/apiClient';
+import { jobReportService } from "../src/services/resources/jobReports";
+import { apiClient } from "../src/services/api/apiClient";
 
 const get = apiClient.get as jest.Mock;
 
@@ -22,11 +22,11 @@ beforeEach(() => {
   get.mockReset();
 });
 
-describe('ownerReport', () => {
-  it('surfaces the BE-nested pipeline.pending as a flat pending count', async () => {
+describe("ownerReport", () => {
+  it("surfaces the BE-nested pipeline.pending as a flat pending count", async () => {
     get.mockResolvedValue({
       data: {
-        range: { from: '2026-10-15', to: '2026-11-13' },
+        range: { from: "2026-10-15", to: "2026-11-13" },
         headline: {
           employeeCreated: 11,
           employeeApproved: 5,
@@ -40,13 +40,13 @@ describe('ownerReport', () => {
     const summary = await jobReportService.ownerReport();
     expect(summary.pending).toBe(1);
     expect(summary.headline.employeeCreated).toBe(11);
-    expect(summary.range).toEqual({ from: '2026-10-15', to: '2026-11-13' });
+    expect(summary.range).toEqual({ from: "2026-10-15", to: "2026-11-13" });
   });
 
-  it('reads pending even when the payload carries no other pipeline fields', async () => {
+  it("reads pending even when the payload carries no other pipeline fields", async () => {
     get.mockResolvedValue({
       data: {
-        range: { from: '2026-10-15', to: '2026-11-13' },
+        range: { from: "2026-10-15", to: "2026-11-13" },
         headline: {
           employeeCreated: 0,
           employeeApproved: 0,
@@ -65,7 +65,7 @@ describe('ownerReport', () => {
     // hook's catch would swallow into a permanently hidden strip.
     get.mockResolvedValue({
       data: {
-        range: { from: '2026-10-15', to: '2026-11-13' },
+        range: { from: "2026-10-15", to: "2026-11-13" },
         headline: {
           employeeCreated: 2,
           employeeApproved: 1,
@@ -79,10 +79,10 @@ describe('ownerReport', () => {
     expect(summary.headline.employeeCreated).toBe(2);
   });
 
-  it('sends the explicit window params the caller asks for', async () => {
+  it("sends the explicit window params the caller asks for", async () => {
     get.mockResolvedValue({
       data: {
-        range: { from: '2026-11-07', to: '2026-11-13' },
+        range: { from: "2026-11-07", to: "2026-11-13" },
         headline: {
           employeeCreated: 1,
           employeeApproved: 1,
@@ -92,16 +92,19 @@ describe('ownerReport', () => {
         pipeline: { pending: 0 },
       },
     });
-    await jobReportService.ownerReport({ from: '2026-11-07', to: '2026-11-13' });
-    expect(get).toHaveBeenCalledWith('/job-reports/owner', {
-      params: { from: '2026-11-07', to: '2026-11-13' },
+    await jobReportService.ownerReport({
+      from: "2026-11-07",
+      to: "2026-11-13",
+    });
+    expect(get).toHaveBeenCalledWith("/job-reports/owner", {
+      params: { from: "2026-11-07", to: "2026-11-13" },
     });
   });
 
-  it('sends no params for the default (last-30-days) window', async () => {
+  it("sends no params for the default (last-30-days) window", async () => {
     get.mockResolvedValue({
       data: {
-        range: { from: '2026-10-15', to: '2026-11-13' },
+        range: { from: "2026-10-15", to: "2026-11-13" },
         headline: {
           employeeCreated: 0,
           employeeApproved: 0,
@@ -112,14 +115,14 @@ describe('ownerReport', () => {
       },
     });
     await jobReportService.ownerReport();
-    expect(get).toHaveBeenCalledWith('/job-reports/owner', { params: {} });
+    expect(get).toHaveBeenCalledWith("/job-reports/owner", { params: {} });
   });
 });
 
-describe('employeeReport', () => {
-  it('sends the window params and returns the payload as-is', async () => {
+describe("employeeReport", () => {
+  it("sends the window params and returns the payload as-is", async () => {
     const payload = {
-      range: { from: '2026-11-07', to: '2026-11-13' },
+      range: { from: "2026-11-07", to: "2026-11-13" },
       created: {
         created: 9,
         approved: 6,
@@ -139,11 +142,11 @@ describe('employeeReport', () => {
     get.mockResolvedValue({ data: payload });
 
     const report = await jobReportService.employeeReport({
-      from: '2026-11-07',
-      to: '2026-11-13',
+      from: "2026-11-07",
+      to: "2026-11-13",
     });
-    expect(get).toHaveBeenCalledWith('/job-reports/employee', {
-      params: { from: '2026-11-07', to: '2026-11-13' },
+    expect(get).toHaveBeenCalledWith("/job-reports/employee", {
+      params: { from: "2026-11-07", to: "2026-11-13" },
     });
     expect(report).toEqual(payload);
   });

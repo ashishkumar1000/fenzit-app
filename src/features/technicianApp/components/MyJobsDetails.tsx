@@ -11,25 +11,29 @@
  * directly (nested-navigation delegation, 15-10), so they route through
  * `TechnicianTabs`.
  */
-import { useCallback } from 'react';
-import { StyleSheet, Text, Pressable, View } from 'react-native';
-import type { ReactNode } from 'react';
-import { useNavigation } from '@react-navigation/native';
-import { StackActions } from '@react-navigation/native';
-import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import type { TechnicianRootStackParamList } from '../../../navigation/types';
-import { InlineError, SegmentedControl, Skeleton } from '../../../components/ui';
-import { ChevronRightIcon } from '../../jobs/icons';
-import { colors, radius, shadow, spacing, typography } from '../../../theme';
-import { formatIstDateLabel } from '../../../utils/istDate';
-import type { MyJobReportState, ReportRangeDays } from '../useMyJobReport';
+import { useCallback } from "react";
+import { StyleSheet, Text, Pressable, View } from "react-native";
+import type { ReactNode } from "react";
+import { useNavigation } from "@react-navigation/native";
+import { StackActions } from "@react-navigation/native";
+import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import type { TechnicianRootStackParamList } from "../../../navigation/types";
+import {
+  InlineError,
+  SegmentedControl,
+  Skeleton,
+} from "../../../components/ui";
+import { ChevronRightIcon } from "../../jobs/icons";
+import { colors, radius, shadow, spacing, typography } from "../../../theme";
+import { formatIstDateLabel } from "../../../utils/istDate";
+import type { MyJobReportState, ReportRangeDays } from "../useMyJobReport";
 
 // SegmentedControl is string-valued (it's a React key / selection identity);
 // the hook holds the numeric day count, so the chip value converts at this
 // one boundary.
 const RANGE_OPTIONS = [
-  { value: '7', label: '7 days' },
-  { value: '30', label: '30 days' },
+  { value: "7", label: "7 days" },
+  { value: "30", label: "30 days" },
 ] as const;
 
 /** How many rejection rows show before the "+ N more" line. */
@@ -37,7 +41,7 @@ const REJECTION_PREVIEW = 3;
 
 /** 0–1 rate → "75%"; null (nothing decided yet) → an em dash. */
 function formatRate(rate: number | null): string {
-  return rate === null ? '—' : `${Math.round(rate * 100)}%`;
+  return rate === null ? "—" : `${Math.round(rate * 100)}%`;
 }
 
 /**
@@ -58,7 +62,7 @@ function rateDotColor(rate: number | null): string | null {
 /** Minutes → "45m" / "2h 10m" / "1d 4h"; null (no decisions yet) → em dash.
  *  Rounds BEFORE splitting, so 59.7 minutes reads "1h 0m", never "60m". */
 function formatWait(minutes: number | null): string {
-  if (minutes === null) return '—';
+  if (minutes === null) return "—";
   const total = Math.round(minutes);
   const days = Math.floor(total / 1440);
   const hours = Math.floor((total % 1440) / 60);
@@ -92,7 +96,9 @@ function Tile({
     <>
       <View style={styles.tileLabelRow}>
         <View style={[styles.dot, { backgroundColor: dotColor }]} />
-        <Text style={[styles.tileLabel, accent ? styles.tileLabelAccent : null]}>
+        <Text
+          style={[styles.tileLabel, accent ? styles.tileLabelAccent : null]}
+        >
           {label}
         </Text>
         {onPress ? (
@@ -103,14 +109,18 @@ function Tile({
           />
         ) : null}
       </View>
-      <Text style={[styles.tileValue, value === 0 ? styles.tileValueZero : null]}>
+      <Text
+        style={[styles.tileValue, value === 0 ? styles.tileValueZero : null]}
+      >
         {value}
       </Text>
     </>
   );
   if (!onPress) {
     return (
-      <View style={[styles.tile, accent ? styles.tileAccent : null]}>{body}</View>
+      <View style={[styles.tile, accent ? styles.tileAccent : null]}>
+        {body}
+      </View>
     );
   }
   return (
@@ -123,19 +133,14 @@ function Tile({
         styles.tile,
         accent ? styles.tileAccent : null,
         pressed && styles.tilePressed,
-      ]}>
+      ]}
+    >
       {body}
     </Pressable>
   );
 }
 
-function MetaRow({
-  label,
-  children,
-}: {
-  label: string;
-  children: ReactNode;
-}) {
+function MetaRow({ label, children }: { label: string; children: ReactNode }) {
   return (
     <>
       <View style={styles.divider} />
@@ -161,33 +166,39 @@ export default function MyJobsDetails({ state }: { state: MyJobReportState }) {
   // screen to reach it, so hardware back landed on Home instead of back
   // here (user report 2026-11-13). A push layers a second tabs instance;
   // the shared stores keep the data, and back returns to the record.
-  const navigation = useNavigation<NativeStackNavigationProp<TechnicianRootStackParamList>>();
+  const navigation =
+    useNavigation<NativeStackNavigationProp<TechnicianRootStackParamList>>();
   const openPending = useCallback(
     () =>
       navigation.dispatch(
-        StackActions.push('TechnicianTabs', {
-          screen: 'History',
-          params: { scope: 'pending' },
-          initialTab: 'History',
-        }),
+        StackActions.push("TechnicianTabs", {
+          screen: "History",
+          params: { scope: "pending" },
+          initialTab: "History",
+        })
       ),
-    [navigation],
+    [navigation]
   );
   const openRejected = useCallback(
     () =>
       navigation.dispatch(
-        StackActions.push('TechnicianTabs', {
-          screen: 'History',
-          params: { scope: 'history', filter: 'rejected' },
-          initialTab: 'History',
-        }),
+        StackActions.push("TechnicianTabs", {
+          screen: "History",
+          params: { scope: "history", filter: "rejected" },
+          initialTab: "History",
+        })
       ),
-    [navigation],
+    [navigation]
   );
   const openToday = useCallback(
     () =>
-      navigation.dispatch(StackActions.push('TechnicianTabs', { screen: 'Today', initialTab: 'Today' })),
-    [navigation],
+      navigation.dispatch(
+        StackActions.push("TechnicianTabs", {
+          screen: "Today",
+          initialTab: "Today",
+        })
+      ),
+    [navigation]
   );
 
   // Approved and Auto-approved render SEPARATELY (user decision 2026-11-13,
@@ -215,7 +226,7 @@ export default function MyJobsDetails({ state }: { state: MyJobReportState }) {
           <SegmentedControl
             options={RANGE_OPTIONS}
             value={String(rangeDays)}
-            onChange={next => setRangeDays(Number(next) as ReportRangeDays)}
+            onChange={(next) => setRangeDays(Number(next) as ReportRangeDays)}
           />
         </View>
       </View>
@@ -229,7 +240,8 @@ export default function MyJobsDetails({ state }: { state: MyJobReportState }) {
             accessibilityRole="button"
             onPress={refresh}
             hitSlop={{ top: 8, bottom: 8, left: 16, right: 16 }}
-            style={styles.retry}>
+            style={styles.retry}
+          >
             <Text style={styles.moreText}>Retry</Text>
           </Pressable>
         </View>
@@ -250,8 +262,17 @@ export default function MyJobsDetails({ state }: { state: MyJobReportState }) {
               the headline labels on every normal phone. */}
           <View style={styles.tileGrid}>
             <View style={styles.tileRow}>
-              <Tile value={report.created.created} label="Created" dotColor={colors.primary} />
-              <Tile value={report.created.approved} label="Approved" dotColor={colors.status.done.solid} accent />
+              <Tile
+                value={report.created.created}
+                label="Created"
+                dotColor={colors.primary}
+              />
+              <Tile
+                value={report.created.approved}
+                label="Approved"
+                dotColor={colors.status.done.solid}
+                accent
+              />
               <Tile
                 value={report.created.autoApproved}
                 label="Auto-approved"
@@ -290,7 +311,9 @@ export default function MyJobsDetails({ state }: { state: MyJobReportState }) {
 
           <MetaRow label="Approval rate">
             <View style={styles.rateValueRow}>
-              <Text style={styles.metaValue}>{formatRate(report.approvalRate)}</Text>
+              <Text style={styles.metaValue}>
+                {formatRate(report.approvalRate)}
+              </Text>
               {(() => {
                 const dot = rateDotColor(report.approvalRate);
                 return dot ? (
@@ -315,7 +338,8 @@ export default function MyJobsDetails({ state }: { state: MyJobReportState }) {
                 accessibilityLabel="Assigned now"
                 accessibilityHint="Opens your Jobs tab's Today list"
                 onPress={openToday}
-                style={styles.lane}>
+                style={styles.lane}
+              >
                 <Text style={styles.laneLabel}>Assigned</Text>
                 <View style={styles.valuePill}>
                   <Text style={styles.valuePillText}>
@@ -350,11 +374,11 @@ export default function MyJobsDetails({ state }: { state: MyJobReportState }) {
               <MetaRow label="Rejection reasons">
                 <View />
               </MetaRow>
-              {reasons.map(r => (
+              {reasons.map((r) => (
                 <View key={r.jobId} style={styles.reasonRow}>
                   <Text style={styles.reasonJob}>{r.jobNumber}</Text>
                   <Text style={styles.reasonText} numberOfLines={2}>
-                    {r.reason ?? 'No reason given'}
+                    {r.reason ?? "No reason given"}
                   </Text>
                   <Text style={styles.reasonDate}>
                     {formatIstDateLabel(r.decidedAt)}
@@ -369,7 +393,8 @@ export default function MyJobsDetails({ state }: { state: MyJobReportState }) {
                   accessibilityLabel={`See all ${moreRejections} rejected jobs`}
                   onPress={openRejected}
                   hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                  style={styles.moreWrap}>
+                  style={styles.moreWrap}
+                >
                   {/* paddingVertical brings the target to 44px; the caption
                       alone sits at ~32px even with slop. */}
                   <Text style={styles.moreText}>
@@ -393,9 +418,9 @@ const styles = StyleSheet.create({
     ...shadow.sm,
   },
   rangeRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'flex-end',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "flex-end",
     gap: spacing.s2,
     marginBottom: spacing.s3,
   },
@@ -406,7 +431,7 @@ const styles = StyleSheet.create({
   // Content-sized with a floor — a fixed width truncates "30 days" under
   // large font scaling.
   rangeWrap: {
-    alignSelf: 'flex-start',
+    alignSelf: "flex-start",
     minWidth: 172,
   },
   errorWrap: {
@@ -414,11 +439,11 @@ const styles = StyleSheet.create({
     marginBottom: spacing.s3,
   },
   retry: {
-    alignSelf: 'flex-start',
+    alignSelf: "flex-start",
     paddingVertical: spacing.s2,
   },
   moreWrap: {
-    alignSelf: 'flex-start',
+    alignSelf: "flex-start",
     paddingVertical: 6,
   },
   body: {
@@ -428,7 +453,7 @@ const styles = StyleSheet.create({
     gap: spacing.s2,
   },
   tileRow: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: spacing.s2,
   },
   windowNote: {
@@ -446,7 +471,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     paddingVertical: spacing.s3,
     paddingHorizontal: spacing.s2,
-    alignItems: 'center',
+    alignItems: "center",
     gap: spacing.s1,
   },
   tileAccent: {
@@ -457,8 +482,8 @@ const styles = StyleSheet.create({
     opacity: 0.85,
   },
   tileLabelRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s1,
   },
   dot: {
@@ -483,9 +508,9 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
   },
   metaRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
   },
   metaLabel: {
     ...typography.body,
@@ -493,8 +518,8 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   rateValueRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s1,
   },
   rateDot: {
@@ -503,14 +528,14 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
   },
   lanesRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     flex: 1,
   },
   lane: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
   },
   laneLabel: {
@@ -525,7 +550,7 @@ const styles = StyleSheet.create({
   metaValue: {
     ...typography.bodyStrong,
     color: colors.textStrong,
-    fontVariant: ['tabular-nums'],
+    fontVariant: ["tabular-nums"],
   },
   valuePill: {
     backgroundColor: colors.surfaceSunken,
@@ -536,7 +561,7 @@ const styles = StyleSheet.create({
   valuePillText: {
     ...typography.bodyStrong,
     color: colors.textStrong,
-    fontVariant: ['tabular-nums'],
+    fontVariant: ["tabular-nums"],
   },
   donePill: {
     backgroundColor: colors.status.done.bg,
@@ -549,15 +574,15 @@ const styles = StyleSheet.create({
   donePillText: {
     ...typography.bodyStrong,
     color: colors.status.done.fg,
-    fontVariant: ['tabular-nums'],
+    fontVariant: ["tabular-nums"],
   },
   divider: {
     height: 1,
     backgroundColor: colors.borderSubtle,
   },
   reasonRow: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
+    flexDirection: "row",
+    alignItems: "baseline",
     gap: spacing.s2,
   },
   reasonJob: {

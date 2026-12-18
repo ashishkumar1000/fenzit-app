@@ -11,8 +11,8 @@
  *   401 (missing/invalid JWT) · 403 (not a company admin of this company) ·
  *   422 (bad employee filter / age filter).
  */
-import { apiClient } from '../api/apiClient';
-import type { Paginated } from '../api/pagination';
+import { apiClient } from "../api/apiClient";
+import type { Paginated } from "../api/pagination";
 
 /** One queue row — a pending job's decision-relevant summary. */
 export interface ApprovalQueueItem {
@@ -34,11 +34,11 @@ async function list(
     olderThanHours?: number;
     cursor?: string;
     limit?: number;
-  } = {},
+  } = {}
 ): Promise<Paginated<ApprovalQueueItem>> {
   const res = await apiClient.get<Paginated<ApprovalQueueItem>>(
-    '/approval-queue',
-    { params: query },
+    "/approval-queue",
+    { params: query }
   );
   return res.data;
 }

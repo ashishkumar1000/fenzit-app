@@ -15,21 +15,34 @@
  *  - enrolled rows: "Change office" opens the reassign sheet.
  * Dumb component: all writes and chip storage live in the screen.
  */
-import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
-import { Building2, CalendarDays, Phone } from 'lucide-react-native';
-import { Avatar, Badge, Card, InlineError, InlineNotice, Switch } from '../../../components/ui';
-import { colors, radius, spacing, typography } from '../../../theme';
-import type { EnrolmentOverview } from '../../../services';
-import { formatLongDate } from '../../../utils';
+import { useState } from "react";
+import {
+  ActivityIndicator,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import { Building2, CalendarDays, Phone } from "lucide-react-native";
+import {
+  Avatar,
+  Badge,
+  Card,
+  InlineError,
+  InlineNotice,
+  Switch,
+} from "../../../components/ui";
+import { colors, radius, spacing, typography } from "../../../theme";
+import type { EnrolmentOverview } from "../../../services";
+import { formatLongDate } from "../../../utils";
 import {
   enrolmentCoversToday,
   rowState,
   startChipLabel,
   upcomingStart,
   type EnrolmentRowState,
-} from './enrolmentsModel';
-import { EnrolmentRowActions } from './EnrolmentRowActions';
+} from "./enrolmentsModel";
+import { EnrolmentRowActions } from "./EnrolmentRowActions";
 
 type Props = {
   row: EnrolmentOverview;
@@ -50,20 +63,23 @@ type Props = {
 };
 
 /** State pill per raw-truth state. */
-const PILLS: Record<EnrolmentRowState, { label: string; status: 'done' | 'progress' | 'neutral' }> = {
-  covering: { label: 'Active', status: 'done' },
-  upcoming: { label: 'Upcoming', status: 'progress' },
-  never: { label: 'Not tracked', status: 'neutral' },
+const PILLS: Record<
+  EnrolmentRowState,
+  { label: string; status: "done" | "progress" | "neutral" }
+> = {
+  covering: { label: "Active", status: "done" },
+  upcoming: { label: "Upcoming", status: "progress" },
+  never: { label: "Not tracked", status: "neutral" },
 };
 
 /** Identity header secondary line — office (with icon) or the phone. */
 function secondaryLine(
-  row: Pick<EnrolmentOverview, 'officeId' | 'officeName' | 'phone'>,
-): { icon: 'office' | 'phone'; text: string } {
+  row: Pick<EnrolmentOverview, "officeId" | "officeName" | "phone">
+): { icon: "office" | "phone"; text: string } {
   if (row.officeId) {
-    return { icon: 'office', text: `Office: ${row.officeName ?? 'Unknown'}` };
+    return { icon: "office", text: `Office: ${row.officeName ?? "Unknown"}` };
   }
-  return { icon: 'phone', text: row.phone };
+  return { icon: "phone", text: row.phone };
 }
 
 export function EnrolmentRow({
@@ -84,17 +100,17 @@ export function EnrolmentRow({
   const upcoming = upcomingStart(row, today);
   // Invited people have not signed in yet: the server refuses to track them, so
   // the switch cannot turn them ON. A switch that is already on can still be off.
-  const notSignedIn = row.memberStatus === 'invited';
+  const notSignedIn = row.memberStatus === "invited";
   // A tracked person who has not signed in is not "Active" yet.
   const pill =
-    notSignedIn && state === 'covering'
-      ? { label: 'Not signed in', status: 'progress' as const }
+    notSignedIn && state === "covering"
+      ? { label: "Not signed in", status: "progress" as const }
       : PILLS[state];
   const blockedOn = notSignedIn && !covering;
   const secondary = secondaryLine(row);
 
   const toggle = () => {
-    if (isPending || state === 'upcoming' || blockedOn) return;
+    if (isPending || state === "upcoming" || blockedOn) return;
     if (covering) {
       onDisable();
     } else {
@@ -106,7 +122,7 @@ export function EnrolmentRow({
   // "Starts today" button under a "Starts 1 Nov" header contradicted the
   // row's own truth — review finding 2); a never row shows the pre-pick.
   const startActionLabel =
-    state === 'upcoming'
+    state === "upcoming"
       ? `Starts ${formatLongDate(upcoming ?? today)}`
       : startChipLabel(pickedStart, today);
 
@@ -116,7 +132,7 @@ export function EnrolmentRow({
       <View style={styles.header}>
         <View style={styles.avatar}>
           <Text style={styles.avatarText}>
-            {row.employeeName.charAt(0).toUpperCase() || '?'}
+            {row.employeeName.charAt(0).toUpperCase() || "?"}
           </Text>
         </View>
         <View style={styles.identity}>
@@ -129,7 +145,7 @@ export function EnrolmentRow({
             </Badge>
           </View>
           <View style={styles.secondaryRow}>
-            {secondary.icon === 'office' ? (
+            {secondary.icon === "office" ? (
               <Building2 size={13} color={colors.textMuted} strokeWidth={2} />
             ) : (
               <Phone size={13} color={colors.textMuted} strokeWidth={2} />
@@ -138,9 +154,13 @@ export function EnrolmentRow({
               {secondary.text}
             </Text>
           </View>
-          {state === 'upcoming' ? (
+          {state === "upcoming" ? (
             <View style={styles.secondaryRow}>
-              <CalendarDays size={13} color={colors.textMuted} strokeWidth={2} />
+              <CalendarDays
+                size={13}
+                color={colors.textMuted}
+                strokeWidth={2}
+              />
               <Text style={styles.secondary} numberOfLines={1}>
                 Starts {formatLongDate(upcoming ?? today)}
               </Text>
@@ -153,19 +173,25 @@ export function EnrolmentRow({
       <View style={styles.toggleRow}>
         <Pressable
           accessibilityRole="switch"
-          accessibilityState={{ checked: covering, disabled: isPending || state === 'upcoming' || blockedOn }}
+          accessibilityState={{
+            checked: covering,
+            disabled: isPending || state === "upcoming" || blockedOn,
+          }}
           accessibilityLabel={`Track attendance for ${row.employeeName}`}
           onPress={toggle}
-          style={styles.toggleText}>
-          <Text style={styles.toggleLabel}>Track attendance for {row.employeeName}</Text>
+          style={styles.toggleText}
+        >
+          <Text style={styles.toggleLabel}>
+            Track attendance for {row.employeeName}
+          </Text>
           <Text style={styles.toggleDescription}>
-            {state === 'upcoming'
+            {state === "upcoming"
               ? `Tracking begins on their start date — nothing before that.`
               : blockedOn
                 ? `Hasn't signed in yet. They can be tracked after their first sign-in.`
-              : covering
-                ? `They check in near ${row.officeName ?? 'their office'}.`
-                : 'Turn on to choose their office and start tracking.'}
+                : covering
+                  ? `They check in near ${row.officeName ?? "their office"}.`
+                  : "Turn on to choose their office and start tracking."}
           </Text>
         </Pressable>
         {/* In-flight write feedback: the switch is disabled while the PUT
@@ -179,11 +205,12 @@ export function EnrolmentRow({
             one anonymous (review finding 1). */}
         <View
           accessibilityElementsHidden={true}
-          importantForAccessibility={'no-hide-descendants'}>
+          importantForAccessibility={"no-hide-descendants"}
+        >
           <Switch
             value={covering}
             onValueChange={(next) => (next ? toggle() : onDisable())}
-            disabled={isPending || state === 'upcoming' || blockedOn}
+            disabled={isPending || state === "upcoming" || blockedOn}
           />
         </View>
       </View>
@@ -215,8 +242,8 @@ export function EnrolmentRow({
 
 const styles = StyleSheet.create({
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s3,
   },
   avatar: {
@@ -224,8 +251,8 @@ const styles = StyleSheet.create({
     height: 44,
     borderRadius: radius.md,
     backgroundColor: colors.primary,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   avatarText: {
     ...typography.heading,
@@ -237,18 +264,18 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   nameRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
   },
   name: {
     ...typography.body,
-    fontWeight: '700',
+    fontWeight: "700",
     color: colors.textStrong,
   },
   secondaryRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s1,
   },
   secondary: {
@@ -257,8 +284,8 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   toggleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s3,
     marginTop: spacing.s3,
     paddingTop: spacing.s3,
@@ -272,7 +299,7 @@ const styles = StyleSheet.create({
   },
   toggleLabel: {
     ...typography.body,
-    fontWeight: '600',
+    fontWeight: "600",
     color: colors.textStrong,
   },
   toggleDescription: {

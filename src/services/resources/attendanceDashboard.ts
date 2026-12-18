@@ -25,7 +25,7 @@
  * strips — a partially-trusted envelope would render a confidently wrong
  * summary, which is exactly the misrepresentation this forbids.
  */
-import { apiClient } from '../api/apiClient';
+import { apiClient } from "../api/apiClient";
 
 /** The five FR-24 questions + story 20-2's Short day — each a
  *  non-negative integer. `shortDay` holds the ENGINE-graded short-day
@@ -80,11 +80,7 @@ export interface DashboardOfficeStat {
  *  exactly like the count). `checkInAt` is the effective check-in instant
  *  (ISO) for presence rows and null otherwise. */
 export type DashboardEmployeeStatus =
-  | 'checked_in'
-  | 'late'
-  | 'on_leave'
-  | 'short_day'
-  | 'not_checked_in';
+  "checked_in" | "late" | "on_leave" | "short_day" | "not_checked_in";
 
 export interface DashboardEmployeeStat {
   employeeId: string;
@@ -102,7 +98,7 @@ export interface DashboardEmployeeStat {
   /** Engine-computed worked minutes (short-day / checked-out rows). */
   workedMinutes: number | null;
   /** The covering approved leave's part (on-leave rows). */
-  leavePart: 'full_day' | 'first_half' | 'second_half' | null;
+  leavePart: "full_day" | "first_half" | "second_half" | null;
 }
 
 /** The FR-24 envelope — fail-closed on every scalar. `employees` is
@@ -123,12 +119,12 @@ export interface AttendanceDashboardData {
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 const COUNT_FIELDS = [
-  'tracked',
-  'checkedIn',
-  'notCheckedIn',
-  'shortDay',
-  'late',
-  'onLeave',
+  "tracked",
+  "checkedIn",
+  "notCheckedIn",
+  "shortDay",
+  "late",
+  "onLeave",
 ] as const;
 
 const fail = (detail: string): never => {
@@ -137,42 +133,49 @@ const fail = (detail: string): never => {
 
 /** A non-negative integer — the only shape a count may take. */
 function nonNegativeInt(value: unknown, field: string): number {
-  if (typeof value !== 'number' || !Number.isInteger(value) || value < 0) {
-    fail(`counts.${field} is not a non-negative integer ${JSON.stringify(value)}`);
+  if (typeof value !== "number" || !Number.isInteger(value) || value < 0) {
+    fail(
+      `counts.${field} is not a non-negative integer ${JSON.stringify(value)}`
+    );
   }
   return value as number;
 }
 
 function isObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null;
+  return typeof value === "object" && value !== null;
 }
 
 /** Whitelist-normalizes one flag row — a bogus workDate or a bare string
  *  employeeName throws with the rest of the fetch. */
 function normalizeFlagRow(raw: unknown): CheckoutMissingRow {
   if (!isObject(raw)) {
-    fail('a flags row is not an object');
+    fail("a flags row is not an object");
   }
   const record = raw as Record<string, unknown>;
-  if (typeof record.employeeId !== 'string' || record.employeeId.length === 0) {
-    fail('a flags row is missing its employeeId');
+  if (typeof record.employeeId !== "string" || record.employeeId.length === 0) {
+    fail("a flags row is missing its employeeId");
   }
-  if (typeof record.employeeName !== 'string' || record.employeeName.length === 0) {
-    fail('a flags row is missing its employeeName');
+  if (
+    typeof record.employeeName !== "string" ||
+    record.employeeName.length === 0
+  ) {
+    fail("a flags row is missing its employeeName");
   }
-  if (typeof record.workDate !== 'string' || !ISO_DATE.test(record.workDate)) {
-    fail(`a flags row has a malformed workDate ${JSON.stringify(record.workDate ?? null)}`);
+  if (typeof record.workDate !== "string" || !ISO_DATE.test(record.workDate)) {
+    fail(
+      `a flags row has a malformed workDate ${JSON.stringify(record.workDate ?? null)}`
+    );
   }
   if (
     record.officeName !== null &&
-    (typeof record.officeName !== 'string' || record.officeName.length === 0)
+    (typeof record.officeName !== "string" || record.officeName.length === 0)
   ) {
-    fail('a flags row carries a malformed officeName');
+    fail("a flags row carries a malformed officeName");
   }
   return {
     employeeId: record.employeeId as string,
     employeeName: record.employeeName as string,
-    avatarUrl: typeof record.avatarUrl === 'string' ? record.avatarUrl : null,
+    avatarUrl: typeof record.avatarUrl === "string" ? record.avatarUrl : null,
     workDate: record.workDate as string,
     officeName: record.officeName as string | null,
   };
@@ -183,25 +186,28 @@ function normalizeFlagRow(raw: unknown): CheckoutMissingRow {
 function normalizeFakeLocationRow(raw: unknown): FakeLocationRow {
   const row = normalizeFlagRow(raw) as FakeLocationRow;
   const record = raw as Record<string, unknown>;
-  row.attemptCount = nonNegativeInt(record.attemptCount, 'flag row attemptCount');
+  row.attemptCount = nonNegativeInt(
+    record.attemptCount,
+    "flag row attemptCount"
+  );
   return row;
 }
 
-function normalizeFlags(raw: unknown): AttendanceDashboardData['flags'] {
+function normalizeFlags(raw: unknown): AttendanceDashboardData["flags"] {
   if (!isObject(raw)) {
-    fail('`flags` is not an object');
+    fail("`flags` is not an object");
   }
   const flags = raw as Record<string, unknown>;
   if (!Array.isArray(flags.checkoutMissing)) {
-    fail('`flags.checkoutMissing` is not a list');
+    fail("`flags.checkoutMissing` is not a list");
   }
   if (!Array.isArray(flags.fakeLocationAttempt)) {
-    fail('`flags.fakeLocationAttempt` is not a list');
+    fail("`flags.fakeLocationAttempt` is not a list");
   }
   return {
     checkoutMissing: (flags.checkoutMissing as unknown[]).map(normalizeFlagRow),
     fakeLocationAttempt: (flags.fakeLocationAttempt as unknown[]).map(
-      normalizeFakeLocationRow,
+      normalizeFakeLocationRow
     ),
   };
 }
@@ -213,34 +219,34 @@ function normalizeFlags(raw: unknown): AttendanceDashboardData['flags'] {
 function normalizeOffices(raw: unknown): DashboardOfficeStat[] | null {
   if (raw === undefined) return null;
   if (!Array.isArray(raw)) {
-    fail('`offices` is not a list');
+    fail("`offices` is not a list");
   }
-  return (raw as unknown[]).map(stat => {
+  return (raw as unknown[]).map((stat) => {
     if (!isObject(stat)) {
-      fail('an `offices` row is not an object');
+      fail("an `offices` row is not an object");
     }
     const row = stat as Record<string, unknown>;
-    if (typeof row.id !== 'string' || row.id.length === 0) {
-      fail('an `offices` row is missing its id');
+    if (typeof row.id !== "string" || row.id.length === 0) {
+      fail("an `offices` row is missing its id");
     }
-    if (typeof row.name !== 'string' || row.name.length === 0) {
-      fail('an `offices` row is missing its name');
+    if (typeof row.name !== "string" || row.name.length === 0) {
+      fail("an `offices` row is missing its name");
     }
     return {
       id: row.id as string,
       name: row.name as string,
-      tracked: nonNegativeInt(row.tracked, 'offices row tracked'),
-      checkedIn: nonNegativeInt(row.checkedIn, 'offices row checkedIn'),
+      tracked: nonNegativeInt(row.tracked, "offices row tracked"),
+      checkedIn: nonNegativeInt(row.checkedIn, "offices row checkedIn"),
     };
   });
 }
 
 const PULSE_STATUSES: ReadonlySet<string> = new Set([
-  'checked_in',
-  'late',
-  'on_leave',
-  'short_day',
-  'not_checked_in',
+  "checked_in",
+  "late",
+  "on_leave",
+  "short_day",
+  "not_checked_in",
 ]);
 
 /** The Live Team Pulse rows — validated only when PRESENT (the older
@@ -249,70 +255,75 @@ const PULSE_STATUSES: ReadonlySet<string> = new Set([
 function normalizeEmployees(raw: unknown): DashboardEmployeeStat[] | null {
   if (raw === undefined) return null;
   if (!Array.isArray(raw)) {
-    fail('`employees` is not a list');
+    fail("`employees` is not a list");
   }
   return (raw as unknown[]).map((item) => {
     if (!isObject(item)) {
-      fail('an `employees` row is not an object');
+      fail("an `employees` row is not an object");
     }
     const row = item as Record<string, unknown>;
-    if (typeof row.employeeId !== 'string' || row.employeeId.length === 0) {
-      fail('an `employees` row is missing its employeeId');
+    if (typeof row.employeeId !== "string" || row.employeeId.length === 0) {
+      fail("an `employees` row is missing its employeeId");
     }
-    if (typeof row.employeeName !== 'string' || row.employeeName.length === 0) {
-      fail('an `employees` row is missing its employeeName');
+    if (typeof row.employeeName !== "string" || row.employeeName.length === 0) {
+      fail("an `employees` row is missing its employeeName");
     }
     if (
       row.phone !== null &&
-      (typeof row.phone !== 'string' || row.phone.length === 0)
+      (typeof row.phone !== "string" || row.phone.length === 0)
     ) {
-      fail('an `employees` row carries a malformed phone');
+      fail("an `employees` row carries a malformed phone");
     }
     if (
       row.officeName !== null &&
-      (typeof row.officeName !== 'string' || row.officeName.length === 0)
+      (typeof row.officeName !== "string" || row.officeName.length === 0)
     ) {
-      fail('an `employees` row carries a malformed officeName');
+      fail("an `employees` row carries a malformed officeName");
     }
-    if (
-      typeof row.status !== 'string' ||
-      !PULSE_STATUSES.has(row.status)
-    ) {
-      fail(`an \`employees\` row carries an unknown status ${JSON.stringify(row.status ?? null)}`);
+    if (typeof row.status !== "string" || !PULSE_STATUSES.has(row.status)) {
+      fail(
+        `an \`employees\` row carries an unknown status ${JSON.stringify(row.status ?? null)}`
+      );
     }
     if (
       row.checkInAt !== null &&
-      (typeof row.checkInAt !== 'string' || Number.isNaN(Date.parse(row.checkInAt)))
+      (typeof row.checkInAt !== "string" ||
+        Number.isNaN(Date.parse(row.checkInAt)))
     ) {
-      fail('an `employees` row carries a malformed checkInAt');
+      fail("an `employees` row carries a malformed checkInAt");
     }
     if (
       row.checkoutAt !== null &&
-      (typeof row.checkoutAt !== 'string' || Number.isNaN(Date.parse(row.checkoutAt)))
+      (typeof row.checkoutAt !== "string" ||
+        Number.isNaN(Date.parse(row.checkoutAt)))
     ) {
-      fail('an `employees` row carries a malformed checkoutAt');
+      fail("an `employees` row carries a malformed checkoutAt");
     }
-    for (const field of ['lateMinutes', 'workedMinutes'] as const) {
+    for (const field of ["lateMinutes", "workedMinutes"] as const) {
       const value = row[field];
       if (
         value !== null &&
-        (typeof value !== 'number' || !Number.isInteger(value) || value < 0)
+        (typeof value !== "number" || !Number.isInteger(value) || value < 0)
       ) {
-        fail(`an \`employees\` row carries a malformed ${field} ${JSON.stringify(value)}`);
+        fail(
+          `an \`employees\` row carries a malformed ${field} ${JSON.stringify(value)}`
+        );
       }
     }
     if (
       row.leavePart !== null &&
-      row.leavePart !== 'full_day' &&
-      row.leavePart !== 'first_half' &&
-      row.leavePart !== 'second_half'
+      row.leavePart !== "full_day" &&
+      row.leavePart !== "first_half" &&
+      row.leavePart !== "second_half"
     ) {
-      fail(`an \`employees\` row carries an unknown leavePart ${JSON.stringify(row.leavePart)}`);
+      fail(
+        `an \`employees\` row carries an unknown leavePart ${JSON.stringify(row.leavePart)}`
+      );
     }
     return {
       employeeId: row.employeeId as string,
       employeeName: row.employeeName as string,
-      avatarUrl: typeof row.avatarUrl === 'string' ? row.avatarUrl : null,
+      avatarUrl: typeof row.avatarUrl === "string" ? row.avatarUrl : null,
       phone: row.phone as string | null,
       officeName: row.officeName as string | null,
       status: row.status as DashboardEmployeeStatus,
@@ -320,7 +331,7 @@ function normalizeEmployees(raw: unknown): DashboardEmployeeStat[] | null {
       checkoutAt: row.checkoutAt as string | null,
       lateMinutes: row.lateMinutes as number | null,
       workedMinutes: row.workedMinutes as number | null,
-      leavePart: row.leavePart as DashboardEmployeeStat['leavePart'],
+      leavePart: row.leavePart as DashboardEmployeeStat["leavePart"],
     };
   });
 }
@@ -328,28 +339,27 @@ function normalizeEmployees(raw: unknown): DashboardEmployeeStat[] | null {
 /** Fail-closed the whole envelope (fetch-level rule). */
 export function normalizeDashboard(raw: unknown): AttendanceDashboardData {
   if (!isObject(raw)) {
-    fail('the response is not an object');
+    fail("the response is not an object");
   }
   const record = raw as Record<string, unknown>;
-  if (
-    typeof record.date !== 'string' ||
-    !ISO_DATE.test(record.date)
-  ) {
-    fail(`the date echo is missing or malformed ${JSON.stringify(record.date ?? null)}`);
+  if (typeof record.date !== "string" || !ISO_DATE.test(record.date)) {
+    fail(
+      `the date echo is missing or malformed ${JSON.stringify(record.date ?? null)}`
+    );
   }
   if (!isObject(record.counts)) {
-    fail('`counts` is not an object');
+    fail("`counts` is not an object");
   }
   const counts = record.counts as Record<string, unknown>;
   return {
     date: record.date as string,
     counts: {
-      tracked: nonNegativeInt(counts.tracked, 'tracked'),
-      checkedIn: nonNegativeInt(counts.checkedIn, 'checkedIn'),
-      notCheckedIn: nonNegativeInt(counts.notCheckedIn, 'notCheckedIn'),
-      shortDay: nonNegativeInt(counts.shortDay, 'shortDay'),
-      late: nonNegativeInt(counts.late, 'late'),
-      onLeave: nonNegativeInt(counts.onLeave, 'onLeave'),
+      tracked: nonNegativeInt(counts.tracked, "tracked"),
+      checkedIn: nonNegativeInt(counts.checkedIn, "checkedIn"),
+      notCheckedIn: nonNegativeInt(counts.notCheckedIn, "notCheckedIn"),
+      shortDay: nonNegativeInt(counts.shortDay, "shortDay"),
+      late: nonNegativeInt(counts.late, "late"),
+      onLeave: nonNegativeInt(counts.onLeave, "onLeave"),
     },
     flags: normalizeFlags(record.flags),
     offices: normalizeOffices(record.offices),
@@ -364,11 +374,11 @@ export function normalizeDashboard(raw: unknown): AttendanceDashboardData {
  *  exactly once, so the id must NOT be pre-encoded here (a UUID never
  *  changes either way, but a second encode would double the % escapes). */
 export async function fetchDashboard(
-  officeId?: string,
+  officeId?: string
 ): Promise<AttendanceDashboardData> {
   const res = await apiClient.get<AttendanceDashboardData>(
-    '/attendance/dashboard',
-    officeId !== undefined ? { params: { officeId } } : undefined,
+    "/attendance/dashboard",
+    officeId !== undefined ? { params: { officeId } } : undefined
   );
   return normalizeDashboard(res.data);
 }

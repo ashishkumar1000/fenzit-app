@@ -14,14 +14,14 @@ import {
   withDelay,
   withRepeat,
   withTiming,
-} from 'react-native-reanimated';
-import { scheduleOnRN } from 'react-native-worklets';
-import BootSplash from 'react-native-bootsplash';
-import manifest from '../../../assets/bootsplash/manifest.json';
+} from "react-native-reanimated";
+import { scheduleOnRN } from "react-native-worklets";
+import BootSplash from "react-native-bootsplash";
+import manifest from "../../../assets/bootsplash/manifest.json";
 // Static `import logo from '*.png'` has no type declaration (no d.ts for
 // assets) — keep the require() form, which resolves at runtime via Metro.
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const logo = require('../../../assets/bootsplash/logo.png');
+const logo = require("../../../assets/bootsplash/logo.png");
 
 export function useSplashAnimation(onAnimationEnd: () => void) {
   const gradient = useSharedValue(0);
@@ -49,55 +49,64 @@ export function useSplashAnimation(onAnimationEnd: () => void) {
       cardOpacity.value = withDelay(120, withTiming(1, { duration: d(300) }));
       cardScale.value = withDelay(
         120,
-        withTiming(1, { duration: d(440), easing: Easing.out(Easing.cubic) }),
+        withTiming(1, { duration: d(440), easing: Easing.out(Easing.cubic) })
       );
       colorF.value = withDelay(360, withTiming(1, { duration: d(360) }));
       whiteF.value = withDelay(360, withTiming(0, { duration: d(360) }));
       shimmer.value = withDelay(
         520,
-        withTiming(1, { duration: d(720), easing: Easing.inOut(Easing.quad) }),
+        withTiming(1, { duration: d(720), easing: Easing.inOut(Easing.quad) })
       );
 
       pulse.value = withDelay(
         480,
         withRepeat(
-          withTiming(1, { duration: d(1300), easing: Easing.inOut(Easing.quad) }),
+          withTiming(1, {
+            duration: d(1300),
+            easing: Easing.inOut(Easing.quad),
+          }),
           -1,
-          true,
-        ),
+          true
+        )
       );
       aurora1.value = withDelay(
         480,
         withRepeat(
-          withTiming(1, { duration: d(3600), easing: Easing.inOut(Easing.quad) }),
+          withTiming(1, {
+            duration: d(3600),
+            easing: Easing.inOut(Easing.quad),
+          }),
           -1,
-          true,
-        ),
+          true
+        )
       );
       aurora2.value = withDelay(
         480,
         withRepeat(
-          withTiming(0, { duration: d(4200), easing: Easing.inOut(Easing.quad) }),
+          withTiming(0, {
+            duration: d(4200),
+            easing: Easing.inOut(Easing.quad),
+          }),
           -1,
-          true,
-        ),
+          true
+        )
       );
 
       sceneScale.value = withDelay(
         2200,
-        withTiming(1.06, { duration: d(420), easing: Easing.in(Easing.cubic) }),
+        withTiming(1.06, { duration: d(420), easing: Easing.in(Easing.cubic) })
       );
       sceneOpacity.value = withDelay(
         2200,
         withTiming(
           0,
           { duration: d(420), easing: Easing.in(Easing.cubic) },
-          finished => {
+          (finished) => {
             if (finished) {
               scheduleOnRN(onAnimationEnd);
             }
-          },
-        ),
+          }
+        )
       );
     },
   });

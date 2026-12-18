@@ -7,7 +7,7 @@
  *
  * Press feedback scales to 0.92 (matching the DS motion spec for icon controls).
  */
-import { useRef, type ReactNode } from 'react';
+import { useRef, type ReactNode } from "react";
 import {
   Animated,
   Pressable,
@@ -15,11 +15,11 @@ import {
   type PressableProps,
   type StyleProp,
   type ViewStyle,
-} from 'react-native';
-import { colors, radius, shadow, motion } from '../../theme';
+} from "react-native";
+import { colors, radius, shadow, motion } from "../../theme";
 
-type Variant = 'solid' | 'soft' | 'ghost';
-type Size = 'sm' | 'md' | 'lg';
+type Variant = "solid" | "soft" | "ghost";
+type Size = "sm" | "md" | "lg";
 
 export type IconButtonProps = {
   children: ReactNode;
@@ -28,7 +28,7 @@ export type IconButtonProps = {
   variant?: Variant;
   size?: Size;
   disabled?: boolean;
-  onPress?: PressableProps['onPress'];
+  onPress?: PressableProps["onPress"];
   style?: StyleProp<ViewStyle>;
 };
 
@@ -37,14 +37,14 @@ const dims: Record<Size, number> = { sm: 36, md: 44, lg: 52 };
 const variantStyles: Record<Variant, ViewStyle> = {
   solid: { backgroundColor: colors.primary, ...shadow.primary },
   soft: { backgroundColor: colors.primarySoft },
-  ghost: { backgroundColor: 'transparent' },
+  ghost: { backgroundColor: "transparent" },
 };
 
 export function IconButton({
   children,
   label,
-  variant = 'ghost',
-  size = 'md',
+  variant = "ghost",
+  size = "md",
   disabled = false,
   onPress,
   style,
@@ -68,13 +68,14 @@ export function IconButton({
         onPress={onPress}
         onPressIn={disabled ? undefined : () => animateTo(0.92)}
         onPressOut={disabled ? undefined : () => animateTo(1)}
-        android_ripple={{ color: 'transparent' }}
+        android_ripple={{ color: "transparent" }}
         style={[
           styles.base,
           { width: dim, height: dim },
           variantStyles[variant],
           disabled && styles.disabled,
-        ]}>
+        ]}
+      >
         {children}
       </Pressable>
     </Animated.View>
@@ -83,8 +84,8 @@ export function IconButton({
 
 const styles = StyleSheet.create({
   base: {
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     borderRadius: radius.md,
   },
   disabled: { opacity: 0.45 },

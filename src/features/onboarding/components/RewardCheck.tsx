@@ -3,8 +3,8 @@
  * pops, a ring washes outward and eight confetti dots scatter and fade.
  * Pure Reanimated (no Lottie dependency); runs once on mount.
  */
-import { useEffect } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useEffect } from "react";
+import { StyleSheet, View } from "react-native";
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -13,14 +13,19 @@ import Animated, {
   withSpring,
   withTiming,
   type SharedValue,
-} from 'react-native-reanimated';
-import { Check } from 'lucide-react-native';
-import { palette } from '../../../theme';
+} from "react-native-reanimated";
+import { Check } from "lucide-react-native";
+import { palette } from "../../../theme";
 
 const SIZE = 96;
 const PARTICLES = 8;
 const BURST = 74;
-const PARTICLE_COLORS = [palette.green500, palette.blue600, palette.green400, palette.blue400];
+const PARTICLE_COLORS = [
+  palette.green500,
+  palette.blue600,
+  palette.green400,
+  palette.blue400,
+];
 
 export function RewardCheck() {
   const disc = useSharedValue(0);
@@ -31,8 +36,14 @@ export function RewardCheck() {
   useEffect(() => {
     disc.value = withSpring(1, { damping: 10, stiffness: 170 });
     tick.value = withDelay(130, withSpring(1, { damping: 9, stiffness: 230 }));
-    ring.value = withDelay(160, withTiming(1, { duration: 620, easing: Easing.out(Easing.quad) }));
-    burst.value = withDelay(180, withTiming(1, { duration: 720, easing: Easing.out(Easing.quad) }));
+    ring.value = withDelay(
+      160,
+      withTiming(1, { duration: 620, easing: Easing.out(Easing.quad) })
+    );
+    burst.value = withDelay(
+      180,
+      withTiming(1, { duration: 720, easing: Easing.out(Easing.quad) })
+    );
   }, [disc, tick, ring, burst]);
 
   const discStyle = useAnimatedStyle(() => ({
@@ -86,26 +97,30 @@ function Particle({
       ],
     };
   });
-  return <Animated.View style={[styles.particle, { backgroundColor: color }, style]} />;
+  return (
+    <Animated.View
+      style={[styles.particle, { backgroundColor: color }, style]}
+    />
+  );
 }
 
 const styles = StyleSheet.create({
   wrap: {
     width: SIZE,
     height: SIZE,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   disc: {
     width: SIZE,
     height: SIZE,
     borderRadius: SIZE / 2,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     backgroundColor: palette.green500,
   },
   ring: {
-    position: 'absolute',
+    position: "absolute",
     width: SIZE,
     height: SIZE,
     borderRadius: SIZE / 2,
@@ -113,7 +128,7 @@ const styles = StyleSheet.create({
     borderColor: palette.green300,
   },
   particle: {
-    position: 'absolute',
+    position: "absolute",
     width: 9,
     height: 9,
     borderRadius: 5,

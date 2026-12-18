@@ -1,6 +1,6 @@
-import { apiClient } from '../../services/api/apiClient';
-import { getSession } from './useAuth';
-import type { Session } from './useAuth';
+import { apiClient } from "../../services/api/apiClient";
+import { getSession } from "./useAuth";
+import type { Session } from "./useAuth";
 
 /** The fields this check reads from `GET /users/me/access`. */
 interface MembershipSnapshot {
@@ -25,7 +25,7 @@ let inFlight: { session: Session; done: Promise<void> } | null = null;
  * removal never clears another person's session.
  */
 export function checkMembershipAfterForbidden(
-  onRemoved: () => void,
+  onRemoved: () => void
 ): Promise<void> {
   const started = getSession();
   if (!started) return Promise.resolve();
@@ -38,9 +38,13 @@ export function checkMembershipAfterForbidden(
   return done;
 }
 
-async function runCheck(started: Session, onRemoved: () => void): Promise<void> {
+async function runCheck(
+  started: Session,
+  onRemoved: () => void
+): Promise<void> {
   try {
-    const { data } = await apiClient.get<MembershipSnapshot>('/users/me/access');
+    const { data } =
+      await apiClient.get<MembershipSnapshot>("/users/me/access");
     // Fenzit staff have no company by design (`tenant` is null for them), so
     // a null company does not mean they were removed.
     const removed = data.tenant === null && !data.platformAdmin;

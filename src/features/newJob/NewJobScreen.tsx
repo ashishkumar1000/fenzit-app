@@ -43,7 +43,7 @@
  * full-roster fallback when nobody carries the skill); the browser shows the
  * whole roster with matching rows marked.
  */
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -54,44 +54,36 @@ import {
   StyleSheet,
   Text,
   View,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { ArrowLeft, UserPlus } from 'lucide-react-native';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import {
-  Button,
-  Input,
-  SectionHead,
-} from '../../components/ui';
-import { colors, radius, spacing, touch, typography } from '../../theme';
-import { jobService } from '../../services';
-import type { ApiError } from '../../services';
-import { logEvent } from '../../services/telemetry';
-import { upsertJob } from '../jobs';
-import type { RootStackParamList } from '../../navigation/types';
-import { useCustomers } from '../customers';
-import {
-  getMyProfileSnapshot,
-  loadMyProfile,
-  useMyProfile,
-} from '../profile';
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { ArrowLeft, UserPlus } from "lucide-react-native";
+import type { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { Button, Input, SectionHead } from "../../components/ui";
+import { colors, radius, spacing, touch, typography } from "../../theme";
+import { jobService } from "../../services";
+import type { ApiError } from "../../services";
+import { logEvent } from "../../services/telemetry";
+import { upsertJob } from "../jobs";
+import type { RootStackParamList } from "../../navigation/types";
+import { useCustomers } from "../customers";
+import { getMyProfileSnapshot, loadMyProfile, useMyProfile } from "../profile";
 import {
   AddTechnicianSheet,
   InviteSmsNotice,
   membershipUserIdOf,
   useTechnicians,
-} from '../technicians';
-import type { NewTechnicianInput, Technician } from '../technicians';
-import { isAdminRole } from '../auth/roles';
-import { useSessionRole } from '../auth';
-import { loadSkills, useSkills } from '../skills';
-import { DateTimeFields } from './components/DateTimeFields';
-import { SkillPicker } from './components/SkillPicker';
-import { CustomerPicker } from './components/CustomerPicker';
-import { TechnicianPicker } from './components/TechnicianPicker';
-import type { NewJobDraft } from './types';
+} from "../technicians";
+import type { NewTechnicianInput, Technician } from "../technicians";
+import { isAdminRole } from "../auth/roles";
+import { useSessionRole } from "../auth";
+import { loadSkills, useSkills } from "../skills";
+import { DateTimeFields } from "./components/DateTimeFields";
+import { SkillPicker } from "./components/SkillPicker";
+import { CustomerPicker } from "./components/CustomerPicker";
+import { TechnicianPicker } from "./components/TechnicianPicker";
+import type { NewJobDraft } from "./types";
 
-type Props = NativeStackScreenProps<RootStackParamList, 'NewJob'>;
+type Props = NativeStackScreenProps<RootStackParamList, "NewJob">;
 
 /**
  * Next half-hour boundary from now — 2:37 PM becomes 3:00 PM.
@@ -112,7 +104,7 @@ const initialDraft = (): NewJobDraft => ({
   customerId: null,
   scheduledAt: nextHalfHour(),
   technicianId: null,
-  notes: '',
+  notes: "",
 });
 
 /**
@@ -133,7 +125,7 @@ const sectionBand = (index: number) => [
 export default function NewJobScreen({ navigation, route }: Props) {
   const [draft, setDraft] = useState<NewJobDraft>(initialDraft);
   const [submitting, setSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState('');
+  const [submitError, setSubmitError] = useState("");
   const [addSheetVisible, setAddSheetVisible] = useState(false);
   // The latest invite made from this screen: its SMS outcome is shown under
   // the employee picker (a failed text can be resent from here, by an admin).
@@ -165,7 +157,11 @@ export default function NewJobScreen({ navigation, route }: Props) {
     const picked = route.params?.selectedSkillId;
     if (picked === undefined) return;
     if (picked === null) {
-      editDraft(current => ({ ...current, skillId: null, technicianId: null }));
+      editDraft((current) => ({
+        ...current,
+        skillId: null,
+        technicianId: null,
+      }));
     } else {
       handleSkillChange(picked);
     }
@@ -246,9 +242,9 @@ export default function NewJobScreen({ navigation, route }: Props) {
    * is an editable service-location field on the form.
    */
   const serviceLocation = useMemo(() => {
-    const customer = customers.find(c => c.id === draft.customerId);
-    if (!customer) return '';
-    return [customer.address, customer.city].filter(Boolean).join(', ');
+    const customer = customers.find((c) => c.id === draft.customerId);
+    if (!customer) return "";
+    return [customer.address, customer.city].filter(Boolean).join(", ");
   }, [customers, draft.customerId]);
 
   const trimmedNotes = draft.notes.trim();
@@ -266,7 +262,7 @@ export default function NewJobScreen({ navigation, route }: Props) {
   /** The whole roster, from `/users/me` — server ids, safe to POST. */
   const allTechnicians = useMemo(
     () => profile?.technicians ?? [],
-    [profile?.technicians],
+    [profile?.technicians]
   );
 
   /**
@@ -280,7 +276,7 @@ export default function NewJobScreen({ navigation, route }: Props) {
     if (!skillId) return [];
     // `skillIds ?? []`: a technician with a missing/null field simply never
     // matches — no crash, no special case.
-    return allTechnicians.filter(t => (t.skillIds ?? []).includes(skillId));
+    return allTechnicians.filter((t) => (t.skillIds ?? []).includes(skillId));
   }, [allTechnicians, draft.skillId]);
 
   /**
@@ -303,12 +299,12 @@ export default function NewJobScreen({ navigation, route }: Props) {
   const editCount = useRef(0);
   const editDraft = (update: (current: NewJobDraft) => NewJobDraft) => {
     editCount.current += 1;
-    setSubmitError('');
+    setSubmitError("");
     setDraft(update);
   };
 
   const patch = (changes: Partial<NewJobDraft>) =>
-    editDraft(current => ({ ...current, ...changes }));
+    editDraft((current) => ({ ...current, ...changes }));
 
   /**
    * Changing the skill clears a technician who doesn't carry it — otherwise
@@ -316,13 +312,14 @@ export default function NewJobScreen({ navigation, route }: Props) {
    * that technician has just been filtered out of the picker.
    */
   const handleSkillChange = (id: string) => {
-    editDraft(current => {
+    editDraft((current) => {
       if (current.skillId === id) return current;
       const roster = profile?.technicians ?? [];
       const keepTechnician =
         current.technicianId !== null &&
         roster.some(
-          t => t.id === current.technicianId && (t.skillIds ?? []).includes(id),
+          (t) =>
+            t.id === current.technicianId && (t.skillIds ?? []).includes(id)
         );
       return {
         ...current,
@@ -345,10 +342,10 @@ export default function NewJobScreen({ navigation, route }: Props) {
   // Why Create job is greyed out, in the order the sections sit on screen.
   const missingHint = (() => {
     if (submitting || canSubmit) return null;
-    if (!draft.skillId) return 'Pick a skill to continue';
-    if (!draft.customerId) return 'Pick a customer to continue';
-    if (!draft.technicianId) return 'Pick an employee to continue';
-    return 'Pick a time that is still to come';
+    if (!draft.skillId) return "Pick a skill to continue";
+    if (!draft.customerId) return "Pick a customer to continue";
+    if (!draft.technicianId) return "Pick an employee to continue";
+    return "Pick a time that is still to come";
   })();
 
   const handleSubmit = async () => {
@@ -357,7 +354,7 @@ export default function NewJobScreen({ navigation, route }: Props) {
     const { skillId, customerId, technicianId } = draft;
     if (!canSubmit || !skillId || !customerId || !technicianId) return;
     setSubmitting(true);
-    setSubmitError('');
+    setSubmitError("");
     const editsAtSubmit = editCount.current;
     try {
       const job = await jobService.create({
@@ -383,7 +380,7 @@ export default function NewJobScreen({ navigation, route }: Props) {
       // last successful load stays invisible until the throttle expires.
       upsertJob(job);
       // Firebase analytics (CAP-5 catalog): the owner's create funnel.
-      logEvent('job_created');
+      logEvent("job_created");
       // Fire-and-forget profile refresh with force: a successful mutation
       // invalidates the Home tiles immediately, so returning to Home shows
       // the new count even inside the throttle window. Failures are fine to
@@ -405,7 +402,7 @@ export default function NewJobScreen({ navigation, route }: Props) {
   // and returns here with `createdCustomerId` (consumed by the `useEffect`
   // above) — nothing left to do here but navigate.
   const handleAddCustomer = () =>
-    navigation.navigate('AddCustomer', { returnRouteName: 'NewJob' });
+    navigation.navigate("AddCustomer", { returnRouteName: "NewJob" });
 
   /**
    * The technician browser opens with the current assignment (so it comes
@@ -415,7 +412,7 @@ export default function NewJobScreen({ navigation, route }: Props) {
    * pre-clear the browser's pending pick.
    */
   const handleBrowseTechnicians = () =>
-    navigation.navigate('SelectTechnicians', {
+    navigation.navigate("SelectTechnicians", {
       selectedTechnicianId: draft.technicianId ?? undefined,
       skillId: draft.skillId ?? undefined,
     });
@@ -437,7 +434,7 @@ export default function NewJobScreen({ navigation, route }: Props) {
     setLastInvite(await addTechnician(input));
     await loadMyProfile({ force: true });
     const added = getMyProfileSnapshot()?.technicians?.find(
-      t => t.phoneNumber === input.phone.trim(),
+      (t) => t.phoneNumber === input.phone.trim()
     );
     if (
       added &&
@@ -499,7 +496,7 @@ export default function NewJobScreen({ navigation, route }: Props) {
         value={draft.skillId}
         onChange={handleSkillChange}
         onBrowseAll={() =>
-          navigation.navigate('SelectSkills', {
+          navigation.navigate("SelectSkills", {
             selectedSkillId: draft.skillId,
           })
         }
@@ -554,9 +551,9 @@ export default function NewJobScreen({ navigation, route }: Props) {
         title="Customer"
         options={customers}
         value={draft.customerId}
-        onChange={id => patch({ customerId: id })}
+        onChange={(id) => patch({ customerId: id })}
         onBrowseAll={() =>
-          navigation.navigate('SelectCustomers', {
+          navigation.navigate("SelectCustomers", {
             selectedCustomerId: draft.customerId,
           })
         }
@@ -616,7 +613,7 @@ export default function NewJobScreen({ navigation, route }: Props) {
           title="Employee"
           options={technicianOptions}
           value={draft.technicianId}
-          onChange={id => patch({ technicianId: id })}
+          onChange={(id) => patch({ technicianId: id })}
           onBrowseAll={handleBrowseTechnicians}
         />
         {lastInvite ? (
@@ -639,7 +636,7 @@ export default function NewJobScreen({ navigation, route }: Props) {
   };
 
   return (
-    <SafeAreaView style={styles.root} edges={['top']}>
+    <SafeAreaView style={styles.root} edges={["top"]}>
       <StatusBar barStyle="dark-content" />
 
       <View style={styles.header}>
@@ -648,7 +645,8 @@ export default function NewJobScreen({ navigation, route }: Props) {
           hitSlop={8}
           accessibilityRole="button"
           accessibilityLabel="Go back"
-          style={styles.backButton}>
+          style={styles.backButton}
+        >
           <ArrowLeft size={24} color={colors.textStrong} strokeWidth={2} />
         </Pressable>
         <Text style={styles.title}>New job</Text>
@@ -656,14 +654,14 @@ export default function NewJobScreen({ navigation, route }: Props) {
 
       <KeyboardAvoidingView
         style={styles.flex}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+      >
         <ScrollView
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}>
-          <View style={sectionBand(0)}>
-            {renderSkills()}
-          </View>
+          showsVerticalScrollIndicator={false}
+        >
+          <View style={sectionBand(0)}>{renderSkills()}</View>
 
           {/* Progressive disclosure (product feedback 2026-09-20): nothing
               but the Skill section shows until a skill is picked — Customer,
@@ -678,7 +676,8 @@ export default function NewJobScreen({ navigation, route }: Props) {
                   onPress={handleAddCustomer}
                   hitSlop={8}
                   accessibilityRole="button"
-                  style={styles.inlineAddRow}>
+                  style={styles.inlineAddRow}
+                >
                   <UserPlus size={18} color={colors.textLink} strokeWidth={2} />
                   <Text style={styles.inlineAddText}>
                     Customer not in list? Add new
@@ -690,7 +689,7 @@ export default function NewJobScreen({ navigation, route }: Props) {
                 <SectionHead title="Date & time" />
                 <DateTimeFields
                   value={draft.scheduledAt}
-                  onChange={next => patch({ scheduledAt: next })}
+                  onChange={(next) => patch({ scheduledAt: next })}
                 />
                 {isPastSlot ? (
                   <Text style={styles.fieldError}>
@@ -705,7 +704,8 @@ export default function NewJobScreen({ navigation, route }: Props) {
                   onPress={() => setAddSheetVisible(true)}
                   hitSlop={8}
                   accessibilityRole="button"
-                  style={styles.inlineAddRow}>
+                  style={styles.inlineAddRow}
+                >
                   <UserPlus size={18} color={colors.textLink} strokeWidth={2} />
                   <Text style={styles.inlineAddText}>Add new employee</Text>
                 </Pressable>
@@ -715,7 +715,7 @@ export default function NewJobScreen({ navigation, route }: Props) {
                 <SectionHead title="Notes for employee" />
                 <Input
                   value={draft.notes}
-                  onChangeText={text => patch({ notes: text })}
+                  onChangeText={(text) => patch({ notes: text })}
                   placeholder="Any special instructions..."
                   multiline
                   accessibilityLabel="Notes for employee"
@@ -727,20 +727,23 @@ export default function NewJobScreen({ navigation, route }: Props) {
 
         {/* Footer sits outside the ScrollView so "Create job" is always
             reachable without scrolling to the bottom of a long form. */}
-        <SafeAreaView edges={['bottom']} style={styles.footer}>
+        <SafeAreaView edges={["bottom"]} style={styles.footer}>
           {submitError ? (
             <Text style={styles.submitError}>{submitError}</Text>
           ) : null}
           {!submitError && missingHint ? (
-            <Text style={styles.missingHint} accessibilityLiveRegion="polite">{missingHint}</Text>
+            <Text style={styles.missingHint} accessibilityLiveRegion="polite">
+              {missingHint}
+            </Text>
           ) : null}
           <Button
             variant="primary"
             size="lg"
             fullWidth
             disabled={!canSubmit}
-            onPress={handleSubmit}>
-            {submitting ? 'Creating…' : 'Create job'}
+            onPress={handleSubmit}
+          >
+            {submitting ? "Creating…" : "Create job"}
           </Button>
         </SafeAreaView>
       </KeyboardAvoidingView>
@@ -763,8 +766,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
     paddingHorizontal: spacing.s4,
     paddingTop: spacing.s4,
@@ -778,8 +781,8 @@ const styles = StyleSheet.create({
     // system's ≥44px minimum.
     minWidth: touch.min,
     minHeight: touch.min,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     marginLeft: -spacing.s1,
   },
   title: {
@@ -804,8 +807,8 @@ const styles = StyleSheet.create({
   // the real grid arrives.
   sectionStatus: {
     minHeight: 84,
-    alignItems: 'flex-start',
-    justifyContent: 'center',
+    alignItems: "flex-start",
+    justifyContent: "center",
     gap: spacing.s3,
   },
   statusText: {
@@ -815,8 +818,8 @@ const styles = StyleSheet.create({
   // Shared by the customer and technician inline-add rows — same link
   // treatment on purpose: the two sections read as one pattern.
   inlineAddRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
     // Keeps the row a 44px-tall tap target without a visible gap.
     paddingVertical: spacing.s2,
@@ -841,7 +844,7 @@ const styles = StyleSheet.create({
   missingHint: {
     ...typography.bodySm,
     color: colors.textMuted,
-    textAlign: 'center',
+    textAlign: "center",
   },
   fieldError: {
     ...typography.caption,

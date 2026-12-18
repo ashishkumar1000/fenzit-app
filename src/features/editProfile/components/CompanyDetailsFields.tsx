@@ -3,11 +3,17 @@
  * page. The owner can edit both. Anyone else sees them read-only, with a
  * plain line saying why.
  */
-import { StyleSheet, Text, View } from 'react-native';
-import { Button, Input, InlineError, MultiSelect, Skeleton } from '../../../components/ui';
-import { spacing, typography, colors } from '../../../theme';
-import type { BusinessType } from '../../../services';
-import type { BusinessTypeOptionsState } from '../useBusinessTypeOptions';
+import { StyleSheet, Text, View } from "react-native";
+import {
+  Button,
+  Input,
+  InlineError,
+  MultiSelect,
+  Skeleton,
+} from "../../../components/ui";
+import { spacing, typography, colors } from "../../../theme";
+import type { BusinessType } from "../../../services";
+import type { BusinessTypeOptionsState } from "../useBusinessTypeOptions";
 
 type OptionsState = BusinessTypeOptionsState & { retry: () => void };
 
@@ -23,7 +29,7 @@ type Props = {
   options: OptionsState;
 };
 
-const OWNER_ONLY = 'Only the company owner can change this.';
+const OWNER_ONLY = "Only the company owner can change this.";
 
 export function CompanyDetailsFields(props: Props) {
   const { canEdit, options } = props;
@@ -48,11 +54,14 @@ export function CompanyDetailsFields(props: Props) {
       <View style={styles.field}>
         {canEdit ? (
           <>
-            {options.status === 'loading' ? (
-              <View style={styles.loading} accessibilityLabel="Loading business types">
+            {options.status === "loading" ? (
+              <View
+                style={styles.loading}
+                accessibilityLabel="Loading business types"
+              >
                 <Skeleton rows={1} height={48} />
               </View>
-            ) : options.status === 'error' ? (
+            ) : options.status === "error" ? (
               <View style={styles.errorBlock}>
                 <InlineError message="Could not load business types." />
                 <Button variant="secondary" size="md" onPress={options.retry}>
@@ -60,28 +69,35 @@ export function CompanyDetailsFields(props: Props) {
                 </Button>
               </View>
             ) : options.options.length === 0 ? (
-              <Text style={styles.hint}>No business types are available yet.</Text>
+              <Text style={styles.hint}>
+                No business types are available yet.
+              </Text>
             ) : (
               <MultiSelect
                 label="Business types"
                 floatingLabel
                 value={props.selectedCodes}
                 onChange={props.onChangeCodes}
-                options={options.options.map((o) => ({ value: o.code, label: o.label }))}
+                options={options.options.map((o) => ({
+                  value: o.code,
+                  label: o.label,
+                }))}
                 placeholder="Pick your business types"
                 helper="Pick up to 10."
                 searchable
               />
             )}
-            {props.typesError ? <InlineError message={props.typesError} /> : null}
+            {props.typesError ? (
+              <InlineError message={props.typesError} />
+            ) : null}
           </>
         ) : (
           <View style={styles.readOnly}>
             <Text style={styles.label}>Business types</Text>
             <Text style={styles.value}>
               {props.savedTypes.length > 0
-                ? props.savedTypes.map((t) => t.label).join(', ')
-                : 'None added yet'}
+                ? props.savedTypes.map((t) => t.label).join(", ")
+                : "None added yet"}
             </Text>
             <Text style={styles.hint}>{OWNER_ONLY}</Text>
           </View>
@@ -103,7 +119,7 @@ const styles = StyleSheet.create({
   },
   errorBlock: {
     gap: spacing.s3,
-    alignItems: 'flex-start',
+    alignItems: "flex-start",
   },
   readOnly: {
     gap: spacing.s1,

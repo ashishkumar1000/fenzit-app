@@ -11,8 +11,8 @@
  * re-syncs the moment the app is foregrounded. Backgrounded screens tick no
  * more than the stalled timer allows; the re-sync is what keeps them honest.
  */
-import { useEffect, useState } from 'react';
-import { AppState } from 'react-native';
+import { useEffect, useState } from "react";
+import { AppState } from "react-native";
 
 /** A floor on the caller's interval — 0 or negative would busy-loop. */
 const MIN_INTERVAL_MS = 1_000;
@@ -23,8 +23,8 @@ export function useNow(intervalMs = 60_000): number {
   useEffect(() => {
     const ms = Math.max(MIN_INTERVAL_MS, intervalMs);
     const id = setInterval(() => setNow(Date.now()), ms);
-    const subscription = AppState.addEventListener('change', state => {
-      if (state === 'active') setNow(Date.now());
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state === "active") setNow(Date.now());
     });
     return () => {
       clearInterval(id);

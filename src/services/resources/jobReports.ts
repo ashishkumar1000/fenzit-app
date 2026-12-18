@@ -16,7 +16,7 @@
  *   401 (missing/invalid JWT) · 403 (not an employee of this company) ·
  *   422 (window not valid — real dates, ≤ 366 days).
  */
-import { apiClient } from '../api/apiClient';
+import { apiClient } from "../api/apiClient";
 
 /** `created` — one job = exactly one of these outcomes (BE `countOutcomes`). */
 export interface EmployeeReportOutcomes {
@@ -58,11 +58,11 @@ export interface EmployeeReportResponse {
 }
 
 async function employeeReport(
-  query: { from?: string; to?: string } = {},
+  query: { from?: string; to?: string } = {}
 ): Promise<EmployeeReportResponse> {
   const res = await apiClient.get<EmployeeReportResponse>(
-    '/job-reports/employee',
-    { params: query },
+    "/job-reports/employee",
+    { params: query }
   );
   return res.data;
 }
@@ -93,7 +93,7 @@ export interface OwnerReportSummary {
 }
 
 async function ownerReport(
-  query: { from?: string; to?: string } = {},
+  query: { from?: string; to?: string } = {}
 ): Promise<OwnerReportSummary> {
   const res = await apiClient.get<{
     range: { from: string; to: string };
@@ -102,7 +102,7 @@ async function ownerReport(
     // object entirely — degrade to "nothing waiting", never a TypeError
     // (every other Epic 22 read follows the same additive rule).
     pipeline?: { pending: number };
-  }>('/job-reports/owner', {
+  }>("/job-reports/owner", {
     params: query,
   });
   // The API nests the waiting count under `pipeline.pending` (the owner

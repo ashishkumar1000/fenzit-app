@@ -3,7 +3,7 @@
  * Kept local to the feature; promote to `src/types` once a real API/service
  * backs this list.
  */
-import type { ApiCustomer } from '../../services';
+import type { ApiCustomer } from "../../services";
 
 /**
  * The list model. Currently identical to the API row — kept as a feature-level

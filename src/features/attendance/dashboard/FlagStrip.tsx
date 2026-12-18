@@ -12,11 +12,11 @@
  * count as a solid round badge, chevron. Renders ALWAYS; the count-0
  * guard is the caller's conditional render (the TodaysJobsSection idiom).
  */
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { ChevronRight, ShieldAlert } from 'lucide-react-native';
-import { Card } from '../../../components/ui';
-import { DAY_STATUS_VISUALS } from '../calendar/dayStatusVisual';
-import { colors, radius, spacing, touch, typography } from '../../../theme';
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { ChevronRight, ShieldAlert } from "lucide-react-native";
+import { Card } from "../../../components/ui";
+import { DAY_STATUS_VISUALS } from "../calendar/dayStatusVisual";
+import { colors, radius, spacing, touch, typography } from "../../../theme";
 
 export function FlagStrip({
   icon,
@@ -46,7 +46,8 @@ export function FlagStrip({
       accessibilityRole="button"
       accessibilityLabel={a11yLabel}
       onPress={onPress}
-      style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}>
+      style={({ pressed }) => [{ opacity: pressed ? 0.8 : 1 }]}
+    >
       <Card padding="md" style={[styles.strip, { backgroundColor: chip.bg }]}>
         <View style={[styles.iconSquare, { backgroundColor: chip.solid }]}>
           {icon}
@@ -55,8 +56,15 @@ export function FlagStrip({
           <View style={styles.titleRow}>
             <Text style={styles.title}>{label}</Text>
             {critical ? (
-              <View style={[styles.criticalPill, { borderColor: colors.status.cancelled.border }]}>
-                <Text style={[styles.critical, { color: chip.fg }]}>CRITICAL</Text>
+              <View
+                style={[
+                  styles.criticalPill,
+                  { borderColor: colors.status.cancelled.border },
+                ]}
+              >
+                <Text style={[styles.critical, { color: chip.fg }]}>
+                  CRITICAL
+                </Text>
               </View>
             ) : null}
           </View>
@@ -73,8 +81,8 @@ export function FlagStrip({
 
 const styles = StyleSheet.create({
   strip: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s3,
     minHeight: touch.min + 10,
   },
@@ -82,16 +90,16 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: radius.md,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   texts: {
     flex: 1,
     gap: 2,
   },
   titleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
   },
   title: {
@@ -117,8 +125,8 @@ const styles = StyleSheet.create({
     minWidth: 26,
     height: 26,
     borderRadius: radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     paddingHorizontal: spacing.s1,
   },
   countText: {

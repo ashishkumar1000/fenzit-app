@@ -1,7 +1,7 @@
-import { Component, type ErrorInfo, type ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import { colors, palette, spacing, typography } from '../theme';
-import { recordCrash } from '../services/telemetry';
+import { Component, type ErrorInfo, type ReactNode } from "react";
+import { StyleSheet, Text, View } from "react-native";
+import { colors, palette, spacing, typography } from "../theme";
+import { recordCrash } from "../services/telemetry";
 
 type Props = { children: ReactNode };
 type State = { failed: boolean };
@@ -36,20 +36,20 @@ export class AppErrorBoundary extends Component<Props, State> {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: "center",
+    alignItems: "center",
     padding: spacing.s6,
     backgroundColor: palette.gray50,
   },
   title: {
     ...typography.heading,
     color: colors.textStrong,
-    textAlign: 'center',
+    textAlign: "center",
   },
   body: {
     ...typography.body,
     color: colors.textMuted,
     marginTop: spacing.s2,
-    textAlign: 'center',
+    textAlign: "center",
   },
 });

@@ -10,12 +10,12 @@
  * row again deselects — here "no selection" means "All employees", so both
  * paths land on the same `onSelect(null)`.
  */
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { CheckIcon } from '../icons';
-import { Sheet } from '../../../components/ui';
-import { TechnicianPicker } from '../../../components/TechnicianPicker';
-import { colors, radius, spacing, touch, typography } from '../../../theme';
-import type { ProfileTechnician } from '../../../services';
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { CheckIcon } from "../icons";
+import { Sheet } from "../../../components/ui";
+import { TechnicianPicker } from "../../../components/TechnicianPicker";
+import { colors, radius, spacing, touch, typography } from "../../../theme";
+import type { ProfileTechnician } from "../../../services";
 
 type Props = {
   visible: boolean;
@@ -41,21 +41,28 @@ export function EmployeeFilterSheet({
       onClose={onClose}
       title="Filter by employee"
       subtitle="Show jobs one employee created."
-      detents={[0.6]}>
+      detents={[0.6]}
+    >
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ selected: selectedId === null }}
         accessibilityLabel="All employees"
         onPress={() => onSelect(null)}
-        style={[styles.allRow, selectedId === null && styles.allRowSelected]}>
-        <Text style={selectedId === null ? styles.allLabelSelected : styles.allLabel}>
+        style={[styles.allRow, selectedId === null && styles.allRowSelected]}
+      >
+        <Text
+          style={
+            selectedId === null ? styles.allLabelSelected : styles.allLabel
+          }
+        >
           All employees
         </Text>
         <View
           style={[
             styles.checkCircle,
             selectedId === null && styles.checkCircleSelected,
-          ]}>
+          ]}
+        >
           {selectedId === null ? (
             <CheckIcon size={14} color={colors.onPrimary} strokeWidth={3} />
           ) : null}
@@ -73,8 +80,8 @@ export function EmployeeFilterSheet({
 
 const styles = StyleSheet.create({
   allRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s3,
     minHeight: touch.min,
     paddingHorizontal: spacing.s3,
@@ -102,8 +109,8 @@ const styles = StyleSheet.create({
   checkCircle: {
     width: 22,
     height: 22,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     borderRadius: radius.pill,
     borderWidth: 1,
     borderColor: colors.borderDefault,

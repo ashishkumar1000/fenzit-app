@@ -11,17 +11,25 @@
  * `RootNavigator` — full-screen routes (`TechJobDetail`, and later
  * `Signature`) push over the tabs from that stack.
  */
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { useRoute, type RouteProp, type ParamListBase } from '@react-navigation/native';
-import { TodayScreen, TechJobsScreen, ProfileScreen } from '../features/technicianApp';
+import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
+import {
+  useRoute,
+  type RouteProp,
+  type ParamListBase,
+} from "@react-navigation/native";
+import {
+  TodayScreen,
+  TechJobsScreen,
+  ProfileScreen,
+} from "../features/technicianApp";
 import {
   AttendanceTabScreen,
   useAttendanceAccess,
   useAttendanceAccessLifecycle,
-} from '../features/attendance/me';
-import { useAppModulesLifecycle } from '../features/appModules';
-import { TabBar } from './TabBar';
-import type { TechnicianTabParamList } from './types';
+} from "../features/attendance/me";
+import { useAppModulesLifecycle } from "../features/appModules";
+import { TabBar } from "./TabBar";
+import type { TechnicianTabParamList } from "./types";
 
 const Tab = createBottomTabNavigator<TechnicianTabParamList>();
 
@@ -44,7 +52,7 @@ export default function TechnicianTabs() {
   // never navigate to a tab that was never registered here.
   const { status, access } = useAttendanceAccess();
   const attendanceVisible =
-    status === 'ready' && access !== null && access.attendanceAccess !== 'none';
+    status === "ready" && access !== null && access.attendanceAccess !== "none";
 
   // A PUSHED instance (the My-jobs tiles' tap-through, 2026-11-13) mounts
   // with the target tab as its INITIAL route — otherwise hardware back on a
@@ -59,26 +67,31 @@ export default function TechnicianTabs() {
 
   return (
     <Tab.Navigator
-      tabBar={props => <TabBar {...props} />}
+      tabBar={(props) => <TabBar {...props} />}
       initialRouteName={initialTab}
-      screenOptions={{ headerShown: false }}>
-      <Tab.Screen name="Today" component={TodayScreen} options={{ tabBarLabel: 'Today' }} />
+      screenOptions={{ headerShown: false }}
+    >
+      <Tab.Screen
+        name="Today"
+        component={TodayScreen}
+        options={{ tabBarLabel: "Today" }}
+      />
       <Tab.Screen
         name="History"
         component={TechJobsScreen}
-        options={{ tabBarLabel: 'Jobs' }}
+        options={{ tabBarLabel: "Jobs" }}
       />
       {attendanceVisible && (
         <Tab.Screen
           name="Attendance"
           component={AttendanceTabScreen}
-          options={{ tabBarLabel: 'Attendance' }}
+          options={{ tabBarLabel: "Attendance" }}
         />
       )}
       <Tab.Screen
         name="Profile"
         component={ProfileScreen}
-        options={{ tabBarLabel: 'Profile' }}
+        options={{ tabBarLabel: "Profile" }}
       />
     </Tab.Navigator>
   );

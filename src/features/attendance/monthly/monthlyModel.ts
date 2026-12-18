@@ -14,26 +14,40 @@
  * too. The lexicographic compare on `YYYY-MM-DD` strings is chronological
  * — `monthlyWindow`'s min-clamp relies on it.
  */
-import { monthRange } from '../../../services/resources/attendanceDayStatus';
+import { monthRange } from "../../../services/resources/attendanceDayStatus";
 import type {
   EmployeeMonthlyRow,
   MonthlyEmployeeSummary,
-} from '../../../services/resources/attendanceMonthly';
+} from "../../../services/resources/attendanceMonthly";
 
 /** 'YYYY-MM' shifted by n months (UTC math on the explicit 1st) — 18-3's
  *  original, housed here since the lab retired: the drill-down and the
  *  self view both import it, so the screens can never drift. */
 export function shiftYearMonth(yearMonth: string, months: number): string {
   const next = new Date(
-    Date.UTC(Number(yearMonth.slice(0, 4)), Number(yearMonth.slice(5, 7)) - 1 + months, 1),
+    Date.UTC(
+      Number(yearMonth.slice(0, 4)),
+      Number(yearMonth.slice(5, 7)) - 1 + months,
+      1
+    )
   );
-  return `${next.getUTCFullYear()}-${String(next.getUTCMonth() + 1).padStart(2, '0')}`;
+  return `${next.getUTCFullYear()}-${String(next.getUTCMonth() + 1).padStart(2, "0")}`;
 }
 
 /** The month-name table — ONE per app (the pane and the list share it). */
 const MONTH_NAMES = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December',
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
 ];
 
 /** 'YYYY-MM' → "September 2026" (the pane's private table, moved here
@@ -66,7 +80,7 @@ export function monthAbbr(yearMonth: string): string {
  *  future clamp and the hook's bootstrap seed must agree on. */
 export function deviceThisMonth(): string {
   const now = new Date();
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
 }
 
 /** 'YYYY-MM' → the month's day count (UTC math on the month's 0th day —
@@ -75,7 +89,7 @@ export function deviceThisMonth(): string {
 export function daysInMonth(yearMonth: string): number {
   if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(yearMonth)) return 0;
   return new Date(
-    Date.UTC(Number(yearMonth.slice(0, 4)), Number(yearMonth.slice(5, 7)), 0),
+    Date.UTC(Number(yearMonth.slice(0, 4)), Number(yearMonth.slice(5, 7)), 0)
   ).getUTCDate();
 }
 
@@ -89,9 +103,12 @@ export function formatHolidayFullDate(holidayDate: string): string {
   const y = Number(holidayDate.slice(0, 4));
   const m = Number(holidayDate.slice(5, 7));
   const d = Number(holidayDate.slice(8, 10));
-  const weekday = new Date(y, m - 1, d, 12, 0, 0, 0).toLocaleDateString('en-IN', {
-    weekday: 'long',
-  });
+  const weekday = new Date(y, m - 1, d, 12, 0, 0, 0).toLocaleDateString(
+    "en-IN",
+    {
+      weekday: "long",
+    }
+  );
   return `${weekday}, ${d} ${MONTH_NAMES[m - 1].slice(0, 3)} ${y}`;
 }
 
@@ -105,7 +122,7 @@ export function formatHolidayFullDate(holidayDate: string): string {
  */
 export function monthlyWindow(
   yearMonth: string,
-  today: string,
+  today: string
 ): { from: string; to: string } {
   const range = monthRange(yearMonth);
   return { from: range.from, to: range.to < today ? range.to : today };
@@ -125,18 +142,18 @@ export function formatCredit(value: number): string {
  *  row greys a chip whose count is 0 (a green zero reads as good). */
 export interface MonthlyChipSpec {
   key:
-    | 'daysWorked'
-    | 'halfDays'
-    | 'lateCount'
-    | 'leave'
-    | 'absent'
-    | 'checkoutMissing';
+    | "daysWorked"
+    | "halfDays"
+    | "lateCount"
+    | "leave"
+    | "absent"
+    | "checkoutMissing";
   label: string;
   count: number;
 }
 
 const plural = (n: number, word: string): string =>
-  `${n} ${word}${n === 1 ? '' : 's'}`;
+  `${n} ${word}${n === 1 ? "" : "s"}`;
 
 /**
  * The chips line's specs, in the D4 order: `daysWorked` ALWAYS first (the
@@ -151,52 +168,54 @@ const plural = (n: number, word: string): string =>
  * day(s)", fullDays = worked − 0.5 × halfDays rounded for display (the
  * underlying credit math is untouched). No half days: "«n» worked" stays.
  */
-export function summaryChips(summary: MonthlyEmployeeSummary): MonthlyChipSpec[] {
+export function summaryChips(
+  summary: MonthlyEmployeeSummary
+): MonthlyChipSpec[] {
   const chips: MonthlyChipSpec[] = [];
   if (summary.halfDays > 0) {
     const fullDays = Math.round(summary.daysWorked - 0.5 * summary.halfDays);
     chips.push({
-      key: 'daysWorked',
+      key: "daysWorked",
       label: `${formatCredit(fullDays)} full`,
       count: fullDays,
     });
     chips.push({
-      key: 'halfDays',
-      label: plural(summary.halfDays, 'half day'),
+      key: "halfDays",
+      label: plural(summary.halfDays, "half day"),
       count: summary.halfDays,
     });
   } else {
     chips.push({
-      key: 'daysWorked',
+      key: "daysWorked",
       label: `${formatCredit(summary.daysWorked)} worked`,
       count: summary.daysWorked,
     });
   }
   if (summary.lateCount > 0) {
     chips.push({
-      key: 'lateCount',
+      key: "lateCount",
       label: `${summary.lateCount} late`,
       count: summary.lateCount,
     });
   }
   if (summary.leave > 0) {
     chips.push({
-      key: 'leave',
+      key: "leave",
       label: `${formatCredit(summary.leave)} leave`,
       count: summary.leave,
     });
   }
   if (summary.absent > 0) {
     chips.push({
-      key: 'absent',
+      key: "absent",
       label: `${summary.absent} absent`,
       count: summary.absent,
     });
   }
   if (summary.checkoutMissing > 0) {
     chips.push({
-      key: 'checkoutMissing',
-      label: plural(summary.checkoutMissing, 'missing check-out'),
+      key: "checkoutMissing",
+      label: plural(summary.checkoutMissing, "missing check-out"),
       count: summary.checkoutMissing,
     });
   }
@@ -214,10 +233,10 @@ export function summaryChips(summary: MonthlyEmployeeSummary): MonthlyChipSpec[]
 export function summaryMetaSegments(summary: MonthlyEmployeeSummary): string[] {
   const segments: string[] = [];
   if (summary.weeklyOffs > 0) {
-    segments.push(plural(summary.weeklyOffs, 'weekly off'));
+    segments.push(plural(summary.weeklyOffs, "weekly off"));
   }
   if (summary.holidays > 0) {
-    segments.push(plural(summary.holidays, 'holiday'));
+    segments.push(plural(summary.holidays, "holiday"));
   }
   if (summary.workedOnHoliday > 0) {
     segments.push(`${formatCredit(summary.workedOnHoliday)} worked on holiday`);
@@ -241,7 +260,7 @@ export function captionSegments(row: EmployeeMonthlyRow): string[] {
 /** The caption line as displayed — segments joined " · ", '' when every
  *  segment is absent (the row omits the line entirely then). */
 export function monthlyCaption(row: EmployeeMonthlyRow): string {
-  return captionSegments(row).join(' · ');
+  return captionSegments(row).join(" · ");
 }
 
 /**
@@ -253,8 +272,8 @@ export function monthlyCaption(row: EmployeeMonthlyRow): string {
  */
 export function monthlyRowA11yLabel(row: EmployeeMonthlyRow): string {
   const base = `${row.employeeName}. ${summaryChips(row.summary)
-    .map(chip => chip.label)
-    .join(', ')}`;
-  const caption = captionSegments(row).join(', ');
-  return caption === '' ? base : `${base}. ${caption}`;
+    .map((chip) => chip.label)
+    .join(", ")}`;
+  const caption = captionSegments(row).join(", ");
+  return caption === "" ? base : `${base}. ${caption}`;
 }

@@ -17,12 +17,12 @@
  * `FOCUS_REFRESH_TTL_MS` (unless forced), so rapid tab switches stay cheap —
  * same shape as `useMyProfile`/`useJobs`.
  */
-import { useCallback, useEffect, useSyncExternalStore } from 'react';
-import { customerService } from '../../services';
-import { registerReset } from '../../services/resetRegistry';
-import type { ApiError } from '../../services';
-import { FOCUS_REFRESH_TTL_MS } from '../../constants';
-import type { Customer } from './types';
+import { useCallback, useEffect, useSyncExternalStore } from "react";
+import { customerService } from "../../services";
+import { registerReset } from "../../services/resetRegistry";
+import type { ApiError } from "../../services";
+import { FOCUS_REFRESH_TTL_MS } from "../../constants";
+import type { Customer } from "./types";
 
 export interface CustomersState {
   customers: Customer[];
@@ -69,7 +69,7 @@ let requestSeq = 0;
 
 function setState(next: Partial<CustomersState>) {
   state = { ...state, ...next };
-  subscribers.forEach(notify => notify());
+  subscribers.forEach((notify) => notify());
 }
 
 function subscribe(callback: () => void) {
@@ -105,7 +105,7 @@ async function fetchCustomers(): Promise<void> {
       lastLoadedAt: Date.now(),
     });
   } catch (error) {
-    console.warn('[useCustomers] GET /customers failed →', error);
+    console.warn("[useCustomers] GET /customers failed →", error);
     if (seq !== requestSeq) return;
     // `customers` is deliberately retained: a failed refresh keeps the stale
     // rows on screen and surfaces `error` as the dismissible banner. The
@@ -114,7 +114,7 @@ async function fetchCustomers(): Promise<void> {
     // usable message, so the failure still renders a banner.
     setState({
       isLoading: false,
-      error: (error as ApiError)?.message || 'Something went wrong',
+      error: (error as ApiError)?.message || "Something went wrong",
       hasLoaded: true,
     });
   }
@@ -162,7 +162,7 @@ export function loadCustomers(opts: { force?: boolean } = {}): Promise<void> {
  * `jobCount` / `lastJobDate` (see `CreatedCustomer`), so both are optional
  * here — a caller inserting a freshly created row has nothing to supply.
  */
-export type UpsertCustomerInput = Omit<Customer, 'jobCount' | 'lastJobDate'> & {
+export type UpsertCustomerInput = Omit<Customer, "jobCount" | "lastJobDate"> & {
   jobCount?: number;
   lastJobDate?: string | null;
 };
@@ -188,7 +188,7 @@ export function upsertCustomer(customer: UpsertCustomerInput): void {
     jobCount: customer.jobCount ?? 0,
     lastJobDate: customer.lastJobDate ?? null,
   };
-  const rest = state.customers.filter(c => c.id !== row.id);
+  const rest = state.customers.filter((c) => c.id !== row.id);
   setState({ customers: [row, ...rest], hasLoaded: true });
 }
 

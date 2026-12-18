@@ -25,15 +25,19 @@
  * Monday-first WeeklyOffDayPicker is a recorded trap: reuse its letters +
  * full-a11y-names pattern, never its ordering).
  */
-import { memo } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { colors, fontFamily, fontSize, radius, spacing, weight } from '../../../theme';
-import type { DayStatusRow } from '../../../services/resources/attendanceDayStatus';
+import { memo } from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import {
-  DAY_STATUS_VISUALS,
-  dayStatusColors,
-} from './dayStatusVisual';
-import { dayMonthLabel } from './dayDetailModel';
+  colors,
+  fontFamily,
+  fontSize,
+  radius,
+  spacing,
+  weight,
+} from "../../../theme";
+import type { DayStatusRow } from "../../../services/resources/attendanceDayStatus";
+import { DAY_STATUS_VISUALS, dayStatusColors } from "./dayStatusVisual";
+import { dayMonthLabel } from "./dayDetailModel";
 
 export type MonthCalendarProps = {
   /** 'YYYY-MM' — which month the grid renders. */
@@ -49,25 +53,37 @@ export type MonthCalendarProps = {
 
 /** Sunday-first header letters (the mock's pattern), full names for a11y. */
 const WEEKDAY_HEADERS: { letter: string; name: string }[] = [
-  { letter: 'S', name: 'Sunday' },
-  { letter: 'M', name: 'Monday' },
-  { letter: 'T', name: 'Tuesday' },
-  { letter: 'W', name: 'Wednesday' },
-  { letter: 'T', name: 'Thursday' },
-  { letter: 'F', name: 'Friday' },
-  { letter: 'S', name: 'Saturday' },
+  { letter: "S", name: "Sunday" },
+  { letter: "M", name: "Monday" },
+  { letter: "T", name: "Tuesday" },
+  { letter: "W", name: "Wednesday" },
+  { letter: "T", name: "Thursday" },
+  { letter: "F", name: "Friday" },
+  { letter: "S", name: "Saturday" },
 ];
 
 const MONTH_NAMES = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December',
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
 ];
 
 const GLYPH_SIZE = 12;
 
 /** Parse 'YYYY-MM' → { year, month } or null (defensive against a
  *  malformed prop — the grid renders empty rather than NaN rows). */
-function parseYearMonth(yearMonth: string): { year: number; month: number } | null {
+function parseYearMonth(
+  yearMonth: string
+): { year: number; month: number } | null {
   const match = /^(\d{4})-(\d{2})$/.exec(yearMonth);
   if (!match) return null;
   const year = Number(match[1]);
@@ -96,11 +112,11 @@ const DayCell = memo(function DayCell({
 }) {
   // Not tracked NEVER renders blank — a missing row shows the same neutral
   // glyph as an explicit not_tracked day.
-  const status = row?.status ?? 'not_tracked';
+  const status = row?.status ?? "not_tracked";
   const visual = DAY_STATUS_VISUALS[status];
   const family = dayStatusColors(status);
   const Icon = visual.icon;
-  const label = `${dayMonthLabel(workDate)}${isToday ? ', today' : ''}, ${visual.label}`;
+  const label = `${dayMonthLabel(workDate)}${isToday ? ", today" : ""}, ${visual.label}`;
 
   return (
     <Pressable
@@ -111,7 +127,8 @@ const DayCell = memo(function DayCell({
         styles.cell,
         { backgroundColor: family.bg },
         isToday ? styles.cellToday : null,
-      ]}>
+      ]}
+    >
       <Text style={[styles.dayNumber, { color: family.fg }]}>{dayNumber}</Text>
       <Icon size={GLYPH_SIZE} color={family.fg} strokeWidth={2} />
     </Pressable>
@@ -140,10 +157,13 @@ export function MonthCalendar({
   const dayCount = new Date(Date.UTC(year, month, 0)).getUTCDate();
 
   const weeks: (string | null)[][] = [];
-  let week: (string | null)[] = Array.from({ length: leadingBlanks }, () => null);
+  let week: (string | null)[] = Array.from(
+    { length: leadingBlanks },
+    () => null
+  );
   for (let day = 1; day <= dayCount; day++) {
-    const dd = String(day).padStart(2, '0');
-    const mm = String(month).padStart(2, '0');
+    const dd = String(day).padStart(2, "0");
+    const mm = String(month).padStart(2, "0");
     week.push(`${year}-${mm}-${dd}`);
     if (week.length === 7) {
       weeks.push(week);
@@ -156,15 +176,16 @@ export function MonthCalendar({
   }
 
   return (
-    <View accessibilityRole="grid" accessibilityLabel={`Calendar, ${MONTH_NAMES[month - 1]} ${year}`}>
+    <View
+      accessibilityRole="grid"
+      accessibilityLabel={`Calendar, ${MONTH_NAMES[month - 1]} ${year}`}
+    >
       <View style={styles.headerRow}>
-        {WEEKDAY_HEADERS.map(header => (
+        {WEEKDAY_HEADERS.map((header) => (
           <View key={header.name} style={styles.headerCell}>
             {/* Single letters visually; the full name keeps the two S's
                 and two T's from ever sharing an accessible name. */}
-            <Text
-              accessibilityLabel={header.name}
-              style={styles.headerLetter}>
+            <Text accessibilityLabel={header.name} style={styles.headerLetter}>
               {header.letter}
             </Text>
           </View>
@@ -185,7 +206,7 @@ export function MonthCalendar({
                   isToday={workDate === today}
                   onPress={onPickDate}
                 />
-              ),
+              )
             )}
           </View>
         ))}
@@ -196,15 +217,15 @@ export function MonthCalendar({
 
 const styles = StyleSheet.create({
   headerRow: {
-    flexDirection: 'row',
+    flexDirection: "row",
     marginBottom: spacing.s1,
   },
   headerCell: {
     flex: 1,
-    alignItems: 'center',
+    alignItems: "center",
   },
   headerLetter: {
-    fontSize: fontSize['2xs'],
+    fontSize: fontSize["2xs"],
     fontWeight: weight.semibold,
     color: colors.textMuted,
   },
@@ -212,7 +233,7 @@ const styles = StyleSheet.create({
     gap: spacing.s1 / 2,
   },
   weekRow: {
-    flexDirection: 'row',
+    flexDirection: "row",
   },
   // flex:1 (never a percentage width) so the 7 cells divide the row
   // exactly; aspectRatio keeps the day square.
@@ -220,8 +241,8 @@ const styles = StyleSheet.create({
     flex: 1,
     aspectRatio: 1,
     borderRadius: radius.sm,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     gap: 2,
     padding: 2,
   },
@@ -232,7 +253,7 @@ const styles = StyleSheet.create({
   // 20-1 (user ask): the day number reads as the DS's bold FACE — the
   // weight alone left the unnamed system face thin at this tiny size.
   dayNumber: {
-    fontSize: fontSize['2xs'],
+    fontSize: fontSize["2xs"],
     fontWeight: weight.bold,
     fontFamily: fontFamily.bold,
   },

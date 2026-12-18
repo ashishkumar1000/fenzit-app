@@ -16,7 +16,7 @@
  * inline blocking-employee count (no dead-end error; the Employees-list
  * shortcut lands in 15-9).
  */
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -24,15 +24,21 @@ import {
   StyleSheet,
   Text,
   View,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Archive, Building2, Check } from 'lucide-react-native';
-import { Badge, Button, ConfirmDialog, InlineError, Input } from '../../../components/ui';
-import { colors, spacing, typography } from '../../../theme';
-import { officesService } from '../../../services';
-import type { ApiError } from '../../../services';
-import type { OfficeDetail } from '../../../types/office';
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import type { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { Archive, Building2, Check } from "lucide-react-native";
+import {
+  Badge,
+  Button,
+  ConfirmDialog,
+  InlineError,
+  Input,
+} from "../../../components/ui";
+import { colors, spacing, typography } from "../../../theme";
+import { officesService } from "../../../services";
+import type { ApiError } from "../../../services";
+import type { OfficeDetail } from "../../../types/office";
 import {
   buildCreateRequest,
   buildUpdatePatch,
@@ -44,20 +50,22 @@ import {
   validateOfficeForm,
   type OfficeFormErrors,
   type OfficeFormState,
-} from './officeFormModel';
-import OfficeLocationCard from './OfficeLocationCard';
-import OfficeRuleFields from './OfficeRuleFields';
-import ScreenHeader from './ScreenHeader';
-import { useScrollFieldIntoView } from './useScrollFieldIntoView';
-import { useUnsavedChangesGuard } from './useUnsavedChangesGuard';
-import type { RootStackParamList } from '../../../navigation/types';
+} from "./officeFormModel";
+import OfficeLocationCard from "./OfficeLocationCard";
+import OfficeRuleFields from "./OfficeRuleFields";
+import ScreenHeader from "./ScreenHeader";
+import { useScrollFieldIntoView } from "./useScrollFieldIntoView";
+import { useUnsavedChangesGuard } from "./useUnsavedChangesGuard";
+import type { RootStackParamList } from "../../../navigation/types";
 
-type Props = NativeStackScreenProps<RootStackParamList, 'OfficeForm'>;
+type Props = NativeStackScreenProps<RootStackParamList, "OfficeForm">;
 
 /** Fields whose validation compares against another field's value. */
-const DEPENDENT_ERROR: Partial<Record<keyof OfficeFormState, keyof OfficeFormErrors>> = {
-  startTime: 'endTime',
-  fullDayHours: 'halfDayHours',
+const DEPENDENT_ERROR: Partial<
+  Record<keyof OfficeFormState, keyof OfficeFormErrors>
+> = {
+  startTime: "endTime",
+  fullDayHours: "halfDayHours",
 };
 
 export default function OfficeFormScreen({ navigation, route }: Props) {
@@ -88,7 +96,7 @@ export default function OfficeFormScreen({ navigation, route }: Props) {
   // Leaving with unsaved edits asks first; save/archive step past the ask.
   const leaveGuard = useUnsavedChangesGuard(
     navigation,
-    isFormDirty(form, detail) || isAddressChanged(detail, pinAddress),
+    isFormDirty(form, detail) || isAddressChanged(detail, pinAddress)
   );
 
   // Editing a field clears its own error straight away (including a server
@@ -125,7 +133,9 @@ export default function OfficeFormScreen({ navigation, route }: Props) {
         if (err.status === 404) {
           setNotFound(true);
         } else {
-          setLoadError('Could not load this office. Check your connection and try again.');
+          setLoadError(
+            "Could not load this office. Check your connection and try again."
+          );
         }
         setIsLoading(false);
       });
@@ -180,17 +190,19 @@ export default function OfficeFormScreen({ navigation, route }: Props) {
         // Edit mode with no loaded detail (the non-404 load-error path):
         // there is nothing to diff the PATCH against — fail loud instead of
         // a silent no-op that reads as a successful save.
-        setSaveError('This office could not be loaded. Check your connection and try again.');
+        setSaveError(
+          "This office could not be loaded. Check your connection and try again."
+        );
         return;
       }
       leaveGuard.allowLeave();
       navigation.goBack();
     } catch (err) {
       const apiError = err as ApiError;
-      if (apiError.code === 'ATTENDANCE_OFFICE_NAME_TAKEN') {
+      if (apiError.code === "ATTENDANCE_OFFICE_NAME_TAKEN") {
         setErrors((prev) => ({
           ...prev,
-          name: 'That name is already used by another office',
+          name: "That name is already used by another office",
         }));
       } else {
         setSaveError(apiError.message);
@@ -198,7 +210,16 @@ export default function OfficeFormScreen({ navigation, route }: Props) {
     } finally {
       setSaving(false);
     }
-  }, [form, pinAddress, isEdit, detail, officeId, navigation, leaveGuard.allowLeave, scrollRef]);
+  }, [
+    form,
+    pinAddress,
+    isEdit,
+    detail,
+    officeId,
+    navigation,
+    leaveGuard.allowLeave,
+    scrollRef,
+  ]);
 
   const handleArchive = useCallback(() => {
     if (!officeId) return;
@@ -219,15 +240,16 @@ export default function OfficeFormScreen({ navigation, route }: Props) {
         navigation.goBack();
       })
       .catch((err: ApiError) => {
-        if (err.code === 'ATTENDANCE_OFFICE_ARCHIVE_BLOCKED') {
+        if (err.code === "ATTENDANCE_OFFICE_ARCHIVE_BLOCKED") {
           const blockers =
-            (err.details as { blockers?: unknown[] } | undefined)?.blockers ?? [];
+            (err.details as { blockers?: unknown[] } | undefined)?.blockers ??
+            [];
           // A missing/empty blockers array still means "blocked" —
           // never render the nonsense "0 employees are still assigned".
           setArchiveError(
             blockers.length === 0
-              ? 'Employees are still assigned here — reassign them first'
-              : `${blockers.length} employee${blockers.length === 1 ? ' is' : 's are'} still assigned here — reassign them first`,
+              ? "Employees are still assigned here — reassign them first"
+              : `${blockers.length} employee${blockers.length === 1 ? " is" : "s are"} still assigned here — reassign them first`
           );
         } else {
           setArchiveError(err.message);
@@ -238,7 +260,7 @@ export default function OfficeFormScreen({ navigation, route }: Props) {
 
   if (notFound) {
     return (
-      <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
+      <SafeAreaView style={styles.root} edges={["top", "bottom"]}>
         <ScreenHeader title="Office" onBack={() => navigation.goBack()} />
         <View style={styles.content}>
           <InlineError message="This office is no longer available. It may have been archived." />
@@ -252,7 +274,7 @@ export default function OfficeFormScreen({ navigation, route }: Props) {
 
   if (isLoading) {
     return (
-      <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
+      <SafeAreaView style={styles.root} edges={["top", "bottom"]}>
         <View style={styles.center}>
           <ActivityIndicator size="large" color={colors.primary} />
         </View>
@@ -261,9 +283,9 @@ export default function OfficeFormScreen({ navigation, route }: Props) {
   }
 
   return (
-    <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
+    <SafeAreaView style={styles.root} edges={["top", "bottom"]}>
       <ScreenHeader
-        title={isEdit ? 'Edit office' : 'Add office'}
+        title={isEdit ? "Edit office" : "Add office"}
         onBack={() => navigation.goBack()}
         right={
           isEdit ? (
@@ -280,14 +302,16 @@ export default function OfficeFormScreen({ navigation, route }: Props) {
         // Pad on BOTH platforms: Android 15+ enforces edge-to-edge, so the
         // manifest's adjustResize never resizes the window and the keyboard
         // would cover the lower fields (Late after, Full/Half-day hours).
-        behavior="padding">
+        behavior="padding"
+      >
         <ScrollView
           ref={scrollRef}
           onScroll={onScroll}
           scrollEventThrottle={32}
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}>
+          showsVerticalScrollIndicator={false}
+        >
           {loadError ? <InlineError message={loadError} /> : null}
           <Input
             label="Office name"
@@ -298,7 +322,9 @@ export default function OfficeFormScreen({ navigation, route }: Props) {
             maxLength={80}
             autoCorrect={false}
             required
-            leadingIcon={<Building2 size={18} color={colors.textMuted} strokeWidth={2} />}
+            leadingIcon={
+              <Building2 size={18} color={colors.textMuted} strokeWidth={2} />
+            }
           />
 
           <OfficeLocationCard
@@ -307,8 +333,8 @@ export default function OfficeFormScreen({ navigation, route }: Props) {
             gpsVerified={gpsVerified}
             address={pinAddress}
             onOpenPicker={() =>
-              navigation.navigate('MapPinPicker', {
-                mode: 'office',
+              navigation.navigate("MapPinPicker", {
+                mode: "office",
                 initialLatitude: form.latitude ?? undefined,
                 initialLongitude: form.longitude ?? undefined,
                 radiusM: form.radiusM,
@@ -329,10 +355,13 @@ export default function OfficeFormScreen({ navigation, route }: Props) {
             fullWidth
             loading={saving}
             leadingIcon={
-              saving ? undefined : <Check size={18} color={colors.textOnColor} strokeWidth={2.5} />
+              saving ? undefined : (
+                <Check size={18} color={colors.textOnColor} strokeWidth={2.5} />
+              )
             }
-            onPress={() => void handleSave()}>
-            {isEdit ? 'Save changes' : 'Create office'}
+            onPress={() => void handleSave()}
+          >
+            {isEdit ? "Save changes" : "Create office"}
           </Button>
 
           {isEdit ? (
@@ -344,9 +373,12 @@ export default function OfficeFormScreen({ navigation, route }: Props) {
                 loading={archiving}
                 labelColor={colors.danger}
                 leadingIcon={
-                  archiving ? undefined : <Archive size={16} color={colors.danger} strokeWidth={2} />
+                  archiving ? undefined : (
+                    <Archive size={16} color={colors.danger} strokeWidth={2} />
+                  )
                 }
-                onPress={handleArchive}>
+                onPress={handleArchive}
+              >
                 Archive office
               </Button>
             </View>
@@ -359,8 +391,11 @@ export default function OfficeFormScreen({ navigation, route }: Props) {
         title="Archive office"
         message={
           <Text>
-            <Text style={styles.messageStrong}>{detail?.name ?? form.name.trim()}</Text>{' '}
-            will stop tracking attendance and cannot be restored. It can only be archived once no employees are assigned to it.
+            <Text style={styles.messageStrong}>
+              {detail?.name ?? form.name.trim()}
+            </Text>{" "}
+            will stop tracking attendance and cannot be restored. It can only be
+            archived once no employees are assigned to it.
           </Text>
         }
         confirmLabel="Archive office"
@@ -396,8 +431,8 @@ const styles = StyleSheet.create({
   },
   center: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   content: {
     padding: spacing.s4,

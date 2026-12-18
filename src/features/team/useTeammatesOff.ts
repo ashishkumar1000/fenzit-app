@@ -7,9 +7,9 @@
  * The failure line is deliberately different from the empty line: "nobody
  * else is off" is a fact, and a failed read is not that fact.
  */
-import { useEffect, useRef, useState } from 'react';
-import { attendanceLeaveService } from '../../services';
-import { teammatesOffLine } from './teamModel';
+import { useEffect, useRef, useState } from "react";
+import { attendanceLeaveService } from "../../services";
+import { teammatesOffLine } from "./teamModel";
 
 export const TEAMMATES_OFF_ERROR = "Couldn't check who else is off.";
 
@@ -40,7 +40,12 @@ export function useTeammatesOff(input: {
   }, []);
 
   useEffect(() => {
-    if (!enabled || employeeId == null || startDate == null || endDate == null) {
+    if (
+      !enabled ||
+      employeeId == null ||
+      startDate == null ||
+      endDate == null
+    ) {
       seq.current += 1;
       setLine(null);
       return;
@@ -49,12 +54,12 @@ export function useTeammatesOff(input: {
     setLine(null); // absent until the answer lands — no spinner in the strip
     attendanceLeaveService
       .listOwnerLeave({
-        status: 'approved',
+        status: "approved",
         from: startDate,
         to: endDate,
         limit: 50,
       })
-      .then(res => {
+      .then((res) => {
         if (!mounted.current || order !== seq.current) return;
         const seen = new Set<string>();
         const names: string[] = [];
@@ -63,8 +68,8 @@ export function useTeammatesOff(input: {
           if (myId != null && row.employeeId === myId) continue;
           if (seen.has(row.employeeId)) continue;
           seen.add(row.employeeId);
-          const name = (row.employeeName ?? '').trim();
-          if (name !== '') names.push(name);
+          const name = (row.employeeName ?? "").trim();
+          if (name !== "") names.push(name);
         }
         setLine(teammatesOffLine(names));
       })

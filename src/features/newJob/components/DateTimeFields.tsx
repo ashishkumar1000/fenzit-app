@@ -13,36 +13,53 @@
  * without full Intl on some builds, and a silent fallback to a US-style date
  * is worse than 12 lines of formatting we control.
  */
-import { useState } from 'react';
-import { Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useState } from "react";
+import {
+  Modal,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import DateTimePicker, {
   DateTimePickerAndroid,
-} from '@react-native-community/datetimepicker';
-import { CalendarDays, Clock } from 'lucide-react-native';
-import { Button, FloatingLabel } from '../../../components/ui';
-import { colors, radius, shadow, spacing, typography } from '../../../theme';
+} from "@react-native-community/datetimepicker";
+import { CalendarDays, Clock } from "lucide-react-native";
+import { Button, FloatingLabel } from "../../../components/ui";
+import { colors, radius, shadow, spacing, typography } from "../../../theme";
 
 const MONTHS = [
-  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
 ];
 
 /** e.g. "17 Jun 2026" */
 function formatDate(d: Date): string {
-  const day = String(d.getDate()).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, "0");
   return `${day} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
 }
 
 /** e.g. "2:00 PM" */
 function formatTime(d: Date): string {
   const hours = d.getHours();
-  const suffix = hours < 12 ? 'AM' : 'PM';
+  const suffix = hours < 12 ? "AM" : "PM";
   // 0 and 12 both display as 12.
   const display = hours % 12 === 0 ? 12 : hours % 12;
-  return `${display}:${String(d.getMinutes()).padStart(2, '0')} ${suffix}`;
+  return `${display}:${String(d.getMinutes()).padStart(2, "0")} ${suffix}`;
 }
 
-type Mode = 'date' | 'time';
+type Mode = "date" | "time";
 
 type Props = {
   value: Date;
@@ -60,7 +77,7 @@ export function DateTimeFields({ value, onChange }: Props) {
       value,
       mode,
       is24Hour: false,
-      minimumDate: mode === 'date' ? new Date() : undefined,
+      minimumDate: mode === "date" ? new Date() : undefined,
       // `onValueChange` fires only on an actual selection — dismissal goes to
       // `onDismiss`, which we don't need. The older single `onChange` callback
       // (deprecated in v9) bundled both and required an `event.type === 'set'`
@@ -70,7 +87,7 @@ export function DateTimeFields({ value, onChange }: Props) {
   };
 
   const open = (mode: Mode) => {
-    if (Platform.OS === 'android') {
+    if (Platform.OS === "android") {
       openAndroid(mode);
       return;
     }
@@ -79,7 +96,7 @@ export function DateTimeFields({ value, onChange }: Props) {
   };
 
   const field = (mode: Mode, label: string) => {
-    const isDate = mode === 'date';
+    const isDate = mode === "date";
     const Icon = isDate ? CalendarDays : Clock;
 
     return (
@@ -91,7 +108,8 @@ export function DateTimeFields({ value, onChange }: Props) {
           accessibilityRole="button"
           accessibilityLabel={`${label}: ${isDate ? formatDate(value) : formatTime(value)}`}
           onPress={() => open(mode)}
-          style={styles.field}>
+          style={styles.field}
+        >
           <Icon size={18} color={colors.textMuted} strokeWidth={2} />
           <Text style={styles.fieldText} numberOfLines={1}>
             {isDate ? formatDate(value) : formatTime(value)}
@@ -108,24 +126,28 @@ export function DateTimeFields({ value, onChange }: Props) {
 
   return (
     <View style={styles.row}>
-      {field('date', 'Date')}
-      {field('time', 'Time')}
+      {field("date", "Date")}
+      {field("time", "Time")}
 
       {/* iOS sheet. Never mounted on Android, where the dialog is imperative. */}
-      {Platform.OS === 'ios' && iosMode ? (
+      {Platform.OS === "ios" && iosMode ? (
         <Modal
           visible
           transparent
           animationType="slide"
-          onRequestClose={() => setIosMode(null)}>
+          onRequestClose={() => setIosMode(null)}
+        >
           <View style={styles.overlay}>
-            <Pressable style={styles.backdrop} onPress={() => setIosMode(null)} />
+            <Pressable
+              style={styles.backdrop}
+              onPress={() => setIosMode(null)}
+            />
             <View style={styles.sheet}>
               <DateTimePicker
                 value={draft}
                 mode={iosMode}
                 display="spinner"
-                minimumDate={iosMode === 'date' ? new Date() : undefined}
+                minimumDate={iosMode === "date" ? new Date() : undefined}
                 onValueChange={(_event, selected) => setDraft(selected)}
               />
               <Button
@@ -135,7 +157,8 @@ export function DateTimeFields({ value, onChange }: Props) {
                 onPress={() => {
                   onChange(draft);
                   setIosMode(null);
-                }}>
+                }}
+              >
                 Done
               </Button>
             </View>
@@ -148,15 +171,15 @@ export function DateTimeFields({ value, onChange }: Props) {
 
 const styles = StyleSheet.create({
   row: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: spacing.s3,
   },
   fieldWrap: {
     flex: 1,
   },
   field: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 10,
     // Notched-label height, matching `Input`'s `fieldLarge`.
     height: 56,
@@ -173,10 +196,10 @@ const styles = StyleSheet.create({
   },
   overlay: {
     flex: 1,
-    justifyContent: 'flex-end',
+    justifyContent: "flex-end",
   },
   backdrop: {
-    position: 'absolute',
+    position: "absolute",
     top: 0,
     left: 0,
     right: 0,

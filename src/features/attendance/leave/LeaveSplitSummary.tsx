@@ -15,16 +15,13 @@
  * auto-cancelled day inside the span must be visible at the decision
  * moment — D2).
  */
-import { StyleSheet, Text, View } from 'react-native';
-import { CalendarX, CheckCircle2, Undo2 } from 'lucide-react-native';
-import { colors, radius, spacing, typography } from '../../../theme';
-import type { LeaveActionPreview } from '../../../services/resources/attendanceLeave';
-import { LeaveStatusBadge } from './LeaveRequestRow';
-import { formatLeaveDate } from './leaveStatusModel';
-import {
-  buildLeaveSplitCopy,
-  leavePerDayBlockDates,
-} from './leaveSplitModel';
+import { StyleSheet, Text, View } from "react-native";
+import { CalendarX, CheckCircle2, Undo2 } from "lucide-react-native";
+import { colors, radius, spacing, typography } from "../../../theme";
+import type { LeaveActionPreview } from "../../../services/resources/attendanceLeave";
+import { LeaveStatusBadge } from "./LeaveRequestRow";
+import { formatLeaveDate } from "./leaveStatusModel";
+import { buildLeaveSplitCopy, leavePerDayBlockDates } from "./leaveSplitModel";
 
 export function LeaveSplitSummary(input: {
   preview: LeaveActionPreview;
@@ -36,11 +33,11 @@ export function LeaveSplitSummary(input: {
   const copy = buildLeaveSplitCopy(preview, today);
   // The degenerate shapes never reach here — the stages replace the hero
   // with their notices (D2).
-  if (copy.shape === 'nothing-actionable' || copy.shape === 'already-handled') {
+  if (copy.shape === "nothing-actionable" || copy.shape === "already-handled") {
     return null;
   }
   const perDay = leavePerDayBlockDates(preview);
-  const ActionIcon = preview.action === 'revoke' ? Undo2 : CalendarX;
+  const ActionIcon = preview.action === "revoke" ? Undo2 : CalendarX;
 
   return (
     <View>
@@ -50,7 +47,8 @@ export function LeaveSplitSummary(input: {
         accessibilityLabel={copy.compositeLabel}
         accessibilityLiveRegion="polite"
         accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants">
+        importantForAccessibility="no-hide-descendants"
+      >
         {copy.staysLine !== null ? (
           <View style={styles.line}>
             <CheckCircle2
@@ -69,7 +67,7 @@ export function LeaveSplitSummary(input: {
 
       {perDay.length > 0 ? (
         <View style={styles.splitBlock}>
-          {perDay.map(day => (
+          {perDay.map((day) => (
             <View key={day.date} style={styles.splitRow}>
               <Text style={styles.splitDate}>{formatLeaveDate(day.date)}</Text>
               <LeaveStatusBadge status={day.state} size="sm" />
@@ -83,8 +81,8 @@ export function LeaveSplitSummary(input: {
 
 const styles = StyleSheet.create({
   line: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
     minHeight: 28,
   },
@@ -102,9 +100,9 @@ const styles = StyleSheet.create({
     marginTop: spacing.s2,
   },
   splitRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     gap: spacing.s3,
     minHeight: 28,
   },

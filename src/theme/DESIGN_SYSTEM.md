@@ -38,9 +38,10 @@ src/assets/fonts/          Inter .ttf files (see README there)
 ```
 
 Import patterns:
+
 ```ts
-import { colors, spacing, typography, radius, shadow } from '../theme';
-import { Button, Badge, Card, Input } from '../components/ui';
+import { colors, spacing, typography, radius, shadow } from "../theme";
+import { Button, Badge, Card, Input } from "../components/ui";
 ```
 
 **Component note — Button `loading`.** A mutating action whose request is in
@@ -65,7 +66,7 @@ inner `TextInput`) and focus it in `Sheet`'s `onDidPresent` — never
 ## Visual foundations (the discipline)
 
 **Color.** A focused palette anchored on four brand colors. Blue `#1A56DB`
-(`colors.primary`) is the primary action *and* the "in progress" status — color
+(`colors.primary`) is the primary action _and_ the "in progress" status — color
 is deliberately overloaded with meaning. Green `#06956F` = done/success, amber
 `#D97706` = scheduled/pending/warning, red `#C92A2A` = cancelled/danger.
 Backgrounds are near-white (`colors.surfacePage` `#F9FAFB`, cards `#FFFFFF`);
@@ -157,7 +158,7 @@ black. Cards sit on `shadow.sm`. The primary button carries a blue-tinted lift
 (`shadow.primary`). `shadow.sheet` (upward) is for JS-rendered overlays like
 dropdown menus — bottom sheets are native (`Sheet`/TrueSheet) and draw their
 own elevation. Cards use a 1px
-`colors.borderSubtle` hairline *and* a soft shadow together.
+`colors.borderSubtle` hairline _and_ a soft shadow together.
 
 **Backgrounds.** Flat color only. **No gradients, no photographic hero imagery,
 no textures or repeating patterns.**

@@ -11,11 +11,11 @@
  * made elsewhere (the job detail screen) removes the row here via
  * `removeApprovalQueueItem` — the store is the single copy of the queue.
  */
-import { useCallback, useEffect, useSyncExternalStore } from 'react';
-import { approvalQueueService } from '../../services';
-import { registerReset } from '../../services/resetRegistry';
-import type { ApiError, ApprovalQueueItem } from '../../services';
-import { FOCUS_REFRESH_TTL_MS } from '../../constants';
+import { useCallback, useEffect, useSyncExternalStore } from "react";
+import { approvalQueueService } from "../../services";
+import { registerReset } from "../../services/resetRegistry";
+import type { ApiError, ApprovalQueueItem } from "../../services";
+import { FOCUS_REFRESH_TTL_MS } from "../../constants";
 
 export interface ApprovalQueueState {
   items: ApprovalQueueItem[];
@@ -62,7 +62,7 @@ let requestSeq = 0;
 
 function setState(next: Partial<ApprovalQueueState>) {
   state = { ...state, ...next };
-  subscribers.forEach(notify => notify());
+  subscribers.forEach((notify) => notify());
 }
 
 function subscribe(callback: () => void) {
@@ -95,7 +95,10 @@ async function fetchPage(cursor?: string): Promise<void> {
     // Append only deduped rows: a refresh landing between two page loads
     // must not double-append the same ids.
     const merged = cursor
-      ? [...state.items, ...page.data.filter(j => !state.items.some(i => i.id === j.id))]
+      ? [
+          ...state.items,
+          ...page.data.filter((j) => !state.items.some((i) => i.id === j.id)),
+        ]
       : page.data;
     setState({
       items: merged,
@@ -108,14 +111,14 @@ async function fetchPage(cursor?: string): Promise<void> {
       ...(cursor ? {} : { lastLoadedAt: Date.now() }),
     });
   } catch (caught) {
-    console.warn('[useApprovalQueue] GET /approval-queue failed →', caught);
+    console.warn("[useApprovalQueue] GET /approval-queue failed →", caught);
     if (seq !== requestSeq) return;
     // `items` is deliberately retained: a failed refresh keeps the queue on
     // screen and surfaces `error` as the retry-able banner.
     setState({
       isLoading: false,
       isLoadingMore: false,
-      error: (caught as ApiError)?.message || 'Something went wrong',
+      error: (caught as ApiError)?.message || "Something went wrong",
       hasLoaded: true,
     });
   }
@@ -127,7 +130,9 @@ async function fetchPage(cursor?: string): Promise<void> {
  * costs at most one request. `opts.force` (pull-to-refresh, post-decision)
  * always lands immediately and runs alongside the old request.
  */
-export function loadApprovalQueue(opts: { force?: boolean } = {}): Promise<void> {
+export function loadApprovalQueue(
+  opts: { force?: boolean } = {}
+): Promise<void> {
   if (inFlight && !opts.force) return inFlight;
   const elapsed = Date.now() - (state.lastLoadedAt ?? 0);
   const fresh = elapsed >= 0 && elapsed < FOCUS_REFRESH_TTL_MS;
@@ -151,8 +156,8 @@ export async function loadMoreApprovalQueue(): Promise<void> {
  * exactly what the list showed minus this one.
  */
 export function removeApprovalQueueItem(jobId: string): void {
-  if (!state.items.some(i => i.id === jobId)) return;
-  setState({ items: state.items.filter(i => i.id !== jobId) });
+  if (!state.items.some((i) => i.id === jobId)) return;
+  setState({ items: state.items.filter((i) => i.id !== jobId) });
 }
 
 /**
@@ -163,9 +168,12 @@ export function removeApprovalQueueItem(jobId: string): void {
  */
 export async function setQueueFilter(
   employeeId: string | null,
-  olderThanHours: number | null,
+  olderThanHours: number | null
 ): Promise<void> {
-  if (state.employeeId === employeeId && state.olderThanHours === olderThanHours) {
+  if (
+    state.employeeId === employeeId &&
+    state.olderThanHours === olderThanHours
+  ) {
     return;
   }
   setState({

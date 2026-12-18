@@ -20,7 +20,7 @@
 import type {
   CreateHolidayRequest,
   UpdateHolidayRequest,
-} from '../../../services';
+} from "../../../services";
 
 /** Mirror of `HOLIDAY_NAME_MAX` in `fenzit-be/src/attendance/dto/holiday.dto.ts`. */
 export const HOLIDAY_NAME_MAX = 80;
@@ -32,7 +32,7 @@ export function isValidDateString(value: string): boolean {
   if (!ISO_DATE.test(value)) return false;
   // Disallow impossible calendar dates ("2026-02-30" etc.). Constructing
   // a Date and back-formatting catches the roll-over JS does silently.
-  const [y, m, d] = value.split('-').map(Number);
+  const [y, m, d] = value.split("-").map(Number);
   const dt = new Date(Date.UTC(y, m - 1, d));
   return (
     dt.getUTCFullYear() === y &&
@@ -58,7 +58,7 @@ export interface HolidayFormErrors {
  * the existing date in edit mode). The sheet sets it on mount.
  */
 export function emptyHolidayForm(date: string): HolidayFormState {
-  return { date, name: '' };
+  return { date, name: "" };
 }
 
 export function formFromHoliday(holiday: {
@@ -75,11 +75,11 @@ export function formFromHoliday(holiday: {
 export function validateHolidayForm(form: HolidayFormState): HolidayFormErrors {
   const errors: HolidayFormErrors = {};
   if (!isValidDateString(form.date)) {
-    errors.date = 'Pick a valid date.';
+    errors.date = "Pick a valid date.";
   }
   const trimmedName = form.name.trim();
   if (trimmedName.length === 0) {
-    errors.name = 'Name is required.';
+    errors.name = "Name is required.";
   } else if (trimmedName.length > HOLIDAY_NAME_MAX) {
     errors.name = `Name must be ${HOLIDAY_NAME_MAX} characters or fewer.`;
   }
@@ -98,15 +98,15 @@ export function hasHolidayFormErrors(errors: HolidayFormErrors): boolean {
  */
 export function buildHolidaySubmitBody(
   form: HolidayFormState,
-  isEdit: true,
+  isEdit: true
 ): UpdateHolidayRequest;
 export function buildHolidaySubmitBody(
   form: HolidayFormState,
-  isEdit: false,
+  isEdit: false
 ): CreateHolidayRequest;
 export function buildHolidaySubmitBody(
   form: HolidayFormState,
-  isEdit: boolean,
+  isEdit: boolean
 ): UpdateHolidayRequest | CreateHolidayRequest {
   if (isEdit) {
     return { name: form.name.trim() };

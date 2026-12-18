@@ -15,13 +15,13 @@
  * in muted copy. Tap-anywhere on the row toggles the calendar — the whole
  * row is the hit target, matching how `Input` reads touch.
  */
-import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { CalendarDays } from 'lucide-react-native';
-import { colors, radius, spacing, typography, touch } from '../../theme';
-import { formatLongDate } from '../../utils';
-import { Calendar } from './Calendar';
-import { FloatingLabel } from './FloatingLabel';
+import { useState } from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { CalendarDays } from "lucide-react-native";
+import { colors, radius, spacing, typography, touch } from "../../theme";
+import { formatLongDate } from "../../utils";
+import { Calendar } from "./Calendar";
+import { FloatingLabel } from "./FloatingLabel";
 
 export type DatePickerFieldProps = {
   label?: string;
@@ -87,11 +87,11 @@ export function DatePickerField({
         accessibilityRole="button"
         accessibilityLabel={
           value
-            ? `${label ?? 'Date'}: ${formatLongDate(value)}`
-            : `${label ?? 'Date'}: not selected, tap to pick`
+            ? `${label ?? "Date"}: ${formatLongDate(value)}`
+            : `${label ?? "Date"}: not selected, tap to pick`
         }
         accessibilityState={{ disabled }}
-        onPress={() => !disabled && setOpen(o => !o)}
+        onPress={() => !disabled && setOpen((o) => !o)}
         disabled={disabled}
         style={({ pressed }) => [
           styles.field,
@@ -100,7 +100,9 @@ export function DatePickerField({
           // keeps the compact 48px box.
           floatingLabel && label && !subtitle ? styles.fieldLarge : null,
           subtitle ? styles.fieldWithSubtitle : null,
-          subtitle && floatingLabel && label ? styles.fieldWithSubtitleNotched : null,
+          subtitle && floatingLabel && label
+            ? styles.fieldWithSubtitleNotched
+            : null,
           {
             borderColor,
             backgroundColor: disabled
@@ -108,25 +110,19 @@ export function DatePickerField({
               : colors.surfaceCard,
             opacity: pressed ? 0.85 : 1,
           },
-        ]}>
+        ]}
+      >
         <View style={styles.valueBlock}>
           <Text
             style={[styles.value, !value ? styles.valuePlaceholder : null]}
-            numberOfLines={1}>
+            numberOfLines={1}
+          >
             {displayValue}
           </Text>
-          {subtitle ? (
-            <Text style={styles.subtitle}>
-              {subtitle}
-            </Text>
-          ) : null}
+          {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
         </View>
         <View style={styles.icon}>
-          <CalendarDays
-            size={20}
-            color={colors.textMuted}
-            strokeWidth={2}
-          />
+          <CalendarDays size={20} color={colors.textMuted} strokeWidth={2} />
         </View>
         {label && floatingLabel ? (
           <FloatingLabel
@@ -169,15 +165,15 @@ export function DatePickerField({
 const styles = StyleSheet.create({
   wrap: {
     gap: 6,
-    width: '100%',
+    width: "100%",
   },
   label: {
     ...typography.label,
     color: colors.textStrong,
   },
   field: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
     height: touch.comfort,
     paddingHorizontal: 14,
@@ -219,8 +215,8 @@ const styles = StyleSheet.create({
   icon: {
     width: touch.min,
     height: touch.min,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   helper: {
     ...typography.caption,
@@ -235,6 +231,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surfaceCard,
     borderWidth: 1,
     borderColor: colors.borderSubtle,
-    overflow: 'hidden',
+    overflow: "hidden",
   },
 });

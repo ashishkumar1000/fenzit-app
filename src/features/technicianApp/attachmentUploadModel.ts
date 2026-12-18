@@ -26,10 +26,15 @@
  * `confirmOnly` — the offline queue can complete a stored upload without
  * re-PUTting the bytes.
  */
-import type { AttachmentPresignBody, ConfirmResponse, PresignResponse } from '../../services';
+import type {
+  AttachmentPresignBody,
+  ConfirmResponse,
+  PresignResponse,
+} from "../../services";
 
 /** The per-file phases the UI shows. `done` tiles are removed by the caller. */
-export type UploadPhase = 'presigning' | 'uploading' | 'confirming' | 'done' | 'failed';
+export type UploadPhase =
+  "presigning" | "uploading" | "confirming" | "done" | "failed";
 
 /** One file the pipeline is driving, as the UI's tile model. */
 export interface UploadEntry {
@@ -49,13 +54,22 @@ export interface UploadEntry {
 }
 
 /** Terminal outcomes of one pipeline run. */
-export type UploadOutcome = 'done' | 'failed' | 'limit';
+export type UploadOutcome = "done" | "failed" | "limit";
 
 /** The external steps, all injected. See the module header for the contract. */
 export interface UploadDeps {
-  presign: (jobId: string, body: AttachmentPresignBody, idemKey: string) => Promise<PresignResponse>;
+  presign: (
+    jobId: string,
+    body: AttachmentPresignBody,
+    idemKey: string
+  ) => Promise<PresignResponse>;
   put: (url: string, fileUri: string, mimeType: string) => Promise<number>;
-  confirm: (jobId: string, uploadId: string, sizeBytes: number, idemKey: string) => Promise<ConfirmResponse>;
+  confirm: (
+    jobId: string,
+    uploadId: string,
+    sizeBytes: number,
+    idemKey: string
+  ) => Promise<ConfirmResponse>;
   /** Wall clock, injectable for the expiry pre-check. */
   now: () => number;
   /** Mints a fresh uuid v4 idempotency key — called once per API call. */
@@ -65,7 +79,7 @@ export interface UploadDeps {
 /** Status of the error the pipeline just handled (undefined otherwise). */
 function statusOf(error: unknown): number {
   const status = (error as { status?: unknown } | null)?.status;
-  return typeof status === 'number' ? status : 0;
+  return typeof status === "number" ? status : 0;
 }
 
 /**
@@ -76,7 +90,9 @@ function statusOf(error: unknown): number {
  */
 export function errorMessage(error: unknown): string {
   const message = (error as { message?: unknown } | null)?.message;
-  return typeof message === 'string' && message.length > 0 ? message : String(error);
+  return typeof message === "string" && message.length > 0
+    ? message
+    : String(error);
 }
 
 /**
@@ -86,36 +102,40 @@ export function errorMessage(error: unknown): string {
  */
 export async function runUploadPipeline(
   jobId: string,
-  attachmentType: 'photo' | 'signature',
+  attachmentType: "photo" | "signature",
   initial: UploadEntry,
   deps: UploadDeps,
-  onEntry: (entry: UploadEntry) => void,
+  onEntry: (entry: UploadEntry) => void
 ): Promise<UploadOutcome> {
   let entry = initial;
   let autoRestarted = false;
 
   for (;;) {
     // Phase 1 — presign. 409 → the tenant photo limit is already full.
-    onEntry({ ...entry, phase: 'presigning', error: undefined });
+    onEntry({ ...entry, phase: "presigning", error: undefined });
     let presign: PresignResponse;
     try {
       presign = await deps.presign(
         jobId,
         { filename: entry.filename, mimeType: entry.mimeType, attachmentType },
-        deps.freshKey(),
+        deps.freshKey()
       );
     } catch (caught) {
-      if (statusOf(caught) === 409) return 'limit';
-      onEntry({ ...entry, phase: 'failed', error: errorMessage(caught) });
-      return 'failed';
+      if (statusOf(caught) === 409) return "limit";
+      onEntry({ ...entry, phase: "failed", error: errorMessage(caught) });
+      return "failed";
     }
 
     // A 200 presign body that is missing its routing fields would otherwise
     // PUT the whole file and only die at confirm (404 on /undefined/confirm)
     // — bytes that can never be confirmed. Fail before the PUT instead.
     if (!presign.presignedPutUrl || !presign.uploadId) {
-      onEntry({ ...entry, phase: 'failed', error: 'presign response was incomplete' });
-      return 'failed';
+      onEntry({
+        ...entry,
+        phase: "failed",
+        error: "presign response was incomplete",
+      });
+      return "failed";
     }
 
     // Expiry pre-check (§8): a stale presign response must not be PUT to —
@@ -124,39 +144,47 @@ export async function runUploadPipeline(
     // skip the check — treat "unknown expiry" as expired (fail safe).
     const expiresAtMs = new Date(presign.expiresAt).getTime();
     if (!Number.isFinite(expiresAtMs) || deps.now() > expiresAtMs) {
-      onEntry({ ...entry, phase: 'failed', error: 'presign expired' });
-      return 'failed';
+      onEntry({ ...entry, phase: "failed", error: "presign expired" });
+      return "failed";
     }
 
     // Phase 2 — raw PUT (transport in utils/r2Upload). The presign's uploadId
     // is folded into `entry` itself (not just the emitted copy) so later
     // emissions — and the 410 restart's reset — actually carry it.
-    entry = { ...entry, phase: 'uploading', uploadId: presign.uploadId };
+    entry = { ...entry, phase: "uploading", uploadId: presign.uploadId };
     onEntry(entry);
     let sizeBytes: number;
     try {
-      sizeBytes = await deps.put(presign.presignedPutUrl, entry.fileUri, entry.mimeType);
+      sizeBytes = await deps.put(
+        presign.presignedPutUrl,
+        entry.fileUri,
+        entry.mimeType
+      );
     } catch (caught) {
-      onEntry({ ...entry, phase: 'failed', error: errorMessage(caught) });
-      return 'failed';
+      onEntry({ ...entry, phase: "failed", error: errorMessage(caught) });
+      return "failed";
     }
 
     // A 0-byte PUT is never a valid photo — the backend's min(1) would 422
     // confirm; fail here with the same Retry path instead of burning the call.
     if (sizeBytes < 1) {
-      onEntry({ ...entry, phase: 'failed', error: 'uploaded file is empty (0 bytes)' });
-      return 'failed';
+      onEntry({
+        ...entry,
+        phase: "failed",
+        error: "uploaded file is empty (0 bytes)",
+      });
+      return "failed";
     }
 
     // Phase 3 — confirm.
-    entry = { ...entry, phase: 'confirming', sizeBytes };
+    entry = { ...entry, phase: "confirming", sizeBytes };
     onEntry(entry);
     try {
       await deps.confirm(jobId, presign.uploadId, sizeBytes, deps.freshKey());
-      onEntry({ ...entry, phase: 'done' });
-      return 'done';
+      onEntry({ ...entry, phase: "done" });
+      return "done";
     } catch (caught) {
-      if (statusOf(caught) === 409) return 'limit';
+      if (statusOf(caught) === 409) return "limit";
       // 410 = the presign expired between PUT and confirm. One silent
       // restart from presign (fresh URL, fresh keys); a second 410 → Retry.
       // The uploadId/sizeBytes just judged dead must not leak into the
@@ -166,8 +194,8 @@ export async function runUploadPipeline(
         entry = { ...entry, uploadId: undefined, sizeBytes: undefined };
         continue;
       }
-      onEntry({ ...entry, phase: 'failed', error: errorMessage(caught) });
-      return 'failed';
+      onEntry({ ...entry, phase: "failed", error: errorMessage(caught) });
+      return "failed";
     }
   }
 }
@@ -182,12 +210,12 @@ export async function confirmOnly(
   jobId: string,
   uploadId: string,
   sizeBytes: number,
-  deps: Pick<UploadDeps, 'confirm' | 'freshKey'>,
+  deps: Pick<UploadDeps, "confirm" | "freshKey">
 ): Promise<UploadOutcome> {
   try {
     await deps.confirm(jobId, uploadId, sizeBytes, deps.freshKey());
-    return 'done';
+    return "done";
   } catch (caught) {
-    return statusOf(caught) === 409 ? 'limit' : 'failed';
+    return statusOf(caught) === 409 ? "limit" : "failed";
   }
 }

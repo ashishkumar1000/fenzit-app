@@ -10,10 +10,16 @@
  * preserves the original render exactly — the other consumers never pass
  * them.
  */
-import type { ReactNode } from 'react';
-import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
-import { Button } from './Button';
-import { colors, radius, shadow, spacing, typography } from '../../theme';
+import type { ReactNode } from "react";
+import {
+  StyleSheet,
+  Text,
+  View,
+  type StyleProp,
+  type ViewStyle,
+} from "react-native";
+import { Button } from "./Button";
+import { colors, radius, shadow, spacing, typography } from "../../theme";
 
 export type EmptyStateProps = {
   /** Icon rendered inside the medallion (e.g. a lucide icon). Optional —
@@ -29,13 +35,13 @@ export type EmptyStateProps = {
   ctaIcon?: ReactNode;
   onPressCta?: () => void;
   /** CTA emphasis — secondary suits "Go back"-style exits, primary invites. */
-  ctaVariant?: 'primary' | 'secondary';
+  ctaVariant?: "primary" | "secondary";
   /** Medallion corner: the circle default, or the rounded-square chip. */
-  medallionShape?: 'circle' | 'square';
+  medallionShape?: "circle" | "square";
   /** Small overlay node pinned to the medallion's bottom-right corner. */
   badge?: ReactNode;
   /** CTA silhouette: the DS button, or the outlined pill with brand ink. */
-  ctaShape?: 'default' | 'pill';
+  ctaShape?: "default" | "pill";
   /** Extra style for the CTA button (e.g. `alignSelf: 'stretch'` for a
    *  full-width pill). Additive — defaults keep every existing render. */
   ctaStyle?: StyleProp<ViewStyle>;
@@ -50,10 +56,10 @@ export function EmptyState({
   ctaLabel,
   ctaIcon = null,
   onPressCta,
-  ctaVariant = 'primary',
-  medallionShape = 'circle',
+  ctaVariant = "primary",
+  medallionShape = "circle",
   badge = null,
-  ctaShape = 'default',
+  ctaShape = "default",
   ctaStyle,
   style,
 }: EmptyStateProps) {
@@ -65,8 +71,9 @@ export function EmptyState({
         <View
           style={[
             styles.medallion,
-            medallionShape === 'square' && styles.medallionSquare,
-          ]}>
+            medallionShape === "square" && styles.medallionSquare,
+          ]}
+        >
           {icon}
           {badge != null ? <View style={styles.badge}>{badge}</View> : null}
         </View>
@@ -74,10 +81,12 @@ export function EmptyState({
 
       <Text style={styles.title}>{title}</Text>
 
-      {description ? <Text style={styles.description}>{description}</Text> : null}
+      {description ? (
+        <Text style={styles.description}>{description}</Text>
+      ) : null}
 
       {ctaLabel && onPressCta ? (
-        ctaShape === 'pill' ? (
+        ctaShape === "pill" ? (
           // The pill: ghost surface (brand ink text/icon) over a bordered
           // white wrapper — Button's `style` lands on that wrapper, which is
           // what draws the capsule.
@@ -90,7 +99,8 @@ export function EmptyState({
             // Dark brand ink for label and (caller-coloured) icon — the
             // ghost variant's blue reads as a link, not a quiet refresh.
             labelColor={colors.textStrong}
-            style={[styles.pillCta, ctaStyle]}>
+            style={[styles.pillCta, ctaStyle]}
+          >
             {ctaLabel}
           </Button>
         ) : (
@@ -99,7 +109,8 @@ export function EmptyState({
             size="lg"
             onPress={onPressCta}
             leadingIcon={ctaIcon}
-            style={[styles.cta, ctaStyle]}>
+            style={[styles.cta, ctaStyle]}
+          >
             {ctaLabel}
           </Button>
         )
@@ -111,8 +122,8 @@ export function EmptyState({
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     paddingHorizontal: spacing.s6,
   },
   medallion: {
@@ -120,15 +131,15 @@ const styles = StyleSheet.create({
     height: 88,
     borderRadius: radius.pill,
     backgroundColor: colors.primarySoft,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     marginBottom: spacing.s5,
   },
   medallionSquare: {
-    borderRadius: radius['2xl'],
+    borderRadius: radius["2xl"],
   },
   badge: {
-    position: 'absolute',
+    position: "absolute",
     right: -4,
     bottom: -4,
   },
@@ -136,25 +147,25 @@ const styles = StyleSheet.create({
     ...typography.title,
     fontSize: 22,
     color: colors.textStrong,
-    textAlign: 'center',
+    textAlign: "center",
   },
   description: {
     ...typography.body,
     color: colors.textMuted,
-    textAlign: 'center',
+    textAlign: "center",
     marginTop: spacing.s2,
     maxWidth: 300,
   },
   cta: {
-    alignSelf: 'center',
+    alignSelf: "center",
     marginTop: spacing.s6,
   },
   pillCta: {
-    alignSelf: 'center',
+    alignSelf: "center",
     marginTop: spacing.s6,
     // The capsule: the wrapper draws the border, so the radius lives here
     // (Button's shape="pill" token is a 5px rounding, not a capsule).
-    borderRadius: radius['2xl'],
+    borderRadius: radius["2xl"],
     backgroundColor: colors.surfaceCard,
     borderWidth: 1,
     borderColor: colors.borderSubtle,

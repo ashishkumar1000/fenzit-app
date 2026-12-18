@@ -7,7 +7,7 @@
  * navigation side (reading the container's readiness, flushing) lives in
  * `pushTap.ts`; this file is just the slot.
  */
-import type { NotificationTapTarget } from '../notifications/notificationTapModel';
+import type { NotificationTapTarget } from "../notifications/notificationTapModel";
 
 /** One held cold-start tap (at most one — a cold start opens one message). */
 let pendingTarget: NotificationTapTarget | null = null;

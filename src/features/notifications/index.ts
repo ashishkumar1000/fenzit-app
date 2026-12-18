@@ -5,7 +5,7 @@
  * (loaders, mutations) are re-exported for the bell surfaces (Jobs header,
  * Home header) and the Story 3.3 live-event hook.
  */
-export { default as NotificationsScreen } from './NotificationsScreen';
+export { default as NotificationsScreen } from "./NotificationsScreen";
 export {
   clearNotifications,
   loadMoreNotifications,
@@ -13,5 +13,5 @@ export {
   loadUnreadCount,
   markAllNotificationsRead,
   markNotificationRead,
-} from './useNotifications';
-export { useNotifications } from './useNotifications';
+} from "./useNotifications";
+export { useNotifications } from "./useNotifications";

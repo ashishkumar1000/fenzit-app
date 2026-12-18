@@ -4,10 +4,10 @@
  * Shared by the owner detail (Story 1.2) and the technician detail (3.2);
  * dumb by design: props in, UI out.
  */
-import type { ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import { Card } from '../../../components/ui';
-import { colors, fontSize, leading, spacing, typography } from '../../../theme';
+import type { ReactNode } from "react";
+import { StyleSheet, Text, View } from "react-native";
+import { Card } from "../../../components/ui";
+import { colors, fontSize, leading, spacing, typography } from "../../../theme";
 
 type Props = {
   title: string;

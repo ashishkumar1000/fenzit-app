@@ -5,16 +5,16 @@
  * owner's subscription-expired screen) and the maintenance banner. The App
  * root composes them; screens never touch config directly.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useState } from "react";
 import {
   compareVersions,
   getRemoteConfig,
   onRemoteConfigChange,
-} from '../../services/remoteConfig';
-import { installedAppVersion } from '../../services/clientMetadata';
-import type { RemoteConfigValues } from '../../services/remoteConfig';
+} from "../../services/remoteConfig";
+import { installedAppVersion } from "../../services/clientMetadata";
+import type { RemoteConfigValues } from "../../services/remoteConfig";
 
-export type { RemoteConfigValues } from '../../services/remoteConfig';
+export type { RemoteConfigValues } from "../../services/remoteConfig";
 
 /**
  * Live view of the effective config. Re-renders on every applied change
@@ -35,8 +35,8 @@ export function isVersionUnsupported(minVersion: string): boolean {
   return compareVersions(minVersion, installedAppVersion()) > 0;
 }
 
-export { compareVersions } from '../../services/remoteConfig';
-export { ForcedUpdateScreen } from './ForcedUpdateScreen';
-export { MaintenanceBanner } from './MaintenanceBanner';
-export { SubscriptionExpiredScreen } from './SubscriptionExpiredScreen';
-export { isSubscriptionExpired, formatExpiryDateIst } from './subscriptionDate';
+export { compareVersions } from "../../services/remoteConfig";
+export { ForcedUpdateScreen } from "./ForcedUpdateScreen";
+export { MaintenanceBanner } from "./MaintenanceBanner";
+export { SubscriptionExpiredScreen } from "./SubscriptionExpiredScreen";
+export { isSubscriptionExpired, formatExpiryDateIst } from "./subscriptionDate";

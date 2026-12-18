@@ -14,7 +14,7 @@
  *   - the wire body omits `endDate` on a single date and `part` on
  *     full_day (the BE DTO defaults both — verified at leave.dto.ts).
  */
-import type { LeavePart } from '../../../services/resources/attendanceLeave';
+import type { LeavePart } from "../../../services/resources/attendanceLeave";
 
 /** The form's ephemeral state (D9 — every entry starts empty). */
 export interface LeaveFormState {
@@ -30,7 +30,7 @@ export interface LeaveFormStep {
   resetNote: boolean;
 }
 
-const EMPTY_STATE: LeaveFormState = { from: null, to: null, part: 'full_day' };
+const EMPTY_STATE: LeaveFormState = { from: null, to: null, part: "full_day" };
 
 export function initialLeaveForm(): LeaveFormStep {
   return { state: EMPTY_STATE, resetNote: false };
@@ -48,9 +48,9 @@ export function isHalfDayVisible(state: LeaveFormState): boolean {
 }
 
 export const LEAVE_TYPE_LABELS: Record<LeavePart, string> = {
-  full_day: 'Full day',
-  first_half: 'First half',
-  second_half: 'Second half',
+  full_day: "Full day",
+  first_half: "First half",
+  second_half: "Second half",
 };
 
 const ALL_TYPE_OPTIONS: { value: LeavePart; label: string }[] = (
@@ -60,11 +60,9 @@ const ALL_TYPE_OPTIONS: { value: LeavePart; label: string }[] = (
 /** With a range picked the control renders a single "Full day" segment —
  *  the block itself never hides (hiding would orphan the reset note). */
 export function typeOptions(
-  state: LeaveFormState,
+  state: LeaveFormState
 ): { value: LeavePart; label: string }[] {
-  return isHalfDayVisible(state)
-    ? ALL_TYPE_OPTIONS
-    : [ALL_TYPE_OPTIONS[0]];
+  return isHalfDayVisible(state) ? ALL_TYPE_OPTIONS : [ALL_TYPE_OPTIONS[0]];
 }
 
 /**
@@ -80,9 +78,9 @@ function normalize(next: LeaveFormState): LeaveFormStep {
       ? null
       : next.to;
   const isRange = to != null && to !== next.from;
-  const reset = isRange && next.part !== 'full_day';
+  const reset = isRange && next.part !== "full_day";
   return {
-    state: { from: next.from, to, part: reset ? 'full_day' : next.part },
+    state: { from: next.from, to, part: reset ? "full_day" : next.part },
     resetNote: reset,
   };
 }
@@ -108,7 +106,10 @@ export function clearTo(state: LeaveFormState): LeaveFormStep {
 }
 
 /** A type tap: the part changes, the reset note clears (D3). */
-export function changePart(state: LeaveFormState, part: LeavePart): LeaveFormStep {
+export function changePart(
+  state: LeaveFormState,
+  part: LeavePart
+): LeaveFormStep {
   return { state: { ...state, part }, resetNote: false };
 }
 
@@ -126,7 +127,7 @@ export function buildWireDates(state: LeaveFormState): LeaveWireDates | null {
   return {
     startDate: state.from,
     ...(single ? {} : { endDate: state.to as string }),
-    ...(single && state.part !== 'full_day' ? { part: state.part } : {}),
+    ...(single && state.part !== "full_day" ? { part: state.part } : {}),
   };
 }
 
@@ -137,9 +138,9 @@ export function buildWireDates(state: LeaveFormState): LeaveWireDates | null {
 export function buildApplyBody(
   state: LeaveFormState,
   reason: string,
-  leaveTypeId: string | null = null,
+  leaveTypeId: string | null = null
 ): LeaveWireDates & { reason: string; leaveTypeId?: string } {
-  const dates = buildWireDates(state) ?? { startDate: '' };
+  const dates = buildWireDates(state) ?? { startDate: "" };
   return {
     ...dates,
     reason,
@@ -159,17 +160,17 @@ export function sortLeaveTypes<
   T extends {
     id: string;
     name: string;
-    accrualMode: 'monthly' | 'annual' | 'none' | null;
+    accrualMode: "monthly" | "annual" | "none" | null;
     accrualDays: number | null;
   },
 >(types: T[]): T[] {
-  const rank = (mode: 'monthly' | 'annual' | 'none' | null): number =>
-    mode === 'monthly' ? 0 : mode === 'none' ? 1 : 2;
+  const rank = (mode: "monthly" | "annual" | "none" | null): number =>
+    mode === "monthly" ? 0 : mode === "none" ? 1 : 2;
   return [...types].sort(
     (a, b) =>
       rank(a.accrualMode) - rank(b.accrualMode) ||
       (b.accrualDays ?? 0) - (a.accrualDays ?? 0) ||
-      a.name.localeCompare(b.name),
+      a.name.localeCompare(b.name)
   );
 }
 
@@ -179,19 +180,19 @@ export function sortLeaveTypes<
  *  applying on behalf reads it as their own duty ("You approve each
  *  request"). Remaining figures never reach a mode-none type. */
 export function leaveTypeOptionCaption(
-  accrualMode: 'monthly' | 'annual' | 'none' | null,
+  accrualMode: "monthly" | "annual" | "none" | null,
   remaining: number | null,
-  viewer: 'employee' | 'owner' = 'employee',
+  viewer: "employee" | "owner" = "employee"
 ): string {
-  if (accrualMode === 'none') {
-    return viewer === 'owner'
-      ? 'You approve each request'
-      : 'Owner approves each request';
+  if (accrualMode === "none") {
+    return viewer === "owner"
+      ? "You approve each request"
+      : "Owner approves each request";
   }
-  if (remaining == null || accrualMode == null) return '';
+  if (remaining == null || accrualMode == null) return "";
   const rounded = Math.round(Math.abs(remaining) * 10) / 10;
   if (remaining < 0) return `Overdrawn by ${rounded}`;
-  return `${rounded} ${rounded === 1 ? 'day' : 'days'} left`;
+  return `${rounded} ${rounded === 1 ? "day" : "days"} left`;
 }
 
 /** Whether the picker should OFFER a type at all (the owner's ruling,
@@ -204,18 +205,18 @@ export function leaveTypeOptionCaption(
  *  A MISSING balance row never disables: not-loaded data must not
  *  block a choice; the BE stays the gate. */
 export function typeSelectable(
-  accrualMode: 'monthly' | 'annual' | 'none' | null,
+  accrualMode: "monthly" | "annual" | "none" | null,
   allowOverBalance: boolean,
-  remaining: number | null,
+  remaining: number | null
 ): boolean {
-  if (accrualMode === 'none' || remaining == null) return true;
+  if (accrualMode === "none" || remaining == null) return true;
   if (allowOverBalance) return true;
   return remaining > 0;
 }
 
 /** The count chip's copy — the server's integer, verbatim, pluralised. */
 export function workingDaysCopy(workingDays: number): string {
-  return workingDays === 1 ? '1 working day' : `${workingDays} working days`;
+  return workingDays === 1 ? "1 working day" : `${workingDays} working days`;
 }
 
 /** The picker floor: today − 7 (the PRD back-date limit; the BE ladder
@@ -223,7 +224,7 @@ export function workingDaysCopy(workingDays: number): string {
 export const LEAVE_MIN_PAST_DAYS = 7;
 
 export function minSelectableDate(today: string): string {
-  const [y, m, d] = today.split('-').map(Number);
+  const [y, m, d] = today.split("-").map(Number);
   const shifted = new Date(Date.UTC(y, m - 1, d - LEAVE_MIN_PAST_DAYS));
   return shifted.toISOString().slice(0, 10);
 }

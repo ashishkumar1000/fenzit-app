@@ -4,7 +4,7 @@
  * `status` mirrors the Badge vocabulary used elsewhere: a freshly invited
  * technician is `offline` until they install the app and come online.
  */
-export type TechnicianStatus = 'active' | 'offline';
+export type TechnicianStatus = "active" | "offline";
 
 export interface Technician {
   id: string;
@@ -56,12 +56,12 @@ export interface Technician {
  * the text went out, so there is nothing left to send.
  */
 export type InviteSmsStatus =
-  | 'sent'
-  | 'failed'
-  | 'not_configured'
-  | 'refused_cap'
-  | 'skipped_dev_client'
-  | 'skipped_active';
+  | "sent"
+  | "failed"
+  | "not_configured"
+  | "refused_cap"
+  | "skipped_dev_client"
+  | "skipped_active";
 
 /** Shape captured by the "Add employee" form. */
 export interface NewTechnicianInput {

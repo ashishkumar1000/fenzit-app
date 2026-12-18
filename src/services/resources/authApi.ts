@@ -15,7 +15,7 @@
  *
  * Currently implemented: `sendOtp`, `verifyOtp`, and `setupCompany`.
  */
-import { apiClient } from '../api/apiClient';
+import { apiClient } from "../api/apiClient";
 
 // ── Send OTP ────────────────────────────────────────────────────────────────
 
@@ -38,7 +38,7 @@ export interface SendOtpResponse {
 
 /** `POST /auth/otp/send` — no auth required. */
 async function sendOtp(input: SendOtpRequest): Promise<SendOtpResponse> {
-  const res = await apiClient.post<SendOtpResponse>('/auth/otp/send', input);
+  const res = await apiClient.post<SendOtpResponse>("/auth/otp/send", input);
   return res.data;
 }
 
@@ -56,14 +56,14 @@ export interface VerifyOtpRequest {
  * `company_admin` (was owner), `employee` (was technician), `viewer`
  * (read-only). Platform staff are NOT a company role — see `LoginRole`.
  */
-export type UserRole = 'company_admin' | 'employee' | 'viewer';
+export type UserRole = "company_admin" | "employee" | "viewer";
 
 /**
  * What `role` can be on a login or `/users/me` response: a company role,
  * `platform_admin` (Fenzit staff, a flag rather than a membership), or
  * `null` (a person with no company yet, or one who was removed).
  */
-export type LoginRole = UserRole | 'platform_admin';
+export type LoginRole = UserRole | "platform_admin";
 
 export interface VerifiedUser {
   userId: string;
@@ -94,7 +94,10 @@ export interface VerifyOtpResponse {
 
 /** `POST /auth/otp/verify` — no auth required. */
 async function verifyOtp(input: VerifyOtpRequest): Promise<VerifyOtpResponse> {
-  const res = await apiClient.post<VerifyOtpResponse>('/auth/otp/verify', input);
+  const res = await apiClient.post<VerifyOtpResponse>(
+    "/auth/otp/verify",
+    input
+  );
   return res.data;
 }
 
@@ -143,8 +146,13 @@ export interface SetupCompanyResponse {
  * person who is only invited elsewhere gets 409. Idempotent: safe to call
  * again later to update company details.
  */
-async function setupCompany(input: SetupCompanyRequest): Promise<SetupCompanyResponse> {
-  const res = await apiClient.post<SetupCompanyResponse>('/auth/company', input);
+async function setupCompany(
+  input: SetupCompanyRequest
+): Promise<SetupCompanyResponse> {
+  const res = await apiClient.post<SetupCompanyResponse>(
+    "/auth/company",
+    input
+  );
   return res.data;
 }
 

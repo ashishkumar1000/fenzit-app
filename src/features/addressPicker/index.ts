@@ -4,7 +4,10 @@
  * `MapPinPickerScreen` (`features/attendance/offices`, both modes), not a
  * registered route.
  */
-export { default as AddressPickerSheet } from './AddressPickerSheet';
-export { ManualAddressForm, type ManualAddressEntry } from './ManualAddressForm';
-export { useAddressAutosuggest } from './useAddressAutosuggest';
-export type { AddressPickerPhase } from './useAddressAutosuggest';
+export { default as AddressPickerSheet } from "./AddressPickerSheet";
+export {
+  ManualAddressForm,
+  type ManualAddressEntry,
+} from "./ManualAddressForm";
+export { useAddressAutosuggest } from "./useAddressAutosuggest";
+export type { AddressPickerPhase } from "./useAddressAutosuggest";

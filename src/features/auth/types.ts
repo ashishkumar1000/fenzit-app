@@ -4,11 +4,11 @@
  * Kept local to the feature; promote to `src/types` only if another feature
  * needs to consume them.
  */
-import type { UserRole } from '../../services';
+import type { UserRole } from "../../services";
 
 /** The steps of first-time account setup. `notOnTeam`: staff intent but the
  *  number belongs to no company — helped instead of pushed into setup. */
-export type AuthStep = 'phone' | 'otp' | 'profile' | 'notOnTeam';
+export type AuthStep = "phone" | "otp" | "profile" | "notOnTeam";
 
 /** Business profile captured in step 3. */
 export type BusinessProfile = {
@@ -36,4 +36,6 @@ export type AuthResult = {
   tenantId: string | null;
   /** Fenzit staff — they use the web admin, not this app. */
   platformAdmin: boolean;
+  /** `null` until `GET /users/me/access` answers (login does not carry it). */
+  isOwner: boolean | null;
 };

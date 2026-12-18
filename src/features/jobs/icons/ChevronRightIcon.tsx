@@ -4,11 +4,11 @@
 // sweeps up through the nose and flicks out into a curved tail, plus a
 // shorter, bowed upper barb that stops just short of the nose. The asymmetry
 // is the signature; at 18px muted gray it stays a whisper.
-import { Svg, Path } from 'react-native-svg';
+import { Svg, Path } from "react-native-svg";
 
 export function ChevronRightIcon({
   size = 24,
-  color = '#111827',
+  color = "#111827",
   strokeWidth = 2,
 }: {
   size?: number;

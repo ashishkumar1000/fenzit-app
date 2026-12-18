@@ -13,10 +13,16 @@
  * press; too_far no longer feeds the rate limit). When a punch is invited
  * (READY / ON SHIFT) the dashed ring rotates slowly.
  */
-import { useEffect } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
-import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
-import { Fingerprint } from 'lucide-react-native';
+import { useEffect } from "react";
+import {
+  ActivityIndicator,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import Svg, { Circle, Defs, RadialGradient, Stop } from "react-native-svg";
+import { Fingerprint } from "lucide-react-native";
 import Animated, {
   cancelAnimation,
   Easing,
@@ -25,13 +31,10 @@ import Animated, {
   useSharedValue,
   withRepeat,
   withTiming,
-} from 'react-native-reanimated';
-import { colors, fontSize, radius, typography, weight } from '../../../theme';
-import type { TodayButtonState } from './attendanceTodayModel';
-import {
-  formatCountdown,
-  formatCountdownWords,
-} from './attendanceTodayModel';
+} from "react-native-reanimated";
+import { colors, fontSize, radius, typography, weight } from "../../../theme";
+import type { TodayButtonState } from "./attendanceTodayModel";
+import { formatCountdown, formatCountdownWords } from "./attendanceTodayModel";
 
 /** Face and ring sizes — one deliberate step above every other control on
  *  the tab (the old 56 CTA's unmissability rule, scaled to the mockup). */
@@ -55,32 +58,32 @@ interface Scheme {
  *  the action under the fingerprint carries in/out. */
 function schemeFor(state: TodayButtonState): Scheme {
   switch (state.kind) {
-    case 'readyIn':
+    case "readyIn":
       return {
-        pill: { bg: colors.punch.pillReady, label: 'READY' },
-        sub: 'Tap to check in',
+        pill: { bg: colors.punch.pillReady, label: "READY" },
+        sub: "Tap to check in",
       };
-    case 'readyOut':
+    case "readyOut":
       return {
-        pill: { bg: colors.punch.pillShiftActive, label: 'ON SHIFT' },
-        sub: 'Tap to check out',
+        pill: { bg: colors.punch.pillShiftActive, label: "ON SHIFT" },
+        sub: "Tap to check out",
       };
-    case 'rateLimited':
+    case "rateLimited":
       return {
         pill: null,
         sub: `Try again in ${formatCountdown(state.remainingS)}`,
       };
-    case 'permissionDenied':
-    case 'serviceOff':
+    case "permissionDenied":
+    case "serviceOff":
       // Owner feedback 2026-11-10: keep the circle's sub-label SHORT —
       // the why lives on the warning card and in the popup.
-      return { pill: null, sub: 'Turn on location' };
-    case 'preciseOff':
-      return { pill: null, sub: 'Turn on precise location' };
-    case 'offline':
-    case 'resolving':
-    case 'dialogPending':
-    case 'done':
+      return { pill: null, sub: "Turn on location" };
+    case "preciseOff":
+      return { pill: null, sub: "Turn on precise location" };
+    case "offline":
+    case "resolving":
+    case "dialogPending":
+    case "done":
     default:
       return { pill: null, sub: null };
   }
@@ -92,18 +95,18 @@ function schemeFor(state: TodayButtonState): Scheme {
  *  is ready, blocked, rate-limited or mid-request. */
 function actionFor(state: TodayButtonState): string {
   switch (state.kind) {
-    case 'readyOut':
-      return 'Check out';
-    case 'offline':
-    case 'permissionDenied':
-    case 'preciseOff':
-    case 'serviceOff':
-    case 'rateLimited':
-    case 'dialogPending':
-    case 'resolving':
-      return state.action === 'out' ? 'Check out' : 'Check in';
+    case "readyOut":
+      return "Check out";
+    case "offline":
+    case "permissionDenied":
+    case "preciseOff":
+    case "serviceOff":
+    case "rateLimited":
+    case "dialogPending":
+    case "resolving":
+      return state.action === "out" ? "Check out" : "Check in";
     default:
-      return 'Check in';
+      return "Check in";
   }
 }
 
@@ -111,11 +114,11 @@ function actionFor(state: TodayButtonState): string {
  *  rate-limited/resolving/latched never do. */
 function isInteractive(state: TodayButtonState): boolean {
   return (
-    state.kind === 'readyIn' ||
-    state.kind === 'readyOut' ||
-    state.kind === 'permissionDenied' ||
-    state.kind === 'preciseOff' ||
-    state.kind === 'serviceOff'
+    state.kind === "readyIn" ||
+    state.kind === "readyOut" ||
+    state.kind === "permissionDenied" ||
+    state.kind === "preciseOff" ||
+    state.kind === "serviceOff"
   );
 }
 
@@ -134,7 +137,7 @@ function RotatingRing({ active }: { active: boolean }) {
       lap.value = withRepeat(
         withTiming(1, { duration: 40000, easing: Easing.linear }),
         -1,
-        false,
+        false
       );
     } else {
       cancelAnimation(lap);
@@ -177,12 +180,12 @@ export function PunchButton({ state, enabled, onPress }: Props) {
   const action = actionFor(state);
   const interactive = enabled && isInteractive(state);
   const blocked = !interactive;
-  const spinning = state.kind === 'resolving' || state.kind === 'dialogPending';
-  const glowing = state.kind === 'readyIn' || state.kind === 'readyOut';
+  const spinning = state.kind === "resolving" || state.kind === "dialogPending";
+  const glowing = state.kind === "readyIn" || state.kind === "readyOut";
   const a11yLabel =
-    state.kind === 'rateLimited'
+    state.kind === "rateLimited"
       ? `${action}, ${formatCountdownWords(state.remainingS)}`
-      : [action, scheme.sub].filter(Boolean).join(' — ');
+      : [action, scheme.sub].filter(Boolean).join(" — ");
 
   return (
     <View style={styles.wrap}>
@@ -192,13 +195,21 @@ export function PunchButton({ state, enabled, onPress }: Props) {
         accessibilityState={{ disabled: blocked }}
         onPress={interactive ? onPress : undefined}
         disabled={blocked}
-        style={({ pressed }) => [styles.hit, pressed && interactive && styles.pressed]}>
+        style={({ pressed }) => [
+          styles.hit,
+          pressed && interactive && styles.pressed,
+        ]}
+      >
         {/* Blocked postures dim the face: the same bright circle minus its
             labels otherwise reads exactly like "ready to tap" with no cue
             that pressing it does nothing (Sally 2026-11-13). */}
         <View style={[styles.stage, blocked ? styles.stageBlocked : null]}>
           <RotatingRing active={glowing} />
-          <Svg width={RING_SIZE} height={RING_SIZE} style={StyleSheet.absoluteFill}>
+          <Svg
+            width={RING_SIZE}
+            height={RING_SIZE}
+            style={StyleSheet.absoluteFill}
+          >
             <Defs>
               <RadialGradient id="punchFace" cx="50%" cy="30%" r="80%">
                 <Stop offset="0" stopColor={FACE.top} />
@@ -206,7 +217,11 @@ export function PunchButton({ state, enabled, onPress }: Props) {
               </RadialGradient>
               {/* The redesign's halo, in the face's own ink. */}
               <RadialGradient id="punchGlow" cx="50%" cy="50%" r="50%">
-                <Stop offset="0.55" stopColor={FACE.bottom} stopOpacity={0.28} />
+                <Stop
+                  offset="0.55"
+                  stopColor={FACE.bottom}
+                  stopOpacity={0.28}
+                />
                 <Stop offset="1" stopColor={FACE.bottom} stopOpacity={0} />
               </RadialGradient>
             </Defs>
@@ -232,7 +247,11 @@ export function PunchButton({ state, enabled, onPress }: Props) {
 
           <View style={styles.faceContent}>
             <View style={styles.fpWell}>
-              <Fingerprint size={30} color={colors.surfaceCard} strokeWidth={1.8} />
+              <Fingerprint
+                size={30}
+                color={colors.surfaceCard}
+                strokeWidth={1.8}
+              />
             </View>
             <Text style={styles.actionLabel}>{action}</Text>
             {spinning ? (
@@ -251,7 +270,7 @@ export function PunchButton({ state, enabled, onPress }: Props) {
 
 const styles = StyleSheet.create({
   wrap: {
-    alignItems: 'center',
+    alignItems: "center",
   },
   hit: {
     borderRadius: RING_SIZE / 2,
@@ -263,18 +282,18 @@ const styles = StyleSheet.create({
   stage: {
     width: RING_SIZE,
     height: RING_SIZE,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   stageBlocked: {
     opacity: 0.55,
   },
   pill: {
-    position: 'absolute',
+    position: "absolute",
     top: 6,
-    alignSelf: 'center',
-    flexDirection: 'row',
-    alignItems: 'center',
+    alignSelf: "center",
+    flexDirection: "row",
+    alignItems: "center",
     gap: 4,
     height: 26,
     // Full capsule via the token (13 was its half-height re-statement).
@@ -283,7 +302,7 @@ const styles = StyleSheet.create({
     zIndex: 2,
   },
   pillLabel: {
-    fontSize: fontSize['2xs'],
+    fontSize: fontSize["2xs"],
     fontWeight: weight.extra,
     letterSpacing: 0.8,
     color: colors.surfaceCard,
@@ -292,8 +311,8 @@ const styles = StyleSheet.create({
     width: FACE_SIZE,
     height: FACE_SIZE,
     borderRadius: FACE_SIZE / 2,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     gap: 6,
   },
   fpWell: {
@@ -302,8 +321,8 @@ const styles = StyleSheet.create({
     // The mockup's squircle well, not a circle.
     borderRadius: 20,
     backgroundColor: colors.punch.fingerWell,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     marginBottom: 2,
   },
   actionLabel: {
@@ -317,9 +336,9 @@ const styles = StyleSheet.create({
     fontSize: fontSize.xs,
     fontWeight: weight.semibold,
     color: colors.surfaceCard,
-    textAlign: 'center',
+    textAlign: "center",
     // The countdown ("Try again in 0:59") re-renders every second —
     // fixed-width digits stop it from jittering.
-    fontVariant: ['tabular-nums'],
+    fontVariant: ["tabular-nums"],
   },
 });

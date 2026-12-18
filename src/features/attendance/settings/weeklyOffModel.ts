@@ -6,17 +6,17 @@
  * `officeFormModel`). Nothing here touches React: the ISO-weekday
  * vocabulary, the date formatter and the day-set copy only.
  */
-import type { IsoWeekday, WeeklyOffView } from '../../../services';
+import type { IsoWeekday, WeeklyOffView } from "../../../services";
 
 // Story 15-6 review (P15): the per-feature long-date copy (device-locale
 // `toLocaleDateString`) is replaced by the one pinned `en-IN` formatter in
 // utils — re-exported here so the existing `./weeklyOffModel` import sites
 // keep working.
-export { formatLongDate } from '../../../utils';
+export { formatLongDate } from "../../../utils";
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
-const DAY_LABELS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const;
+const DAY_LABELS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
 
 /** FR-18's default day, shown preselected on first open (visual only). */
 export const SUNDAY: IsoWeekday = 7;
@@ -34,7 +34,7 @@ export function viewDays(view: WeeklyOffView | null): IsoWeekday[] {
  */
 export function isValidIsoDate(yyyyMmDd: string): boolean {
   if (!ISO_DATE.test(yyyyMmDd)) return false;
-  const [y, m, d] = yyyyMmDd.split('-').map(Number);
+  const [y, m, d] = yyyyMmDd.split("-").map(Number);
   const dt = new Date(y, m - 1, d);
   return (
     dt.getFullYear() === y && dt.getMonth() === m - 1 && dt.getDate() === d
@@ -53,15 +53,15 @@ export function describeDays(days: IsoWeekday[]): string {
   const sorted = [...new Set(days ?? [])]
     .filter((d) => d >= 1 && d <= 7)
     .sort((a, b) => a - b);
-  if (sorted.length === 0) return 'All days working';
+  if (sorted.length === 0) return "All days working";
   if (sorted.length === 1) return `${DAY_LABELS[sorted[0] - 1]} only`;
   if (sorted.length === 2) {
     return `${DAY_LABELS[sorted[0] - 1]} + ${DAY_LABELS[sorted[1] - 1]}`;
   }
   return sorted
     .map((d) => DAY_LABELS[d - 1])
-    .join(', ')
-    .replace(/, ([^,]*)$/, ' + $1');
+    .join(", ")
+    .replace(/, ([^,]*)$/, " + $1");
 }
 
 /**
@@ -74,10 +74,10 @@ export function describeDaysOff(days: IsoWeekday[]): string {
   const sorted = [...new Set(days)]
     .filter((d) => d >= 1 && d <= 7)
     .sort((a, b) => a - b);
-  if (sorted.length === 0) return 'No day off';
+  if (sorted.length === 0) return "No day off";
   const names = sorted.map((d) => DAY_LABELS[d - 1]);
   const last = names.pop() as string;
-  return `${names.length > 0 ? `${names.join(', ')} & ` : ''}${last} off`;
+  return `${names.length > 0 ? `${names.join(", ")} & ` : ""}${last} off`;
 }
 
 /**
@@ -151,15 +151,15 @@ export function weeklyOffSaveHint({
   isAdd?: boolean;
 }): string | null {
   if (!saveDisabled || isSaving) return null;
-  if (needsEmployee) return 'Choose an employee to save.';
+  if (needsEmployee) return "Choose an employee to save.";
   if (workingDays.length === 7) return null;
-  if (!dateValid) return 'Pick a valid start date to save.';
+  if (!dateValid) return "Pick a valid start date to save.";
   return isAdd
-    ? 'Change the days off to save.'
-    // The remaining disabled case is a PRISTINE form — the working copy
-    // equals the saved rule (the seed guarantees it), so nothing needs
-    // saving and the copy must not send the owner hunting for a change.
-    : 'This schedule is already saved — change a day or the date to edit it.';
+    ? "Change the days off to save."
+    : // The remaining disabled case is a PRISTINE form — the working copy
+      // equals the saved rule (the seed guarantees it), so nothing needs
+      // saving and the copy must not send the owner hunting for a change.
+      "This schedule is already saved — change a day or the date to edit it.";
 }
 
 /**
@@ -208,9 +208,15 @@ export const SAVE_FAILED_MESSAGE = "Couldn't save. Try again.";
  * timeout, status 0) shows the approved save-failure copy instead of the
  * app-wide network wording.
  */
-export function saveFailureMessage(err: { status?: number; message?: string } | null | undefined): string {
+export function saveFailureMessage(
+  err: { status?: number; message?: string } | null | undefined
+): string {
   const message: unknown = err?.message;
-  if (err?.status === 0 || typeof message !== 'string' || message.trim() === '') {
+  if (
+    err?.status === 0 ||
+    typeof message !== "string" ||
+    message.trim() === ""
+  ) {
     return SAVE_FAILED_MESSAGE;
   }
   return message;

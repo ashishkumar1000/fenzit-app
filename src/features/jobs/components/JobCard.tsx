@@ -16,15 +16,15 @@
  * so screen readers lose nothing — a non-colour cue would need its own
  * design decision.
  */
-import { StyleSheet, Text, View } from 'react-native';
-import { ClockIcon } from '../icons';
-import { Avatar, Badge, Card } from '../../../components/ui';
-import { colors, spacing, typography } from '../../../theme';
-import { daysOverdue, formatIstDateLabel } from '../../../utils';
-import type { ApiJob, JobScope } from '../types';
-import { formatTimeLabel, statusToBadge, type JobBadgeStatus } from '../format';
-import { jobUrgency } from '../urgency';
-import type { JobUrgency } from '../urgency';
+import { StyleSheet, Text, View } from "react-native";
+import { ClockIcon } from "../icons";
+import { Avatar, Badge, Card } from "../../../components/ui";
+import { colors, spacing, typography } from "../../../theme";
+import { daysOverdue, formatIstDateLabel } from "../../../utils";
+import type { ApiJob, JobScope } from "../types";
+import { formatTimeLabel, statusToBadge, type JobBadgeStatus } from "../format";
+import { jobUrgency } from "../urgency";
+import type { JobUrgency } from "../urgency";
 
 type Props = {
   job: ApiJob;
@@ -65,12 +65,12 @@ type Props = {
 
 /** Badge labels — the one title-case exception in the design system. */
 const STATUS_LABEL: Record<JobBadgeStatus, string> = {
-  done: 'Done',
-  progress: 'In Progress',
-  scheduled: 'Scheduled',
-  pendingApproval: 'Pending approval',
-  rejected: 'Rejected',
-  cancelled: 'Cancelled',
+  done: "Done",
+  progress: "In Progress",
+  scheduled: "Scheduled",
+  pendingApproval: "Pending approval",
+  rejected: "Rejected",
+  cancelled: "Cancelled",
 };
 
 /**
@@ -87,7 +87,7 @@ const URGENCY_BORDER: Record<Exclude<JobUrgency, null>, string> = {
 
 export function JobCard({
   job,
-  scope = 'today',
+  scope = "today",
   urgencyNow,
   customerName,
   technicianName,
@@ -96,7 +96,7 @@ export function JobCard({
   onPress,
 }: Props) {
   const badgeStatus = statusToBadge(job.status);
-  const skillLabel = job.skill?.name || 'Service';
+  const skillLabel = job.skill?.name || "Service";
 
   // Urgency rail — the caller passes the ticked clock, and every list that
   // does gets the rail on its active rows. An in-progress row keeps the same
@@ -115,15 +115,15 @@ export function JobCard({
   // current BE payloads (completion stamps completedAt), kept so the row
   // still shows a sensible time if the stamp is ever absent.
   const timeText =
-    scope === 'upcoming'
+    scope === "upcoming"
       ? `${formatIstDateLabel(job.scheduledStart)} · ${formatTimeLabel(job.scheduledStart, job.scheduledEnd)}`
-      : scope === 'history' && job.status === 'cancelled'
-        ? 'Cancelled'
-        : scope === 'history' && job.completedAt
+      : scope === "history" && job.status === "cancelled"
+        ? "Cancelled"
+        : scope === "history" && job.completedAt
           ? `${formatIstDateLabel(job.completedAt)} · ${formatTimeLabel(job.completedAt, null)}`
           : formatTimeLabel(job.scheduledStart, job.scheduledEnd);
   // Only computed in the overdue scope (IST day-diff vs today).
-  const overdueDays = scope === 'overdue' ? daysOverdue(job.scheduledStart) : 0;
+  const overdueDays = scope === "overdue" ? daysOverdue(job.scheduledStart) : 0;
 
   return (
     <Card
@@ -135,14 +135,17 @@ export function JobCard({
         // The urgency rail: a 3px left edge over the card's 1px hairline —
         // the other three sides keep borderSubtle. The guard narrows
         // `urgency` non-null, so the map lookup is total.
-        urgency ? { borderLeftWidth: 3, borderLeftColor: URGENCY_BORDER[urgency] } : null,
-      ]}>
+        urgency
+          ? { borderLeftWidth: 3, borderLeftColor: URGENCY_BORDER[urgency] }
+          : null,
+      ]}
+    >
       <View style={styles.headerRow}>
         <Text style={styles.customerName} numberOfLines={1}>
           {customerName ?? skillLabel}
         </Text>
         <View style={styles.badgeRow}>
-          {job.priority === 'urgent' ? (
+          {job.priority === "urgent" ? (
             // Urgent borrows the cancelled palette — red communicates urgency
             // without inventing a new status colour. Default size: it sits
             // beside the status badge, and a smaller pill beside a taller
@@ -179,12 +182,12 @@ export function JobCard({
         <Text style={styles.jobNumber} numberOfLines={1}>
           {job.jobNumber}
         </Text>
-        {scope === 'overdue' ? (
+        {scope === "overdue" ? (
           // Neutral badge on purpose: overdue is an attention marker, not one
           // of the four job statuses — a new colour would break the fixed
           // status vocabulary (DESIGN_SYSTEM.md).
           <Badge status="neutral" tone="soft" size="sm">
-            {`${overdueDays} ${overdueDays === 1 ? 'day' : 'days'} overdue`}
+            {`${overdueDays} ${overdueDays === 1 ? "day" : "days"} overdue`}
           </Badge>
         ) : null}
       </View>
@@ -195,9 +198,13 @@ export function JobCard({
 
           <View style={styles.footerRow}>
             <View style={styles.techRow}>
-              <Avatar name={technicianName ?? 'Employee'} uri={technicianAvatarUrl ?? null} size="sm" />
+              <Avatar
+                name={technicianName ?? "Employee"}
+                uri={technicianAvatarUrl ?? null}
+                size="sm"
+              />
               <Text style={styles.techName} numberOfLines={1}>
-                {technicianName ?? 'Employee'}
+                {technicianName ?? "Employee"}
               </Text>
             </View>
           </View>
@@ -212,14 +219,14 @@ const styles = StyleSheet.create({
     gap: spacing.s2,
   },
   headerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     gap: spacing.s2,
   },
   badgeRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
   },
   customerName: {
@@ -228,8 +235,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   metaRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
   },
   metaText: {
@@ -238,7 +245,7 @@ const styles = StyleSheet.create({
     flex: 1,
     // The time row carries a clock range — fixed-width digits keep the
     // colons steady and the range from reflowing as times change.
-    fontVariant: ['tabular-nums'],
+    fontVariant: ["tabular-nums"],
   },
   jobNumber: {
     ...typography.caption,
@@ -252,12 +259,12 @@ const styles = StyleSheet.create({
   // Left-aligned now that the amount is gone — the row keeps the Avatar +
   // name pattern for when the technician side omits it (Story 3.1).
   footerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
   },
   techRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
     flex: 1,
   },

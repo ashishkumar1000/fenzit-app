@@ -20,8 +20,8 @@
 // app. Both data hooks register one; refocus re-runs all of them.
 const mockFocusEffects: Array<() => void> = [];
 
-jest.mock('@react-navigation/native', () => {
-  const React = jest.requireActual('react');
+jest.mock("@react-navigation/native", () => {
+  const React = jest.requireActual("react");
   return {
     // The real hook needs a NavigationContainer; run the focus callback on
     // mount instead, which is what a focused screen does in the app.
@@ -34,7 +34,7 @@ jest.mock('@react-navigation/native', () => {
   };
 });
 
-jest.mock('../../../services', () => ({
+jest.mock("../../../services", () => ({
   weeklyOffsService: {
     getDefault: jest.fn(),
     setDefault: jest.fn(),
@@ -44,29 +44,29 @@ jest.mock('../../../services', () => ({
   },
 }));
 
-jest.mock('../../profile/useMyProfile', () => ({
+jest.mock("../../profile/useMyProfile", () => ({
   useMyProfile: jest.fn(),
   loadMyProfile: jest.fn(),
 }));
 
-import type ReactTestRenderer from 'react-test-renderer';
-import { act, create } from 'react-test-renderer';
-import { RefreshControl, Text } from 'react-native';
-import WeeklyOffScreen from './WeeklyOffScreen';
-import { ConfirmDialog, DatePickerField } from '../../../components/ui';
+import type ReactTestRenderer from "react-test-renderer";
+import { act, create } from "react-test-renderer";
+import { RefreshControl, Text } from "react-native";
+import WeeklyOffScreen from "./WeeklyOffScreen";
+import { ConfirmDialog, DatePickerField } from "../../../components/ui";
 import {
   WEEKLY_OFF_DAY_LETTERS,
   WEEKLY_OFF_DAY_ORDER,
-} from './WeeklyOffDayPicker';
-import { formatLongDate } from './weeklyOffModel';
-import { weeklyOffsService } from '../../../services';
+} from "./WeeklyOffDayPicker";
+import { formatLongDate } from "./weeklyOffModel";
+import { weeklyOffsService } from "../../../services";
 import type {
   IsoWeekday,
   ProfileTechnician,
   WeeklyOffOverrideResponse,
   WeeklyOffView,
-} from '../../../services';
-import { useMyProfile } from '../../profile/useMyProfile';
+} from "../../../services";
+import { useMyProfile } from "../../profile/useMyProfile";
 
 const getDefaultMock = weeklyOffsService.getDefault as unknown as jest.Mock;
 const setDefaultMock = weeklyOffsService.setDefault as unknown as jest.Mock;
@@ -78,39 +78,39 @@ const useMyProfileMock = useMyProfile as unknown as jest.Mock;
 function technician(
   id: string,
   name: string,
-  status = 'active',
+  status = "active"
 ): ProfileTechnician {
   return {
     id,
     name,
-    countryCode: '+91',
-    phoneNumber: '9000000000',
+    countryCode: "+91",
+    phoneNumber: "9000000000",
     status,
     skills: [],
     skillIds: [],
-    createdAt: '2026-01-01T00:00:00.000Z',
+    createdAt: "2026-01-01T00:00:00.000Z",
   };
 }
 
-const PRIYA = technician('e1', 'Priya');
-const RAMESH = technician('e2', 'Ramesh');
+const PRIYA = technician("e1", "Priya");
+const RAMESH = technician("e2", "Ramesh");
 
 const TODAY = (() => {
   const d = new Date();
-  const mm = String(d.getMonth() + 1).padStart(2, '0');
-  const dd = String(d.getDate()).padStart(2, '0');
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  const dd = String(d.getDate()).padStart(2, "0");
   return `${d.getFullYear()}-${mm}-${dd}`;
 })();
 
 function view(days: IsoWeekday[]): WeeklyOffView {
-  return { days, validFrom: '2026-01-01', validTo: null };
+  return { days, validFrom: "2026-01-01", validTo: null };
 }
 
 function overrideFor(
   employee: ProfileTechnician,
   days: IsoWeekday[],
   nextDays?: IsoWeekday[],
-  nextFrom?: string,
+  nextFrom?: string
 ): WeeklyOffOverrideResponse {
   return {
     employeeId: employee.id,
@@ -131,7 +131,7 @@ type Screen = {
 
 function renderScreen(
   canGoBack = true,
-  params: Record<string, unknown> = {},
+  params: Record<string, unknown> = {}
 ): Screen {
   const navigation = {
     navigate: jest.fn(),
@@ -145,7 +145,7 @@ function renderScreen(
       <WeeklyOffScreen
         navigation={navigation as never}
         route={{ params } as never}
-      />,
+      />
     );
   });
   return {
@@ -164,7 +164,7 @@ async function flush(times = 6) {
 /** Renders and settles both focus-effect fetches. */
 async function renderLoaded(
   canGoBack = true,
-  params: Record<string, unknown> = {},
+  params: Record<string, unknown> = {}
 ): Promise<Screen> {
   const screen = renderScreen(canGoBack, params);
   await act(async () => {
@@ -179,14 +179,16 @@ function textNodes(root: ReactTestRenderer.ReactTestInstance, value: string) {
 
 function hasTextContaining(
   root: ReactTestRenderer.ReactTestInstance,
-  value: string,
+  value: string
 ) {
-  return root.findAll(
-    (n) =>
-      n.type === Text &&
-      typeof n.props.children === 'string' &&
-      n.props.children.includes(value),
-  ).length > 0;
+  return (
+    root.findAll(
+      (n) =>
+        n.type === Text &&
+        typeof n.props.children === "string" &&
+        n.props.children.includes(value)
+    ).length > 0
+  );
 }
 
 function hasText(root: ReactTestRenderer.ReactTestInstance, value: string) {
@@ -202,13 +204,13 @@ function hasText(root: ReactTestRenderer.ReactTestInstance, value: string) {
 function findPill(
   root: ReactTestRenderer.ReactTestInstance,
   day: IsoWeekday,
-  row = 0,
+  row = 0
 ): ReactTestRenderer.ReactTestInstance {
   const glyphs = root.findAll(
     (n) =>
       n.type === Text &&
-      typeof n.props.children === 'string' &&
-      Object.values(WEEKLY_OFF_DAY_LETTERS).includes(n.props.children),
+      typeof n.props.children === "string" &&
+      Object.values(WEEKLY_OFF_DAY_LETTERS).includes(n.props.children)
   );
   const perRow = WEEKLY_OFF_DAY_ORDER.length;
   expect(glyphs.length % perRow).toBe(0);
@@ -216,7 +218,7 @@ function findPill(
   let cur: ReactTestRenderer.ReactTestInstance | null =
     glyphs[row * perRow + WEEKLY_OFF_DAY_ORDER.indexOf(day)].parent;
   while (cur) {
-    if (typeof cur.props.onPress === 'function') return cur;
+    if (typeof cur.props.onPress === "function") return cur;
     cur = cur.parent;
   }
   throw new Error(`No pill Pressable for weekday ${day} in row ${row}`);
@@ -225,13 +227,13 @@ function findPill(
 /** Every Pressable behind a Button whose visible label is `label`. */
 function findButtons(
   root: ReactTestRenderer.ReactTestInstance,
-  label: string,
+  label: string
 ): ReactTestRenderer.ReactTestInstance[] {
   const out: ReactTestRenderer.ReactTestInstance[] = [];
   for (const text of textNodes(root, label)) {
     let cur: ReactTestRenderer.ReactTestInstance | null = text.parent;
     while (cur) {
-      if (typeof cur.props.onPress === 'function') {
+      if (typeof cur.props.onPress === "function") {
         out.push(cur);
         break;
       }
@@ -244,7 +246,7 @@ function findButtons(
 
 /** The screen's default-block Save (the sheet, when open, renders later). */
 function findDefaultSave(root: ReactTestRenderer.ReactTestInstance) {
-  return findButtons(root, 'Save schedule')[0];
+  return findButtons(root, "Save schedule")[0];
 }
 
 beforeEach(() => {
@@ -267,8 +269,8 @@ afterEach(() => {
   jest.useRealTimers();
 });
 
-describe('WeeklyOffScreen tenant default', () => {
-  it('the effective date keeps its >= today floor (unlike the holiday date)', async () => {
+describe("WeeklyOffScreen tenant default", () => {
+  it("the effective date keeps its >= today floor (unlike the holiday date)", async () => {
     const screen = await renderLoaded();
 
     // The weekly-off effective date IS floored to today: the BE clamps it
@@ -281,7 +283,7 @@ describe('WeeklyOffScreen tenant default', () => {
     expect(field.props.minDate).toBe(TODAY);
   });
 
-  it('preselects Sunday but keeps Save disabled until the form is dirty', async () => {
+  it("preselects Sunday but keeps Save disabled until the form is dirty", async () => {
     const screen = await renderLoaded();
 
     expect(findPill(screen.root, 7).props.accessibilityState).toEqual({
@@ -292,12 +294,12 @@ describe('WeeklyOffScreen tenant default', () => {
     expect(
       hasText(
         screen.root,
-        "No weekly off set yet. By default Sunday is shown off — pick the days you'd like off. Save to apply for everyone.",
-      ),
+        "No weekly off set yet. By default Sunday is shown off — pick the days you'd like off. Save to apply for everyone."
+      )
     ).toBe(true);
   });
 
-  it('tapping a day enables Save and PUTs the working copy', async () => {
+  it("tapping a day enables Save and PUTs the working copy", async () => {
     const screen = await renderLoaded();
 
     act(() => {
@@ -316,10 +318,10 @@ describe('WeeklyOffScreen tenant default', () => {
       days: [5, 7],
       effectiveFrom: undefined,
     });
-    expect(hasText(screen.root, 'Weekly off saved')).toBe(true);
+    expect(hasText(screen.root, "Weekly off saved")).toBe(true);
   });
 
-  it('a save that would replace queued edits raises the confirm before writing', async () => {
+  it("a save that would replace queued edits raises the confirm before writing", async () => {
     // Found on device 2026-10-26: the save RPC owns everything from its
     // effective date onward, so a mid-chain edit silently dropped every
     // later queued rule. Save now names them and waits for an explicit
@@ -327,11 +329,11 @@ describe('WeeklyOffScreen tenant default', () => {
     // (pinned by the PUT test above, whose history is empty).
     getDefaultMock.mockResolvedValue({
       default: view([7]),
-      next: { days: [4], validFrom: '2027-03-04', validTo: null },
+      next: { days: [4], validFrom: "2027-03-04", validTo: null },
       history: [
         view([7]),
-        { days: [4], validFrom: '2027-03-04', validTo: null },
-        { days: [6], validFrom: '2027-03-08', validTo: null },
+        { days: [4], validFrom: "2027-03-04", validTo: null },
+        { days: [6], validFrom: "2027-03-08", validTo: null },
       ],
     });
     const screen = await renderLoaded();
@@ -350,32 +352,32 @@ describe('WeeklyOffScreen tenant default', () => {
 
     // The confirm, not the write.
     expect(setDefaultMock).not.toHaveBeenCalled();
-    expect(hasText(screen.root, 'Remove upcoming changes?')).toBe(true);
-    expect(hasText(screen.root, 'Mon, 8 Mar, 2027')).toBe(true);
+    expect(hasText(screen.root, "Remove upcoming changes?")).toBe(true);
+    expect(hasText(screen.root, "Mon, 8 Mar, 2027")).toBe(true);
 
     // Go back: still no write, dialog dismissed.
     act(() => {
-      findButtons(screen.root, 'Go back')[0].props.onPress();
+      findButtons(screen.root, "Go back")[0].props.onPress();
     });
     expect(setDefaultMock).not.toHaveBeenCalled();
-    expect(hasText(screen.root, 'Remove upcoming changes?')).toBe(false);
+    expect(hasText(screen.root, "Remove upcoming changes?")).toBe(false);
 
     // Save again and confirm: exactly one PUT with the working copy.
     act(() => {
       findDefaultSave(screen.root).props.onPress();
     });
     await act(async () => {
-      findButtons(screen.root, 'Save anyway')[0].props.onPress();
+      findButtons(screen.root, "Save anyway")[0].props.onPress();
       await flush();
     });
     expect(setDefaultMock).toHaveBeenCalledTimes(1);
     expect(setDefaultMock).toHaveBeenCalledWith({
       days: [4, 7],
-      effectiveFrom: '2027-03-04',
+      effectiveFrom: "2027-03-04",
     });
   });
 
-  it('seeds the working copy from an existing default (no dirty state)', async () => {
+  it("seeds the working copy from an existing default (no dirty state)", async () => {
     getDefaultMock.mockResolvedValue({
       default: view([6, 7]),
       next: null,
@@ -394,11 +396,14 @@ describe('WeeklyOffScreen tenant default', () => {
     });
     expect(findDefaultSave(screen.root).props.disabled).toBe(true);
     expect(
-      hasText(screen.root, 'Pick the days everyone is off. Days not picked count as working days.'),
+      hasText(
+        screen.root,
+        "Pick the days everyone is off. Days not picked count as working days."
+      )
     ).toBe(true);
   });
 
-  it('blocks Save with the FR-18 rule when all 7 days are off', async () => {
+  it("blocks Save with the FR-18 rule when all 7 days are off", async () => {
     getDefaultMock.mockResolvedValue({
       default: view([1, 2, 3, 4, 5, 6]),
       next: null,
@@ -414,62 +419,72 @@ describe('WeeklyOffScreen tenant default', () => {
     expect(
       hasText(
         screen.root,
-        "Pick at least one working day — a full week off isn't allowed.",
-      ),
+        "Pick at least one working day — a full week off isn't allowed."
+      )
     ).toBe(true);
     expect(setDefaultMock).not.toHaveBeenCalled();
   });
 
-  it('shows the upcoming-changes panel for a future-effective edit', async () => {
+  it("shows the upcoming-changes panel for a future-effective edit", async () => {
     getDefaultMock.mockResolvedValue({
       default: view([7]),
       next: view([6, 7]),
-      history: [view([7]), { days: [6, 7], validFrom: '2099-01-05', validTo: null }],
+      history: [
+        view([7]),
+        { days: [6, 7], validFrom: "2099-01-05", validTo: null },
+      ],
     });
     const screen = await renderLoaded();
 
-    expect(hasText(screen.root, 'Upcoming changes')).toBe(true);
-    expect(hasTextContaining(screen.root, 'Sat & Sun off from this date')).toBe(true);
+    expect(hasText(screen.root, "Upcoming changes")).toBe(true);
+    expect(hasTextContaining(screen.root, "Sat & Sun off from this date")).toBe(
+      true
+    );
   });
 
-  it('the effective date seeds from the SCHEDULED edit only (P3 rule at the screen)', async () => {
+  it("the effective date seeds from the SCHEDULED edit only (P3 rule at the screen)", async () => {
     // Test gap: the seed rule (never the active default's past start) was
     // pinned at the sheet but not at this screen's field. The active rule
     // starts '2026-01-01' (in the past); only next.validFrom may seed.
     getDefaultMock.mockResolvedValue({
       default: view([7]),
-      next: { days: [6, 7], validFrom: '2099-01-05', validTo: null },
-      history: [view([7]), { days: [6, 7], validFrom: '2099-01-05', validTo: null }],
+      next: { days: [6, 7], validFrom: "2099-01-05", validTo: null },
+      history: [
+        view([7]),
+        { days: [6, 7], validFrom: "2099-01-05", validTo: null },
+      ],
     });
     const screen = await renderLoaded();
 
     expect(screen.root.findByType(DatePickerField).props.value).toBe(
-      '2099-01-05',
+      "2099-01-05"
     );
     // And a seeded scheduled date does NOT light Save by itself.
     expect(findDefaultSave(screen.root).props.disabled).toBe(true);
   });
 
-  it('the upcoming panel shows only STRICTLY-FUTURE rows (past history excluded)', async () => {
+  it("the upcoming panel shows only STRICTLY-FUTURE rows (past history excluded)", async () => {
     // Test gap: `history` is the full ascending list — the panel filters it
     // against today. A past row must never appear under "Upcoming changes".
     getDefaultMock.mockResolvedValue({
       default: view([7]),
       next: null,
       history: [
-        { days: [7], validFrom: '2020-01-01', validTo: '2026-01-01' },
-        { days: [6, 7], validFrom: '2099-01-05', validTo: null },
+        { days: [7], validFrom: "2020-01-01", validTo: "2026-01-01" },
+        { days: [6, 7], validFrom: "2099-01-05", validTo: null },
       ],
     });
     const screen = await renderLoaded();
 
-    expect(hasText(screen.root, 'Upcoming changes')).toBe(true);
-    expect(hasText(screen.root, formatLongDate('2020-01-01'))).toBe(false);
-    expect(hasText(screen.root, formatLongDate('2099-01-05'))).toBe(true);
-    expect(hasTextContaining(screen.root, 'Sat & Sun off from this date')).toBe(true);
+    expect(hasText(screen.root, "Upcoming changes")).toBe(true);
+    expect(hasText(screen.root, formatLongDate("2020-01-01"))).toBe(false);
+    expect(hasText(screen.root, formatLongDate("2099-01-05"))).toBe(true);
+    expect(hasTextContaining(screen.root, "Sat & Sun off from this date")).toBe(
+      true
+    );
   });
 
-  it('after a save the form RE-SEEDS from the server truth (P4 rule at the screen)', async () => {
+  it("after a save the form RE-SEEDS from the server truth (P4 rule at the screen)", async () => {
     // Test gap: the post-save re-seed was never asserted here. The BE
     // stamped/normalised the range, so without the re-seed the form stayed
     // dirty and an unchanged second tap re-PUT the same change. The GET
@@ -482,7 +497,7 @@ describe('WeeklyOffScreen tenant default', () => {
     });
     const saved = {
       default: view([5, 6, 7]),
-      next: { days: [5, 6, 7], validFrom: '2099-03-01', validTo: null },
+      next: { days: [5, 6, 7], validFrom: "2099-03-01", validTo: null },
       history: [],
     };
     getDefaultMock.mockResolvedValue(saved);
@@ -506,7 +521,7 @@ describe('WeeklyOffScreen tenant default', () => {
     });
     expect(findDefaultSave(screen.root).props.disabled).toBe(true);
     expect(screen.root.findByType(DatePickerField).props.value).toBe(
-      '2099-03-01',
+      "2099-03-01"
     );
 
     // Pressing the (disabled) Save again must not fire a second PUT.
@@ -517,13 +532,16 @@ describe('WeeklyOffScreen tenant default', () => {
     expect(setDefaultMock).toHaveBeenCalledTimes(1);
   });
 
-  it('a double-tap on the default Save issues exactly one PUT (submit latch)', async () => {
+  it("a double-tap on the default Save issues exactly one PUT (submit latch)", async () => {
     // Test gap (15-6 review iteration 1, the P13 follow-up): the sheets
     // latched; the default block did not — a double-tap inside the
     // pre-re-render window fired two PUTs.
     let resolvePut!: (v: unknown) => void;
     setDefaultMock.mockImplementation(
-      () => new Promise((resolve) => { resolvePut = resolve; }),
+      () =>
+        new Promise((resolve) => {
+          resolvePut = resolve;
+        })
     );
     const screen = await renderLoaded();
 
@@ -542,14 +560,14 @@ describe('WeeklyOffScreen tenant default', () => {
     });
   });
 
-  it('a failed save renders the saveError banner in the default block', async () => {
+  it("a failed save renders the saveError banner in the default block", async () => {
     // Test gap: the default block's saveError InlineError was never
     // asserted — the banner is the user's only explanation of why the form
     // did not save.
     setDefaultMock.mockRejectedValue({
       status: 500,
-      code: 'INTERNAL_ERROR',
-      message: 'Server exploded',
+      code: "INTERNAL_ERROR",
+      message: "Server exploded",
     });
     const screen = await renderLoaded();
 
@@ -561,10 +579,10 @@ describe('WeeklyOffScreen tenant default', () => {
       await flush();
     });
 
-    expect(hasText(screen.root, 'Server exploded')).toBe(true);
+    expect(hasText(screen.root, "Server exploded")).toBe(true);
   });
 
-  it('pull-to-refresh refetches both sections', async () => {
+  it("pull-to-refresh refetches both sections", async () => {
     // 15-6 review iteration 1 (user decision): RefreshControl wired to the
     // existing refresh actions, test-pinned.
     const screen = await renderLoaded();
@@ -587,12 +605,12 @@ describe('WeeklyOffScreen tenant default', () => {
     expect(listOverridesMock).toHaveBeenCalledTimes(2);
   });
 
-  it('back goes back when there is a screen beneath', async () => {
+  it("back goes back when there is a screen beneath", async () => {
     const screen = await renderLoaded(true);
     const back = screen.root.findAll(
       (n) =>
-        n.props.accessibilityLabel === 'Go back' &&
-        typeof n.props.onPress === 'function',
+        n.props.accessibilityLabel === "Go back" &&
+        typeof n.props.onPress === "function"
     );
     expect(back.length).toBeGreaterThan(0);
     act(() => {
@@ -602,35 +620,38 @@ describe('WeeklyOffScreen tenant default', () => {
     expect(screen.navigation.navigate).not.toHaveBeenCalled();
   });
 
-  it('back falls back to the tabs when the screen is the stack root (deep link)', async () => {
+  it("back falls back to the tabs when the screen is the stack root (deep link)", async () => {
     // A 15-8 wizard deep link can land this screen with nothing beneath —
     // goBack would strand the owner.
     const screen = await renderLoaded(false);
     const back = screen.root.findAll(
       (n) =>
-        n.props.accessibilityLabel === 'Go back' &&
-        typeof n.props.onPress === 'function',
+        n.props.accessibilityLabel === "Go back" &&
+        typeof n.props.onPress === "function"
     );
     act(() => {
       back[0].props.onPress();
     });
     expect(screen.navigation.goBack).not.toHaveBeenCalled();
-    expect(screen.navigation.navigate).toHaveBeenCalledWith('MainTabs');
+    expect(screen.navigation.navigate).toHaveBeenCalledWith("MainTabs");
   });
 });
 
-describe('WeeklyOffScreen error and loading states', () => {
-  it('a failed DEFAULT first load shows error + Retry', async () => {
+describe("WeeklyOffScreen error and loading states", () => {
+  it("a failed DEFAULT first load shows error + Retry", async () => {
     getDefaultMock.mockRejectedValue({ status: 500 });
     const screen = await renderLoaded();
 
     expect(
-      hasText(screen.root, "Couldn't load weekly off. Check your connection and try again."),
+      hasText(
+        screen.root,
+        "Couldn't load weekly off. Check your connection and try again."
+      )
     ).toBe(true);
-    expect(findButtons(screen.root, 'Retry').length).toBeGreaterThan(0);
+    expect(findButtons(screen.root, "Retry").length).toBeGreaterThan(0);
   });
 
-  it('the DEFAULT section failure hides the default block, not the overrides section (independent fetches)', async () => {
+  it("the DEFAULT section failure hides the default block, not the overrides section (independent fetches)", async () => {
     getDefaultMock.mockRejectedValue({ status: 500 });
     listOverridesMock.mockResolvedValue([overrideFor(PRIYA, [5])]);
     const screen = await renderLoaded();
@@ -638,15 +659,15 @@ describe('WeeklyOffScreen error and loading states', () => {
     // The overrides list is fully rendered with its own data even though
     // the default block above it failed — one failed GET must not blank
     // the whole screen (15-6 review P10).
-    expect(hasText(screen.root, 'Employee-wise weekly off')).toBe(true);
-    expect(hasText(screen.root, 'Priya')).toBe(true);
-    expect(hasText(screen.root, 'No weekly off set yet.')).toBe(false);
+    expect(hasText(screen.root, "Employee-wise weekly off")).toBe(true);
+    expect(hasText(screen.root, "Priya")).toBe(true);
+    expect(hasText(screen.root, "No weekly off set yet.")).toBe(false);
     // No default-block Save anywhere (the helper throws on zero finds, so
     // count the raw label nodes instead).
-    expect(textNodes(screen.root, 'Save schedule')).toHaveLength(0);
+    expect(textNodes(screen.root, "Save schedule")).toHaveLength(0);
   });
 
-  it('Retry on a failed default first load re-runs the GET', async () => {
+  it("Retry on a failed default first load re-runs the GET", async () => {
     getDefaultMock.mockRejectedValueOnce({ status: 500 });
     const screen = await renderLoaded();
     expect(getDefaultMock).toHaveBeenCalledTimes(1);
@@ -657,38 +678,43 @@ describe('WeeklyOffScreen error and loading states', () => {
       history: [],
     });
     await act(async () => {
-      findButtons(screen.root, 'Retry')[0].props.onPress();
+      findButtons(screen.root, "Retry")[0].props.onPress();
       await flush();
     });
     expect(getDefaultMock).toHaveBeenCalledTimes(2);
-    expect(hasText(screen.root, 'No weekly off set yet.')).toBe(false);
+    expect(hasText(screen.root, "No weekly off set yet.")).toBe(false);
   });
 
-  it('a failed OVERRIDES first load shows error + Retry, not the empty copy', async () => {
+  it("a failed OVERRIDES first load shows error + Retry, not the empty copy", async () => {
     listOverridesMock.mockRejectedValue({ status: 500 });
     const screen = await renderLoaded();
 
     expect(
-      hasText(screen.root, "Couldn't load overrides. Check your connection and try again."),
+      hasText(
+        screen.root,
+        "Couldn't load overrides. Check your connection and try again."
+      )
     ).toBe(true);
     // The empty-state copy would claim "everyone follows the tenant
     // default" about data the screen never received.
-    expect(hasText(screen.root, 'No employee-wise weekly offs yet.')).toBe(false);
+    expect(hasText(screen.root, "No employee-wise weekly offs yet.")).toBe(
+      false
+    );
 
     listOverridesMock.mockResolvedValue([]);
     await act(async () => {
-      findButtons(screen.root, 'Retry')[0].props.onPress();
+      findButtons(screen.root, "Retry")[0].props.onPress();
       await flush();
     });
     expect(
       hasText(
         screen.root,
-        'No employee-wise weekly offs yet. Everyone follows the "For everyone" weekly off above.',
-      ),
+        'No employee-wise weekly offs yet. Everyone follows the "For everyone" weekly off above.'
+      )
     ).toBe(true);
   });
 
-  it('a refresh failure after a successful load keeps the selection and says so', async () => {
+  it("a refresh failure after a successful load keeps the selection and says so", async () => {
     getDefaultMock.mockResolvedValue({
       default: view([6, 7]),
       next: null,
@@ -708,30 +734,30 @@ describe('WeeklyOffScreen error and loading states', () => {
     });
 
     expect(
-      hasText(screen.root, "Could not refresh. This is what you saw last time."),
+      hasText(screen.root, "Could not refresh. This is what you saw last time.")
     ).toBe(true);
     expect(findPill(screen.root, 6).props.accessibilityState).toEqual({
       checked: true,
     });
     // The saveable form is still there (the error did not flip the screen
     // into the first-load error state).
-    expect(findButtons(screen.root, 'Save schedule').length).toBeGreaterThan(0);
+    expect(findButtons(screen.root, "Save schedule").length).toBeGreaterThan(0);
   });
 });
 
-describe('WeeklyOffScreen per-employee overrides', () => {
-  it('renders a row per override with its day subtitle', async () => {
+describe("WeeklyOffScreen per-employee overrides", () => {
+  it("renders a row per override with its day subtitle", async () => {
     listOverridesMock.mockResolvedValue([overrideFor(PRIYA, [5])]);
     const screen = await renderLoaded();
 
-    expect(hasText(screen.root, 'Employee-wise weekly off')).toBe(true);
-    expect(hasText(screen.root, 'Priya')).toBe(true);
-    expect(hasText(screen.root, 'Fri off')).toBe(true);
+    expect(hasText(screen.root, "Employee-wise weekly off")).toBe(true);
+    expect(hasText(screen.root, "Priya")).toBe(true);
+    expect(hasText(screen.root, "Fri off")).toBe(true);
   });
 
   it("surfaces the override's scheduled future edit on the row", async () => {
     listOverridesMock.mockResolvedValue([
-      overrideFor(PRIYA, [5], [4, 5], '2099-01-05'),
+      overrideFor(PRIYA, [5], [4, 5], "2099-01-05"),
     ]);
     const screen = await renderLoaded();
 
@@ -742,19 +768,19 @@ describe('WeeklyOffScreen per-employee overrides', () => {
     expect(
       hasText(
         screen.root,
-        `From ${formatLongDate('2099-01-05')}: Thu & Fri off`,
-      ),
+        `From ${formatLongDate("2099-01-05")}: Thu & Fri off`
+      )
     ).toBe(true);
   });
 
-  it('shows the empty copy when nobody has an override', async () => {
+  it("shows the empty copy when nobody has an override", async () => {
     const screen = await renderLoaded();
 
     expect(
       hasText(
         screen.root,
-        'No employee-wise weekly offs yet. Everyone follows the "For everyone" weekly off above.',
-      ),
+        'No employee-wise weekly offs yet. Everyone follows the "For everyone" weekly off above.'
+      )
     ).toBe(true);
   });
 
@@ -763,9 +789,9 @@ describe('WeeklyOffScreen per-employee overrides', () => {
     const screen = await renderLoaded();
 
     act(() => {
-      findButtons(screen.root, 'Edit')[0].props.onPress();
+      findButtons(screen.root, "Edit")[0].props.onPress();
     });
-    expect(hasText(screen.root, 'Edit weekly off')).toBe(true);
+    expect(hasText(screen.root, "Edit weekly off")).toBe(true);
     // Row 1 is the sheet's own pill row (row 0 is the tenant default block).
     expect(findPill(screen.root, 5, 1).props.accessibilityState).toEqual({
       checked: true,
@@ -775,7 +801,7 @@ describe('WeeklyOffScreen per-employee overrides', () => {
     act(() => {
       findPill(screen.root, 4, 1).props.onPress();
     });
-    const saves = findButtons(screen.root, 'Save');
+    const saves = findButtons(screen.root, "Save");
     // The default block's button is "Save schedule", so plain "Save" is
     // the sheet's own.
     expect(saves).toHaveLength(1);
@@ -787,12 +813,12 @@ describe('WeeklyOffScreen per-employee overrides', () => {
       await flush();
     });
 
-    expect(setOverrideMock).toHaveBeenCalledWith('e1', {
+    expect(setOverrideMock).toHaveBeenCalledWith("e1", {
       days: [4, 5],
       effectiveFrom: undefined,
     });
-    expect(hasText(screen.root, 'Edit weekly off')).toBe(false);
-    expect(hasText(screen.root, 'Employee weekly off saved')).toBe(true);
+    expect(hasText(screen.root, "Edit weekly off")).toBe(false);
+    expect(hasText(screen.root, "Employee weekly off saved")).toBe(true);
   });
 
   it('"Set Off" is disabled when the tenant has no employees', async () => {
@@ -804,14 +830,14 @@ describe('WeeklyOffScreen per-employee overrides', () => {
     });
     const screen = await renderLoaded();
 
-    expect(findButtons(screen.root, 'Set Off')[0].props.disabled).toBe(true);
+    expect(findButtons(screen.root, "Set Off")[0].props.disabled).toBe(true);
     // The disabled CTA carries its reason — a dead button with no
     // explanation reads as a broken feature (device-check 2026-09-27).
     expect(
       hasText(
         screen.root,
-        'No employees yet. Add an employee first, then set their weekly off here.',
-      ),
+        "No employees yet. Add an employee first, then set their weekly off here."
+      )
     ).toBe(true);
   });
 
@@ -822,8 +848,8 @@ describe('WeeklyOffScreen per-employee overrides', () => {
     useMyProfileMock.mockReturnValue({
       profile: {
         technicians: [
-          technician('e1', 'Priya', 'invited'),
-          technician('e2', 'Ramesh', 'invited'),
+          technician("e1", "Priya", "invited"),
+          technician("e2", "Ramesh", "invited"),
         ],
       },
       isLoading: false,
@@ -832,44 +858,42 @@ describe('WeeklyOffScreen per-employee overrides', () => {
     });
     const screen = await renderLoaded();
 
-    expect(findButtons(screen.root, 'Set Off')[0].props.disabled).toBe(
-      true,
-    );
+    expect(findButtons(screen.root, "Set Off")[0].props.disabled).toBe(true);
     expect(
       hasText(
         screen.root,
-        'No active employees yet. Employees become active after they sign in to the app for the first time — then you can set their weekly off here.',
-      ),
+        "No active employees yet. Employees become active after they sign in to the app for the first time — then you can set their weekly off here."
+      )
     ).toBe(true);
     // The invited names are still not offered as override targets.
-    expect(hasText(screen.root, 'Priya')).toBe(false);
+    expect(hasText(screen.root, "Priya")).toBe(false);
   });
 
   it('"Set Off" opens the sheet in add mode when employees exist', async () => {
     const screen = await renderLoaded();
 
-    const add = findButtons(screen.root, 'Set Off')[0];
+    const add = findButtons(screen.root, "Set Off")[0];
     expect(add.props.disabled).toBe(false);
     // Enabled CTA — no disabled-reason copy anywhere.
     expect(
       hasText(
         screen.root,
-        'No active employees yet. Employees become active after they sign in to the app for the first time — then you can set their weekly off here.',
-      ),
+        "No active employees yet. Employees become active after they sign in to the app for the first time — then you can set their weekly off here."
+      )
     ).toBe(false);
     expect(
       hasText(
         screen.root,
-        'No employees yet. Add an employee first, then set their weekly off here.',
-      ),
+        "No employees yet. Add an employee first, then set their weekly off here."
+      )
     ).toBe(false);
-    expect(hasText(screen.root, 'Pick an employee')).toBe(false);
+    expect(hasText(screen.root, "Pick an employee")).toBe(false);
 
     act(() => {
       add.props.onPress();
     });
 
-    expect(hasText(screen.root, 'Pick an employee')).toBe(true);
+    expect(hasText(screen.root, "Pick an employee")).toBe(true);
     // The sheet carries its own (empty) day row, so the picker renders twice.
     expect(findPill(screen.root, 7, 1).props.accessibilityState).toEqual({
       checked: true,
@@ -884,25 +908,25 @@ describe('WeeklyOffScreen per-employee overrides', () => {
     const screen = await renderLoaded();
 
     act(() => {
-      findButtons(screen.root, 'Set Off')[0].props.onPress();
+      findButtons(screen.root, "Set Off")[0].props.onPress();
     });
     act(() => {
-      findButtons(screen.root, 'Pick an employee')[0].props.onPress();
+      findButtons(screen.root, "Pick an employee")[0].props.onPress();
     });
 
     expect(screen.navigation.navigate).toHaveBeenCalledWith(
-      'SelectTechnicians',
-      { returnTo: 'AttendanceWeeklyOff', activeOnly: true },
+      "SelectTechnicians",
+      { returnTo: "AttendanceWeeklyOff", activeOnly: true }
     );
   });
 
-  it('invited (not-yet-activated) technicians are NOT eligible for overrides', async () => {
+  it("invited (not-yet-activated) technicians are NOT eligible for overrides", async () => {
     // Priya is still 'invited' — an override for her would rule an
     // employee who cannot be tracked. Even a picker round-trip that
     // returns her id must not open the sheet pre-picked with her (the
     // eligible list cannot resolve the id).
     useMyProfileMock.mockReturnValue({
-      profile: { technicians: [technician('e1', 'Priya', 'invited')] },
+      profile: { technicians: [technician("e1", "Priya", "invited")] },
       isLoading: false,
       error: null,
       lastLoadedAt: null,
@@ -918,22 +942,22 @@ describe('WeeklyOffScreen per-employee overrides', () => {
       renderer = create(
         <WeeklyOffScreen
           navigation={navigation as never}
-          route={{ params: { selectedTechnicianId: 'e1' } } as never}
-        />,
+          route={{ params: { selectedTechnicianId: "e1" } } as never}
+        />
       );
     });
     await act(async () => {
       await flush();
     });
 
-    expect(hasText(renderer.root, 'Priya')).toBe(false);
+    expect(hasText(renderer.root, "Priya")).toBe(false);
     // The param was still consumed, so it cannot re-trigger later.
     expect(navigation.setParams).toHaveBeenCalledWith({
       selectedTechnicianId: undefined,
     });
   });
 
-  it('the picker round-trip: a selectedTechnicianId param opens the sheet with that employee', async () => {
+  it("the picker round-trip: a selectedTechnicianId param opens the sheet with that employee", async () => {
     let renderer!: ReactTestRenderer.ReactTestRenderer;
     const navigation = {
       navigate: jest.fn(),
@@ -944,11 +968,17 @@ describe('WeeklyOffScreen per-employee overrides', () => {
       renderer = create(
         <WeeklyOffScreen
           navigation={navigation as never}
-          route={{ params: { selectedTechnicianId: 'e2' } } as never}
-        />,
+          route={{ params: { selectedTechnicianId: "e2" } } as never}
+        />
       );
     });
-    const screen = { renderer, get root() { return renderer.root; }, navigation };
+    const screen = {
+      renderer,
+      get root() {
+        return renderer.root;
+      },
+      navigation,
+    };
     await act(async () => {
       await flush();
     });
@@ -956,7 +986,7 @@ describe('WeeklyOffScreen per-employee overrides', () => {
     // The param landed from the shared picker (Apply pops back onto this
     // route with it): the add sheet opens with Ramesh pre-picked, and the
     // param is cleared so later focuses stay quiet.
-    expect(hasText(screen.root, 'Ramesh')).toBe(true);
+    expect(hasText(screen.root, "Ramesh")).toBe(true);
     expect(navigation.setParams).toHaveBeenCalledWith({
       selectedTechnicianId: undefined,
     });
@@ -966,7 +996,7 @@ describe('WeeklyOffScreen per-employee overrides', () => {
     act(() => {
       findPill(screen.root, 5, 1).props.onPress();
     });
-    const saves = findButtons(screen.root, 'Save');
+    const saves = findButtons(screen.root, "Save");
     expect(saves[saves.length - 1].props.disabled).toBe(false);
   });
 
@@ -978,10 +1008,10 @@ describe('WeeklyOffScreen per-employee overrides', () => {
     const screen = await renderLoaded();
 
     act(() => {
-      findButtons(screen.root, 'Edit')[0].props.onPress();
+      findButtons(screen.root, "Edit")[0].props.onPress();
     });
     act(() => {
-      findButtons(screen.root, 'Remove weekly off')[0].props.onPress();
+      findButtons(screen.root, "Remove weekly off")[0].props.onPress();
     });
     const ask = screen.root
       .findAllByType(ConfirmDialog)
@@ -996,12 +1026,12 @@ describe('WeeklyOffScreen per-employee overrides', () => {
     });
 
     // onSaved('delete') — the banner names removal, not "saved".
-    expect(hasText(screen.root, 'Employee weekly off removed')).toBe(true);
-    expect(hasText(screen.root, 'Employee weekly off saved')).toBe(false);
+    expect(hasText(screen.root, "Employee weekly off removed")).toBe(true);
+    expect(hasText(screen.root, "Employee weekly off saved")).toBe(false);
   });
 });
 
-describe('WeeklyOffScreen redesign — plain-words summaries', () => {
+describe("WeeklyOffScreen redesign — plain-words summaries", () => {
   it('no "Right now" line in either posture (owner 2026-10-23: the live days render as the summary, the hint pill explains Save)', async () => {
     getDefaultMock.mockResolvedValue({
       default: view([6, 7]),
@@ -1009,27 +1039,31 @@ describe('WeeklyOffScreen redesign — plain-words summaries', () => {
       history: [],
     });
     const configured = await renderLoaded();
-    expect(hasText(configured.root, '2 days off, 5 working days')).toBe(true);
-    expect(hasTextContaining(configured.root, 'Right now:')).toBe(false);
+    expect(hasText(configured.root, "2 days off, 5 working days")).toBe(true);
+    expect(hasTextContaining(configured.root, "Right now:")).toBe(false);
 
-    getDefaultMock.mockResolvedValue({ default: null, next: null, history: [] });
+    getDefaultMock.mockResolvedValue({
+      default: null,
+      next: null,
+      history: [],
+    });
     const fresh = await renderLoaded();
-    expect(hasTextContaining(fresh.root, 'Right now:')).toBe(false);
+    expect(hasTextContaining(fresh.root, "Right now:")).toBe(false);
   });
 
-  it('the day-count chip follows the picks, with singular wording at 1', async () => {
+  it("the day-count chip follows the picks, with singular wording at 1", async () => {
     getDefaultMock.mockResolvedValue({
       default: view([7]),
       next: null,
       history: [],
     });
     const screen = await renderLoaded();
-    expect(hasText(screen.root, '1 day off, 6 working days')).toBe(true);
+    expect(hasText(screen.root, "1 day off, 6 working days")).toBe(true);
 
     act(() => {
       findPill(screen.root, 6).props.onPress();
     });
-    expect(hasText(screen.root, '2 days off, 5 working days')).toBe(true);
+    expect(hasText(screen.root, "2 days off, 5 working days")).toBe(true);
 
     // Six off leaves exactly one working day — singular, not "1 days".
     for (const d of [1, 2, 3, 4] as IsoWeekday[]) {
@@ -1037,10 +1071,10 @@ describe('WeeklyOffScreen redesign — plain-words summaries', () => {
         findPill(screen.root, d).props.onPress();
       });
     }
-    expect(hasText(screen.root, '6 days off, 1 working day')).toBe(true);
+    expect(hasText(screen.root, "6 days off, 1 working day")).toBe(true);
   });
 
-  it('clearing every day warns that everyone will work all 7 days, and Save still works', async () => {
+  it("clearing every day warns that everyone will work all 7 days, and Save still works", async () => {
     getDefaultMock.mockResolvedValue({
       default: view([7]),
       next: null,
@@ -1053,47 +1087,54 @@ describe('WeeklyOffScreen redesign — plain-words summaries', () => {
     expect(
       hasText(
         screen.root,
-        'No day is off. If you save, everyone will work all 7 days.',
-      ),
+        "No day is off. If you save, everyone will work all 7 days."
+      )
     ).toBe(true);
-    expect(hasText(screen.root, '0 days off, 7 working days')).toBe(true);
+    expect(hasText(screen.root, "0 days off, 7 working days")).toBe(true);
     expect(findDefaultSave(screen.root).props.disabled).toBe(false);
   });
 
-  it('the upcoming panel names the change and what applies till then', async () => {
+  it("the upcoming panel names the change and what applies till then", async () => {
     getDefaultMock.mockResolvedValue({
       default: view([7]),
       next: view([6, 7]),
-      history: [view([7]), { days: [6, 7], validFrom: '2099-01-05', validTo: null }],
+      history: [
+        view([7]),
+        { days: [6, 7], validFrom: "2099-01-05", validTo: null },
+      ],
     });
     const screen = await renderLoaded();
-    expect(hasText(screen.root, '1 change coming up')).toBe(true);
+    expect(hasText(screen.root, "1 change coming up")).toBe(true);
     expect(
-      hasText(screen.root, 'Sat & Sun off from this date. Till then: Sun off.'),
+      hasText(screen.root, "Sat & Sun off from this date. Till then: Sun off.")
     ).toBe(true);
   });
 
-  it('no upcoming change means no upcoming panel at all', async () => {
+  it("no upcoming change means no upcoming panel at all", async () => {
     getDefaultMock.mockResolvedValue({
       default: view([7]),
       next: null,
       history: [view([7])],
     });
     const screen = await renderLoaded();
-    expect(hasText(screen.root, 'Upcoming changes')).toBe(false);
+    expect(hasText(screen.root, "Upcoming changes")).toBe(false);
   });
 
-  it('employee footer: no overrides means no footer line', async () => {
+  it("employee footer: no overrides means no footer line", async () => {
     const screen = await renderLoaded();
-    expect(hasTextContaining(screen.root, 'have a different weekly off')).toBe(false);
-    expect(hasTextContaining(screen.root, '1 employee has')).toBe(false);
+    expect(hasTextContaining(screen.root, "have a different weekly off")).toBe(
+      false
+    );
+    expect(hasTextContaining(screen.root, "1 employee has")).toBe(false);
   });
 
-  it('employee footer and row: one person, singular wording', async () => {
+  it("employee footer and row: one person, singular wording", async () => {
     listOverridesMock.mockResolvedValue([overrideFor(PRIYA, [5])]);
     const screen = await renderLoaded();
-    expect(hasText(screen.root, '1 employee has a different weekly off')).toBe(true);
-    expect(hasText(screen.root, '6 working days')).toBe(true);
+    expect(hasText(screen.root, "1 employee has a different weekly off")).toBe(
+      true
+    );
+    expect(hasText(screen.root, "6 working days")).toBe(true);
   });
 
   it('employee footer and row: many people, plural; six days off reads "1 working day"', async () => {
@@ -1102,10 +1143,12 @@ describe('WeeklyOffScreen redesign — plain-words summaries', () => {
       overrideFor(RAMESH, [1, 2, 3, 4, 5, 6]),
     ]);
     const screen = await renderLoaded();
-    expect(hasText(screen.root, '2 employees have a different weekly off')).toBe(true);
-    expect(hasText(screen.root, 'Sat & Sun off')).toBe(true);
-    expect(hasText(screen.root, '5 working days')).toBe(true);
-    expect(hasText(screen.root, '1 working day')).toBe(true);
+    expect(
+      hasText(screen.root, "2 employees have a different weekly off")
+    ).toBe(true);
+    expect(hasText(screen.root, "Sat & Sun off")).toBe(true);
+    expect(hasText(screen.root, "5 working days")).toBe(true);
+    expect(hasText(screen.root, "1 working day")).toBe(true);
   });
 
   it('a second queued change says "Till then" with the change before it', async () => {
@@ -1114,21 +1157,21 @@ describe('WeeklyOffScreen redesign — plain-words summaries', () => {
       next: view([6, 7]),
       history: [
         view([7]),
-        { days: [6, 7], validFrom: '2099-01-05', validTo: '2099-02-01' },
-        { days: [5], validFrom: '2099-02-01', validTo: null },
+        { days: [6, 7], validFrom: "2099-01-05", validTo: "2099-02-01" },
+        { days: [5], validFrom: "2099-02-01", validTo: null },
       ],
     });
     const screen = await renderLoaded();
-    expect(hasText(screen.root, '2 changes coming up')).toBe(true);
+    expect(hasText(screen.root, "2 changes coming up")).toBe(true);
     expect(
-      hasText(screen.root, 'Sat & Sun off from this date. Till then: Sun off.'),
+      hasText(screen.root, "Sat & Sun off from this date. Till then: Sun off.")
     ).toBe(true);
     expect(
-      hasText(screen.root, 'Fri off from this date. Till then: Sat & Sun off.'),
+      hasText(screen.root, "Fri off from this date. Till then: Sat & Sun off.")
     ).toBe(true);
   });
 
-  it('a refresh failure on the employee list keeps the rows and says so', async () => {
+  it("a refresh failure on the employee list keeps the rows and says so", async () => {
     listOverridesMock.mockResolvedValue([overrideFor(PRIYA, [5])]);
     const screen = await renderLoaded();
     listOverridesMock.mockRejectedValue({ status: 500 });
@@ -1136,24 +1179,27 @@ describe('WeeklyOffScreen redesign — plain-words summaries', () => {
       for (const focus of mockFocusEffects) focus();
       await flush();
     });
-    expect(hasText(screen.root, 'Priya')).toBe(true);
+    expect(hasText(screen.root, "Priya")).toBe(true);
     expect(
-      hasText(screen.root, 'Could not refresh. This is the list you saw last time.'),
+      hasText(
+        screen.root,
+        "Could not refresh. This is the list you saw last time."
+      )
     ).toBe(true);
   });
 
-  it('the Set Off pill is announced with its full purpose', async () => {
+  it("the Set Off pill is announced with its full purpose", async () => {
     const screen = await renderLoaded();
     const pill = screen.root.findAll(
       (n) =>
-        n.props.accessibilityLabel === 'Set weekly off for an employee' &&
-        typeof n.props.onPress === 'function',
+        n.props.accessibilityLabel === "Set weekly off for an employee" &&
+        typeof n.props.onPress === "function"
     );
     expect(pill.length).toBeGreaterThan(0);
   });
 });
 
-describe('save from the setup wizard returns to the wizard', () => {
+describe("save from the setup wizard returns to the wizard", () => {
   /** Picks Friday and saves it: the default block's Save, on a fresh company. */
   async function pickAndSave(screen: Screen) {
     act(() => {
@@ -1165,22 +1211,22 @@ describe('save from the setup wizard returns to the wizard', () => {
     });
   }
 
-  it('a confirmed save goes back when the screen was opened from the wizard', async () => {
+  it("a confirmed save goes back when the screen was opened from the wizard", async () => {
     const screen = await renderLoaded(true, { returnToSetup: true });
     await pickAndSave(screen);
     expect(setDefaultMock).toHaveBeenCalledTimes(1);
     expect(screen.navigation.goBack).toHaveBeenCalledTimes(1);
   });
 
-  it('a confirmed save stays on the screen when it was opened directly', async () => {
+  it("a confirmed save stays on the screen when it was opened directly", async () => {
     const screen = await renderLoaded(true);
     await pickAndSave(screen);
     expect(setDefaultMock).toHaveBeenCalledTimes(1);
     expect(screen.navigation.goBack).not.toHaveBeenCalled();
   });
 
-  it('a failed save does not leave the wizard, so the owner can fix it', async () => {
-    setDefaultMock.mockRejectedValue(new Error('Network request failed'));
+  it("a failed save does not leave the wizard, so the owner can fix it", async () => {
+    setDefaultMock.mockRejectedValue(new Error("Network request failed"));
     const screen = await renderLoaded(true, { returnToSetup: true });
     await pickAndSave(screen);
     expect(setDefaultMock).toHaveBeenCalledTimes(1);

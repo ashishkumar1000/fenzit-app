@@ -29,9 +29,9 @@
  *  semantics, only that the day is a holiday. */
 export const HOLIDAY_DIALOG = {
   title: "It's a holiday. Check in anyway?",
-  message: 'You are checking in on a holiday.',
-  confirmLabel: 'Check in',
-  cancelLabel: 'Cancel',
+  message: "You are checking in on a holiday.",
+  confirmLabel: "Check in",
+  cancelLabel: "Cancel",
 } as const;
 
 /**
@@ -46,7 +46,7 @@ export const LEAVE_DIALOG = {
     "You're on leave today. Checking in will cancel today's leave. Continue?",
   message:
     "Your owner will be notified. Only today's leave is cancelled — your other leave days are not affected.",
-  confirmLabel: 'Check in',
+  confirmLabel: "Check in",
   cancelLabel: "Don't check in",
 } as const;
 
@@ -60,10 +60,11 @@ export const LEAVE_DIALOG = {
  * explaining underneath.
  */
 export const SERVICE_OFF_DIALOG = {
-  title: 'Location is off',
-  message: 'Turn on your location to verify your office presence and mark attendance.',
-  confirmLabel: 'Turn on location',
-  cancelLabel: 'Not now',
+  title: "Location is off",
+  message:
+    "Turn on your location to verify your office presence and mark attendance.",
+  confirmLabel: "Turn on location",
+  cancelLabel: "Not now",
 } as const;
 
 /**
@@ -76,8 +77,9 @@ export const SERVICE_OFF_DIALOG = {
  * secondary, and the grey card keeps explaining underneath.
  */
 export const PERMISSION_DIALOG = {
-  title: 'Location access is off',
-  message: 'Attendance needs your location to verify your office presence and mark attendance.',
-  confirmLabel: 'Allow location',
-  cancelLabel: 'Not now',
+  title: "Location access is off",
+  message:
+    "Attendance needs your location to verify your office presence and mark attendance.",
+  confirmLabel: "Allow location",
+  cancelLabel: "Not now",
 } as const;

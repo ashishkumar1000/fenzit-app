@@ -13,11 +13,11 @@
  * keeps its last verdict / explains no fix yet), and an employee without
  * attendance access captures NOTHING (enabled=false ⇒ zero location work).
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState } from 'react-native';
-import { useFocusEffect } from '@react-navigation/native';
-import { captureAttendanceLocation } from '../../../services/location/attendanceLocation';
-import type { PunchFixSample } from './attendanceTodayModel';
+import { useCallback, useEffect, useRef, useState } from "react";
+import { AppState } from "react-native";
+import { useFocusEffect } from "@react-navigation/native";
+import { captureAttendanceLocation } from "../../../services/location/attendanceLocation";
+import type { PunchFixSample } from "./attendanceTodayModel";
 
 export function usePunchPrescreen(input: { enabled: boolean }): {
   fix: PunchFixSample | null;
@@ -78,8 +78,8 @@ export function usePunchPrescreen(input: { enabled: boolean }): {
   // Foreground return: a snapshot re-probe — the Settings round-trip and
   // the overnight return both land here.
   useEffect(() => {
-    const sub = AppState.addEventListener('change', appState => {
-      if (appState === 'active') void capture();
+    const sub = AppState.addEventListener("change", (appState) => {
+      if (appState === "active") void capture();
     });
     return () => sub?.remove();
   }, [capture]);
@@ -98,7 +98,7 @@ export function usePunchPrescreen(input: { enabled: boolean }): {
         focusedRef.current = false;
         setFocused(false);
       };
-    }, [capture]),
+    }, [capture])
   );
 
   const recapture = useCallback(() => {
@@ -110,13 +110,14 @@ export function usePunchPrescreen(input: { enabled: boolean }): {
    *  the card on its old verdict even though the fence verdict was
    *  re-judged at press time: the card must speak with the press's fix,
    *  not wait for the next probe. */
-  const adoptFix = useCallback(
-    (f: { latitude: number; longitude: number }) => {
-      if (!enabledRef.current) return;
-      setFix({ latitude: f.latitude, longitude: f.longitude, capturedAt: Date.now() });
-    },
-    [],
-  );
+  const adoptFix = useCallback((f: { latitude: number; longitude: number }) => {
+    if (!enabledRef.current) return;
+    setFix({
+      latitude: f.latitude,
+      longitude: f.longitude,
+      capturedAt: Date.now(),
+    });
+  }, []);
 
   return { fix, recapture, adoptFix };
 }

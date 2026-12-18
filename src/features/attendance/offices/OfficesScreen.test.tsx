@@ -9,8 +9,8 @@
  * on mount, services are mocked at the barrel, the root getter is read
  * fresh after each flush.
  */
-jest.mock('@react-navigation/native', () => {
-  const React = jest.requireActual('react');
+jest.mock("@react-navigation/native", () => {
+  const React = jest.requireActual("react");
   return {
     useFocusEffect: (cb: () => void) => {
       React.useEffect(() => cb(), [cb]);
@@ -18,7 +18,7 @@ jest.mock('@react-navigation/native', () => {
   };
 });
 
-jest.mock('../../../services', () => ({
+jest.mock("../../../services", () => ({
   officesService: {
     list: jest.fn(),
     get: jest.fn(),
@@ -30,31 +30,31 @@ jest.mock('../../../services', () => ({
   },
 }));
 
-import type ReactTestRenderer from 'react-test-renderer';
-import { act, create } from 'react-test-renderer';
-import { Text } from 'react-native';
-import OfficesScreen from './OfficesScreen';
-import { officesService } from '../../../services';
-import type { Office } from '../../../types/office';
+import type ReactTestRenderer from "react-test-renderer";
+import { act, create } from "react-test-renderer";
+import { Text } from "react-native";
+import OfficesScreen from "./OfficesScreen";
+import { officesService } from "../../../services";
+import type { Office } from "../../../types/office";
 
 const listMock = officesService.list as unknown as jest.Mock;
 
 function office(overrides: Partial<Office> = {}): Office {
   return {
-    id: 'o1',
-    name: 'HQ',
+    id: "o1",
+    name: "HQ",
     latitude: 12.97,
     longitude: 77.59,
     radiusM: 100,
     archivedAt: null,
     rule: {
-      id: 'r1',
-      startTime: '09:00',
-      endTime: '18:00',
+      id: "r1",
+      startTime: "09:00",
+      endTime: "18:00",
       lateCutoffMinutes: 15,
       fullDayHours: 8,
       halfDayHours: 4,
-      validFrom: '2026-09-01',
+      validFrom: "2026-09-01",
       validTo: null,
     },
     nextRule: null,
@@ -62,21 +62,21 @@ function office(overrides: Partial<Office> = {}): Office {
   };
 }
 
-const HQ = office({ id: 'o1', name: 'HQ' });
+const HQ = office({ id: "o1", name: "HQ" });
 const BRANCH = office({
-  id: 'o2',
-  name: 'Branch',
+  id: "o2",
+  name: "Branch",
   latitude: 12.9385,
   longitude: 77.69,
   radiusM: 200,
   rule: null,
 });
 const OLD = office({
-  id: 'o3',
-  name: 'Old Depot',
+  id: "o3",
+  name: "Old Depot",
   latitude: 12.9776,
   longitude: 77.7421,
-  archivedAt: '2026-09-20T00:00:00Z',
+  archivedAt: "2026-09-20T00:00:00Z",
 });
 
 type Screen = {
@@ -97,7 +97,7 @@ function renderScreen(): Screen {
       <OfficesScreen
         navigation={navigation as never}
         route={{ params: undefined } as never}
-      />,
+      />
     );
   });
   return {
@@ -127,20 +127,23 @@ function textNodes(root: ReactTestRenderer.ReactTestInstance, value: string) {
 
 /** Text nodes whose flattened string content includes `part` (JSX
  *  interpolation makes children an array — flatten before matching). */
-function textContaining(root: ReactTestRenderer.ReactTestInstance, part: string) {
+function textContaining(
+  root: ReactTestRenderer.ReactTestInstance,
+  part: string
+) {
   return root.findAll((n) => {
     if (n.type !== Text) return false;
     const children = n.props.children;
     const flat = Array.isArray(children)
-      ? children.map(String).join('')
-      : String(children ?? '');
+      ? children.map(String).join("")
+      : String(children ?? "");
     return flat.includes(part);
   });
 }
 
 function pressableWithLabel(
   root: ReactTestRenderer.ReactTestInstance,
-  label: string,
+  label: string
 ) {
   return root.find((n) => n.props?.accessibilityLabel === label);
 }
@@ -150,37 +153,43 @@ beforeEach(() => {
   listMock.mockResolvedValue([HQ, BRANCH, OLD]);
 });
 
-describe('OfficesScreen — the sample redesign', () => {
-  it('renders the segmented filter with live counts', async () => {
+describe("OfficesScreen — the sample redesign", () => {
+  it("renders the segmented filter with live counts", async () => {
     const screen = await renderLoaded();
-    expect(pressableWithLabel(screen.root, 'Show all offices (3)')).toBeTruthy();
-    expect(pressableWithLabel(screen.root, 'Show active offices (2)')).toBeTruthy();
-    expect(pressableWithLabel(screen.root, 'Show archived offices (1)')).toBeTruthy();
+    expect(
+      pressableWithLabel(screen.root, "Show all offices (3)")
+    ).toBeTruthy();
+    expect(
+      pressableWithLabel(screen.root, "Show active offices (2)")
+    ).toBeTruthy();
+    expect(
+      pressableWithLabel(screen.root, "Show archived offices (1)")
+    ).toBeTruthy();
   });
 
-  it('cards carry the stats-panel anatomy: pill, shift hours once, check-in · late · full/half, valid-from', async () => {
+  it("cards carry the stats-panel anatomy: pill, shift hours once, check-in · late · full/half, valid-from", async () => {
     const screen = await renderLoaded();
-    expect(pressableWithLabel(screen.root, 'Office HQ')).toBeTruthy();
-    expect(textNodes(screen.root, 'Active').length).toBeGreaterThan(0);
+    expect(pressableWithLabel(screen.root, "Office HQ")).toBeTruthy();
+    expect(textNodes(screen.root, "Active").length).toBeGreaterThan(0);
     // HQ's shift hours appear ONCE (header only — no duplicate in the stats).
-    expect(textContaining(screen.root, '09:00 – 18:00').length).toBe(1);
+    expect(textContaining(screen.root, "09:00 – 18:00").length).toBe(1);
     // Stats panel: label over value. Only HQ's card is visible here
     // (archived rows hide behind the disclosure).
-    expect(textNodes(screen.root, 'Late after').length).toBe(1);
-    expect(textNodes(screen.root, '15 min').length).toBe(1);
-    expect(textNodes(screen.root, 'Full day').length).toBe(1);
-    expect(textNodes(screen.root, '8 hrs').length).toBe(1);
-    expect(textNodes(screen.root, 'Half day').length).toBe(1);
-    expect(textNodes(screen.root, '4 hrs').length).toBe(1);
+    expect(textNodes(screen.root, "Late after").length).toBe(1);
+    expect(textNodes(screen.root, "15 min").length).toBe(1);
+    expect(textNodes(screen.root, "Full day").length).toBe(1);
+    expect(textNodes(screen.root, "8 hrs").length).toBe(1);
+    expect(textNodes(screen.root, "Half day").length).toBe(1);
+    expect(textNodes(screen.root, "4 hrs").length).toBe(1);
     // Check-in distance: one stat per card, HQ 100 m + Branch 200 m.
-    expect(textNodes(screen.root, 'Check-in').length).toBe(2);
-    expect(textNodes(screen.root, '100 m').length).toBe(1);
-    expect(textNodes(screen.root, '200 m').length).toBe(1);
+    expect(textNodes(screen.root, "Check-in").length).toBe(2);
+    expect(textNodes(screen.root, "100 m").length).toBe(1);
+    expect(textNodes(screen.root, "200 m").length).toBe(1);
     // Raw coordinates never render.
-    expect(textContaining(screen.root, '12.970° N, 77.590° E').length).toBe(0);
+    expect(textContaining(screen.root, "12.970° N, 77.590° E").length).toBe(0);
     // Branch has no rule: no late/hours stats, no valid-from, honest timing gap.
-    expect(textContaining(screen.root, 'Valid from').length).toBe(1);
-    expect(textNodes(screen.root, 'Timing not set').length).toBe(1);
+    expect(textContaining(screen.root, "Valid from").length).toBe(1);
+    expect(textNodes(screen.root, "Timing not set").length).toBe(1);
   });
 
   it("the All segment hides archived rows behind the disclosure; the Archived segment shows them read-only", async () => {
@@ -188,52 +197,56 @@ describe('OfficesScreen — the sample redesign', () => {
     // All segment: archived rows hidden until disclosed.
     const findArchived = () =>
       screen.root.findAll(
-        (n) => n.props?.accessibilityLabel === 'Office Old Depot',
+        (n) => n.props?.accessibilityLabel === "Office Old Depot"
       );
     expect(findArchived().length).toBe(0);
 
     await act(async () => {
-      pressableWithLabel(screen.root, 'Show archived offices').props.onPress();
+      pressableWithLabel(screen.root, "Show archived offices").props.onPress();
       await flush();
     });
     expect(findArchived().length).toBeGreaterThan(0);
-    expect(textNodes(screen.root, 'Archived').length).toBeGreaterThan(0);
+    expect(textNodes(screen.root, "Archived").length).toBeGreaterThan(0);
 
     // The Archived segment: archived rows flat, no disclosure needed.
     await act(async () => {
-      pressableWithLabel(screen.root, 'Show archived offices (1)').props.onPress();
+      pressableWithLabel(
+        screen.root,
+        "Show archived offices (1)"
+      ).props.onPress();
       await flush();
     });
     expect(findArchived().length).toBeGreaterThan(0);
     // Active rows are gone in this segment.
     expect(
-      screen.root.findAll((n) => n.props?.accessibilityLabel === 'Office HQ').length,
+      screen.root.findAll((n) => n.props?.accessibilityLabel === "Office HQ")
+        .length
     ).toBe(0);
   });
 
-  it('a row tap opens the edit form with the office id', async () => {
+  it("a row tap opens the edit form with the office id", async () => {
     const screen = await renderLoaded();
     await act(async () => {
-      pressableWithLabel(screen.root, 'Office HQ').props.onPress();
+      pressableWithLabel(screen.root, "Office HQ").props.onPress();
     });
-    expect(screen.navigation.navigate).toHaveBeenCalledWith('OfficeForm', {
-      officeId: 'o1',
+    expect(screen.navigation.navigate).toHaveBeenCalledWith("OfficeForm", {
+      officeId: "o1",
     });
   });
 
-  it('the Add-new-office CTA opens the empty form', async () => {
+  it("the Add-new-office CTA opens the empty form", async () => {
     const screen = await renderLoaded();
     await act(async () => {
-      pressableWithLabel(screen.root, 'Add office').props.onPress();
+      pressableWithLabel(screen.root, "Add office").props.onPress();
     });
-    expect(screen.navigation.navigate).toHaveBeenCalledWith('OfficeForm', {
+    expect(screen.navigation.navigate).toHaveBeenCalledWith("OfficeForm", {
       officeId: undefined,
     });
   });
 
-  it('an empty roster shows the invite-first empty state with its own CTA', async () => {
+  it("an empty roster shows the invite-first empty state with its own CTA", async () => {
     listMock.mockResolvedValue([]);
     const screen = await renderLoaded();
-    expect(textNodes(screen.root, 'No offices yet').length).toBe(1);
+    expect(textNodes(screen.root, "No offices yet").length).toBe(1);
   });
 });

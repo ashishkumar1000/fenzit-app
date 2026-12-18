@@ -1,10 +1,10 @@
-import { StyleSheet, Text, View } from 'react-native';
-import { Calendar, Clock, MapPin } from 'lucide-react-native';
-import { Badge, Card } from '../../../components/ui';
-import { colors, palette, radius, spacing, typography } from '../../../theme';
-import type { JobDetail } from '../../../services';
-import { formatTimeLabel, type JobBadgeStatus } from '../../jobs/format';
-import { eventStatusKey, resolveEventLabel } from '../eventLabels';
+import { StyleSheet, Text, View } from "react-native";
+import { Calendar, Clock, MapPin } from "lucide-react-native";
+import { Badge, Card } from "../../../components/ui";
+import { colors, palette, radius, spacing, typography } from "../../../theme";
+import type { JobDetail } from "../../../services";
+import { formatTimeLabel, type JobBadgeStatus } from "../../jobs/format";
+import { eventStatusKey, resolveEventLabel } from "../eventLabels";
 
 type Props = {
   detail: JobDetail;
@@ -14,21 +14,21 @@ type Props = {
 };
 
 const STATUS_LABEL = {
-  done: 'Done',
-  progress: 'In Progress',
-  scheduled: 'Scheduled',
-  pendingApproval: 'Pending approval',
-  rejected: 'Rejected',
-  cancelled: 'Cancelled',
+  done: "Done",
+  progress: "In Progress",
+  scheduled: "Scheduled",
+  pendingApproval: "Pending approval",
+  rejected: "Rejected",
+  cancelled: "Cancelled",
 } as const;
 
 function dateLine(iso: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
-  return date.toLocaleDateString('en-IN', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
+  return date.toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
   });
 }
 
@@ -62,7 +62,7 @@ export function JobHeaderCard({ detail, urgent, statusBadge }: Props) {
       </View>
 
       <Text style={styles.serviceLabel} numberOfLines={1}>
-        {detail.skill?.name || 'Service'}
+        {detail.skill?.name || "Service"}
       </Text>
 
       <View style={styles.metaRow}>
@@ -89,20 +89,22 @@ export function JobHeaderCard({ detail, urgent, statusBadge }: Props) {
               status="neutral"
               tone="soft"
               size="sm"
-              icon={<MapPin size={12} color={colors.status.neutral.fg} />}>
+              icon={<MapPin size={12} color={colors.status.neutral.fg} />}
+            >
               {detail.customer.city}
             </Badge>
           </View>
         ) : null}
       </View>
 
-      {detail.status === 'in_progress' &&
+      {detail.status === "in_progress" &&
       detail.currentStepIndex !== null &&
       detail.currentStepIndex !== undefined &&
       detail.workflowTemplate?.steps ? (
         <Text style={styles.progressLine}>
           {`Step ${detail.currentStepIndex + 1} of ${detail.workflowTemplate.steps.length} — ${
-            detail.workflowTemplate.steps[detail.currentStepIndex]?.label ?? 'Unknown step'
+            detail.workflowTemplate.steps[detail.currentStepIndex]?.label ??
+            "Unknown step"
           }`}
         </Text>
       ) : null}
@@ -129,9 +131,9 @@ const styles = StyleSheet.create({
     gap: spacing.s2,
   },
   badgeRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flexWrap: 'wrap',
+    flexDirection: "row",
+    alignItems: "center",
+    flexWrap: "wrap",
     gap: spacing.s2,
   },
   serviceLabel: {
@@ -139,8 +141,8 @@ const styles = StyleSheet.create({
     color: colors.textStrong,
   },
   metaRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
   },
   metaText: {
@@ -164,8 +166,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   cityRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
   },
   progressLine: {

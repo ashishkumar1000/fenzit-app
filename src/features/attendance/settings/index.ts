@@ -6,6 +6,6 @@
  * consumed via direct relative imports — the barrel stays narrow so it
  * doesn't leak internals (15-6 review finding P14).
  */
-export { default as SettingsScreen } from './SettingsScreen';
-export { default as WeeklyOffScreen } from './WeeklyOffScreen';
-export { default as HolidaysScreen } from './HolidaysScreen';
+export { default as SettingsScreen } from "./SettingsScreen";
+export { default as WeeklyOffScreen } from "./WeeklyOffScreen";
+export { default as HolidaysScreen } from "./HolidaysScreen";

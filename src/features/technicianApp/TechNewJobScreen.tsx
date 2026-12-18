@@ -27,7 +27,7 @@
  * shared stores (`useSkills`, `useCustomers`, `useMyProfile`); employees hold
  * `customer.read`, so the customer list works unchanged.
  */
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -38,42 +38,38 @@ import {
   StyleSheet,
   Text,
   View,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { ArrowLeft, UserPlus } from 'lucide-react-native';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import {
-  Button,
-  Input,
-  SectionHead,
-} from '../../components/ui';
-import { colors, radius, spacing, touch, typography } from '../../theme';
-import { jobService } from '../../services';
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { ArrowLeft, UserPlus } from "lucide-react-native";
+import type { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { Button, Input, SectionHead } from "../../components/ui";
+import { colors, radius, spacing, touch, typography } from "../../theme";
+import { jobService } from "../../services";
 import type {
   ApiError,
   CreateJobRequest,
   NewCustomerPayload,
-} from '../../services';
-import { logEvent } from '../../services/telemetry';
-import { generateIdempotencyKey } from '../../utils';
-import { useNow } from '../../hooks';
-import { upsertJob } from '../jobs/useJobs';
-import type { TechnicianRootStackParamList } from '../../navigation/types';
-import { DIAL_CODE } from '../../constants/phone';
-import { loadToday } from './useTechnicianJobs';
-import { useMyProfile } from '../profile';
-import { loadSkills, useSkills } from '../skills';
-import { useCustomers } from '../customers';
-import type { NewCustomerDraft } from '../customers/types';
-import { DateTimeFields } from '../newJob/components/DateTimeFields';
-import { SkillPicker } from '../newJob/components/SkillPicker';
-import { CustomerPicker } from '../newJob/components/CustomerPicker';
+} from "../../services";
+import { logEvent } from "../../services/telemetry";
+import { generateIdempotencyKey } from "../../utils";
+import { useNow } from "../../hooks";
+import { upsertJob } from "../jobs/useJobs";
+import type { TechnicianRootStackParamList } from "../../navigation/types";
+import { DIAL_CODE } from "../../constants/phone";
+import { loadToday } from "./useTechnicianJobs";
+import { useMyProfile } from "../profile";
+import { loadSkills, useSkills } from "../skills";
+import { useCustomers } from "../customers";
+import type { NewCustomerDraft } from "../customers/types";
+import { DateTimeFields } from "../newJob/components/DateTimeFields";
+import { SkillPicker } from "../newJob/components/SkillPicker";
+import { CustomerPicker } from "../newJob/components/CustomerPicker";
 import {
   TechNewCustomerCard,
   draftAddressLine,
-} from './components/TechNewCustomerCard';
+} from "./components/TechNewCustomerCard";
 
-type Props = NativeStackScreenProps<TechnicianRootStackParamList, 'TechNewJob'>;
+type Props = NativeStackScreenProps<TechnicianRootStackParamList, "TechNewJob">;
 
 /**
  * Next half-hour boundary from now — the owner form's default, kept so both
@@ -101,11 +97,11 @@ function buildNewCustomerPayload(draft: NewCustomerDraft): NewCustomerPayload {
     phoneNumber: draft.phone,
     ...(draft.street ? { address: draft.street } : {}),
     ...(draft.city ? { city: draft.city } : {}),
-    ...(snap?.formattedAddress ? { formattedAddress: snap.formattedAddress } : {}),
-    ...(draft.area ? { pincode: draft.area } : {}),
-    ...(snap
-      ? { latitude: snap.latitude, longitude: snap.longitude }
+    ...(snap?.formattedAddress
+      ? { formattedAddress: snap.formattedAddress }
       : {}),
+    ...(draft.area ? { pincode: draft.area } : {}),
+    ...(snap ? { latitude: snap.latitude, longitude: snap.longitude } : {}),
     ...(draft.addressDetails ? { addressDetails: draft.addressDetails } : {}),
   };
 }
@@ -129,10 +125,10 @@ export default function TechNewJobScreen({ navigation, route }: Props) {
   // removed, so the two arms can never both be live.
   const [newCustomer, setNewCustomer] = useState<NewCustomerDraft | null>(null);
   const [scheduledAt, setScheduledAt] = useState<Date>(nextHalfHour);
-  const [notes, setNotes] = useState('');
+  const [notes, setNotes] = useState("");
 
   const [submitting, setSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState('');
+  const [submitError, setSubmitError] = useState("");
   /** Success confirmation (D7): shown briefly, then the screen closes. */
   const [justCreated, setJustCreated] = useState(false);
 
@@ -210,13 +206,16 @@ export default function TechNewJobScreen({ navigation, route }: Props) {
   const idempotencyKeyRef = useRef<string | null>(null);
   /** The auto-close timer for the success note — cleared on unmount. */
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(() => () => {
-    if (closeTimer.current) clearTimeout(closeTimer.current);
-  }, []);
+  useEffect(
+    () => () => {
+      if (closeTimer.current) clearTimeout(closeTimer.current);
+    },
+    []
+  );
   const edit = (count: boolean = true) => {
     if (count) editCount.current += 1;
     idempotencyKeyRef.current = null;
-    setSubmitError('');
+    setSubmitError("");
   };
 
   const trimmedNotes = notes.trim();
@@ -246,9 +245,9 @@ export default function TechNewJobScreen({ navigation, route }: Props) {
    */
   const serviceLocation = useMemo(() => {
     if (newCustomer) return draftAddressLine(newCustomer);
-    const customer = customers.find(c => c.id === customerId);
-    if (!customer) return '';
-    return [customer.address, customer.city].filter(Boolean).join(', ');
+    const customer = customers.find((c) => c.id === customerId);
+    if (!customer) return "";
+    return [customer.address, customer.city].filter(Boolean).join(", ");
   }, [customers, customerId, newCustomer]);
 
   const canSubmit =
@@ -261,11 +260,12 @@ export default function TechNewJobScreen({ navigation, route }: Props) {
 
   const missingHint = (() => {
     if (submitting || canSubmit) return null;
-    if (!skillId) return 'Pick a skill to continue';
-    if (!newCustomer && !customerId) return 'Pick a customer to continue';
-    if (serviceLocation.length === 0) return "Add the customer's address to continue";
+    if (!skillId) return "Pick a skill to continue";
+    if (!newCustomer && !customerId) return "Pick a customer to continue";
+    if (serviceLocation.length === 0)
+      return "Add the customer's address to continue";
     if (!isPastSlot) return null;
-    return 'Pick a time that is still to come';
+    return "Pick a time that is still to come";
   })();
 
   const handleSkillChange = (id: string) => {
@@ -276,13 +276,14 @@ export default function TechNewJobScreen({ navigation, route }: Props) {
   const handleSubmit = async () => {
     if (!canSubmit || !skillId || !selfTechnicianId) return;
     setSubmitting(true);
-    setSubmitError('');
+    setSubmitError("");
     const editsAtSubmit = editCount.current;
     // One key per action, minted at submit and kept across a failed retry
     // (see idempotencyKeyRef): a double tap replays the first answer
     // server-side instead of creating a second job.
     const idempotencyKey =
-      idempotencyKeyRef.current ?? (idempotencyKeyRef.current = generateIdempotencyKey());
+      idempotencyKeyRef.current ??
+      (idempotencyKeyRef.current = generateIdempotencyKey());
     // The customer arm is built FIRST as a typed union — spreading a union
     // object into the request literal keeps the `CreateJobRequest` XOR
     // contract (exactly one of customerId / newCustomer) intact, which a
@@ -303,15 +304,17 @@ export default function TechNewJobScreen({ navigation, route }: Props) {
     // ONE checked value: a live draft always wins (state keeps the two
     // arms exclusive), and `canSubmit` already blocks neither-being-set.
     const newCustomerArm = newCustomer;
-    const payload: CreateJobRequest =
-      newCustomerArm
-        ? { ...sharedFields, newCustomer: buildNewCustomerPayload(newCustomerArm) }
-        : { ...sharedFields, customerId: customerId as string };
+    const payload: CreateJobRequest = newCustomerArm
+      ? {
+          ...sharedFields,
+          newCustomer: buildNewCustomerPayload(newCustomerArm),
+        }
+      : { ...sharedFields, customerId: customerId as string };
     try {
       const created = await jobService.create(payload, idempotencyKey);
       // Firebase analytics: the employee create funnel (same event the
       // owner's create posts).
-      logEvent('job_created');
+      logEvent("job_created");
       // The shared Jobs-tab store takes the row directly (the create
       // response IS the server row). For an approval-required tenant the
       // row is `pending_approval`: the store holds it ONLY in its Pending
@@ -354,7 +357,7 @@ export default function TechNewJobScreen({ navigation, route }: Props) {
   }
   if (profileLoading && !profile) {
     return (
-      <SafeAreaView style={styles.root} edges={['top']}>
+      <SafeAreaView style={styles.root} edges={["top"]}>
         <StatusBar barStyle="dark-content" />
         <View style={styles.centered}>
           <ActivityIndicator size="large" color={colors.primary} />
@@ -364,7 +367,7 @@ export default function TechNewJobScreen({ navigation, route }: Props) {
   }
 
   return (
-    <SafeAreaView style={styles.root} edges={['top']}>
+    <SafeAreaView style={styles.root} edges={["top"]}>
       <StatusBar barStyle="dark-content" />
 
       <View style={styles.header}>
@@ -373,7 +376,8 @@ export default function TechNewJobScreen({ navigation, route }: Props) {
           hitSlop={8}
           accessibilityRole="button"
           accessibilityLabel="Go back"
-          style={styles.backButton}>
+          style={styles.backButton}
+        >
           <ArrowLeft size={24} color={colors.textStrong} strokeWidth={2} />
         </Pressable>
         <Text style={styles.title}>New job</Text>
@@ -381,14 +385,14 @@ export default function TechNewJobScreen({ navigation, route }: Props) {
 
       <KeyboardAvoidingView
         style={styles.flex}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+      >
         <ScrollView
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}>
-          <View style={sectionBand(0)}>
-            {renderSkills()}
-          </View>
+          showsVerticalScrollIndicator={false}
+        >
+          <View style={sectionBand(0)}>{renderSkills()}</View>
 
           {/* Progressive disclosure — the owner form's rule: nothing but the
               Skill section shows until a skill is picked. */}
@@ -402,8 +406,8 @@ export default function TechNewJobScreen({ navigation, route }: Props) {
                   <TechNewCustomerCard
                     draft={newCustomer}
                     onOpen={() =>
-                      navigation.navigate('AddCustomer', {
-                        returnTo: 'TechNewJob',
+                      navigation.navigate("AddCustomer", {
+                        returnTo: "TechNewJob",
                         // Re-opening with a capture seeds the form with it.
                         ...(newCustomer ? { draft: newCustomer } : {}),
                       })
@@ -421,15 +425,20 @@ export default function TechNewJobScreen({ navigation, route }: Props) {
                         screen (draft mode on this stack). */}
                     <Pressable
                       onPress={() =>
-                        navigation.navigate('AddCustomer', {
-                          returnTo: 'TechNewJob',
+                        navigation.navigate("AddCustomer", {
+                          returnTo: "TechNewJob",
                         })
                       }
                       hitSlop={8}
                       accessibilityRole="button"
                       accessibilityLabel="Add new customer"
-                      style={styles.inlineAddRow}>
-                      <UserPlus size={18} color={colors.textLink} strokeWidth={2} />
+                      style={styles.inlineAddRow}
+                    >
+                      <UserPlus
+                        size={18}
+                        color={colors.textLink}
+                        strokeWidth={2}
+                      />
                       <Text style={styles.inlineAddText}>
                         Customer not in list? Add new
                       </Text>
@@ -442,13 +451,15 @@ export default function TechNewJobScreen({ navigation, route }: Props) {
                 <SectionHead title="Date & time" />
                 <DateTimeFields
                   value={scheduledAt}
-                  onChange={next => {
+                  onChange={(next) => {
                     edit();
                     setScheduledAt(next);
                   }}
                 />
                 {isPastSlot ? (
-                  <Text style={styles.fieldError}>Pick a time in the future.</Text>
+                  <Text style={styles.fieldError}>
+                    Pick a time in the future.
+                  </Text>
                 ) : null}
               </View>
 
@@ -456,7 +467,7 @@ export default function TechNewJobScreen({ navigation, route }: Props) {
                 <SectionHead title="Notes" />
                 <Input
                   value={notes}
-                  onChangeText={text => {
+                  onChangeText={(text) => {
                     edit();
                     setNotes(text);
                   }}
@@ -469,12 +480,12 @@ export default function TechNewJobScreen({ navigation, route }: Props) {
           ) : null}
         </ScrollView>
 
-        <SafeAreaView edges={['bottom']} style={styles.footer}>
+        <SafeAreaView edges={["bottom"]} style={styles.footer}>
           {justCreated ? (
             <Text style={styles.successNote} accessibilityLiveRegion="polite">
               {profile?.jobApprovalRequired
-                ? 'Job created — waiting for approval'
-                : 'Job created'}
+                ? "Job created — waiting for approval"
+                : "Job created"}
             </Text>
           ) : submitError ? (
             <Text style={styles.submitError}>{submitError}</Text>
@@ -490,7 +501,8 @@ export default function TechNewJobScreen({ navigation, route }: Props) {
             fullWidth
             disabled={!canSubmit}
             loading={submitting}
-            onPress={handleSubmit}>
+            onPress={handleSubmit}
+          >
             Create job
           </Button>
           {/* Epic 22 — the creator is told where their job lands (CAP-2's
@@ -498,8 +510,8 @@ export default function TechNewJobScreen({ navigation, route }: Props) {
               owner's decision, and the notification tells them the outcome. */}
           {profile?.jobApprovalRequired ? (
             <Text style={styles.approvalHint}>
-              Your owner approves new jobs first — this job will wait for
-              their approval.
+              Your owner approves new jobs first — this job will wait for their
+              approval.
             </Text>
           ) : null}
         </SafeAreaView>
@@ -542,9 +554,9 @@ export default function TechNewJobScreen({ navigation, route }: Props) {
         value={skillId}
         onChange={handleSkillChange}
         onBrowseAll={() =>
-          navigation.navigate('SelectSkills', {
+          navigation.navigate("SelectSkills", {
             selectedSkillId: skillId,
-            returnTo: 'TechNewJob',
+            returnTo: "TechNewJob",
           })
         }
       />
@@ -574,7 +586,8 @@ export default function TechNewJobScreen({ navigation, route }: Props) {
       return (
         <View style={styles.sectionStatus}>
           <Text style={styles.statusText}>
-            No saved customers yet. Use "Add new" below to create one with the job.
+            No saved customers yet. Use "Add new" below to create one with the
+            job.
           </Text>
         </View>
       );
@@ -584,14 +597,14 @@ export default function TechNewJobScreen({ navigation, route }: Props) {
         title="Customer"
         options={customers}
         value={customerId}
-        onChange={id => {
+        onChange={(id) => {
           edit();
           setCustomerId(id);
         }}
         onBrowseAll={() =>
-          navigation.navigate('SelectCustomers', {
+          navigation.navigate("SelectCustomers", {
             selectedCustomerId: customerId,
-            returnTo: 'TechNewJob',
+            returnTo: "TechNewJob",
           })
         }
       />
@@ -612,7 +625,7 @@ function BlockedView({
   onRetry?: () => void;
 }) {
   return (
-    <SafeAreaView style={styles.root} edges={['top']}>
+    <SafeAreaView style={styles.root} edges={["top"]}>
       <StatusBar barStyle="dark-content" />
       <View style={styles.header}>
         <Pressable
@@ -620,7 +633,8 @@ function BlockedView({
           hitSlop={8}
           accessibilityRole="button"
           accessibilityLabel="Go back"
-          style={styles.backButton}>
+          style={styles.backButton}
+        >
           <ArrowLeft size={24} color={colors.textStrong} strokeWidth={2} />
         </Pressable>
         <Text style={styles.title}>New job</Text>
@@ -651,24 +665,24 @@ const styles = StyleSheet.create({
   },
   centered: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     gap: spacing.s4,
     paddingHorizontal: spacing.s6,
   },
   blockedTitle: {
     ...typography.heading,
     color: colors.textStrong,
-    textAlign: 'center',
+    textAlign: "center",
   },
   blockedMessage: {
     ...typography.body,
     color: colors.textMuted,
-    textAlign: 'center',
+    textAlign: "center",
   },
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
     paddingHorizontal: spacing.s4,
     paddingTop: spacing.s4,
@@ -679,8 +693,8 @@ const styles = StyleSheet.create({
   backButton: {
     minWidth: touch.min,
     minHeight: touch.min,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     marginLeft: -spacing.s1,
   },
   title: {
@@ -699,8 +713,8 @@ const styles = StyleSheet.create({
   },
   sectionStatus: {
     minHeight: 84,
-    alignItems: 'flex-start',
-    justifyContent: 'center',
+    alignItems: "flex-start",
+    justifyContent: "center",
     gap: spacing.s3,
   },
   statusText: {
@@ -708,8 +722,8 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
   },
   inlineAddRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
     // Keeps the row a 44px-tall tap target without a visible gap.
     paddingVertical: spacing.s2,
@@ -734,17 +748,17 @@ const styles = StyleSheet.create({
   missingHint: {
     ...typography.bodySm,
     color: colors.textMuted,
-    textAlign: 'center',
+    textAlign: "center",
   },
   successNote: {
     ...typography.bodySm,
     color: colors.status.done.fg,
-    textAlign: 'center',
+    textAlign: "center",
   },
   approvalHint: {
     ...typography.bodySm,
     color: colors.textMuted,
-    textAlign: 'center',
+    textAlign: "center",
   },
   fieldError: {
     ...typography.caption,

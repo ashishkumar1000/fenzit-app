@@ -1,6 +1,6 @@
-import type { ReactNode } from 'react';
-import { Modal, StyleSheet, View } from 'react-native';
-import { colors, radius, shadow, spacing } from '../../theme';
+import type { ReactNode } from "react";
+import { Modal, StyleSheet, View } from "react-native";
+import { colors, radius, shadow, spacing } from "../../theme";
 
 interface RoadblockModalProps {
   children: ReactNode;
@@ -14,7 +14,11 @@ interface RoadblockModalProps {
  * and taps on the scrim do nothing: the card's own buttons are the only way
  * out. The native modal also stops touches reaching the app behind it.
  */
-export function RoadblockModal({ children, onRequestClose, testID }: RoadblockModalProps) {
+export function RoadblockModal({
+  children,
+  onRequestClose,
+  testID,
+}: RoadblockModalProps) {
   return (
     <Modal
       visible
@@ -22,7 +26,8 @@ export function RoadblockModal({ children, onRequestClose, testID }: RoadblockMo
       animationType="fade"
       statusBarTranslucent
       accessibilityViewIsModal
-      onRequestClose={onRequestClose}>
+      onRequestClose={onRequestClose}
+    >
       <View style={styles.scrim} testID={testID}>
         <View style={styles.card}>
           <View style={styles.content}>{children}</View>
@@ -35,8 +40,8 @@ export function RoadblockModal({ children, onRequestClose, testID }: RoadblockMo
 const styles = StyleSheet.create({
   scrim: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     paddingHorizontal: spacing.s6,
     paddingVertical: spacing.s8,
     backgroundColor: colors.scrim,
@@ -44,16 +49,16 @@ const styles = StyleSheet.create({
   // Fixed size: a screen that needs to scroll (a long message) scrolls its own
   // text, so the title and the action stay in view.
   card: {
-    width: '100%',
+    width: "100%",
     maxWidth: 360,
-    maxHeight: '100%',
+    maxHeight: "100%",
     borderRadius: radius.xl,
-    overflow: 'hidden',
+    overflow: "hidden",
     backgroundColor: colors.surfaceCard,
     ...shadow.md,
   },
   content: {
-    alignItems: 'center',
+    alignItems: "center",
     gap: spacing.s4,
     padding: spacing.s6,
   },

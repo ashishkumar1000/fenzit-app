@@ -13,26 +13,23 @@
  * can DELETE the exact row even though RNFB's `deleteToken` does not hand
  * the token back.
  */
-import { Platform } from 'react-native';
-import { getApp } from '@react-native-firebase/app';
-import {
-  deleteToken,
-  getMessaging,
-} from '@react-native-firebase/messaging';
-import { getAuthToken } from '../../services/authToken';
-import { installedAppVersion } from '../../services/clientMetadata';
-import { deviceTokenService } from '../../services/resources/deviceTokens';
-import type { DeviceTokenPlatform } from '../../services/resources/deviceTokens';
-import { storage } from '../../services/storage';
+import { Platform } from "react-native";
+import { getApp } from "@react-native-firebase/app";
+import { deleteToken, getMessaging } from "@react-native-firebase/messaging";
+import { getAuthToken } from "../../services/authToken";
+import { installedAppVersion } from "../../services/clientMetadata";
+import { deviceTokenService } from "../../services/resources/deviceTokens";
+import type { DeviceTokenPlatform } from "../../services/resources/deviceTokens";
+import { storage } from "../../services/storage";
 // NOTE: imported from pendingTapTarget (NOT pushTap) so the logout chain
 // (useLogOut → this module) never pulls in navigation/navigationRef —
 // several screen suites partially mock @react-navigation/native.
-import { discardPendingPushTap } from './pendingTapTarget';
+import { discardPendingPushTap } from "./pendingTapTarget";
 
-const PUSH_TOKEN_KEY = 'fenzit.push.fcmToken';
+const PUSH_TOKEN_KEY = "fenzit.push.fcmToken";
 
 function currentPlatform(): DeviceTokenPlatform {
-  return Platform.OS === 'ios' ? 'ios' : 'android';
+  return Platform.OS === "ios" ? "ios" : "android";
 }
 
 function storedPushToken(): string | null {
@@ -64,7 +61,7 @@ export async function registerFcmToken(token: string): Promise<void> {
     rememberPushToken(token);
   } catch (err) {
     // Log-only (frozen matrix "Register": 404/network are not user-facing).
-    console.warn('[push] token registration failed (log-only):', err);
+    console.warn("[push] token registration failed (log-only):", err);
   }
 }
 
@@ -89,7 +86,7 @@ export async function unregisterPush(opts: {
   try {
     await deleteToken(getMessaging(getApp()));
   } catch (err) {
-    console.warn('[push] local FCM deleteToken failed:', err);
+    console.warn("[push] local FCM deleteToken failed:", err);
   }
   if (!opts.notifyBackend || !token) return;
   const bearer = opts.bearer !== undefined ? opts.bearer : getAuthToken();
@@ -100,6 +97,6 @@ export async function unregisterPush(opts: {
     // No retry queue and no stored bearer. The FCM token is already deleted
     // above, so this device gets no more pushes; the push sweep removes the
     // stale row on its next send (FCM reports it unregistered).
-    console.warn('[push] backend token delete failed (sweep cleans up):', err);
+    console.warn("[push] backend token delete failed (sweep cleans up):", err);
   }
 }

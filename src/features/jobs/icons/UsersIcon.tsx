@@ -6,9 +6,17 @@
 // All-fill on purpose: solid shapes survive a 15px chip where stroked arcs
 // blur, so strokeWidth is kept for the family contract but intentionally
 // unused.
-import { Svg, Path } from 'react-native-svg';
+import { Svg, Path } from "react-native-svg";
 
-export function UsersIcon({ size = 24, color = '#111827', strokeWidth = 2 }: { size?: number; color?: string; strokeWidth?: number }) {
+export function UsersIcon({
+  size = 24,
+  color = "#111827",
+  strokeWidth = 2,
+}: {
+  size?: number;
+  color?: string;
+  strokeWidth?: number;
+}) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
       {/* back person — head plus the narrow shoulder wedge that survives

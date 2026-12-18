@@ -5,9 +5,9 @@
  * Given a list of job IDs, fetches details (once, cached) and provides a
  * lookup function mapping jobId → workflowTemplate.steps | null.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { jobService } from '../../services';
-import type { WorkflowTemplateStep } from '../../services/resources/jobs';
+import { useCallback, useEffect, useRef, useState } from "react";
+import { jobService } from "../../services";
+import type { WorkflowTemplateStep } from "../../services/resources/jobs";
 
 interface CachedJob {
   steps: WorkflowTemplateStep[] | null;
@@ -21,20 +21,21 @@ export function useJobTemplateCache(jobIds: string[]) {
 
   useEffect(() => {
     const uniqueIds = Array.from(new Set(jobIds));
-    const toFetch = uniqueIds.filter(id => !cacheRef.current.has(id));
+    const toFetch = uniqueIds.filter((id) => !cacheRef.current.has(id));
 
     if (toFetch.length === 0) return;
 
     // Fetch jobs in parallel (max 10 at a time to avoid flooding).
     const batchSize = 10;
-    const batches = Array.from({ length: Math.ceil(toFetch.length / batchSize) }, (_, i) =>
-      toFetch.slice(i * batchSize, (i + 1) * batchSize),
+    const batches = Array.from(
+      { length: Math.ceil(toFetch.length / batchSize) },
+      (_, i) => toFetch.slice(i * batchSize, (i + 1) * batchSize)
     );
 
     (async () => {
       for (const batch of batches) {
         await Promise.allSettled(
-          batch.map(async id => {
+          batch.map(async (id) => {
             if (cacheRef.current.has(id)) return;
 
             try {
@@ -43,17 +44,20 @@ export function useJobTemplateCache(jobIds: string[]) {
               cacheRef.current.set(id, { steps, fetched: true });
             } catch (err) {
               const errorMsg = String(err);
-              console.warn(`Failed to fetch workflow template for job ${id}:`, errorMsg);
+              console.warn(
+                `Failed to fetch workflow template for job ${id}:`,
+                errorMsg
+              );
               cacheRef.current.set(id, {
                 steps: null,
                 fetched: true,
                 error: errorMsg,
               });
             }
-          }),
+          })
         );
         // Trigger re-render after each batch completes so templates display immediately.
-        setUpdateTrigger(prev => prev + 1);
+        setUpdateTrigger((prev) => prev + 1);
       }
     })();
   }, [jobIds]);
@@ -62,7 +66,7 @@ export function useJobTemplateCache(jobIds: string[]) {
     (jobId: string): WorkflowTemplateStep[] | null => {
       return cacheRef.current.get(jobId)?.steps ?? null;
     },
-    [],
+    []
   );
 
   return { getTemplate, updateTrigger };

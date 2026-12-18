@@ -9,15 +9,21 @@
  * upcoming rows add Change office + Cancel start; covering rows offer
  * Change office alone.
  */
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Building2, CalendarDays, ChevronDown, ChevronRight, X } from 'lucide-react-native';
-import { colors, palette, radius, spacing, typography } from '../../../theme';
-import { formatLongDate } from '../../../utils';
-import { startChipLabel } from './enrolmentsModel';
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import {
+  Building2,
+  CalendarDays,
+  ChevronDown,
+  ChevronRight,
+  X,
+} from "lucide-react-native";
+import { colors, palette, radius, spacing, typography } from "../../../theme";
+import { formatLongDate } from "../../../utils";
+import { startChipLabel } from "./enrolmentsModel";
 
 type Props = {
   rowName: string;
-  state: 'never' | 'upcoming' | 'covering';
+  state: "never" | "upcoming" | "covering";
   /** The row's current start action label (long-form for upcoming rows). */
   startActionLabel: string;
   upcoming: string | null;
@@ -37,14 +43,15 @@ export function EnrolmentRowActions({
   onChangeOffice,
   onCancelStart,
 }: Props) {
-  if (state === 'covering') {
+  if (state === "covering") {
     return (
       <View style={styles.panel}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`Change office for ${rowName}`}
           onPress={onChangeOffice}
-          style={({ pressed }) => [styles.button, pressed && styles.pressed]}>
+          style={({ pressed }) => [styles.button, pressed && styles.pressed]}
+        >
           <Building2 size={16} color={colors.textStrong} strokeWidth={2} />
           <Text style={styles.neutralText}>Change office</Text>
           <ChevronRight size={16} color={colors.textMuted} strokeWidth={2} />
@@ -59,18 +66,24 @@ export function EnrolmentRowActions({
         accessibilityRole="button"
         accessibilityLabel={`${startActionLabel} for ${rowName}, tap to change`}
         onPress={onPickStart}
-        style={({ pressed }) => [styles.button, styles.start, pressed && styles.pressed]}>
+        style={({ pressed }) => [
+          styles.button,
+          styles.start,
+          pressed && styles.pressed,
+        ]}
+      >
         <CalendarDays size={16} color={colors.primary} strokeWidth={2} />
         <Text style={styles.primaryText}>{startActionLabel}</Text>
         <ChevronDown size={16} color={colors.primary} strokeWidth={2} />
       </Pressable>
-      {state === 'upcoming' && upcoming !== null ? (
+      {state === "upcoming" && upcoming !== null ? (
         <>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={`Change office for ${rowName}`}
             onPress={onChangeOffice}
-            style={({ pressed }) => [styles.button, pressed && styles.pressed]}>
+            style={({ pressed }) => [styles.button, pressed && styles.pressed]}
+          >
             <Building2 size={16} color={colors.textStrong} strokeWidth={2} />
             <Text style={styles.neutralText}>Change office</Text>
             <ChevronRight size={16} color={colors.textMuted} strokeWidth={2} />
@@ -79,15 +92,20 @@ export function EnrolmentRowActions({
             accessibilityRole="button"
             accessibilityLabel={`Cancel the ${formatLongDate(upcoming)} start for ${rowName}`}
             onPress={onCancelStart}
-            style={({ pressed }) => [styles.button, styles.danger, pressed && styles.pressed]}>
+            style={({ pressed }) => [
+              styles.button,
+              styles.danger,
+              pressed && styles.pressed,
+            ]}
+          >
             <X size={16} color={colors.danger} strokeWidth={2.2} />
             <Text style={styles.dangerText}>
               Cancel the {formatLongDate(upcoming)} start
             </Text>
           </Pressable>
           <Text style={styles.reassure}>
-            Nothing happens until {formatLongDate(upcoming)} — no
-            reminders, no absent marks.
+            Nothing happens until {formatLongDate(upcoming)} — no reminders, no
+            absent marks.
           </Text>
         </>
       ) : null}
@@ -104,8 +122,8 @@ const styles = StyleSheet.create({
     gap: spacing.s2,
   },
   button: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
     minHeight: 48,
     paddingHorizontal: spacing.s3,
@@ -123,19 +141,19 @@ const styles = StyleSheet.create({
   },
   primaryText: {
     ...typography.body,
-    fontWeight: '600',
+    fontWeight: "600",
     color: colors.primary,
     flex: 1,
   },
   neutralText: {
     ...typography.body,
-    fontWeight: '600',
+    fontWeight: "600",
     color: colors.textStrong,
     flex: 1,
   },
   dangerText: {
     ...typography.body,
-    fontWeight: '600',
+    fontWeight: "600",
     color: colors.danger,
     flex: 1,
   },

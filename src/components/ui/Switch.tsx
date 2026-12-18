@@ -21,7 +21,7 @@
  * rows that own the press keep it purely visual — pass no label and hide it
  * from the a11y tree, as EnrolmentRow does.
  */
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef } from "react";
 import {
   Animated,
   Easing,
@@ -30,8 +30,16 @@ import {
   Text,
   type StyleProp,
   type ViewStyle,
-} from 'react-native';
-import { colors, motion, radius, shadow, spacing, touch, typography } from '../../theme';
+} from "react-native";
+import {
+  colors,
+  motion,
+  radius,
+  shadow,
+  spacing,
+  touch,
+  typography,
+} from "../../theme";
 
 export type SwitchProps = {
   value: boolean;
@@ -96,7 +104,8 @@ export function Switch({
   const control = (
     <Animated.View
       testID="switch-track"
-      style={[styles.track, { backgroundColor: trackColor }]}>
+      style={[styles.track, { backgroundColor: trackColor }]}
+    >
       <Animated.View
         testID="switch-thumb"
         style={[styles.thumb, { transform: [{ translateX }] }]}
@@ -111,7 +120,8 @@ export function Switch({
         accessibilityState={{ checked: value, disabled }}
         disabled={disabled}
         onPress={toggle}
-        style={[styles.hit, disabled && styles.disabled, style]}>
+        style={[styles.hit, disabled && styles.disabled, style]}
+      >
         {control}
       </Pressable>
     );
@@ -123,7 +133,8 @@ export function Switch({
       accessibilityState={{ checked: value, disabled }}
       disabled={disabled}
       onPress={toggle}
-      style={[styles.row, disabled && styles.disabled, style]}>
+      style={[styles.row, disabled && styles.disabled, style]}
+    >
       {control}
       <Text style={styles.label} maxFontSizeMultiplier={1.6}>
         {label}
@@ -138,12 +149,12 @@ const styles = StyleSheet.create({
   hit: {
     minWidth: touch.min,
     minHeight: touch.min,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   row: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s3,
     minHeight: touch.min,
   },
@@ -151,7 +162,7 @@ const styles = StyleSheet.create({
     width: TRACK_WIDTH,
     height: TRACK_HEIGHT,
     borderRadius: radius.stadium,
-    justifyContent: 'center',
+    justifyContent: "center",
   },
   thumb: {
     width: THUMB_SIZE,

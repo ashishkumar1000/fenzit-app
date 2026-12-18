@@ -9,21 +9,21 @@
  * the rows, load-more failure keeps them with a retry line, and a
  * `JOB_NOT_PENDING` 409 becomes the shipped "already handled" notice.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo } from 'react-native';
-import { jobService } from '../../services';
-import type { ApiError, ApiJob } from '../../services';
+import { useCallback, useEffect, useRef, useState } from "react";
+import { AccessibilityInfo } from "react-native";
+import { jobService } from "../../services";
+import type { ApiError, ApiJob } from "../../services";
 
 const PAGE_SIZE = 20;
 
 export const JOB_QUEUE_ERROR = "Couldn't load job requests.";
 export const JOB_QUEUE_LOAD_MORE_ERROR = "Couldn't load more jobs.";
-export const JOB_ALREADY_HANDLED_NOTICE = 'This job was already handled';
+export const JOB_ALREADY_HANDLED_NOTICE = "This job was already handled";
 
 export type TeamJobWriteResult =
   | { ok: true }
-  | { ok: false; kind: 'handled'; message: string }
-  | { ok: false; kind: 'error'; message: string };
+  | { ok: false; kind: "handled"; message: string }
+  | { ok: false; kind: "error"; message: string };
 
 export function useTeamJobQueue(input: { enabled: boolean }) {
   const { enabled } = input;
@@ -50,35 +50,38 @@ export function useTeamJobQueue(input: { enabled: boolean }) {
     };
   }, []);
 
-  const loadFirst = useCallback(async (mode: 'first' | 'refresh' = 'first'): Promise<boolean> => {
-    const request = ++seq.current;
-    if (mode === 'refresh') setRefreshing(true);
-    else setLoading(true);
-    setError(null);
-    setLoadMoreError(false);
-    try {
-      const res = await jobService.list({
-        scope: 'all',
-        status: ['pending_approval'],
-        teamOnly: true,
-        limit: PAGE_SIZE,
-      });
-      if (!mounted.current || request !== seq.current) return false;
-      setItems(res.data);
-      cursor.current = res.nextCursor;
-      hasMore.current = res.hasMore;
-      return true;
-    } catch {
-      if (!mounted.current || request !== seq.current) return false;
-      setError(JOB_QUEUE_ERROR);
-      return false;
-    } finally {
-      if (mounted.current && request === seq.current) {
-        setLoading(false);
-        setRefreshing(false);
+  const loadFirst = useCallback(
+    async (mode: "first" | "refresh" = "first"): Promise<boolean> => {
+      const request = ++seq.current;
+      if (mode === "refresh") setRefreshing(true);
+      else setLoading(true);
+      setError(null);
+      setLoadMoreError(false);
+      try {
+        const res = await jobService.list({
+          scope: "all",
+          status: ["pending_approval"],
+          teamOnly: true,
+          limit: PAGE_SIZE,
+        });
+        if (!mounted.current || request !== seq.current) return false;
+        setItems(res.data);
+        cursor.current = res.nextCursor;
+        hasMore.current = res.hasMore;
+        return true;
+      } catch {
+        if (!mounted.current || request !== seq.current) return false;
+        setError(JOB_QUEUE_ERROR);
+        return false;
+      } finally {
+        if (mounted.current && request === seq.current) {
+          setLoading(false);
+          setRefreshing(false);
+        }
       }
-    }
-  }, []);
+    },
+    []
+  );
 
   useEffect(() => {
     if (!enabled) return;
@@ -92,29 +95,31 @@ export function useTeamJobQueue(input: { enabled: boolean }) {
   const onRefresh = useCallback(() => {
     if (loading || refreshing) return;
     setRefreshing(true);
-    void loadFirst('refresh').then(ok => {
+    void loadFirst("refresh").then((ok) => {
       // Announce only a SUCCESSFUL refresh — a failed one shows its banner.
-      if (ok && mounted.current) AccessibilityInfo.announceForAccessibility('Job requests updated');
+      if (ok && mounted.current)
+        AccessibilityInfo.announceForAccessibility("Job requests updated");
     });
   }, [loading, refreshing, loadFirst]);
 
   const loadMore = useCallback(async () => {
-    if (loadingMore || loading || !hasMore.current || cursor.current == null) return;
+    if (loadingMore || loading || !hasMore.current || cursor.current == null)
+      return;
     setLoadingMore(true);
     setLoadMoreError(false);
     const request = seq.current;
     try {
       const res = await jobService.list({
-        scope: 'all',
-        status: ['pending_approval'],
+        scope: "all",
+        status: ["pending_approval"],
         teamOnly: true,
         cursor: cursor.current,
         limit: PAGE_SIZE,
       });
       if (!mounted.current || request !== seq.current) return;
-      setItems(prev => {
-        const seen = new Set(prev.map(job => job.id));
-        return [...prev, ...res.data.filter(job => !seen.has(job.id))];
+      setItems((prev) => {
+        const seen = new Set(prev.map((job) => job.id));
+        return [...prev, ...res.data.filter((job) => !seen.has(job.id))];
       });
       cursor.current = res.nextCursor;
       hasMore.current = res.hasMore;
@@ -129,11 +134,15 @@ export function useTeamJobQueue(input: { enabled: boolean }) {
   const decide = useCallback(
     async (
       job: ApiJob,
-      action: 'approve' | 'reject',
-      reason?: string,
+      action: "approve" | "reject",
+      reason?: string
     ): Promise<TeamJobWriteResult> => {
       if (busy.current) {
-        return { ok: false, kind: 'error', message: 'A decision is already in progress.' };
+        return {
+          ok: false,
+          kind: "error",
+          message: "A decision is already in progress.",
+        };
       }
       busy.current = true;
       setBusyId(job.id);
@@ -143,37 +152,41 @@ export function useTeamJobQueue(input: { enabled: boolean }) {
         const updated = await jobService.decidePending(
           job.id,
           action,
-          action === 'reject' ? reason : undefined,
+          action === "reject" ? reason : undefined
         );
         if (mounted.current) {
-          setItems(prev => prev.filter(item => item.id !== updated.id));
+          setItems((prev) => prev.filter((item) => item.id !== updated.id));
           AccessibilityInfo.announceForAccessibility(
-            action === 'approve' ? 'Job approved' : 'Job declined',
+            action === "approve" ? "Job approved" : "Job declined"
           );
         }
         return { ok: true };
       } catch (caught) {
         const err = caught as ApiError;
-        if (err.code === 'JOB_NOT_PENDING') {
+        if (err.code === "JOB_NOT_PENDING") {
           if (mounted.current) {
-            setItems(prev => prev.filter(item => item.id !== job.id));
+            setItems((prev) => prev.filter((item) => item.id !== job.id));
             setNotice(JOB_ALREADY_HANDLED_NOTICE);
           }
-          void loadFirst('refresh');
-          return { ok: false, kind: 'handled', message: JOB_ALREADY_HANDLED_NOTICE };
+          void loadFirst("refresh");
+          return {
+            ok: false,
+            kind: "handled",
+            message: JOB_ALREADY_HANDLED_NOTICE,
+          };
         }
         const message =
-          err.code === 'NETWORK_ERROR' || err.code === 'TIMEOUT'
+          err.code === "NETWORK_ERROR" || err.code === "TIMEOUT"
             ? "Couldn't reach the server. Check your connection and try again."
             : err.message || "Couldn't save the decision.";
         if (mounted.current) setActionError(message);
-        return { ok: false, kind: 'error', message };
+        return { ok: false, kind: "error", message };
       } finally {
         busy.current = false;
         if (mounted.current) setBusyId(null);
       }
     },
-    [loadFirst],
+    [loadFirst]
   );
 
   return {

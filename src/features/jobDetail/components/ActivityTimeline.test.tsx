@@ -5,17 +5,17 @@
  * every row of a pre-Epic-7 job — rendering exactly as before. The
  * component is dumb by design: props in, UI out.
  */
-import React, { act } from 'react';
-import { create } from 'react-test-renderer';
-import type { ReactTestRenderer, ReactTestInstance } from 'react-test-renderer';
-import type { ActivityLogEntry } from '../../../services';
-import { ActivityTimeline } from './ActivityTimeline';
+import React, { act } from "react";
+import { create } from "react-test-renderer";
+import type { ReactTestRenderer, ReactTestInstance } from "react-test-renderer";
+import type { ActivityLogEntry } from "../../../services";
+import { ActivityTimeline } from "./ActivityTimeline";
 
 /** Collect every string a rendered Text carries, depth-first. */
 function allTexts(root: ReactTestInstance): string[] {
   const out: string[] = [];
   const walk = (node: ReactTestInstance) => {
-    if (typeof node === 'string') {
+    if (typeof node === "string") {
       out.push(node);
       return;
     }
@@ -26,11 +26,11 @@ function allTexts(root: ReactTestInstance): string[] {
 }
 
 const ENTRY = (overrides: Partial<ActivityLogEntry>): ActivityLogEntry => ({
-  id: 'log-1',
-  eventType: 'step_photos_uploaded',
-  actorId: 'u-1',
+  id: "log-1",
+  eventType: "step_photos_uploaded",
+  actorId: "u-1",
   metadata: null,
-  createdAt: '2026-09-14T10:00:00Z',
+  createdAt: "2026-09-14T10:00:00Z",
   ...overrides,
 });
 
@@ -47,8 +47,8 @@ function renderTimeline(props: {
   return renderer.root;
 }
 
-describe('ActivityTimeline location caption (7.10)', () => {
-  it('shows the distance from the job site for a captured fix', () => {
+describe("ActivityTimeline location caption (7.10)", () => {
+  it("shows the distance from the job site for a captured fix", () => {
     const root = renderTimeline({
       entries: [
         ENTRY({
@@ -64,10 +64,10 @@ describe('ActivityTimeline location caption (7.10)', () => {
       jobSite: { latitude: 12.9726, longitude: 77.5946 },
     });
     const texts = allTexts(root);
-    expect(texts.some(t => /(?:≈\s?)?11[0-9] m away/.test(t))).toBe(true);
+    expect(texts.some((t) => /(?:≈\s?)?11[0-9] m away/.test(t))).toBe(true);
   });
 
-  it('appends the low-accuracy hint for flagged fixes', () => {
+  it("appends the low-accuracy hint for flagged fixes", () => {
     const root = renderTimeline({
       entries: [
         ENTRY({
@@ -83,7 +83,9 @@ describe('ActivityTimeline location caption (7.10)', () => {
       workflowTemplate: null,
       jobSite: { latitude: 12.9726, longitude: 77.5946 },
     });
-    expect(allTexts(root).some(t => /low location accuracy/.test(t))).toBe(true);
+    expect(allTexts(root).some((t) => /low location accuracy/.test(t))).toBe(
+      true
+    );
   });
 
   it('shows "Location captured" without a distance when the job site is unknown', () => {
@@ -93,43 +95,54 @@ describe('ActivityTimeline location caption (7.10)', () => {
       jobSite: null,
     });
     expect(allTexts(root)).toContain(
-      'Employee location captured. Customer location not added, so the distance cannot be calculated.',
+      "Employee location captured. Customer location not added, so the distance cannot be calculated."
     );
   });
 
-  it('shows the stored reason for a missed capture', () => {
+  it("shows the stored reason for a missed capture", () => {
     const root = renderTimeline({
       entries: [
         ENTRY({
-          metadata: { locationCaptured: false, reason: 'Location not provided' },
+          metadata: {
+            locationCaptured: false,
+            reason: "Location not provided",
+          },
         }),
       ],
       workflowTemplate: null,
       jobSite: { latitude: 12.9726, longitude: 77.5946 },
     });
-    expect(allTexts(root)).toContain('Location not captured — Location not provided');
+    expect(allTexts(root)).toContain(
+      "Location not captured — Location not provided"
+    );
   });
 
-  it('renders no caption for pre-Epic-7 rows and non-location events', () => {
+  it("renders no caption for pre-Epic-7 rows and non-location events", () => {
     const root = renderTimeline({
       entries: [
-        ENTRY({ id: 'log-1', metadata: null }), // pre-Epic-7 step row
-        ENTRY({ id: 'log-2', eventType: 'job_created', metadata: { technicianId: 'u-2' } }),
+        ENTRY({ id: "log-1", metadata: null }), // pre-Epic-7 step row
+        ENTRY({
+          id: "log-2",
+          eventType: "job_created",
+          metadata: { technicianId: "u-2" },
+        }),
       ],
       workflowTemplate: null,
       jobSite: { latitude: 12.9726, longitude: 77.5946 },
     });
     const texts = allTexts(root);
-    expect(texts.some(t => /away/.test(t))).toBe(false);
-    expect(texts.some(t => t.startsWith('Location'))).toBe(false);
+    expect(texts.some((t) => /away/.test(t))).toBe(false);
+    expect(texts.some((t) => t.startsWith("Location"))).toBe(false);
   });
 
-  it('renders no caption when metadata is hostile garbage', () => {
+  it("renders no caption when metadata is hostile garbage", () => {
     const root = renderTimeline({
-      entries: [ENTRY({ metadata: 'garbage' as unknown as Record<string, unknown> })],
+      entries: [
+        ENTRY({ metadata: "garbage" as unknown as Record<string, unknown> }),
+      ],
       workflowTemplate: null,
       jobSite: { latitude: 12.9726, longitude: 77.5946 },
     });
-    expect(allTexts(root).some(t => t.startsWith('Location'))).toBe(false);
+    expect(allTexts(root).some((t) => t.startsWith("Location"))).toBe(false);
   });
 });

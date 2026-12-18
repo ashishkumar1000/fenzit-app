@@ -16,25 +16,25 @@
  * degrades to the fallback copy — never a crash, never `undefined` on
  * screen.
  */
-import type { ApiNotification } from '../../services';
-import type { StatusKey } from '../../theme';
-import { failedReportCopy } from '../reports/reportModel';
-import type { NotificationCardData } from './notificationCardModel';
-import type { LeaveNotificationCardData } from './leaveNotificationModel';
-import type { JobAssignedNotificationCardData } from './jobAssignedNotificationModel';
-import type { JobApprovalNotificationCardData } from './jobApprovalNotificationModel';
+import type { ApiNotification } from "../../services";
+import type { StatusKey } from "../../theme";
+import { failedReportCopy } from "../reports/reportModel";
+import type { NotificationCardData } from "./notificationCardModel";
+import type { LeaveNotificationCardData } from "./leaveNotificationModel";
+import type { JobAssignedNotificationCardData } from "./jobAssignedNotificationModel";
+import type { JobApprovalNotificationCardData } from "./jobApprovalNotificationModel";
 import type {
   AttendanceNotificationCardData,
   GenericNotificationCardData,
   SessionRole,
-} from './notificationEventRegistry';
+} from "./notificationEventRegistry";
 
 /** Event types the report worker writes (Epic 12). */
-export const REPORT_READY_EVENT = 'report_ready';
-export const REPORT_FAILED_EVENT = 'report_failed';
+export const REPORT_READY_EVENT = "report_ready";
+export const REPORT_FAILED_EVENT = "report_failed";
 
 /** Generic title when the event type is somehow neither — never rendered today. */
-const REPORT_FALLBACK_TITLE = 'Report update';
+const REPORT_FALLBACK_TITLE = "Report update";
 
 /**
  * The report worker's notification payload. All fields optional — shape
@@ -48,11 +48,14 @@ export interface ReportEventPayload {
   errorCode?: unknown;
 }
 
-const isText = (v: unknown): v is string => typeof v === 'string' && v.trim().length > 0;
+const isText = (v: unknown): v is string =>
+  typeof v === "string" && v.trim().length > 0;
 
 /** True when the row is one of the report engine's terminal events. */
 export function isReportNotification(n: ApiNotification): boolean {
-  return n.eventType === REPORT_READY_EVENT || n.eventType === REPORT_FAILED_EVENT;
+  return (
+    n.eventType === REPORT_READY_EVENT || n.eventType === REPORT_FAILED_EVENT
+  );
 }
 
 /**
@@ -62,7 +65,7 @@ export function isReportNotification(n: ApiNotification): boolean {
  * notification id — report cards have no jobId to key on.
  */
 export interface ReportNotificationCardData {
-  kind: 'report';
+  kind: "report";
   /** The notification row's id — the FlatList key. */
   key: string;
   /** Report uuid from the payload; null on drift (the button still works). */
@@ -105,11 +108,11 @@ export type NotificationListItem =
  */
 export type TappableNotificationListItem = Exclude<
   NotificationListItem,
-  | { kind: 'generic' }
-  | { kind: 'attendance' }
-  | { kind: 'leave' }
-  | { kind: 'job-assigned' }
-  | { kind: 'job-approval' }
+  | { kind: "generic" }
+  | { kind: "attendance" }
+  | { kind: "leave" }
+  | { kind: "job-assigned" }
+  | { kind: "job-approval" }
 >;
 
 /**
@@ -124,9 +127,11 @@ export type TappableNotificationListItem = Exclude<
  */
 export function buildReportCards(
   items: ApiNotification[],
-  role: SessionRole,
+  role: SessionRole
 ): ReportNotificationCardData[] {
-  return role === 'employee' ? [] : items.filter(isReportNotification).map(buildReportCard);
+  return role === "employee"
+    ? []
+    : items.filter(isReportNotification).map(buildReportCard);
 }
 
 function buildReportCard(n: ApiNotification): ReportNotificationCardData {
@@ -139,26 +144,30 @@ function buildReportCard(n: ApiNotification): ReportNotificationCardData {
   const reportLabel = isText(payload.reportLabel) ? payload.reportLabel : null;
   const errorCode = isText(payload.errorCode) ? payload.errorCode : null;
 
-  const title = isFailed ? 'Report failed' : n.eventType === REPORT_READY_EVENT ? 'Report ready' : REPORT_FALLBACK_TITLE;
+  const title = isFailed
+    ? "Report failed"
+    : n.eventType === REPORT_READY_EVENT
+      ? "Report ready"
+      : REPORT_FALLBACK_TITLE;
   // The definition label already carries "Report" ("Technician Job Report").
   const message = isFailed
     ? failedReportCopy(errorCode)
     : reportLabel
       ? `${reportLabel} is ready to view.`
-      : 'Your report is ready to view.';
+      : "Your report is ready to view.";
 
   const unreadIds = n.readAt === null ? [n.id] : [];
 
   return {
-    kind: 'report',
+    kind: "report",
     key: n.id,
     reportId: isText(payload.reportId) ? payload.reportId : null,
     reportLabel,
     isFailed,
     title,
     message,
-    statusKey: isFailed ? 'cancelled' : 'done',
-    statusLabel: isFailed ? 'Failed' : 'Ready',
+    statusKey: isFailed ? "cancelled" : "done",
+    statusLabel: isFailed ? "Failed" : "Ready",
     isUnread: unreadIds.length > 0,
     unreadIds,
     latestCreatedAt: n.createdAt,
@@ -181,7 +190,7 @@ export function mergeNotificationCards(
   attendanceCards: AttendanceNotificationCardData[] = [],
   leaveCards: LeaveNotificationCardData[] = [],
   jobAssignedCards: JobAssignedNotificationCardData[] = [],
-  jobApprovalCards: JobApprovalNotificationCardData[] = [],
+  jobApprovalCards: JobApprovalNotificationCardData[] = []
 ): NotificationListItem[] {
   return [
     ...genericCards,
@@ -191,5 +200,7 @@ export function mergeNotificationCards(
     ...jobApprovalCards,
     ...reportCards,
     ...jobCards,
-  ].sort((a, b) => Date.parse(b.latestCreatedAt) - Date.parse(a.latestCreatedAt));
+  ].sort(
+    (a, b) => Date.parse(b.latestCreatedAt) - Date.parse(a.latestCreatedAt)
+  );
 }

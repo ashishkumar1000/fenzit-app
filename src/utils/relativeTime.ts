@@ -15,7 +15,7 @@
  * tests pin time instead of racing the host — same convention as istDate.ts.
  * Pure functions only; no date library.
  */
-import { formatIstDateLabel } from './istDate';
+import { formatIstDateLabel } from "./istDate";
 
 const MS_PER_MIN = 60 * 1000;
 const MS_PER_HOUR = 60 * MS_PER_MIN;
@@ -30,10 +30,11 @@ const MAX_WEEKS = 4;
  */
 export function relativeTime(iso: string, nowMs: number = Date.now()): string {
   const elapsed = nowMs - Date.parse(iso);
-  if (!Number.isFinite(elapsed) || elapsed < MS_PER_MIN) return 'Just now';
+  if (!Number.isFinite(elapsed) || elapsed < MS_PER_MIN) return "Just now";
   if (elapsed < MS_PER_HOUR) return `${Math.floor(elapsed / MS_PER_MIN)}m ago`;
   if (elapsed < MS_PER_DAY) return `${Math.floor(elapsed / MS_PER_HOUR)}h ago`;
-  if (elapsed < MS_PER_DAY * 7) return `${Math.floor(elapsed / MS_PER_DAY)}d ago`;
+  if (elapsed < MS_PER_DAY * 7)
+    return `${Math.floor(elapsed / MS_PER_DAY)}d ago`;
   if (elapsed < MS_PER_DAY * 7 * MAX_WEEKS) {
     return `${Math.floor(elapsed / (MS_PER_DAY * 7))}w ago`;
   }

@@ -37,20 +37,25 @@
  * fires on every dismissal path (Close button, drag-down, Android back)
  * and therefore never implies that anything was written.
  */
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { StyleSheet, Text } from 'react-native';
-import { ConfirmDialog, DatePickerField, Input, Sheet } from '../../../components/ui';
-import { colors, typography } from '../../../theme';
-import { formatLongDate } from './holidayDates';
+import { useEffect, useMemo, useRef, useState } from "react";
+import { StyleSheet, Text } from "react-native";
+import {
+  ConfirmDialog,
+  DatePickerField,
+  Input,
+  Sheet,
+} from "../../../components/ui";
+import { colors, typography } from "../../../theme";
+import { formatLongDate } from "./holidayDates";
 import type {
   ApiError,
   CreateHolidayRequest,
   Holiday,
   HolidayImpactResponse,
   UpdateHolidayRequest,
-} from '../../../services';
-import HolidayImpactNotice from './HolidayImpactNotice';
-import HolidayFormSheetFooter from './HolidayFormSheetFooter';
+} from "../../../services";
+import HolidayImpactNotice from "./HolidayImpactNotice";
+import HolidayFormSheetFooter from "./HolidayFormSheetFooter";
 import {
   buildHolidaySubmitBody,
   emptyHolidayForm,
@@ -60,7 +65,7 @@ import {
   type HolidayFormErrors,
   type HolidayFormState,
   HOLIDAY_NAME_MAX,
-} from './holidayFormModel';
+} from "./holidayFormModel";
 
 export type HolidayFormSheetProps = {
   visible: boolean;
@@ -71,7 +76,7 @@ export type HolidayFormSheetProps = {
    * carry that meaning: the sheet is also dismissed by the Close button,
    * drag-down and Android back, and none of those are a save.
    */
-  onSaved?: (kind: 'save' | 'delete') => void;
+  onSaved?: (kind: "save" | "delete") => void;
   today: string;
   /** Existing holiday in edit mode; undefined in add mode. */
   holiday?: Holiday;
@@ -87,9 +92,9 @@ export type HolidayFormSheetProps = {
 function isHolidayTakenError(err: ApiError | null): boolean {
   if (!err) return false;
   return (
-    (typeof err.message === 'string' &&
-      err.message.toLowerCase().includes('already exists')) ||
-    (err.code ?? '').toString().toUpperCase() === 'ATTENDANCE_HOLIDAY_TAKEN'
+    (typeof err.message === "string" &&
+      err.message.toLowerCase().includes("already exists")) ||
+    (err.code ?? "").toString().toUpperCase() === "ATTENDANCE_HOLIDAY_TAKEN"
   );
 }
 
@@ -108,7 +113,7 @@ export default function HolidayFormSheet({
 }: HolidayFormSheetProps) {
   const isEdit = Boolean(holiday);
   const [form, setForm] = useState<HolidayFormState>(() =>
-    holiday ? formFromHoliday(holiday) : emptyHolidayForm(today),
+    holiday ? formFromHoliday(holiday) : emptyHolidayForm(today)
   );
   // "Name is required." waits until the owner has touched the field — a
   // fresh Add sheet must not open already shouting (UX finding 10). Save
@@ -165,12 +170,13 @@ export default function HolidayFormSheet({
 
   // Add mode only, and only while the form still shows the taken date —
   // picking a different date clears it, cycling back re-blocks.
-  const dateConflict = !isEdit && conflictDate !== null && conflictDate === form.date;
+  const dateConflict =
+    !isEdit && conflictDate !== null && conflictDate === form.date;
 
   const allErrors: HolidayFormErrors = {
     ...liveErrors,
     ...(dateConflict && !liveErrors.date
-      ? { date: 'A holiday already exists on this date.' }
+      ? { date: "A holiday already exists on this date." }
       : {}),
   };
   const hasErrors = hasHolidayFormErrors(allErrors);
@@ -178,7 +184,7 @@ export default function HolidayFormSheet({
   // For edit mode the name must have changed AND be valid (date is
   // read-only — only the name field drives dirty).
   const isDirty = isEdit
-    ? form.name.trim() !== (holiday?.name ?? '').trim()
+    ? form.name.trim() !== (holiday?.name ?? "").trim()
     : true;
 
   const saveDisabled = !isDirty || hasErrors || isSaving;
@@ -194,7 +200,7 @@ export default function HolidayFormSheet({
       } else {
         await create(buildHolidaySubmitBody(form, false));
       }
-      onSaved?.('save');
+      onSaved?.("save");
       onClose();
     } catch {
       // saveError surfaces inline; sheet stays open for retry.
@@ -216,7 +222,7 @@ export default function HolidayFormSheet({
     deleteLatchRef.current = true;
     try {
       await remove(holiday.id);
-      onSaved?.('delete');
+      onSaved?.("delete");
       onClose();
     } catch {
       // saveError surfaces inline.
@@ -229,7 +235,7 @@ export default function HolidayFormSheet({
     <Sheet
       visible={visible}
       onClose={onClose}
-      title={isEdit ? 'Edit holiday' : 'Add holiday'}
+      title={isEdit ? "Edit holiday" : "Add holiday"}
       subtitle={isEdit ? holiday?.date : undefined}
       // A save or delete must settle before the sheet can go away: the
       // failure copy renders in this sheet's footer, so a back press
@@ -244,11 +250,12 @@ export default function HolidayFormSheet({
           onSave={onSubmit}
           onDelete={onDelete}
         />
-      }>
+      }
+    >
       {isEdit ? (
         <Input
           label="Date"
-          value={form.date ? formatLongDate(form.date) : ''}
+          value={form.date ? formatLongDate(form.date) : ""}
           editable={false}
           placeholder={formatLongDate(today)}
           error={allErrors.date}
@@ -293,14 +300,14 @@ export default function HolidayFormSheet({
       />
 
       <Text style={styles.helper}>
-        Holidays affect attendance for everyone — past dates can still be
-        edited or removed.
+        Holidays affect attendance for everyone — past dates can still be edited
+        or removed.
       </Text>
 
       <ConfirmDialog
         visible={deleteConfirmOpen && holiday != null}
         title="Delete holiday"
-        message={`${holiday?.name ?? ''} (${holiday?.date ? formatLongDate(holiday.date) : ''}) will be removed. Employees will no longer see it as a holiday.`}
+        message={`${holiday?.name ?? ""} (${holiday?.date ? formatLongDate(holiday.date) : ""}) will be removed. Employees will no longer see it as a holiday.`}
         confirmLabel="Delete"
         confirmVariant="danger"
         cancelLabel="Cancel"

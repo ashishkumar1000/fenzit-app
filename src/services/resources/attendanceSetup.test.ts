@@ -5,7 +5,7 @@
  * `started`/`setupCompletedAt` checks), and that documented ATTENDANCE_*
  * failures propagate as the thrown `ApiError` unchanged.
  */
-jest.mock('../api/apiClient', () => ({
+jest.mock("../api/apiClient", () => ({
   apiClient: {
     get: jest.fn(),
     post: jest.fn(),
@@ -13,8 +13,8 @@ jest.mock('../api/apiClient', () => ({
   },
 }));
 
-import { apiClient } from '../api/apiClient';
-import { attendanceSetupService } from './attendanceSetup';
+import { apiClient } from "../api/apiClient";
+import { attendanceSetupService } from "./attendanceSetup";
 
 const get = apiClient.get as jest.Mock;
 const post = apiClient.post as jest.Mock;
@@ -22,22 +22,22 @@ const patch = apiClient.patch as jest.Mock;
 
 const FULL_STATE = {
   started: true,
-  currentStep: 'weekly_off',
+  currentStep: "weekly_off",
   setupCompletedAt: null,
   enabled: false,
 };
 
-describe('attendanceSetupService.getSetup', () => {
-  it('GETs /attendance/setup and returns the normalized state', async () => {
+describe("attendanceSetupService.getSetup", () => {
+  it("GETs /attendance/setup and returns the normalized state", async () => {
     get.mockResolvedValueOnce({ data: FULL_STATE });
 
     const returned = await attendanceSetupService.getSetup();
 
-    expect(get).toHaveBeenCalledWith('/attendance/setup');
+    expect(get).toHaveBeenCalledWith("/attendance/setup");
     expect(returned).toEqual(FULL_STATE);
   });
 
-  it('degrades a null body to the never-started state', async () => {
+  it("degrades a null body to the never-started state", async () => {
     get.mockResolvedValueOnce({ data: null });
 
     await expect(attendanceSetupService.getSetup()).resolves.toEqual({
@@ -48,9 +48,14 @@ describe('attendanceSetupService.getSetup', () => {
     });
   });
 
-  it('degrades wrong-typed booleans (only a strict true counts as true)', async () => {
+  it("degrades wrong-typed booleans (only a strict true counts as true)", async () => {
     get.mockResolvedValueOnce({
-      data: { started: 'yes', enabled: 'sure', currentStep: null, setupCompletedAt: null },
+      data: {
+        started: "yes",
+        enabled: "sure",
+        currentStep: null,
+        setupCompletedAt: null,
+      },
     });
 
     await expect(attendanceSetupService.getSetup()).resolves.toEqual({
@@ -62,18 +67,18 @@ describe('attendanceSetupService.getSetup', () => {
   });
 });
 
-describe('attendanceSetupService.startSetup', () => {
-  it('POSTs /attendance/setup with NO body (the idempotent start/resume RPC)', async () => {
+describe("attendanceSetupService.startSetup", () => {
+  it("POSTs /attendance/setup with NO body (the idempotent start/resume RPC)", async () => {
     post.mockResolvedValueOnce({ data: FULL_STATE });
 
     const returned = await attendanceSetupService.startSetup();
 
     expect(post).toHaveBeenCalledTimes(1);
-    expect(post).toHaveBeenCalledWith('/attendance/setup');
+    expect(post).toHaveBeenCalledWith("/attendance/setup");
     expect(returned).toEqual(FULL_STATE);
   });
 
-  it('normalizes a body missing fields (200-resume echo)', async () => {
+  it("normalizes a body missing fields (200-resume echo)", async () => {
     post.mockResolvedValueOnce({ data: { started: true } });
 
     await expect(attendanceSetupService.startSetup()).resolves.toEqual({
@@ -85,26 +90,26 @@ describe('attendanceSetupService.startSetup', () => {
   });
 });
 
-describe('attendanceSetupService.saveSetupStep', () => {
-  it('PATCHes /attendance/setup with the typed step payload (no stringly-typed shapes)', async () => {
+describe("attendanceSetupService.saveSetupStep", () => {
+  it("PATCHes /attendance/setup with the typed step payload (no stringly-typed shapes)", async () => {
     patch.mockResolvedValueOnce({ data: FULL_STATE });
 
-    const returned = await attendanceSetupService.saveSetupStep('employees');
+    const returned = await attendanceSetupService.saveSetupStep("employees");
 
-    expect(patch).toHaveBeenCalledWith('/attendance/setup', {
-      currentStep: 'employees',
+    expect(patch).toHaveBeenCalledWith("/attendance/setup", {
+      currentStep: "employees",
     });
     expect(returned).toEqual(FULL_STATE);
   });
 });
 
-describe('attendanceSetupService.completeSetup', () => {
-  it('POSTs /attendance/setup/complete with no body', async () => {
+describe("attendanceSetupService.completeSetup", () => {
+  it("POSTs /attendance/setup/complete with no body", async () => {
     post.mockResolvedValueOnce({
       data: {
         started: true,
         currentStep: null,
-        setupCompletedAt: '2026-09-28T10:00:00Z',
+        setupCompletedAt: "2026-09-28T10:00:00Z",
         enabled: true,
       },
     });
@@ -112,47 +117,47 @@ describe('attendanceSetupService.completeSetup', () => {
     await expect(attendanceSetupService.completeSetup()).resolves.toEqual({
       started: true,
       currentStep: null,
-      setupCompletedAt: '2026-09-28T10:00:00Z',
+      setupCompletedAt: "2026-09-28T10:00:00Z",
       enabled: true,
     });
-    expect(post).toHaveBeenCalledWith('/attendance/setup/complete');
+    expect(post).toHaveBeenCalledWith("/attendance/setup/complete");
   });
 });
 
-describe('attendanceSetupService error contracts', () => {
-  it('PATCH propagates 404 ATTENDANCE_SETUP_NOT_STARTED unchanged', async () => {
+describe("attendanceSetupService error contracts", () => {
+  it("PATCH propagates 404 ATTENDANCE_SETUP_NOT_STARTED unchanged", async () => {
     const err = {
       status: 404,
-      code: 'ATTENDANCE_SETUP_NOT_STARTED',
-      message: 'no progress row',
+      code: "ATTENDANCE_SETUP_NOT_STARTED",
+      message: "no progress row",
       details: null,
     };
     patch.mockRejectedValueOnce(err);
 
-    await expect(attendanceSetupService.saveSetupStep('timings')).rejects.toBe(
-      err,
+    await expect(attendanceSetupService.saveSetupStep("timings")).rejects.toBe(
+      err
     );
   });
 
-  it('PATCH propagates 409 ATTENDANCE_SETUP_ALREADY_COMPLETED unchanged', async () => {
+  it("PATCH propagates 409 ATTENDANCE_SETUP_ALREADY_COMPLETED unchanged", async () => {
     const err = {
       status: 409,
-      code: 'ATTENDANCE_SETUP_ALREADY_COMPLETED',
-      message: 'setup completed',
+      code: "ATTENDANCE_SETUP_ALREADY_COMPLETED",
+      message: "setup completed",
       details: null,
     };
     patch.mockRejectedValueOnce(err);
 
-    await expect(attendanceSetupService.saveSetupStep('timings')).rejects.toBe(
-      err,
+    await expect(attendanceSetupService.saveSetupStep("timings")).rejects.toBe(
+      err
     );
   });
 
-  it('POST start propagates 409 ATTENDANCE_SETUP_ALREADY_COMPLETED unchanged', async () => {
+  it("POST start propagates 409 ATTENDANCE_SETUP_ALREADY_COMPLETED unchanged", async () => {
     const err = {
       status: 409,
-      code: 'ATTENDANCE_SETUP_ALREADY_COMPLETED',
-      message: 'setup completed',
+      code: "ATTENDANCE_SETUP_ALREADY_COMPLETED",
+      message: "setup completed",
       details: null,
     };
     post.mockRejectedValueOnce(err);
@@ -160,11 +165,11 @@ describe('attendanceSetupService error contracts', () => {
     await expect(attendanceSetupService.startSetup()).rejects.toBe(err);
   });
 
-  it('complete propagates 422 ATTENDANCE_SETUP_INCOMPLETE unchanged', async () => {
+  it("complete propagates 422 ATTENDANCE_SETUP_INCOMPLETE unchanged", async () => {
     const err = {
       status: 422,
-      code: 'ATTENDANCE_SETUP_INCOMPLETE',
-      message: 'gates unmet',
+      code: "ATTENDANCE_SETUP_INCOMPLETE",
+      message: "gates unmet",
       details: null,
     };
     post.mockRejectedValueOnce(err);

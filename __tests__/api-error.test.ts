@@ -4,13 +4,13 @@
  * plain string (so no UI consumer ever sees an array), string messages pass
  * through, and the status-based defaults fill in when the envelope is empty.
  */
-import type { AxiosError } from 'axios';
-import { DEADLINE_ABORTED, toApiError } from '../src/services/api/apiError';
+import type { AxiosError } from "axios";
+import { DEADLINE_ABORTED, toApiError } from "../src/services/api/apiError";
 
 function axiosError(
   response?: { status: number; data: unknown },
   code?: string,
-  config?: Record<string, unknown>,
+  config?: Record<string, unknown>
 ): AxiosError {
   return {
     isAxiosError: true,
@@ -20,80 +20,94 @@ function axiosError(
   } as unknown as AxiosError;
 }
 
-it('flattens a ValidationPipe message array into one sentence', () => {
+it("flattens a ValidationPipe message array into one sentence", () => {
   const apiError = toApiError(
     axiosError({
       status: 422,
-      data: { error_code: 'VALIDATION_ERROR', message: ['a', 'b'] },
-    }),
+      data: { error_code: "VALIDATION_ERROR", message: ["a", "b"] },
+    })
   );
 
-  expect(apiError.message).toBe('a. b');
-  expect(apiError.code).toBe('VALIDATION_ERROR');
+  expect(apiError.message).toBe("a. b");
+  expect(apiError.code).toBe("VALIDATION_ERROR");
 });
 
-it('passes a string message through untouched', () => {
+it("passes a string message through untouched", () => {
   const apiError = toApiError(
     axiosError({
       status: 409,
-      data: { error_code: 'JOB_NOT_MODIFIABLE', message: 'Job has started' },
-    }),
+      data: { error_code: "JOB_NOT_MODIFIABLE", message: "Job has started" },
+    })
   );
 
-  expect(apiError.message).toBe('Job has started');
+  expect(apiError.message).toBe("Job has started");
 });
 
-it('falls back to the status default when the envelope has no message', () => {
+it("falls back to the status default when the envelope has no message", () => {
   const apiError = toApiError(
-    axiosError({ status: 404, data: { error_code: 'NOT_FOUND' } }),
+    axiosError({ status: 404, data: { error_code: "NOT_FOUND" } })
   );
 
   expect(apiError.message).toBe("That couldn't be found.");
   // A single-element array must also read as that one string, not "a. ".
   const oneItem = toApiError(
-    axiosError({ status: 422, data: { error_code: 'VALIDATION_ERROR', message: ['only'] } }),
+    axiosError({
+      status: 422,
+      data: { error_code: "VALIDATION_ERROR", message: ["only"] },
+    })
   );
-  expect(oneItem.message).toBe('only');
+  expect(oneItem.message).toBe("only");
 });
 
-it('falls back to the status default when the message is blank — an empty or whitespace-only string renders a blank banner otherwise', () => {
+it("falls back to the status default when the message is blank — an empty or whitespace-only string renders a blank banner otherwise", () => {
   // '' once reached ApiError.message verbatim: `'' ?? default` keeps ''
   // (only undefined/null fall through), and screens render `message` in
   // banners — the address picker's resolve-failure strip rendered blank.
   const empty = toApiError(
-    axiosError({ status: 502, data: { error_code: 'UPSTREAM_FAILED', message: '' } }),
+    axiosError({
+      status: 502,
+      data: { error_code: "UPSTREAM_FAILED", message: "" },
+    })
   );
-  expect(empty.message).toBe('Something went wrong on our end. Please try again.');
+  expect(empty.message).toBe(
+    "Something went wrong on our end. Please try again."
+  );
 
   // Whitespace-only is the same "no message arrived" case.
   const whitespace = toApiError(
-    axiosError({ status: 502, data: { error_code: 'UPSTREAM_FAILED', message: '   ' } }),
+    axiosError({
+      status: 502,
+      data: { error_code: "UPSTREAM_FAILED", message: "   " },
+    })
   );
-  expect(whitespace.message).toBe('Something went wrong on our end. Please try again.');
+  expect(whitespace.message).toBe(
+    "Something went wrong on our end. Please try again."
+  );
 });
-describe('deadline aborts vs deliberate cancels', () => {
+describe("deadline aborts vs deliberate cancels", () => {
   // The deadline rejects cancel-shaped (ERR_CANCELED). Whether it classifies
   // as TIMEOUT or CANCELLED hinges entirely on the config stamp apiClient's
   // deadline interceptor sets right before aborting.
   const stampedConfig = { [DEADLINE_ABORTED]: true };
 
-  it('classifies an ERR_CANCELED rejection carrying the deadline stamp as TIMEOUT', () => {
+  it("classifies an ERR_CANCELED rejection carrying the deadline stamp as TIMEOUT", () => {
     const apiError = toApiError(
-      axiosError(undefined, 'ERR_CANCELED', stampedConfig),
+      axiosError(undefined, "ERR_CANCELED", stampedConfig)
     );
 
     expect(apiError).toMatchObject({
       status: 0,
-      code: 'TIMEOUT',
-      message: 'The request took too long. Check your connection and try again.',
+      code: "TIMEOUT",
+      message:
+        "The request took too long. Check your connection and try again.",
     });
   });
 
-  it('keeps a plain ERR_CANCELED rejection as CANCELLED (a deliberate cancel)', () => {
+  it("keeps a plain ERR_CANCELED rejection as CANCELLED (a deliberate cancel)", () => {
     const apiError = toApiError(
-      axiosError(undefined, 'ERR_CANCELED', { signal: {} }),
+      axiosError(undefined, "ERR_CANCELED", { signal: {} })
     );
 
-    expect(apiError).toMatchObject({ status: 0, code: 'CANCELLED' });
+    expect(apiError).toMatchObject({ status: 0, code: "CANCELLED" });
   });
 });

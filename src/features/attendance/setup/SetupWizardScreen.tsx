@@ -23,19 +23,19 @@
  * it, and step 1 leaves the route (the wizard replaced AttendanceHome, so
  * the next entry resumes at the marker via goBackSafely semantics).
  */
-import { useCallback, useEffect, type ReactNode } from 'react';
-import { ActivityIndicator, BackHandler, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { useFocusEffect } from '@react-navigation/native';
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Button, InlineError, Skeleton } from '../../../components/ui';
-import { colors, spacing } from '../../../theme';
-import { useIstToday } from '../../../hooks';
-import type { RootStackParamList } from '../../../navigation/types';
-import ScreenHeader from '../offices/ScreenHeader';
-import { useOffices } from '../offices/useOffices';
-import { useWeeklyOffs } from '../settings/useWeeklyOffs';
-import { useHolidays } from '../settings/useHolidays';
+import { useCallback, useEffect, type ReactNode } from "react";
+import { ActivityIndicator, BackHandler, StyleSheet, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { useFocusEffect } from "@react-navigation/native";
+import type { NativeStackScreenProps } from "@react-navigation/native-stack";
+import { Button, InlineError, Skeleton } from "../../../components/ui";
+import { colors, spacing } from "../../../theme";
+import { useIstToday } from "../../../hooks";
+import type { RootStackParamList } from "../../../navigation/types";
+import ScreenHeader from "../offices/ScreenHeader";
+import { useOffices } from "../offices/useOffices";
+import { useWeeklyOffs } from "../settings/useWeeklyOffs";
+import { useHolidays } from "../settings/useHolidays";
 import {
   SETUP_STEPS,
   STEP_DESCRIPTIONS,
@@ -45,19 +45,22 @@ import {
   nextStep,
   stepIndex,
   stepNumber,
-} from './wizardModel';
-import type { StepGateSnapshot } from './wizardModel';
-import { useSetupWizard } from './useSetupWizard';
-import { useEnrolments } from '../enrolments/useEnrolments';
-import { WizardStepFrame } from './WizardStepFrame';
-import { WizardFooter } from './WizardFooter';
-import { WizardBanners } from './WizardBanners';
-import { OfficesStep } from './OfficesStep';
-import { WeeklyOffStep } from './WeeklyOffStep';
-import { HolidaysStep } from './HolidaysStep';
-import { EmployeesStep } from './EmployeesStep';
+} from "./wizardModel";
+import type { StepGateSnapshot } from "./wizardModel";
+import { useSetupWizard } from "./useSetupWizard";
+import { useEnrolments } from "../enrolments/useEnrolments";
+import { WizardStepFrame } from "./WizardStepFrame";
+import { WizardFooter } from "./WizardFooter";
+import { WizardBanners } from "./WizardBanners";
+import { OfficesStep } from "./OfficesStep";
+import { WeeklyOffStep } from "./WeeklyOffStep";
+import { HolidaysStep } from "./HolidaysStep";
+import { EmployeesStep } from "./EmployeesStep";
 
-type Props = NativeStackScreenProps<RootStackParamList, 'AttendanceSetupWizard'>;
+type Props = NativeStackScreenProps<
+  RootStackParamList,
+  "AttendanceSetupWizard"
+>;
 
 export default function SetupWizardScreen({ navigation }: Props) {
   const today = useIstToday();
@@ -91,7 +94,7 @@ export default function SetupWizardScreen({ navigation }: Props) {
     if (navigation.canGoBack()) {
       navigation.goBack();
     } else {
-      navigation.navigate('MainTabs');
+      navigation.navigate("MainTabs");
     }
   }, [navigation]);
 
@@ -106,17 +109,17 @@ export default function SetupWizardScreen({ navigation }: Props) {
   useFocusEffect(
     useCallback(() => {
       const subscription = BackHandler.addEventListener(
-        'hardwareBackPress',
+        "hardwareBackPress",
         () => {
           if (stepInSession) {
             wizardBack();
             return true;
           }
           return false;
-        },
+        }
       );
       return () => subscription.remove();
-    }, [stepInSession, wizardBack]),
+    }, [stepInSession, wizardBack])
   );
 
   // Every exit lands on AttendanceHome via replace — the wizard sits where
@@ -124,8 +127,8 @@ export default function SetupWizardScreen({ navigation }: Props) {
   useEffect(() => {
     if (wizard.exitReason) {
       navigation.replace(
-        'AttendanceHome',
-        wizard.exitReason === 'completed' ? { justEnabled: true } : undefined,
+        "AttendanceHome",
+        wizard.exitReason === "completed" ? { justEnabled: true } : undefined
       );
     }
   }, [wizard.exitReason, navigation]);
@@ -155,7 +158,7 @@ export default function SetupWizardScreen({ navigation }: Props) {
   // infinite spinner instead of the retry state.
   if (wizard.exitReason) {
     return (
-      <SafeAreaView style={styles.root} edges={['top']}>
+      <SafeAreaView style={styles.root} edges={["top"]}>
         <ScreenHeader title="Attendance setup" onBack={goBackSafely} />
         <View style={styles.center}>
           <ActivityIndicator size="large" color={colors.primary} />
@@ -166,7 +169,7 @@ export default function SetupWizardScreen({ navigation }: Props) {
 
   if (wizard.bootstrapError) {
     return (
-      <SafeAreaView style={styles.root} edges={['top']}>
+      <SafeAreaView style={styles.root} edges={["top"]}>
         <ScreenHeader title="Attendance setup" onBack={goBackSafely} />
         <View style={styles.centerContent}>
           <InlineError
@@ -186,7 +189,7 @@ export default function SetupWizardScreen({ navigation }: Props) {
 
   if (wizard.isLoading || !wizard.currentStep) {
     return (
-      <SafeAreaView style={styles.root} edges={['top']}>
+      <SafeAreaView style={styles.root} edges={["top"]}>
         <ScreenHeader title="Attendance setup" onBack={goBackSafely} />
         {/* The bootstrap content load: a step-shaped shimmer, labelled
             (the 19-5 idiom). The exit branch above keeps its spinner —
@@ -215,11 +218,11 @@ export default function SetupWizardScreen({ navigation }: Props) {
   // satisfy a gate. (Mirrors WizardBanners' step→surface split; holidays
   // has no gate, hence no loaded requirement.)
   const gateLoaded =
-    step === 'offices'
+    step === "offices"
       ? offices.hasLoaded
-      : step === 'weekly_off'
+      : step === "weekly_off"
         ? weeklyOffs.hasLoaded
-        : step === 'employees'
+        : step === "employees"
           ? offices.hasLoaded && roster.hasLoaded
           : true;
   const caption = gateLoaded
@@ -245,7 +248,8 @@ export default function SetupWizardScreen({ navigation }: Props) {
         weeklyOff: {
           hasError: weeklyOffs.error !== null,
           hasLoaded: weeklyOffs.hasLoaded,
-          message: 'Couldn\u2019t refresh your weekly off. Showing the last loaded selection.',
+          message:
+            "Couldn\u2019t refresh your weekly off. Showing the last loaded selection.",
         },
         holidays: {
           hasError: holidays.error !== null,
@@ -263,7 +267,7 @@ export default function SetupWizardScreen({ navigation }: Props) {
 
   // --- Step bodies (summaries only — editing is delegated) ---------------
   let body: ReactNode;
-  if (step === 'offices') {
+  if (step === "offices") {
     body = (
       <OfficesStep
         offices={live}
@@ -271,11 +275,13 @@ export default function SetupWizardScreen({ navigation }: Props) {
         hasLoaded={offices.hasLoaded}
         error={offices.error}
         onRetry={offices.refresh}
-        onEditOffice={(officeId) => navigation.navigate('OfficeForm', { officeId })}
-        onAddOffice={() => navigation.navigate('OfficeForm', undefined)}
+        onEditOffice={(officeId) =>
+          navigation.navigate("OfficeForm", { officeId })
+        }
+        onAddOffice={() => navigation.navigate("OfficeForm", undefined)}
       />
     );
-  } else if (step === 'weekly_off') {
+  } else if (step === "weekly_off") {
     body = (
       <WeeklyOffStep
         defaultDays={weeklyOffs.defaultView?.days ?? null}
@@ -285,10 +291,12 @@ export default function SetupWizardScreen({ navigation }: Props) {
         hasLoaded={weeklyOffs.hasLoaded}
         error={weeklyOffs.error}
         onRetry={weeklyOffs.refresh}
-        onManageWeeklyOff={() => navigation.navigate('AttendanceWeeklyOff', { returnToSetup: true })}
+        onManageWeeklyOff={() =>
+          navigation.navigate("AttendanceWeeklyOff", { returnToSetup: true })
+        }
       />
     );
-  } else if (step === 'holidays') {
+  } else if (step === "holidays") {
     body = (
       <HolidaysStep
         holidays={holidays.holidays}
@@ -297,7 +305,9 @@ export default function SetupWizardScreen({ navigation }: Props) {
         hasLoaded={holidays.hasLoaded}
         error={holidays.error}
         onRetry={holidays.refresh}
-        onManageHolidays={() => navigation.navigate('AttendanceHolidays', undefined)}
+        onManageHolidays={() =>
+          navigation.navigate("AttendanceHolidays", undefined)
+        }
       />
     );
   } else {
@@ -330,17 +340,26 @@ export default function SetupWizardScreen({ navigation }: Props) {
       footer={
         <WizardFooter
           primaryLabel={
-            step === 'holidays' ? undefined : isFinalStep ? 'Enable attendance' : 'Continue'
+            step === "holidays"
+              ? undefined
+              : isFinalStep
+                ? "Enable attendance"
+                : "Continue"
           }
           onPrimary={isFinalStep ? wizard.complete : wizard.advance}
-          primaryDisabled={isFinalStep ? completionReason !== null : gateReason !== null}
-          primaryLoading={isFinalStep ? wizard.isCompleting : wizard.isAdvancing}
+          primaryDisabled={
+            isFinalStep ? completionReason !== null : gateReason !== null
+          }
+          primaryLoading={
+            isFinalStep ? wizard.isCompleting : wizard.isAdvancing
+          }
           caption={caption}
-          secondaryLabel={step === 'holidays' ? 'Skip for now' : undefined}
-          onSecondary={step === 'holidays' ? wizard.advance : undefined}
+          secondaryLabel={step === "holidays" ? "Skip for now" : undefined}
+          onSecondary={step === "holidays" ? wizard.advance : undefined}
         />
       }
-      scrolls={step !== 'employees'}>
+      scrolls={step !== "employees"}
+    >
       {body}
     </WizardStepFrame>
   );
@@ -353,8 +372,8 @@ const styles = StyleSheet.create({
   },
   center: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   skeleton: {
     flex: 1,
@@ -362,8 +381,8 @@ const styles = StyleSheet.create({
   },
   centerContent: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     gap: spacing.s3,
     padding: spacing.s4,
   },

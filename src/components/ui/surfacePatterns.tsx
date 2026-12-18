@@ -8,10 +8,10 @@
  *  - `map`: a dashed route running to a marker ringed like a check-in radius,
  *    over faint map-grid lines on the right (the Offices "Add office" banner).
  */
-import { Circle, G, Line, Path } from 'react-native-svg';
-import { colors, spacing } from '../../theme';
+import { Circle, G, Line, Path } from "react-native-svg";
+import { colors, spacing } from "../../theme";
 
-export type SurfacePattern = 'pulse' | 'festive' | 'map';
+export type SurfacePattern = "pulse" | "festive" | "map";
 
 type Size = { width: number; height: number };
 
@@ -27,7 +27,13 @@ const DOTS = Array.from({ length: DOT_COLS * DOT_ROWS }, (_, i) => {
   return { col, row, opacity: 0.32 * (1 - away) };
 });
 
-function wavePath(width: number, height: number, base: number, amp: number, phase: number) {
+function wavePath(
+  width: number,
+  height: number,
+  base: number,
+  amp: number,
+  phase: number
+) {
   const y = height * base;
   const step = width / 2;
   return (
@@ -41,8 +47,16 @@ function wavePath(width: number, height: number, base: number, amp: number, phas
 export function PulsePattern({ width, height }: Size) {
   return (
     <G>
-      <Path d={wavePath(width, height, 0.62, 18, 6)} fill={colors.onPrimary} fillOpacity={0.05} />
-      <Path d={wavePath(width, height, 0.8, 14, -4)} fill={colors.onPrimary} fillOpacity={0.05} />
+      <Path
+        d={wavePath(width, height, 0.62, 18, 6)}
+        fill={colors.onPrimary}
+        fillOpacity={0.05}
+      />
+      <Path
+        d={wavePath(width, height, 0.8, 14, -4)}
+        fill={colors.onPrimary}
+        fillOpacity={0.05}
+      />
       {DOTS.map(({ col, row, opacity }) => (
         <Circle
           key={`${col}-${row}`}
@@ -101,7 +115,7 @@ export function MapPattern({ width, height }: Size) {
           />
         );
       })}
-      {[0.33, 0.66].map(f => (
+      {[0.33, 0.66].map((f) => (
         <Line
           key={f}
           x1={width * 0.6}
@@ -134,7 +148,13 @@ export function MapPattern({ width, height }: Size) {
           strokeWidth={1.5}
         />
       ))}
-      <Circle cx={mx} cy={my} r={5} fill={colors.onPrimary} fillOpacity={0.45} />
+      <Circle
+        cx={mx}
+        cy={my}
+        r={5}
+        fill={colors.onPrimary}
+        fillOpacity={0.45}
+      />
     </G>
   );
 }
@@ -162,11 +182,37 @@ export function FestivePattern({ width, height }: Size) {
           />
         );
       })}
-      <Circle cx={cx} cy={cy} r={104} fill="none" stroke={colors.onPrimary} strokeOpacity={0.07} strokeWidth={1.5} />
-      <Path d={sparkle(width * 0.5, height * 0.22, 7)} fill={colors.onPrimary} fillOpacity={0.22} />
-      <Path d={sparkle(width * 0.12, height * 0.55, 4)} fill={colors.onPrimary} fillOpacity={0.16} />
-      <Path d={sparkle(width * 0.92, height * 0.9, 6)} fill={colors.onPrimary} fillOpacity={0.2} />
-      <Circle cx={width * 0.68} cy={height * 0.8} r={2.5} fill={colors.onPrimary} fillOpacity={0.16} />
+      <Circle
+        cx={cx}
+        cy={cy}
+        r={104}
+        fill="none"
+        stroke={colors.onPrimary}
+        strokeOpacity={0.07}
+        strokeWidth={1.5}
+      />
+      <Path
+        d={sparkle(width * 0.5, height * 0.22, 7)}
+        fill={colors.onPrimary}
+        fillOpacity={0.22}
+      />
+      <Path
+        d={sparkle(width * 0.12, height * 0.55, 4)}
+        fill={colors.onPrimary}
+        fillOpacity={0.16}
+      />
+      <Path
+        d={sparkle(width * 0.92, height * 0.9, 6)}
+        fill={colors.onPrimary}
+        fillOpacity={0.2}
+      />
+      <Circle
+        cx={width * 0.68}
+        cy={height * 0.8}
+        r={2.5}
+        fill={colors.onPrimary}
+        fillOpacity={0.16}
+      />
     </G>
   );
 }

@@ -5,8 +5,8 @@
  * distinct from TodayScheduleArt's blank unticked checklist. All blue
  * family, same drawing language as the other feature artwork.
  */
-import Svg, { Path, Rect } from 'react-native-svg';
-import { palette } from '../../../theme';
+import Svg, { Path, Rect } from "react-native-svg";
+import { palette } from "../../../theme";
 
 export function TodayClipboardArt({ size = 26 }: { size?: number }) {
   const BLUE = palette.blue600;
@@ -25,7 +25,15 @@ export function TodayClipboardArt({ size = 26 }: { size?: number }) {
       />
       {/* the clip */}
       <Rect x={19} y={4} width={10} height={8} rx={2.5} fill={BLUE} />
-      <Rect x={21.5} y={6.8} width={5} height={2.4} rx={1.2} fill="#FFFFFF" opacity={0.85} />
+      <Rect
+        x={21.5}
+        y={6.8}
+        width={5}
+        height={2.4}
+        rx={1.2}
+        fill="#FFFFFF"
+        opacity={0.85}
+      />
       {/* the tick */}
       <Path
         d="M 17.5 26.5 L 22.5 31.5 L 30.5 21"

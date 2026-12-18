@@ -19,13 +19,8 @@
  * check-in (no error-shaming banner; the ordering copy shows in place),
  * the counter amber from 450 (the RevokeSheet anatomy).
  */
-import { useState } from 'react';
-import {
-  AccessibilityInfo,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { useState } from "react";
+import { AccessibilityInfo, StyleSheet, Text, View } from "react-native";
 import {
   Badge,
   Button,
@@ -33,20 +28,24 @@ import {
   Input,
   SegmentedControl,
   TimeField,
-} from '../../../components/ui';
-import { colors, spacing, typography } from '../../../theme';
+} from "../../../components/ui";
+import { colors, spacing, typography } from "../../../theme";
 import type {
   CorrectionStatus,
   CorrectionWriteBody,
-} from '../../../services/resources/attendanceCorrections';
-import type { DayStatusRow } from '../../../services/resources/attendanceDayStatus';
-import { END_TIME_PRESETS, START_TIME_PRESETS, isValidTime } from '../offices/officeFormModel';
+} from "../../../services/resources/attendanceCorrections";
+import type { DayStatusRow } from "../../../services/resources/attendanceDayStatus";
+import {
+  END_TIME_PRESETS,
+  START_TIME_PRESETS,
+  isValidTime,
+} from "../offices/officeFormModel";
 import {
   DAY_STATUS_VISUALS,
   dayFlagVisuals,
   softBadgeIcon,
-} from './dayStatusVisual';
-import { buildOffsetInstant, tenantOffsetFromCarried } from './dayDetailModel';
+} from "./dayStatusVisual";
+import { buildOffsetInstant, tenantOffsetFromCarried } from "./dayDetailModel";
 import {
   MODE_OPTIONS,
   NOTE_MAX,
@@ -57,7 +56,7 @@ import {
   prefillCheckout,
   wallTime,
   type CorrectionMode,
-} from './correctionStageModel';
+} from "./correctionStageModel";
 
 export function CorrectionStage(input: {
   workDate: string;
@@ -76,16 +75,18 @@ export function CorrectionStage(input: {
   // Lifted above the mode switch — mode flips retain every value (D2).
   const [mode, setMode] = useState<CorrectionMode>(() => initialMode(day));
   const [checkin, setCheckin] = useState(() => wallTime(day?.checkinAt));
-  const [checkout, setCheckout] = useState(() => prefillCheckout(day, workDate));
-  const [status, setStatus] = useState<CorrectionStatus>(() =>
-    initialStatus(day),
+  const [checkout, setCheckout] = useState(() =>
+    prefillCheckout(day, workDate)
   );
-  const [note, setNote] = useState('');
+  const [status, setStatus] = useState<CorrectionStatus>(() =>
+    initialStatus(day)
+  );
+  const [note, setNote] = useState("");
 
   const checkinValid = isValidTime(checkin);
-  const checkoutFilled = checkout.trim() !== '';
+  const checkoutFilled = checkout.trim() !== "";
   const checkoutValid = isValidTime(checkout);
-  const noteFilled = note.trim() !== '';
+  const noteFilled = note.trim() !== "";
   // Zero-padded "HH:mm" compares chronologically as strings — the check
   // the picker makes possible (the typed field never guaranteed the shape).
   const orderValid = checkoutValid && checkout > checkin;
@@ -100,18 +101,18 @@ export function CorrectionStage(input: {
   // stays only as the safety net: the picker cannot emit a malformed value.
   const timesValid = checkinValid && (!checkoutFilled || orderValid);
   const saveDisabled =
-    submitting || !noteFilled || (mode === 'times' && !timesValid);
+    submitting || !noteFilled || (mode === "times" && !timesValid);
 
   const checkoutError =
     checkoutFilled && checkoutValid && checkinValid && checkout <= checkin
-      ? 'Check-out must be after check-in'
+      ? "Check-out must be after check-in"
       : undefined;
 
   const save = () => {
     if (submitting || !noteFilled) return;
-    if (mode === 'times' && !timesValid) return;
+    if (mode === "times" && !timesValid) return;
     const trimmed = note.trim();
-    if (mode === 'status') {
+    if (mode === "status") {
       onSave({ status, note: trimmed });
       return;
     }
@@ -127,7 +128,7 @@ export function CorrectionStage(input: {
   };
 
   const flags = day != null ? dayFlagVisuals(day) : [];
-  const visual = DAY_STATUS_VISUALS[day?.status ?? 'not_tracked'];
+  const visual = DAY_STATUS_VISUALS[day?.status ?? "not_tracked"];
 
   return (
     <View style={styles.block}>
@@ -137,15 +138,17 @@ export function CorrectionStage(input: {
       <View style={styles.flagRow}>
         <Badge
           status={visual.badgeStatus}
-          icon={softBadgeIcon(visual.icon, visual.badgeStatus)}>
+          icon={softBadgeIcon(visual.icon, visual.badgeStatus)}
+        >
           {visual.label}
         </Badge>
-        {flags.map(flag => (
+        {flags.map((flag) => (
           <Badge
             key={flag.key}
             status={flag.badgeStatus}
             size="sm"
-            icon={softBadgeIcon(flag.icon, flag.badgeStatus)}>
+            icon={softBadgeIcon(flag.icon, flag.badgeStatus)}
+          >
             {flag.label}
           </Badge>
         ))}
@@ -154,16 +157,16 @@ export function CorrectionStage(input: {
       <SegmentedControl
         options={MODE_OPTIONS}
         value={mode}
-        onChange={next => {
+        onChange={(next) => {
           setMode(next);
           // The a11y floor: the view swap announces (D2 patch 12).
           AccessibilityInfo.announceForAccessibility(
-            next === 'times' ? 'Times mode' : 'Status mode',
+            next === "times" ? "Times mode" : "Status mode"
           );
         }}
       />
 
-      {mode === 'times' ? (
+      {mode === "times" ? (
         <View style={styles.timeRow}>
           <TimeField
             label="Check-in time"
@@ -171,7 +174,7 @@ export function CorrectionStage(input: {
             placeholder="09:00"
             pickerSubtitle="Select the check-in time"
             presets={START_TIME_PRESETS}
-            helper={checkin === '' ? 'Pick a check-in time' : undefined}
+            helper={checkin === "" ? "Pick a check-in time" : undefined}
             onChangeValue={setCheckin}
             style={styles.timeInput}
           />
@@ -195,7 +198,7 @@ export function CorrectionStage(input: {
           <SegmentedControl
             options={STATUS_OPTIONS}
             value={status}
-            onChange={next => setStatus(next)}
+            onChange={(next) => setStatus(next)}
           />
         </View>
       )}
@@ -216,7 +219,8 @@ export function CorrectionStage(input: {
           style={[
             styles.counter,
             note.length >= NOTE_NEAR_LIMIT ? styles.counterNearLimit : null,
-          ]}>
+          ]}
+        >
           {note.length} / {NOTE_MAX}
         </Text>
       </View>
@@ -230,10 +234,17 @@ export function CorrectionStage(input: {
         onPress={save}
         disabled={saveDisabled}
         loading={submitting}
-        accessibilityState={{ disabled: saveDisabled }}>
+        accessibilityState={{ disabled: saveDisabled }}
+      >
         Save correction
       </Button>
-      <Button variant="ghost" size="lg" fullWidth onPress={onBack} disabled={submitting}>
+      <Button
+        variant="ghost"
+        size="lg"
+        fullWidth
+        onPress={onBack}
+        disabled={submitting}
+      >
         Back
       </Button>
     </View>
@@ -245,12 +256,12 @@ const styles = StyleSheet.create({
     gap: spacing.s3,
   },
   flagRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+    flexDirection: "row",
+    flexWrap: "wrap",
     gap: spacing.s2,
   },
   timeRow: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: spacing.s3,
   },
   timeInput: {
@@ -264,7 +275,7 @@ const styles = StyleSheet.create({
   counter: {
     ...typography.caption,
     color: colors.textMuted,
-    alignSelf: 'flex-end',
+    alignSelf: "flex-end",
   },
   counterNearLimit: {
     color: colors.status.scheduled.fg,

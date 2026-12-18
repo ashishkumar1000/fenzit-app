@@ -4,9 +4,16 @@
  * crosshair, with a small GEOFENCE chip at the top right. Flat colours only
  * (design system: no gradients) — the tile's depth is two stacked tones.
  */
-import { StyleSheet, Text, View } from 'react-native';
-import { MapPin } from 'lucide-react-native';
-import { colors, palette, radius, shadow, spacing, typography } from '../../../theme';
+import { StyleSheet, Text, View } from "react-native";
+import { MapPin } from "lucide-react-native";
+import {
+  colors,
+  palette,
+  radius,
+  shadow,
+  spacing,
+  typography,
+} from "../../../theme";
 
 const OUTER = 240;
 const INNER = 150;
@@ -22,7 +29,8 @@ export default function GeofenceHero() {
     <View
       style={styles.stage}
       accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants">
+      importantForAccessibility="no-hide-descendants"
+    >
       <View style={styles.outerRing} />
       <View style={styles.innerRing} />
       <View style={styles.lineH} />
@@ -52,11 +60,11 @@ const styles = StyleSheet.create({
   stage: {
     width: OUTER,
     height: OUTER,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   outerRing: {
-    position: 'absolute',
+    position: "absolute",
     width: OUTER,
     height: OUTER,
     borderRadius: OUTER / 2,
@@ -66,7 +74,7 @@ const styles = StyleSheet.create({
     borderColor: palette.blue100,
   },
   innerRing: {
-    position: 'absolute',
+    position: "absolute",
     width: INNER,
     height: INNER,
     borderRadius: INNER / 2,
@@ -76,14 +84,14 @@ const styles = StyleSheet.create({
     borderColor: palette.blue100,
   },
   lineH: {
-    position: 'absolute',
+    position: "absolute",
     width: OUTER,
     height: 1,
     backgroundColor: palette.blue100,
     opacity: 0.7,
   },
   lineV: {
-    position: 'absolute',
+    position: "absolute",
     height: OUTER,
     width: 1,
     backgroundColor: palette.blue100,
@@ -92,31 +100,31 @@ const styles = StyleSheet.create({
   tile: {
     width: TILE,
     height: TILE,
-    borderRadius: radius['2xl'],
-    overflow: 'hidden',
-    alignItems: 'center',
-    justifyContent: 'center',
+    borderRadius: radius["2xl"],
+    overflow: "hidden",
+    alignItems: "center",
+    justifyContent: "center",
     backgroundColor: palette.blue700,
     ...shadow.lg,
   },
   tileTop: {
-    position: 'absolute',
+    position: "absolute",
     top: 0,
     left: 0,
     right: 0,
-    bottom: '50%',
+    bottom: "50%",
     backgroundColor: palette.blue500,
   },
   tileBottom: {
-    position: 'absolute',
-    top: '50%',
+    position: "absolute",
+    top: "50%",
     left: 0,
     right: 0,
     bottom: 0,
     backgroundColor: palette.blue700,
   },
   pinDot: {
-    position: 'absolute',
+    position: "absolute",
     top: DOT_TOP,
     width: DOT,
     height: DOT,
@@ -124,11 +132,11 @@ const styles = StyleSheet.create({
     backgroundColor: palette.blue700,
   },
   chip: {
-    position: 'absolute',
+    position: "absolute",
     top: spacing.s4,
     right: 0,
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s1,
     backgroundColor: colors.surfaceCard,
     borderWidth: 1,

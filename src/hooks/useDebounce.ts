@@ -12,7 +12,7 @@
  * way, and the debounced value can be fed straight into a `useEffect`
  * dependency array.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useState } from "react";
 
 export function useDebounce<T>(value: T, delayMs: number): T {
   const [debounced, setDebounced] = useState(value);

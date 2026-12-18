@@ -8,18 +8,18 @@
  * Same card anatomy family as `ReportNotificationCard` (icon + title +
  * message + relative time + unread dot), minus every interactive element.
  */
-import { StyleSheet, Text, View, Pressable } from 'react-native';
-import type { ReactNode } from 'react';
-import { BellRing } from 'lucide-react-native';
-import { colors, radius, shadow, spacing, typography } from '../../../theme';
-import { relativeTime } from '../../../utils';
+import { StyleSheet, Text, View, Pressable } from "react-native";
+import type { ReactNode } from "react";
+import { BellRing } from "lucide-react-native";
+import { colors, radius, shadow, spacing, typography } from "../../../theme";
+import { relativeTime } from "../../../utils";
 import type {
   AttendanceNotificationCardData,
   GenericNotificationCardData,
-} from '../notificationEventRegistry';
-import type { LeaveNotificationCardData } from '../leaveNotificationModel';
-import type { JobAssignedNotificationCardData } from '../jobAssignedNotificationModel';
-import type { JobApprovalNotificationCardData } from '../jobApprovalNotificationModel';
+} from "../notificationEventRegistry";
+import type { LeaveNotificationCardData } from "../leaveNotificationModel";
+import type { JobAssignedNotificationCardData } from "../jobAssignedNotificationModel";
+import type { JobApprovalNotificationCardData } from "../jobApprovalNotificationModel";
 
 /**
  * `onPress` — Story 15-10: attendance cards render through this component
@@ -63,7 +63,8 @@ export function GenericNotificationCard({
         </View>
         <Text
           style={[styles.title, card.isUnread ? styles.titleUnread : null]}
-          numberOfLines={1}>
+          numberOfLines={1}
+        >
           {card.title}
         </Text>
       </View>
@@ -84,8 +85,9 @@ export function GenericNotificationCard({
   if (!onPress) {
     return (
       <View
-        accessibilityLabel={`${card.isUnread ? 'Unread. ' : ''}${card.title}${time ? `, ${time}` : ''}`}
-        style={styles.card}>
+        accessibilityLabel={`${card.isUnread ? "Unread. " : ""}${card.title}${time ? `, ${time}` : ""}`}
+        style={styles.card}
+      >
         {body}
       </View>
     );
@@ -94,9 +96,10 @@ export function GenericNotificationCard({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${card.isUnread ? 'Unread. ' : ''}${card.title}${time ? `, ${time}` : ''}`}
+      accessibilityLabel={`${card.isUnread ? "Unread. " : ""}${card.title}${time ? `, ${time}` : ""}`}
       onPress={onPress}
-      style={styles.card}>
+      style={styles.card}
+    >
       {body}
     </Pressable>
   );
@@ -113,7 +116,7 @@ const styles = StyleSheet.create({
     ...shadow.sm,
   },
   unreadDot: {
-    position: 'absolute',
+    position: "absolute",
     top: spacing.s4,
     right: spacing.s4,
     width: 10,
@@ -122,8 +125,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
   },
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     // Room for the absolute unread dot at the top-right corner.
     paddingRight: spacing.s4,
     gap: spacing.s3,
@@ -133,8 +136,8 @@ const styles = StyleSheet.create({
     height: 36,
     borderRadius: radius.pill,
     backgroundColor: colors.surfaceSunken,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
   },
   title: {
     ...typography.body,

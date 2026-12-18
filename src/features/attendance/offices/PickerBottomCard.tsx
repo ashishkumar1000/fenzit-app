@@ -24,12 +24,25 @@
  * the address area and Confirm per the frozen decision), and the Confirm
  * action that returns the FINAL pin to the calling form.
  */
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
-import { Building2, Crosshair, MapPin } from 'lucide-react-native';
-import { Button } from '../../../components/ui';
-import { colors, radius, shadow, spacing, touch, typography } from '../../../theme';
-import RadiusStepper from './RadiusStepper';
-import ServicesOffCard from './ServicesOffCard';
+import {
+  ActivityIndicator,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import { Building2, Crosshair, MapPin } from "lucide-react-native";
+import { Button } from "../../../components/ui";
+import {
+  colors,
+  radius,
+  shadow,
+  spacing,
+  touch,
+  typography,
+} from "../../../theme";
+import RadiusStepper from "./RadiusStepper";
+import ServicesOffCard from "./ServicesOffCard";
 
 type Props = {
   /** Reverse-geocode label for the settled pin — a formatted address or the
@@ -74,10 +87,14 @@ export default function PickerBottomCard({
   // segment of the reverse geocode; the rest renders muted beneath it.
   // A raw "lat, lng" fallback label is one value, not name + rest — never
   // split it at its comma.
-  const isCoordinateLabel = /^-?\d+(\.\d+)?,\s*-?\d+(\.\d+)?$/.test(addressText.trim());
-  const commaIdx = isCoordinateLabel ? -1 : addressText.indexOf(',');
-  const placeName = commaIdx > 0 ? addressText.slice(0, commaIdx).trim() : addressText;
-  const placeRest = commaIdx > 0 ? addressText.slice(commaIdx + 1).trim() : null;
+  const isCoordinateLabel = /^-?\d+(\.\d+)?,\s*-?\d+(\.\d+)?$/.test(
+    addressText.trim()
+  );
+  const commaIdx = isCoordinateLabel ? -1 : addressText.indexOf(",");
+  const placeName =
+    commaIdx > 0 ? addressText.slice(0, commaIdx).trim() : addressText;
+  const placeRest =
+    commaIdx > 0 ? addressText.slice(commaIdx + 1).trim() : null;
   const approxLabel = `Nearby area: ${addressText}`;
 
   return (
@@ -126,7 +143,8 @@ export default function PickerBottomCard({
               accessibilityRole="button"
               accessibilityLabel="Change address"
               onPress={onOpenSearch}
-              style={styles.changeTarget}>
+              style={styles.changeTarget}
+            >
               <Text style={styles.changeText}>Change</Text>
             </Pressable>
           </View>
@@ -155,7 +173,8 @@ export default function PickerBottomCard({
         <Text
           style={styles.locateErrorText}
           accessibilityRole="alert"
-          accessibilityLiveRegion="polite">
+          accessibilityLiveRegion="polite"
+        >
           {notice}
         </Text>
       ) : null}
@@ -164,8 +183,11 @@ export default function PickerBottomCard({
         <>
           <Button
             fullWidth
-            leadingIcon={<Crosshair size={16} color={colors.onPrimary} strokeWidth={2} />}
-            onPress={onEnableServices}>
+            leadingIcon={
+              <Crosshair size={16} color={colors.onPrimary} strokeWidth={2} />
+            }
+            onPress={onEnableServices}
+          >
             Turn on location
           </Button>
           {/* No separate "search manually" button: the top search bar owns
@@ -177,7 +199,11 @@ export default function PickerBottomCard({
           the hero action, so Confirm de-emphasises to outline (still fully
           tappable — manual placement is never locked out); healthy, Confirm
           is the screen's primary. One solid primary per state. */}
-      <Button fullWidth variant={servicesOff ? 'secondary' : 'primary'} onPress={onConfirm}>
+      <Button
+        fullWidth
+        variant={servicesOff ? "secondary" : "primary"}
+        onPress={onConfirm}
+      >
         Confirm location
       </Button>
     </View>
@@ -195,15 +221,15 @@ const styles = StyleSheet.create({
     gap: spacing.s3,
   },
   handle: {
-    alignSelf: 'center',
+    alignSelf: "center",
     width: 36,
     height: 4,
     borderRadius: radius.pill,
     backgroundColor: colors.borderDefault,
   },
   approxRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s2,
     minHeight: touch.min,
   },
@@ -214,8 +240,8 @@ const styles = StyleSheet.create({
   },
   // --- Pinned layout ---
   addressCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: spacing.s3,
     padding: spacing.s3,
     borderRadius: radius.lg,
@@ -225,8 +251,8 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: radius.md,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     backgroundColor: colors.surfaceCard,
     borderWidth: 1,
     borderColor: colors.borderSubtle,
@@ -247,7 +273,7 @@ const styles = StyleSheet.create({
   // centred inside the target), so the compact link stays tappable.
   changeTarget: {
     minHeight: touch.min,
-    justifyContent: 'center',
+    justifyContent: "center",
     paddingHorizontal: spacing.s1,
   },
   changeText: {

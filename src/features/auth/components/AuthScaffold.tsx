@@ -7,7 +7,7 @@
  * scaffold doesn't own one. Handles safe areas, keyboard avoidance, and
  * scrolling so each screen only describes its own fields.
  */
-import type { ReactNode } from 'react';
+import type { ReactNode } from "react";
 import {
   KeyboardAvoidingView,
   Platform,
@@ -15,9 +15,9 @@ import {
   StatusBar,
   StyleSheet,
   View,
-} from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { colors, spacing } from '../../../theme';
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { colors, spacing } from "../../../theme";
 
 type Props = {
   /** Row above the content — the OTP screen's back + title. */
@@ -28,16 +28,18 @@ type Props = {
 
 export function AuthScaffold({ header, children }: Props) {
   return (
-    <SafeAreaView style={styles.root} edges={['top', 'bottom']}>
+    <SafeAreaView style={styles.root} edges={["top", "bottom"]}>
       {/* RN 0.87 removed StatusBar backgroundColor — the root View paints it. */}
       <StatusBar barStyle="dark-content" />
       <KeyboardAvoidingView
         style={styles.flex}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+      >
         <ScrollView
           contentContainerStyle={styles.scroll}
           keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}>
+          showsVerticalScrollIndicator={false}
+        >
           {header ? <View style={styles.header}>{header}</View> : null}
 
           {children}

@@ -8,19 +8,21 @@
 const mockRemove = jest.fn();
 let appStateListener: ((state: string) => void) | null = null;
 
-jest.mock('react-native', () => ({
+jest.mock("react-native", () => ({
   AppState: {
-    addEventListener: jest.fn((_type: string, listener: (state: string) => void) => {
-      appStateListener = listener;
-      return { remove: mockRemove };
-    }),
+    addEventListener: jest.fn(
+      (_type: string, listener: (state: string) => void) => {
+        appStateListener = listener;
+        return { remove: mockRemove };
+      }
+    ),
   },
 }));
 
-import type ReactTestRenderer from 'react-test-renderer';
-import React from 'react';
-import { act, create } from 'react-test-renderer';
-import { useNow } from './useNow';
+import type ReactTestRenderer from "react-test-renderer";
+import React from "react";
+import { act, create } from "react-test-renderer";
+import { useNow } from "./useNow";
 
 let probe: number;
 function Probe({ intervalMs }: { intervalMs?: number }) {
@@ -46,13 +48,13 @@ afterEach(() => {
   jest.clearAllMocks();
 });
 
-it('returns the current wall clock on mount', () => {
+it("returns the current wall clock on mount", () => {
   const before = Date.now();
   renderProbe();
   expect(probe).toBeGreaterThanOrEqual(before);
 });
 
-it('re-ticks once per interval', () => {
+it("re-ticks once per interval", () => {
   const renderer = renderProbe();
   const mounted = probe;
   act(() => {
@@ -62,7 +64,7 @@ it('re-ticks once per interval', () => {
   renderer.unmount();
 });
 
-it('does not tick before the interval elapses', () => {
+it("does not tick before the interval elapses", () => {
   const renderer = renderProbe();
   const mounted = probe;
   act(() => {
@@ -72,7 +74,7 @@ it('does not tick before the interval elapses', () => {
   renderer.unmount();
 });
 
-it('re-syncs when the app returns to the foreground without waiting for a tick', () => {
+it("re-syncs when the app returns to the foreground without waiting for a tick", () => {
   const renderer = renderProbe();
   const mounted = probe;
   act(() => {
@@ -81,26 +83,26 @@ it('re-syncs when the app returns to the foreground without waiting for a tick',
     jest.advanceTimersByTime(30_000);
   });
   act(() => {
-    appStateListener?.('active');
+    appStateListener?.("active");
   });
   expect(probe).toBe(mounted + 30_000);
   renderer.unmount();
 });
 
-it('ignores backgrounding — only `active` re-syncs', () => {
+it("ignores backgrounding — only `active` re-syncs", () => {
   const renderer = renderProbe();
   const mounted = probe;
   act(() => {
     jest.advanceTimersByTime(30_000);
   });
   act(() => {
-    appStateListener?.('background');
+    appStateListener?.("background");
   });
   expect(probe).toBe(mounted);
   renderer.unmount();
 });
 
-it('clears the interval and the AppState subscription on unmount', () => {
+it("clears the interval and the AppState subscription on unmount", () => {
   const renderer = renderProbe();
   renderer.unmount();
   expect(mockRemove).toHaveBeenCalled();
@@ -112,7 +114,7 @@ it('clears the interval and the AppState subscription on unmount', () => {
   expect(probe).toBeGreaterThan(0);
 });
 
-it('clamps a 0 or negative interval to a 1s floor instead of busy-looping', () => {
+it("clamps a 0 or negative interval to a 1s floor instead of busy-looping", () => {
   const renderer = renderProbe(0);
   const mounted = probe;
   act(() => {

@@ -69,19 +69,24 @@ import {
   useImperativeHandle,
   useRef,
   useState,
-} from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { useFocusEffect } from '@react-navigation/native';
-import { Card, InlineError, SectionHead, Skeleton } from '../../../components/ui';
-import { colors, radius, spacing, typography } from '../../../theme';
-import { DayDetailSheet } from '../calendar/DayDetailSheet';
-import { RealMonthPane } from '../calendar/RealMonthPane';
-import type { RealMonthReport } from '../calendar/RealMonthPane';
-import { shiftYearMonth } from '../monthly/monthlyModel';
-import { useMyMonthly } from './useMyMonthly';
-import { useMyMonthLeaveActions } from './useMyMonthLeaveActions';
-import { MyMonthSummary } from './MyMonthSummary';
-import { MyMonthHolidays } from './MyMonthHolidays';
+} from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useFocusEffect } from "@react-navigation/native";
+import {
+  Card,
+  InlineError,
+  SectionHead,
+  Skeleton,
+} from "../../../components/ui";
+import { colors, radius, spacing, typography } from "../../../theme";
+import { DayDetailSheet } from "../calendar/DayDetailSheet";
+import { RealMonthPane } from "../calendar/RealMonthPane";
+import type { RealMonthReport } from "../calendar/RealMonthPane";
+import { shiftYearMonth } from "../monthly/monthlyModel";
+import { useMyMonthly } from "./useMyMonthly";
+import { useMyMonthLeaveActions } from "./useMyMonthLeaveActions";
+import { MyMonthSummary } from "./MyMonthSummary";
+import { MyMonthHolidays } from "./MyMonthHolidays";
 
 /** The imperative handle the embedding screen's RefreshControl calls. */
 export type AttendanceMyMonthHandle = {
@@ -93,7 +98,7 @@ export type AttendanceMyMonthHandle = {
  *  device clock is never a fetch boundary; the echo corrects it). */
 function deviceYearMonth(): string {
   const now = new Date();
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
 }
 
 /** The bootstrap correction's target (D5): today's month when active,
@@ -102,7 +107,7 @@ function deviceYearMonth(): string {
 function correctionTarget(
   canonicalToday: string,
   historyOnly: boolean,
-  attendanceEndedOn: string | null,
+  attendanceEndedOn: string | null
 ): string {
   const todayMonth = canonicalToday.slice(0, 7);
   if (!historyOnly) return todayMonth;
@@ -134,35 +139,36 @@ export const AttendanceMyMonth = forwardRef<
      *  the eligibility posture (history_only leaves it undefined). */
     onApplyLeave?: (workDate: string, canonicalToday: string | null) => void;
   }
->(function AttendanceMyMonth({
-  attendanceEndedOn,
-  historyOnly,
-  todaySignal,
-  showHead = true,
-  onApplyLeave,
-}: {
-  /** The wire's history_only-only end date (null = the dateless fallback
-   *  lives in the parent's note; here it only bounds the bootstrap). */
-  attendanceEndedOn: string | null;
-  /** The parent's posture — the section rides the SAME branch mount, so a
-   *  flip remounts and re-runs the bootstrap. */
-  historyOnly: boolean;
-  /** The parent's today-facts fingerprint (date + check-in/out instants).
-   *  A genuine change fires the pane's non-clearing refresh — the check-in
-   *  bridge. Null (summary unloaded — history_only) is inert. */
-  todaySignal?: string | null;
-  /** The section-head toggle (2026-10): the full-screen My Month host
-   *  renders its own header, so it suppresses the inline SectionHead's
-   *  duplicate "My month" label. Default true — the tab keeps it. */
-  showHead?: boolean;
-  /** The 2026-10 day-sheet CTA: the host's navigation to the leave form
-   *  with the tapped date prefilled. The SECOND arg is this section's ONE
-   *  clock (the pane's wire echo) — the form's route must carry the same
-   *  today the calendar rings, never a device-derived date. The host owns
-   *  the eligibility posture (history_only leaves it undefined). */
-  onApplyLeave?: (workDate: string, canonicalToday: string | null) => void;
+>(function AttendanceMyMonth(
+  {
+    attendanceEndedOn,
+    historyOnly,
+    todaySignal,
+    showHead = true,
+    onApplyLeave,
+  }: {
+    /** The wire's history_only-only end date (null = the dateless fallback
+     *  lives in the parent's note; here it only bounds the bootstrap). */
+    attendanceEndedOn: string | null;
+    /** The parent's posture — the section rides the SAME branch mount, so a
+     *  flip remounts and re-runs the bootstrap. */
+    historyOnly: boolean;
+    /** The parent's today-facts fingerprint (date + check-in/out instants).
+     *  A genuine change fires the pane's non-clearing refresh — the check-in
+     *  bridge. Null (summary unloaded — history_only) is inert. */
+    todaySignal?: string | null;
+    /** The section-head toggle (2026-10): the full-screen My Month host
+     *  renders its own header, so it suppresses the inline SectionHead's
+     *  duplicate "My month" label. Default true — the tab keeps it. */
+    showHead?: boolean;
+    /** The 2026-10 day-sheet CTA: the host's navigation to the leave form
+     *  with the tapped date prefilled. The SECOND arg is this section's ONE
+     *  clock (the pane's wire echo) — the form's route must carry the same
+     *  today the calendar rings, never a device-derived date. The host owns
+     *  the eligibility posture (history_only leaves it undefined). */
+    onApplyLeave?: (workDate: string, canonicalToday: string | null) => void;
   },
-  ref: ForwardedRef<AttendanceMyMonthHandle>,
+  ref: ForwardedRef<AttendanceMyMonthHandle>
 ) {
   const [yearMonth, setYearMonth] = useState(deviceYearMonth);
   const [pickedDay, setPickedDay] = useState<string | null>(null);
@@ -220,7 +226,11 @@ export const AttendanceMyMonth = forwardRef<
     }
     if (correctedRef.current) return;
     correctedRef.current = true;
-    const target = correctionTarget(canonicalToday, historyOnly, attendanceEndedOn);
+    const target = correctionTarget(
+      canonicalToday,
+      historyOnly,
+      attendanceEndedOn
+    );
     if (target !== yearMonthRef.current) {
       correctionMonthRef.current = target;
       setYearMonth(target);
@@ -260,7 +270,7 @@ export const AttendanceMyMonth = forwardRef<
       if (report?.loading) return; // loading-month picks are ignored
       setPickedDay(workDate);
     },
-    [report?.loading],
+    [report?.loading]
   );
 
   const onData = useCallback((next: RealMonthReport) => setReport(next), []);
@@ -281,7 +291,7 @@ export const AttendanceMyMonth = forwardRef<
     // The handle settles internally (never rejects in flight), but the
     // explicit catch keeps a future drift from floating a rejection.
     void (paneRefreshRef.current?.() ?? Promise.resolve()).catch(
-      () => undefined,
+      () => undefined
     );
   }, []);
   useEffect(() => {
@@ -306,7 +316,7 @@ export const AttendanceMyMonth = forwardRef<
         return;
       }
       runPaneRefresh();
-    }, []),
+    }, [])
   );
 
   // The day sheet's leave-write host (20-1): resolves the covering request
@@ -315,7 +325,9 @@ export const AttendanceMyMonth = forwardRef<
   // the leaf hook never touches the report.
   const leave = useMyMonthLeaveActions({
     leaveId:
-      pickedDay !== null ? (report?.days.get(pickedDay)?.leaveRequestId ?? null) : null,
+      pickedDay !== null
+        ? (report?.days.get(pickedDay)?.leaveRequestId ?? null)
+        : null,
     workDate: pickedDay,
     onWriteSuccess: runPaneRefresh,
     onWriteFailure: runPaneRefresh,
@@ -334,7 +346,7 @@ export const AttendanceMyMonth = forwardRef<
         ]);
       },
     }),
-    [],
+    []
   );
 
   const isCurrentMonth =
@@ -373,7 +385,8 @@ export const AttendanceMyMonth = forwardRef<
               style={({ pressed }) => [
                 styles.retryBtn,
                 pressed && styles.retryBtnPressed,
-              ]}>
+              ]}
+            >
               <Text style={styles.retryText}>Retry</Text>
             </Pressable>
           </View>
@@ -410,7 +423,7 @@ export const AttendanceMyMonth = forwardRef<
         visible={pickedDay !== null}
         workDate={pickedDay}
         day={pickedDay !== null ? (report?.days.get(pickedDay) ?? null) : null}
-        scope={{ kind: 'me' }}
+        scope={{ kind: "me" }}
         today={canonicalToday}
         readOnly
         onApplyLeave={
@@ -444,9 +457,9 @@ const styles = StyleSheet.create({
     gap: spacing.s2,
   },
   retryBtn: {
-    alignSelf: 'flex-start',
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignSelf: "flex-start",
+    alignItems: "center",
+    justifyContent: "center",
     minHeight: 36,
     paddingHorizontal: 14,
     borderRadius: radius.sm,

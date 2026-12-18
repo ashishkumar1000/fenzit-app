@@ -18,15 +18,20 @@
  *   - update/detail on an archived or unknown office: 404
  *     `ATTENDANCE_OFFICE_NOT_FOUND`.
  */
-import { apiClient } from '../api/apiClient';
+import { apiClient } from "../api/apiClient";
 import type {
   Office,
   OfficeArchiveBlocker,
   OfficeDetail,
-} from '../../types/office';
+} from "../../types/office";
 
-export type { Office, OfficeArchiveBlocker, OfficeDetail, OfficeRule } from '../../types/office';
-export type { PickedOfficeLocation } from '../../types/office';
+export type {
+  Office,
+  OfficeArchiveBlocker,
+  OfficeDetail,
+  OfficeRule,
+} from "../../types/office";
+export type { PickedOfficeLocation } from "../../types/office";
 
 /** Body of `POST /attendance/offices`. Defaults live server-side:
  *  radius 100, cut-off 15, hours 8/4. Times are `HH:mm` 24-hour strings. */
@@ -67,7 +72,7 @@ export interface UpdateOfficeRequest {
 
 /** `GET /attendance/offices` — archived rows hidden unless asked for. */
 async function list(includeArchived = false): Promise<Office[]> {
-  const res = await apiClient.get<Office[]>('/attendance/offices', {
+  const res = await apiClient.get<Office[]>("/attendance/offices", {
     params: includeArchived ? { includeArchived: true } : undefined,
   });
   // Defensive: a malformed/missing body must not crash the caller's
@@ -78,14 +83,14 @@ async function list(includeArchived = false): Promise<Office[]> {
 /** `GET /attendance/offices/:id` — full effective-dated rules history. */
 async function get(officeId: string): Promise<OfficeDetail> {
   const res = await apiClient.get<OfficeDetail>(
-    `/attendance/offices/${encodeURIComponent(officeId)}`,
+    `/attendance/offices/${encodeURIComponent(officeId)}`
   );
   return res.data;
 }
 
 /** `POST /attendance/offices` — 201, response carries the seeded rule. */
 async function create(input: CreateOfficeRequest): Promise<Office> {
-  const res = await apiClient.post<Office>('/attendance/offices', input);
+  const res = await apiClient.post<Office>("/attendance/offices", input);
   return res.data;
 }
 
@@ -96,11 +101,11 @@ async function create(input: CreateOfficeRequest): Promise<Office> {
  */
 async function update(
   officeId: string,
-  patch: UpdateOfficeRequest,
+  patch: UpdateOfficeRequest
 ): Promise<OfficeDetail> {
   const res = await apiClient.patch<OfficeDetail>(
     `/attendance/offices/${encodeURIComponent(officeId)}`,
-    patch,
+    patch
   );
   return res.data;
 }
@@ -112,16 +117,19 @@ async function update(
  * the count/rows.
  */
 async function archive(officeId: string): Promise<void> {
-  await apiClient.post(`/attendance/offices/${encodeURIComponent(officeId)}/archive`);
+  await apiClient.post(
+    `/attendance/offices/${encodeURIComponent(officeId)}/archive`
+  );
 }
 
 /** Who blocks archiving — AD-24 preview behind the confirm dialog. */
 async function archivePreview(
-  officeId: string,
+  officeId: string
 ): Promise<{ officeId: string; blockers: OfficeArchiveBlocker[] }> {
-  const res = await apiClient.get<{ officeId: string; blockers: OfficeArchiveBlocker[] }>(
-    `/attendance/offices/${encodeURIComponent(officeId)}/archive/preview`,
-  );
+  const res = await apiClient.get<{
+    officeId: string;
+    blockers: OfficeArchiveBlocker[];
+  }>(`/attendance/offices/${encodeURIComponent(officeId)}/archive/preview`);
   return res.data;
 }
 

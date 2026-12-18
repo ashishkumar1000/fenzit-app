@@ -6,23 +6,19 @@
  * React, no network, no `new Date()` on a wire date (AD-7 — the range
  * helper is date-STRING part arithmetic only).
  */
-import type { StatusKey } from '../../../theme';
-import type { LeaveRequestView } from '../../../services/resources/attendanceLeave';
+import type { StatusKey } from "../../../theme";
+import type { LeaveRequestView } from "../../../services/resources/attendanceLeave";
 
 /** 17-5's pluralised count copy — re-exported so every surface imports
  *  the count copy from ONE module (spec §3: one implementation). */
-export { workingDaysCopy } from './leaveApplyModel';
-export { LEAVE_TYPE_LABELS } from './leaveApplyModel';
+export { workingDaysCopy } from "./leaveApplyModel";
+export { LEAVE_TYPE_LABELS } from "./leaveApplyModel";
 
 // --- D6: the status chip table -------------------------------------------
 
 /** Lucide glyph names — the components map them; the model stays pure. */
 export type LeaveStatusIconName =
-  | 'Clock'
-  | 'CheckCircle2'
-  | 'XCircle'
-  | 'CalendarX'
-  | 'Undo2';
+  "Clock" | "CheckCircle2" | "XCircle" | "CalendarX" | "Undo2";
 
 export interface LeaveStatusChip {
   /** The DS Badge status key (D6 — all existing tokens, `tone="soft"`). */
@@ -38,11 +34,11 @@ export interface LeaveStatusChip {
  * by icon + label.
  */
 const CHIP_TABLE: Record<string, LeaveStatusChip> = {
-  pending: { badge: 'scheduled', label: 'Pending', icon: 'Clock' },
-  approved: { badge: 'done', label: 'Approved', icon: 'CheckCircle2' },
-  rejected: { badge: 'cancelled', label: 'Rejected', icon: 'XCircle' },
-  cancelled: { badge: 'neutral', label: 'Cancelled', icon: 'CalendarX' },
-  revoked: { badge: 'neutral', label: 'Revoked', icon: 'Undo2' },
+  pending: { badge: "scheduled", label: "Pending", icon: "Clock" },
+  approved: { badge: "done", label: "Approved", icon: "CheckCircle2" },
+  rejected: { badge: "cancelled", label: "Rejected", icon: "XCircle" },
+  cancelled: { badge: "neutral", label: "Cancelled", icon: "CalendarX" },
+  revoked: { badge: "neutral", label: "Revoked", icon: "Undo2" },
 };
 
 /** Chip for a request OR a per-day state; the wire's status vocabulary is
@@ -51,9 +47,9 @@ const CHIP_TABLE: Record<string, LeaveStatusChip> = {
 export function requestStatusChip(status: string): LeaveStatusChip {
   return (
     CHIP_TABLE[status] ?? {
-      badge: 'neutral',
+      badge: "neutral",
       label: status.charAt(0).toUpperCase() + status.slice(1),
-      icon: 'CalendarX',
+      icon: "CalendarX",
     }
   );
 }
@@ -61,7 +57,7 @@ export function requestStatusChip(status: string): LeaveStatusChip {
 // --- Split requests (spec D2) ---------------------------------------------
 
 /** One `dates[]` entry (the wire's per-day state). */
-export type LeaveDay = LeaveRequestView['dates'][number];
+export type LeaveDay = LeaveRequestView["dates"][number];
 
 /**
  * The honest row suffix for a SPLIT request: the span-wide `workingDays`
@@ -72,7 +68,7 @@ export type LeaveDay = LeaveRequestView['dates'][number];
  * observable mid-flight) renders no suffix.
  */
 export interface LeaveSplitSummary {
-  state: 'cancelled' | 'revoked';
+  state: "cancelled" | "revoked";
   count: number;
   total: number;
   /** "{n} of {m} days cancelled|revoked" — the row prepends " · ". */
@@ -80,13 +76,13 @@ export interface LeaveSplitSummary {
 }
 
 export function splitDaySummary(dates: LeaveDay[]): LeaveSplitSummary | null {
-  const states = new Set(dates.map(d => d.state));
+  const states = new Set(dates.map((d) => d.state));
   if (states.size <= 1) return null;
-  const nonActive: LeaveSplitSummary['state'][] = ['cancelled', 'revoked'];
-  let best: LeaveSplitSummary['state'] | null = null;
+  const nonActive: LeaveSplitSummary["state"][] = ["cancelled", "revoked"];
+  let best: LeaveSplitSummary["state"] | null = null;
   let bestCount = 0;
   for (const state of nonActive) {
-    const count = dates.filter(d => d.state === state).length;
+    const count = dates.filter((d) => d.state === state).length;
     if (count > bestCount) {
       best = state;
       bestCount = count;
@@ -104,18 +100,18 @@ export function splitDaySummary(dates: LeaveDay[]): LeaveSplitSummary | null {
 // --- Date-range labels (spec D2) ------------------------------------------
 
 const MONTHS = [
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'May',
-  'Jun',
-  'Jul',
-  'Aug',
-  'Sep',
-  'Oct',
-  'Nov',
-  'Dec',
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
 ] as const;
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -124,7 +120,7 @@ const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
  *  literal output). Invalid input passes through unchanged. */
 export function formatLeaveDate(yyyyMmDd: string): string {
   if (!ISO_DATE.test(yyyyMmDd)) return yyyyMmDd;
-  const [y, m, d] = yyyyMmDd.split('-');
+  const [y, m, d] = yyyyMmDd.split("-");
   return `${Number(d)} ${MONTHS[Number(m) - 1]} ${y}`;
 }
 
@@ -139,8 +135,8 @@ export function formatLeaveRange(start: string, end: string): string {
   if (!ISO_DATE.test(start) || !ISO_DATE.test(end)) {
     return `${formatLeaveDate(start)} – ${formatLeaveDate(end)}`;
   }
-  const [sy, sm, sd] = start.split('-');
-  const [ey, em, ed] = end.split('-');
+  const [sy, sm, sd] = start.split("-");
+  const [ey, em, ed] = end.split("-");
   if (sy === ey) {
     const year = ` ${sy}`;
     return sm === em
